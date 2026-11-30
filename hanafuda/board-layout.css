@@ -1141,3 +1141,9 @@
 @media (orientation:landscape) and (max-width:700px) {
   .native-ad-visible .play-layout.seated-layout {--banner-rail:min(142px,calc(21% + 6px))}
 }
+
+/* Capture-ready hand cards: distinct from selection and existing hints. */
+.play-layout .handcards .hana.capture-ready:not(.selected){
+  outline:2px solid #8dd9ff!important;
+  outline-offset:1px!important;
+}

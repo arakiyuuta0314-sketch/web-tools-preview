@@ -11113,7 +11113,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
       const chosen = r.phase === "draw-target" && r.current === 0 && matching(r.field, r.pendingDraw).includes(id), same = selecting && matchingNow.includes(id);
       return tile(id, { action: chosen ? "draw-target" : same ? "field-target" : "inspect", label: showFieldNames, className: (chosen || same || playback?.matches.includes(id) ? "target " : "") + (playback?.drawnCard === id ? "drawn-card" : "") });
     }).join("");
-    const hand = r.hands[0].map((id) => tile(id, { action: "select-hand", label: showHandNames, className: (selectedHand === id ? "selected " : "") + (!playback && g.beginner && helpfulHandIds(g).includes(id) ? "hint " : "") + (r.current === 0 && r.phase === "hand" ? "playable" : "") })).join("");
+    const hand = r.hands[0].map((id) => tile(id, { action: "select-hand", label: showHandNames, className: (selectedHand === id ? "selected " : "") + (!playback && g.beginner && helpfulHandIds(g).includes(id) ? "hint " : "") + (r.current === 0 && r.phase === "hand" ? "playable" : "") + (!playback && r.current === 0 && r.phase === "hand" && matching(r.field, id).length > 0 ? " capture-ready" : "") })).join("");
     const tutor = Boolean(g.tutorial);
     const deciding = !playback && r.phase === "decision" && r.current === 0 && (!tutor || lesson.visual === "decision");
     const opponentBacks = r.hands[1].map(() => '<span class="opponent-card-back" aria-hidden="true"><i></i></span>').join("");
