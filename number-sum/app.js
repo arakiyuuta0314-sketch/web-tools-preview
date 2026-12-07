@@ -1,0 +1,11461 @@
+(() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __esm = (fn, res, err) => function __init() {
+    if (err) throw err[0];
+    try {
+      return fn && (res = (0, fn[__getOwnPropNames(fn)[0]])(fn = 0)), res;
+    } catch (e) {
+      throw err = [e], e;
+    }
+  };
+  var __export = (target, all) => {
+    for (var name in all)
+      __defProp(target, name, { get: all[name], enumerable: true });
+  };
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor\core\dist\index.js
+  var ExceptionCode, CapacitorException, getPlatformId, createCapacitor, initCapacitorGlobal, Capacitor, registerPlugin, WebPlugin, encode, decode, CapacitorCookiesPluginWeb, CapacitorCookies, readBlobAsBase64, normalizeHttpHeaders, buildUrlParams, buildRequestInit, CapacitorHttpPluginWeb, CapacitorHttp, SystemBarsStyle, SystemBarType, SystemBarsPluginWeb, SystemBars;
+  var init_dist = __esm({
+    "p8:C:\\Users\\User\\AppData\\Local\\Temp\\P8-final-qa-a5387e6\\node_modules\\@capacitor\\core\\dist\\index.js"() {
+      (function(ExceptionCode2) {
+        ExceptionCode2["Unimplemented"] = "UNIMPLEMENTED";
+        ExceptionCode2["Unavailable"] = "UNAVAILABLE";
+      })(ExceptionCode || (ExceptionCode = {}));
+      CapacitorException = class extends Error {
+        constructor(message, code, data) {
+          super(message);
+          this.message = message;
+          this.code = code;
+          this.data = data;
+        }
+      };
+      getPlatformId = (win) => {
+        var _a, _b;
+        if (win === null || win === void 0 ? void 0 : win.androidBridge) {
+          return "android";
+        } else if ((_b = (_a = win === null || win === void 0 ? void 0 : win.webkit) === null || _a === void 0 ? void 0 : _a.messageHandlers) === null || _b === void 0 ? void 0 : _b.bridge) {
+          return "ios";
+        } else {
+          return "web";
+        }
+      };
+      createCapacitor = (win) => {
+        const capCustomPlatform = win.CapacitorCustomPlatform || null;
+        const cap = win.Capacitor || {};
+        const Plugins = cap.Plugins = cap.Plugins || {};
+        const getPlatform = () => {
+          return capCustomPlatform !== null ? capCustomPlatform.name : getPlatformId(win);
+        };
+        const isNativePlatform = () => getPlatform() !== "web";
+        const isPluginAvailable = (pluginName) => {
+          const plugin = registeredPlugins.get(pluginName);
+          if (plugin === null || plugin === void 0 ? void 0 : plugin.platforms.has(getPlatform())) {
+            return true;
+          }
+          if (getPluginHeader(pluginName)) {
+            return true;
+          }
+          return false;
+        };
+        const getPluginHeader = (pluginName) => {
+          var _a;
+          return (_a = cap.PluginHeaders) === null || _a === void 0 ? void 0 : _a.find((h) => h.name === pluginName);
+        };
+        const handleError = (err) => win.console.error(err);
+        const registeredPlugins = /* @__PURE__ */ new Map();
+        const registerPlugin2 = (pluginName, jsImplementations = {}) => {
+          const registeredPlugin = registeredPlugins.get(pluginName);
+          if (registeredPlugin) {
+            console.warn(`Capacitor plugin "${pluginName}" already registered. Cannot register plugins twice.`);
+            return registeredPlugin.proxy;
+          }
+          const platform = getPlatform();
+          const pluginHeader = getPluginHeader(pluginName);
+          let jsImplementation;
+          const loadPluginImplementation = async () => {
+            if (!jsImplementation && platform in jsImplementations) {
+              jsImplementation = typeof jsImplementations[platform] === "function" ? jsImplementation = await jsImplementations[platform]() : jsImplementation = jsImplementations[platform];
+            } else if (capCustomPlatform !== null && !jsImplementation && "web" in jsImplementations) {
+              jsImplementation = typeof jsImplementations["web"] === "function" ? jsImplementation = await jsImplementations["web"]() : jsImplementation = jsImplementations["web"];
+            }
+            return jsImplementation;
+          };
+          const createPluginMethod = (impl, prop) => {
+            var _a, _b;
+            if (pluginHeader) {
+              const methodHeader = pluginHeader === null || pluginHeader === void 0 ? void 0 : pluginHeader.methods.find((m) => prop === m.name);
+              if (methodHeader) {
+                if (methodHeader.rtype === "promise") {
+                  return (options) => cap.nativePromise(pluginName, prop.toString(), options);
+                } else {
+                  return (options, callback) => cap.nativeCallback(pluginName, prop.toString(), options, callback);
+                }
+              } else if (impl) {
+                return (_a = impl[prop]) === null || _a === void 0 ? void 0 : _a.bind(impl);
+              }
+            } else if (impl) {
+              return (_b = impl[prop]) === null || _b === void 0 ? void 0 : _b.bind(impl);
+            } else {
+              throw new CapacitorException(`"${pluginName}" plugin is not implemented on ${platform}`, ExceptionCode.Unimplemented);
+            }
+          };
+          const createPluginMethodWrapper = (prop) => {
+            let remove;
+            const wrapper = (...args) => {
+              const p = loadPluginImplementation().then((impl) => {
+                const fn = createPluginMethod(impl, prop);
+                if (fn) {
+                  const p2 = fn(...args);
+                  remove = p2 === null || p2 === void 0 ? void 0 : p2.remove;
+                  return p2;
+                } else {
+                  throw new CapacitorException(`"${pluginName}.${prop}()" is not implemented on ${platform}`, ExceptionCode.Unimplemented);
+                }
+              });
+              if (prop === "addListener") {
+                p.remove = async () => remove();
+              }
+              return p;
+            };
+            wrapper.toString = () => `${prop.toString()}() { [capacitor code] }`;
+            Object.defineProperty(wrapper, "name", {
+              value: prop,
+              writable: false,
+              configurable: false
+            });
+            return wrapper;
+          };
+          const addListener = createPluginMethodWrapper("addListener");
+          const removeListener = createPluginMethodWrapper("removeListener");
+          const addListenerNative = (eventName, callback) => {
+            const call = addListener({ eventName }, callback);
+            const remove = async () => {
+              const callbackId = await call;
+              removeListener({
+                eventName,
+                callbackId
+              }, callback);
+            };
+            const p = new Promise((resolve) => call.then(() => resolve({ remove })));
+            p.remove = async () => {
+              console.warn(`Using addListener() without 'await' is deprecated.`);
+              await remove();
+            };
+            return p;
+          };
+          const proxy = new Proxy({}, {
+            get(_, prop) {
+              switch (prop) {
+                // https://github.com/facebook/react/issues/20030
+                case "$$typeof":
+                  return void 0;
+                case "toJSON":
+                  return () => ({});
+                case "addListener":
+                  return pluginHeader ? addListenerNative : addListener;
+                case "removeListener":
+                  return removeListener;
+                default:
+                  return createPluginMethodWrapper(prop);
+              }
+            }
+          });
+          Plugins[pluginName] = proxy;
+          registeredPlugins.set(pluginName, {
+            name: pluginName,
+            proxy,
+            platforms: /* @__PURE__ */ new Set([...Object.keys(jsImplementations), ...pluginHeader ? [platform] : []])
+          });
+          return proxy;
+        };
+        if (!cap.convertFileSrc) {
+          cap.convertFileSrc = (filePath) => filePath;
+        }
+        cap.getPlatform = getPlatform;
+        cap.handleError = handleError;
+        cap.isNativePlatform = isNativePlatform;
+        cap.isPluginAvailable = isPluginAvailable;
+        cap.registerPlugin = registerPlugin2;
+        cap.Exception = CapacitorException;
+        cap.DEBUG = !!cap.DEBUG;
+        cap.isLoggingEnabled = !!cap.isLoggingEnabled;
+        return cap;
+      };
+      initCapacitorGlobal = (win) => win.Capacitor = createCapacitor(win);
+      Capacitor = /* @__PURE__ */ initCapacitorGlobal(typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : {});
+      registerPlugin = Capacitor.registerPlugin;
+      WebPlugin = class {
+        constructor() {
+          this.listeners = {};
+          this.retainedEventArguments = {};
+          this.windowListeners = {};
+        }
+        addListener(eventName, listenerFunc) {
+          let firstListener = false;
+          const listeners = this.listeners[eventName];
+          if (!listeners) {
+            this.listeners[eventName] = [];
+            firstListener = true;
+          }
+          this.listeners[eventName].push(listenerFunc);
+          const windowListener = this.windowListeners[eventName];
+          if (windowListener && !windowListener.registered) {
+            this.addWindowListener(windowListener);
+          }
+          if (firstListener) {
+            this.sendRetainedArgumentsForEvent(eventName);
+          }
+          const remove = async () => this.removeListener(eventName, listenerFunc);
+          const p = Promise.resolve({ remove });
+          return p;
+        }
+        async removeAllListeners() {
+          this.listeners = {};
+          for (const listener in this.windowListeners) {
+            this.removeWindowListener(this.windowListeners[listener]);
+          }
+          this.windowListeners = {};
+        }
+        notifyListeners(eventName, data, retainUntilConsumed) {
+          const listeners = this.listeners[eventName];
+          if (!listeners) {
+            if (retainUntilConsumed) {
+              let args = this.retainedEventArguments[eventName];
+              if (!args) {
+                args = [];
+              }
+              args.push(data);
+              this.retainedEventArguments[eventName] = args;
+            }
+            return;
+          }
+          listeners.forEach((listener) => listener(data));
+        }
+        hasListeners(eventName) {
+          var _a;
+          return !!((_a = this.listeners[eventName]) === null || _a === void 0 ? void 0 : _a.length);
+        }
+        registerWindowListener(windowEventName, pluginEventName) {
+          this.windowListeners[pluginEventName] = {
+            registered: false,
+            windowEventName,
+            pluginEventName,
+            handler: (event) => {
+              this.notifyListeners(pluginEventName, event);
+            }
+          };
+        }
+        unimplemented(msg = "not implemented") {
+          return new Capacitor.Exception(msg, ExceptionCode.Unimplemented);
+        }
+        unavailable(msg = "not available") {
+          return new Capacitor.Exception(msg, ExceptionCode.Unavailable);
+        }
+        async removeListener(eventName, listenerFunc) {
+          const listeners = this.listeners[eventName];
+          if (!listeners) {
+            return;
+          }
+          const index = listeners.indexOf(listenerFunc);
+          if (index !== -1) {
+            this.listeners[eventName].splice(index, 1);
+          }
+          if (!this.listeners[eventName].length) {
+            this.removeWindowListener(this.windowListeners[eventName]);
+          }
+        }
+        addWindowListener(handle) {
+          window.addEventListener(handle.windowEventName, handle.handler);
+          handle.registered = true;
+        }
+        removeWindowListener(handle) {
+          if (!handle) {
+            return;
+          }
+          window.removeEventListener(handle.windowEventName, handle.handler);
+          handle.registered = false;
+        }
+        sendRetainedArgumentsForEvent(eventName) {
+          const args = this.retainedEventArguments[eventName];
+          if (!args) {
+            return;
+          }
+          delete this.retainedEventArguments[eventName];
+          args.forEach((arg) => {
+            this.notifyListeners(eventName, arg);
+          });
+        }
+      };
+      encode = (str) => encodeURIComponent(str).replace(/%(2[346B]|5E|60|7C)/g, decodeURIComponent).replace(/[()]/g, escape);
+      decode = (str) => str.replace(/(%[\dA-F]{2})+/gi, decodeURIComponent);
+      CapacitorCookiesPluginWeb = class extends WebPlugin {
+        async getCookies() {
+          const cookies = document.cookie;
+          const cookieMap = {};
+          cookies.split(";").forEach((cookie) => {
+            if (cookie.length <= 0)
+              return;
+            let [key, value] = cookie.replace(/=/, "CAP_COOKIE").split("CAP_COOKIE");
+            key = decode(key).trim();
+            value = decode(value).trim();
+            cookieMap[key] = value;
+          });
+          return cookieMap;
+        }
+        async setCookie(options) {
+          try {
+            const encodedKey = encode(options.key);
+            const encodedValue = encode(options.value);
+            const expires = options.expires ? `; expires=${options.expires.replace("expires=", "")}` : "";
+            const path = (options.path || "/").replace("path=", "");
+            const domain = options.url != null && options.url.length > 0 ? `domain=${options.url}` : "";
+            document.cookie = `${encodedKey}=${encodedValue || ""}${expires}; path=${path}; ${domain};`;
+          } catch (error) {
+            return Promise.reject(error);
+          }
+        }
+        async deleteCookie(options) {
+          try {
+            document.cookie = `${options.key}=; Max-Age=0`;
+          } catch (error) {
+            return Promise.reject(error);
+          }
+        }
+        async clearCookies() {
+          try {
+            const cookies = document.cookie.split(";") || [];
+            for (const cookie of cookies) {
+              document.cookie = cookie.replace(/^ +/, "").replace(/=.*/, `=;expires=${(/* @__PURE__ */ new Date()).toUTCString()};path=/`);
+            }
+          } catch (error) {
+            return Promise.reject(error);
+          }
+        }
+        async clearAllCookies() {
+          try {
+            await this.clearCookies();
+          } catch (error) {
+            return Promise.reject(error);
+          }
+        }
+      };
+      CapacitorCookies = registerPlugin("CapacitorCookies", {
+        web: () => new CapacitorCookiesPluginWeb()
+      });
+      readBlobAsBase64 = async (blob) => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const base64String = reader.result;
+          resolve(base64String.indexOf(",") >= 0 ? base64String.split(",")[1] : base64String);
+        };
+        reader.onerror = (error) => reject(error);
+        reader.readAsDataURL(blob);
+      });
+      normalizeHttpHeaders = (headers = {}) => {
+        const originalKeys = Object.keys(headers);
+        const loweredKeys = Object.keys(headers).map((k) => k.toLocaleLowerCase());
+        const normalized = loweredKeys.reduce((acc, key, index) => {
+          acc[key] = headers[originalKeys[index]];
+          return acc;
+        }, {});
+        return normalized;
+      };
+      buildUrlParams = (params, shouldEncode = true) => {
+        if (!params)
+          return null;
+        const output = Object.entries(params).reduce((accumulator, entry) => {
+          const [key, value] = entry;
+          let encodedValue;
+          let item;
+          if (Array.isArray(value)) {
+            item = "";
+            value.forEach((str) => {
+              encodedValue = shouldEncode ? encodeURIComponent(str) : str;
+              item += `${key}=${encodedValue}&`;
+            });
+            item.slice(0, -1);
+          } else {
+            encodedValue = shouldEncode ? encodeURIComponent(value) : value;
+            item = `${key}=${encodedValue}`;
+          }
+          return `${accumulator}&${item}`;
+        }, "");
+        return output.substr(1);
+      };
+      buildRequestInit = (options, extra = {}) => {
+        const output = Object.assign({ method: options.method || "GET", headers: options.headers }, extra);
+        const headers = normalizeHttpHeaders(options.headers);
+        const type = headers["content-type"] || "";
+        if (typeof options.data === "string") {
+          output.body = options.data;
+        } else if (type.includes("application/x-www-form-urlencoded")) {
+          const params = new URLSearchParams();
+          for (const [key, value] of Object.entries(options.data || {})) {
+            params.set(key, value);
+          }
+          output.body = params.toString();
+        } else if (type.includes("multipart/form-data") || options.data instanceof FormData) {
+          const form = new FormData();
+          if (options.data instanceof FormData) {
+            options.data.forEach((value, key) => {
+              form.append(key, value);
+            });
+          } else {
+            for (const key of Object.keys(options.data)) {
+              form.append(key, options.data[key]);
+            }
+          }
+          output.body = form;
+          const headers2 = new Headers(output.headers);
+          headers2.delete("content-type");
+          output.headers = headers2;
+        } else if (type.includes("application/json") || typeof options.data === "object") {
+          output.body = JSON.stringify(options.data);
+        }
+        return output;
+      };
+      CapacitorHttpPluginWeb = class extends WebPlugin {
+        /**
+         * Perform an Http request given a set of options
+         * @param options Options to build the HTTP request
+         */
+        async request(options) {
+          const requestInit = buildRequestInit(options, options.webFetchExtra);
+          const urlParams = buildUrlParams(options.params, options.shouldEncodeUrlParams);
+          const url = urlParams ? `${options.url}?${urlParams}` : options.url;
+          const response = await fetch(url, requestInit);
+          const contentType = response.headers.get("content-type") || "";
+          let { responseType = "text" } = response.ok ? options : {};
+          if (contentType.includes("application/json")) {
+            responseType = "json";
+          }
+          let data;
+          let blob;
+          switch (responseType) {
+            case "arraybuffer":
+            case "blob":
+              blob = await response.blob();
+              data = await readBlobAsBase64(blob);
+              break;
+            case "json":
+              data = await response.json();
+              break;
+            case "document":
+            case "text":
+            default:
+              data = await response.text();
+          }
+          const headers = {};
+          response.headers.forEach((value, key) => {
+            headers[key] = value;
+          });
+          return {
+            data,
+            headers,
+            status: response.status,
+            url: response.url
+          };
+        }
+        /**
+         * Perform an Http GET request given a set of options
+         * @param options Options to build the HTTP request
+         */
+        async get(options) {
+          return this.request(Object.assign(Object.assign({}, options), { method: "GET" }));
+        }
+        /**
+         * Perform an Http POST request given a set of options
+         * @param options Options to build the HTTP request
+         */
+        async post(options) {
+          return this.request(Object.assign(Object.assign({}, options), { method: "POST" }));
+        }
+        /**
+         * Perform an Http PUT request given a set of options
+         * @param options Options to build the HTTP request
+         */
+        async put(options) {
+          return this.request(Object.assign(Object.assign({}, options), { method: "PUT" }));
+        }
+        /**
+         * Perform an Http PATCH request given a set of options
+         * @param options Options to build the HTTP request
+         */
+        async patch(options) {
+          return this.request(Object.assign(Object.assign({}, options), { method: "PATCH" }));
+        }
+        /**
+         * Perform an Http DELETE request given a set of options
+         * @param options Options to build the HTTP request
+         */
+        async delete(options) {
+          return this.request(Object.assign(Object.assign({}, options), { method: "DELETE" }));
+        }
+      };
+      CapacitorHttp = registerPlugin("CapacitorHttp", {
+        web: () => new CapacitorHttpPluginWeb()
+      });
+      (function(SystemBarsStyle2) {
+        SystemBarsStyle2["Dark"] = "DARK";
+        SystemBarsStyle2["Light"] = "LIGHT";
+        SystemBarsStyle2["Default"] = "DEFAULT";
+      })(SystemBarsStyle || (SystemBarsStyle = {}));
+      (function(SystemBarType2) {
+        SystemBarType2["StatusBar"] = "StatusBar";
+        SystemBarType2["NavigationBar"] = "NavigationBar";
+      })(SystemBarType || (SystemBarType = {}));
+      SystemBarsPluginWeb = class extends WebPlugin {
+        async setStyle() {
+          this.unavailable("not available for web");
+        }
+        async setAnimation() {
+          this.unavailable("not available for web");
+        }
+        async show() {
+          this.unavailable("not available for web");
+        }
+        async hide() {
+          this.unavailable("not available for web");
+        }
+      };
+      SystemBars = registerPlugin("SystemBars", {
+        web: () => new SystemBarsPluginWeb()
+      });
+    }
+  });
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\consent\consent-status.enum.js
+  var AdmobConsentStatus;
+  var init_consent_status_enum = __esm({
+    "p8:C:\\Users\\User\\AppData\\Local\\Temp\\P8-final-qa-a5387e6\\node_modules\\@capacitor-community\\admob\\dist\\esm\\consent\\consent-status.enum.js"() {
+      (function(AdmobConsentStatus2) {
+        AdmobConsentStatus2["NOT_REQUIRED"] = "NOT_REQUIRED";
+        AdmobConsentStatus2["OBTAINED"] = "OBTAINED";
+        AdmobConsentStatus2["REQUIRED"] = "REQUIRED";
+        AdmobConsentStatus2["UNKNOWN"] = "UNKNOWN";
+      })(AdmobConsentStatus || (AdmobConsentStatus = {}));
+    }
+  });
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\consent\privacy-options-requirement-status.enum.js
+  var PrivacyOptionsRequirementStatus;
+  var init_privacy_options_requirement_status_enum = __esm({
+    "p8:C:\\Users\\User\\AppData\\Local\\Temp\\P8-final-qa-a5387e6\\node_modules\\@capacitor-community\\admob\\dist\\esm\\consent\\privacy-options-requirement-status.enum.js"() {
+      (function(PrivacyOptionsRequirementStatus2) {
+        PrivacyOptionsRequirementStatus2["NOT_REQUIRED"] = "NOT_REQUIRED";
+        PrivacyOptionsRequirementStatus2["REQUIRED"] = "REQUIRED";
+        PrivacyOptionsRequirementStatus2["UNKNOWN"] = "UNKNOWN";
+      })(PrivacyOptionsRequirementStatus || (PrivacyOptionsRequirementStatus = {}));
+    }
+  });
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\web.js
+  var web_exports = {};
+  __export(web_exports, {
+    AdMobWeb: () => AdMobWeb
+  });
+  var AdMobWeb;
+  var init_web = __esm({
+    "p8:C:\\Users\\User\\AppData\\Local\\Temp\\P8-final-qa-a5387e6\\node_modules\\@capacitor-community\\admob\\dist\\esm\\web.js"() {
+      init_dist();
+      init_consent_status_enum();
+      init_privacy_options_requirement_status_enum();
+      AdMobWeb = class extends WebPlugin {
+        async initialize() {
+          console.log("initialize");
+        }
+        async requestTrackingAuthorization() {
+          console.log("requestTrackingAuthorization");
+        }
+        async trackingAuthorizationStatus() {
+          return {
+            status: "authorized"
+          };
+        }
+        async requestConsentInfo(options) {
+          console.log("requestConsentInfo", options);
+          return {
+            status: AdmobConsentStatus.REQUIRED,
+            isConsentFormAvailable: true,
+            canRequestAds: true,
+            privacyOptionsRequirementStatus: PrivacyOptionsRequirementStatus.REQUIRED
+          };
+        }
+        async showPrivacyOptionsForm() {
+          console.log("showPrivacyOptionsForm");
+        }
+        async showConsentForm() {
+          console.log("showConsentForm");
+          return {
+            status: AdmobConsentStatus.REQUIRED,
+            canRequestAds: true,
+            privacyOptionsRequirementStatus: PrivacyOptionsRequirementStatus.REQUIRED
+          };
+        }
+        async resetConsentInfo() {
+          console.log("resetConsentInfo");
+        }
+        async setApplicationMuted(options) {
+          console.log("setApplicationMuted", options);
+        }
+        async setApplicationVolume(options) {
+          console.log("setApplicationVolume", options);
+        }
+        async showBanner(options) {
+          console.log("showBanner", options);
+        }
+        async hideBanner() {
+          console.log("hideBanner");
+        }
+        async resumeBanner() {
+          console.log("resumeBanner");
+        }
+        async removeBanner() {
+          console.log("removeBanner");
+        }
+        async startNativeAdFeed() {
+          throw new Error("Native ads are only available on iOS and Android");
+        }
+        async destroyNativeAdFeed(options) {
+          console.log("destroyNativeAdFeed", options);
+        }
+        async loadNativeAd() {
+          throw new Error("Native ads are only available on iOS and Android");
+        }
+        async updateNativeAdPlacements(options) {
+          console.log("updateNativeAdPlacements", options);
+        }
+        async removeNativeAd(options) {
+          console.log("removeNativeAd", options);
+        }
+        async prepareInterstitial(options) {
+          console.log("prepareInterstitial", options);
+          return {
+            adUnitId: options.adId
+          };
+        }
+        async showInterstitial(options) {
+          console.log("showInterstitial", options);
+        }
+        async prepareRewardVideoAd(options) {
+          console.log("prepareRewardVideoAd", options);
+          return {
+            adUnitId: options.adId
+          };
+        }
+        async showRewardVideoAd(options) {
+          console.log("showRewardVideoAd", options);
+          return {
+            type: "",
+            amount: 0
+          };
+        }
+        async prepareRewardInterstitialAd(options) {
+          console.log("prepareRewardInterstitialAd", options);
+          return {
+            adUnitId: options.adId
+          };
+        }
+        async showRewardInterstitialAd(options) {
+          console.log("showRewardInterstitialAd", options);
+          return {
+            type: "",
+            amount: 0
+          };
+        }
+        async loadAppOpen(options) {
+          console.log("loadAppOpen", options);
+          return {
+            adUnitId: options.adId
+          };
+        }
+        async showAppOpen(options) {
+          console.log("showAppOpen", options);
+        }
+        async isAppOpenLoaded() {
+          return { value: false };
+        }
+        addListener(eventName, listenerFunc) {
+          void listenerFunc;
+          console.log("addListener", eventName);
+          return Promise.resolve({ remove: () => Promise.resolve() });
+        }
+      };
+    }
+  });
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\capacitor-plugin-cdv-purchase\dist\index.js
+  var dist_exports = {};
+  __export(dist_exports, {
+    CdvPurchase: () => CdvPurchase,
+    ErrorCode: () => ErrorCode,
+    Iaptic: () => Iaptic,
+    LogLevel: () => LogLevel,
+    Logger: () => Logger,
+    Platform: () => Platform,
+    ProductType: () => ProductType,
+    PurchasePlugin: () => PurchasePlugin,
+    Store: () => Store,
+    store: () => store
+  });
+  function initCDVPurchase() {
+    var _a;
+    console.log("Create CdvPurchase...");
+    const oldStore = (_a = window.CdvPurchase) === null || _a === void 0 ? void 0 : _a.store;
+    window.CdvPurchase = CdvPurchase;
+    if (oldStore) {
+      window.CdvPurchase.store = oldStore;
+    } else {
+      window.CdvPurchase.store = new CdvPurchase.Store();
+    }
+    Object.assign(window.CdvPurchase.store, CdvPurchase.LogLevel, CdvPurchase.ProductType, CdvPurchase.ErrorCode, CdvPurchase.Platform);
+  }
+  var PurchasePlugin, __awaiter, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, store, Store, ProductType, Platform, LogLevel, ErrorCode, Logger, Iaptic;
+  var init_dist2 = __esm({
+    "p8:C:\\Users\\User\\AppData\\Local\\Temp\\P8-final-qa-a5387e6\\node_modules\\capacitor-plugin-cdv-purchase\\dist\\index.js"() {
+      init_dist();
+      if (typeof window !== "undefined") {
+        window.CdvPurchaseCapacitor = { installed: true };
+      }
+      PurchasePlugin = registerPlugin("PurchasePlugin");
+      __awaiter = function(thisArg, _arguments, P, generator) {
+        function adopt(value) {
+          return value instanceof P ? value : new P(function(resolve) {
+            resolve(value);
+          });
+        }
+        return new (P || (P = Promise))(function(resolve, reject) {
+          function fulfilled(value) {
+            try {
+              step(generator.next(value));
+            } catch (e) {
+              reject(e);
+            }
+          }
+          function rejected(value) {
+            try {
+              step(generator["throw"](value));
+            } catch (e) {
+              reject(e);
+            }
+          }
+          function step(result2) {
+            result2.done ? resolve(result2.value) : adopt(result2.value).then(fulfilled, rejected);
+          }
+          step((generator = generator.apply(thisArg, _arguments || [])).next());
+        });
+      };
+      (function(CdvPurchase2) {
+        const ERROR_CODES_BASE = 6777e3;
+        (function(ErrorCode2) {
+          ErrorCode2[ErrorCode2["SETUP"] = ERROR_CODES_BASE + 1] = "SETUP";
+          ErrorCode2[ErrorCode2["LOAD"] = ERROR_CODES_BASE + 2] = "LOAD";
+          ErrorCode2[ErrorCode2["PURCHASE"] = ERROR_CODES_BASE + 3] = "PURCHASE";
+          ErrorCode2[ErrorCode2["LOAD_RECEIPTS"] = ERROR_CODES_BASE + 4] = "LOAD_RECEIPTS";
+          ErrorCode2[ErrorCode2["CLIENT_INVALID"] = ERROR_CODES_BASE + 5] = "CLIENT_INVALID";
+          ErrorCode2[ErrorCode2["PAYMENT_CANCELLED"] = ERROR_CODES_BASE + 6] = "PAYMENT_CANCELLED";
+          ErrorCode2[ErrorCode2["PAYMENT_INVALID"] = ERROR_CODES_BASE + 7] = "PAYMENT_INVALID";
+          ErrorCode2[ErrorCode2["PAYMENT_NOT_ALLOWED"] = ERROR_CODES_BASE + 8] = "PAYMENT_NOT_ALLOWED";
+          ErrorCode2[ErrorCode2["UNKNOWN"] = ERROR_CODES_BASE + 10] = "UNKNOWN";
+          ErrorCode2[ErrorCode2["REFRESH_RECEIPTS"] = ERROR_CODES_BASE + 11] = "REFRESH_RECEIPTS";
+          ErrorCode2[ErrorCode2["INVALID_PRODUCT_ID"] = ERROR_CODES_BASE + 12] = "INVALID_PRODUCT_ID";
+          ErrorCode2[ErrorCode2["FINISH"] = ERROR_CODES_BASE + 13] = "FINISH";
+          ErrorCode2[ErrorCode2["COMMUNICATION"] = ERROR_CODES_BASE + 14] = "COMMUNICATION";
+          ErrorCode2[ErrorCode2["SUBSCRIPTIONS_NOT_AVAILABLE"] = ERROR_CODES_BASE + 15] = "SUBSCRIPTIONS_NOT_AVAILABLE";
+          ErrorCode2[ErrorCode2["MISSING_TOKEN"] = ERROR_CODES_BASE + 16] = "MISSING_TOKEN";
+          ErrorCode2[ErrorCode2["VERIFICATION_FAILED"] = ERROR_CODES_BASE + 17] = "VERIFICATION_FAILED";
+          ErrorCode2[ErrorCode2["BAD_RESPONSE"] = ERROR_CODES_BASE + 18] = "BAD_RESPONSE";
+          ErrorCode2[ErrorCode2["REFRESH"] = ERROR_CODES_BASE + 19] = "REFRESH";
+          ErrorCode2[ErrorCode2["PAYMENT_EXPIRED"] = ERROR_CODES_BASE + 20] = "PAYMENT_EXPIRED";
+          ErrorCode2[ErrorCode2["DOWNLOAD"] = ERROR_CODES_BASE + 21] = "DOWNLOAD";
+          ErrorCode2[ErrorCode2["SUBSCRIPTION_UPDATE_NOT_AVAILABLE"] = ERROR_CODES_BASE + 22] = "SUBSCRIPTION_UPDATE_NOT_AVAILABLE";
+          ErrorCode2[ErrorCode2["PRODUCT_NOT_AVAILABLE"] = ERROR_CODES_BASE + 23] = "PRODUCT_NOT_AVAILABLE";
+          ErrorCode2[ErrorCode2["CLOUD_SERVICE_PERMISSION_DENIED"] = ERROR_CODES_BASE + 24] = "CLOUD_SERVICE_PERMISSION_DENIED";
+          ErrorCode2[ErrorCode2["CLOUD_SERVICE_NETWORK_CONNECTION_FAILED"] = ERROR_CODES_BASE + 25] = "CLOUD_SERVICE_NETWORK_CONNECTION_FAILED";
+          ErrorCode2[ErrorCode2["CLOUD_SERVICE_REVOKED"] = ERROR_CODES_BASE + 26] = "CLOUD_SERVICE_REVOKED";
+          ErrorCode2[ErrorCode2["PRIVACY_ACKNOWLEDGEMENT_REQUIRED"] = ERROR_CODES_BASE + 27] = "PRIVACY_ACKNOWLEDGEMENT_REQUIRED";
+          ErrorCode2[ErrorCode2["UNAUTHORIZED_REQUEST_DATA"] = ERROR_CODES_BASE + 28] = "UNAUTHORIZED_REQUEST_DATA";
+          ErrorCode2[ErrorCode2["INVALID_OFFER_IDENTIFIER"] = ERROR_CODES_BASE + 29] = "INVALID_OFFER_IDENTIFIER";
+          ErrorCode2[ErrorCode2["INVALID_OFFER_PRICE"] = ERROR_CODES_BASE + 30] = "INVALID_OFFER_PRICE";
+          ErrorCode2[ErrorCode2["INVALID_SIGNATURE"] = ERROR_CODES_BASE + 31] = "INVALID_SIGNATURE";
+          ErrorCode2[ErrorCode2["MISSING_OFFER_PARAMS"] = ERROR_CODES_BASE + 32] = "MISSING_OFFER_PARAMS";
+          ErrorCode2[ErrorCode2["STORE_BLOCKED"] = ERROR_CODES_BASE + 33] = "STORE_BLOCKED";
+          ErrorCode2[ErrorCode2["VALIDATOR_SUBSCRIPTION_EXPIRED"] = 6778003] = "VALIDATOR_SUBSCRIPTION_EXPIRED";
+        })(CdvPurchase2.ErrorCode || (CdvPurchase2.ErrorCode = {}));
+        function storeError(code, message, platform, productId) {
+          return { isError: true, code, message, platform, productId };
+        }
+        CdvPurchase2.storeError = storeError;
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        class Iaptic2 {
+          constructor(config, store3) {
+            this.config = config;
+            if (!config.url) {
+              config.url = "https://validator.iaptic.com";
+            }
+            this.store = store3 !== null && store3 !== void 0 ? store3 : CdvPurchase2.store;
+            this.log = this.store.log.child("Iaptic");
+          }
+          /**
+           * Provides a client token generated on iaptic's servers
+           *
+           * Can be passed to the Braintree Adapter at initialization.
+           *
+           * @example
+           * store.initialize([
+           *   {
+           *     platform: Platform.BRAINTREE,
+           *     options: {
+           *       clientTokenProvider: iaptic.braintreeClientTokenProvider
+           *     }
+           *   }
+           * ]);
+           */
+          get braintreeClientTokenProvider() {
+            return (callback) => {
+              this.log.info("Calling Braintree clientTokenProvider");
+              CdvPurchase2.Utils.ajax(this.log, {
+                url: `${this.config.url}/v3/braintree/client-token?appName=${this.config.appName}&apiKey=${this.config.apiKey}`,
+                method: "POST",
+                data: {
+                  applicationUsername: CdvPurchase2.store.getApplicationUsername(),
+                  customerId: CdvPurchase2.Braintree.customerId
+                },
+                success: (body) => {
+                  this.log.info("clientTokenProvider success: " + JSON.stringify(body));
+                  callback(body.clientToken);
+                },
+                error: (err) => {
+                  this.log.info("clientTokenProvider error: " + JSON.stringify(err));
+                  callback(CdvPurchase2.storeError(err, "ERROR " + err, CdvPurchase2.Platform.BRAINTREE, null));
+                }
+              });
+            };
+          }
+          /**
+           * Determine the eligibility of discounts based on the content of the application receipt.
+           *
+           * The secret sauce used here is to wait for validation of the application receipt.
+           * The receipt validator will return the necessary data to determine eligibility.
+           *
+           * Receipt validation is expected to happen after loading product information, so the implementation here is to
+           * wait for a validation response.
+           */
+          get appStoreDiscountEligibilityDeterminer() {
+            let latestReceipt;
+            this.log.debug("AppStore eligibility determiner is listening...");
+            this.store.when().verified((receipt) => {
+              if (receipt.platform === CdvPurchase2.Platform.APPLE_APPSTORE) {
+                this.log.debug("Got a verified AppStore receipt.");
+                latestReceipt = receipt;
+              }
+            }, "appStoreDiscountEligibilityDeterminer_listening");
+            const determiner = (_appStoreReceipt, requests, callback) => {
+              this.log.debug("AppStore eligibility determiner");
+              if (latestReceipt) {
+                this.log.debug("Using cached receipt");
+                return callback(analyzeReceipt(latestReceipt, requests));
+              }
+              const onVerified = (receipt) => {
+                if (receipt.platform === CdvPurchase2.Platform.APPLE_APPSTORE) {
+                  this.log.debug("Receipt is verified, let's analyze the content and respond.");
+                  this.store.off(onVerified);
+                  callback(analyzeReceipt(receipt, requests));
+                }
+              };
+              this.log.debug("Waiting for receipt");
+              this.store.when().verified(onVerified, "appStoreDiscountEligibilityDeterminer_waiting");
+            };
+            determiner.cacheReceipt = function(receipt) {
+              latestReceipt = receipt;
+            };
+            return determiner;
+            function analyzeReceipt(receipt, requests) {
+              const ineligibleIntro = receipt.raw.ineligible_for_intro_price;
+              return requests.map((request) => {
+                var _a;
+                if (request.discountType === "Introductory" && ineligibleIntro && ineligibleIntro.find((id) => request.productId === id)) {
+                  return false;
+                } else if (request.discountType === "Subscription") {
+                  const matchingPurchase = (_a = receipt.raw.collection) === null || _a === void 0 ? void 0 : _a.find((purchase) => purchase.id === request.productId);
+                  return matchingPurchase ? true : false;
+                } else {
+                  return true;
+                }
+              });
+            }
+          }
+          /** Validator URL */
+          get validator() {
+            return `${this.config.url}/v1/validate?appName=${this.config.appName}&apiKey=${this.config.apiKey}`;
+          }
+        }
+        CdvPurchase2.Iaptic = Iaptic2;
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        let LogLevel2;
+        (function(LogLevel3) {
+          LogLevel3[LogLevel3["QUIET"] = 0] = "QUIET";
+          LogLevel3[LogLevel3["ERROR"] = 1] = "ERROR";
+          LogLevel3[LogLevel3["WARNING"] = 2] = "WARNING";
+          LogLevel3[LogLevel3["INFO"] = 3] = "INFO";
+          LogLevel3[LogLevel3["DEBUG"] = 4] = "DEBUG";
+        })(LogLevel2 = CdvPurchase2.LogLevel || (CdvPurchase2.LogLevel = {}));
+        class Logger2 {
+          /** @internal */
+          constructor(store3, prefix = "") {
+            this.prefix = "";
+            this.store = store3;
+            this.prefix = prefix || "CdvPurchase";
+          }
+          /**
+           * Create a child logger, whose prefix will be this one's + the given string.
+           *
+           * @example
+           * const log = store.log.child('AppStore')
+           */
+          child(prefix) {
+            return new Logger2(this.store, this.prefix + "." + prefix);
+          }
+          /**
+           * Logs an error message, only if `store.verbosity` >= store.ERROR
+           */
+          error(o) {
+            log(this.store.verbosity, LogLevel2.ERROR, this.prefix, o);
+            try {
+              throw new Error(toString(o));
+            } catch (e) {
+              log(this.store.verbosity, LogLevel2.ERROR, this.prefix, e.stack);
+            }
+          }
+          /**
+           * Logs a warning message, only if `store.verbosity` >= store.WARNING
+           */
+          warn(o) {
+            log(this.store.verbosity, LogLevel2.WARNING, this.prefix, o);
+          }
+          /**
+           * Logs an info message, only if `store.verbosity` >= store.INFO
+           */
+          info(o) {
+            log(this.store.verbosity, LogLevel2.INFO, this.prefix, o);
+          }
+          /**
+           * Logs a debug message, only if `store.verbosity` >= store.DEBUG
+           */
+          debug(o) {
+            log(this.store.verbosity, LogLevel2.DEBUG, this.prefix, o);
+          }
+          /**
+           * Add warning logs on a console describing an exception.
+           *
+           * This method is mostly used when executing user registered callbacks.
+           *
+           * @param context - a string describing why the method was called
+           * @param error - a javascript Error object thrown by an exception
+           */
+          logCallbackException(context, err) {
+            this.warn("A callback in '" + context + "' failed with an exception.");
+            if (typeof err === "string")
+              this.warn("           " + err);
+            else if (err) {
+              const errAny = err;
+              if (errAny.fileName)
+                this.warn("           " + errAny.fileName + ":" + errAny.lineNumber);
+              if (err.message)
+                this.warn("           " + err.message);
+              if (err.stack)
+                this.warn("           " + err.stack);
+            }
+          }
+        }
+        Logger2.console = window.console;
+        CdvPurchase2.Logger = Logger2;
+        const LOG_LEVEL_STRING = ["QUIET", "ERROR", "WARNING", "INFO", "DEBUG"];
+        function toString(o) {
+          if (typeof o !== "string")
+            o = JSON.stringify(o);
+          return o;
+        }
+        function log(verbosity, level, prefix, o) {
+          var maxLevel = verbosity === true ? 1 : verbosity;
+          if (level > maxLevel)
+            return;
+          if (typeof o !== "string")
+            o = JSON.stringify(o);
+          const fullPrefix = prefix ? `[${prefix}] ` : "";
+          const logStr = level === LogLevel2.ERROR ? ((str) => Logger2.console.error(str)) : level === LogLevel2.WARNING ? ((str) => Logger2.console.warn(str)) : ((str) => Logger2.console.log(str));
+          if (LOG_LEVEL_STRING[level])
+            logStr(`${fullPrefix}${LOG_LEVEL_STRING[level]}: ${o}`);
+          else
+            logStr(`${fullPrefix}${o}`);
+        }
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Utils) {
+          Utils.nonEnumerable = (target, name, desc) => {
+            if (desc) {
+              desc.enumerable = false;
+              return desc;
+            }
+            Object.defineProperty(target, name, {
+              set(value) {
+                Object.defineProperty(this, name, {
+                  value,
+                  writable: true,
+                  configurable: true
+                });
+              },
+              configurable: true
+            });
+          };
+        })(CdvPurchase2.Utils || (CdvPurchase2.Utils = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        class Product {
+          /** @internal */
+          constructor(p, decorator) {
+            this.className = "Product";
+            this.title = "";
+            this.description = "";
+            this.platform = p.platform;
+            this.type = p.type;
+            this.id = p.id;
+            this.group = p.group;
+            this.offers = [];
+            Object.defineProperty(this, "pricing", { enumerable: false, get: () => {
+              var _a;
+              return (_a = this.offers[0]) === null || _a === void 0 ? void 0 : _a.pricingPhases[0];
+            } });
+            Object.defineProperty(this, "canPurchase", { enumerable: false, get: () => decorator.canPurchase(this) });
+            Object.defineProperty(this, "owned", { enumerable: false, get: () => decorator.owned(this) });
+          }
+          /**
+           * Shortcut to offers[0].pricingPhases[0]
+           *
+           * Useful when you know products have a single offer and a single pricing phase.
+           */
+          get pricing() {
+            var _a;
+            return (_a = this.offers[0]) === null || _a === void 0 ? void 0 : _a.pricingPhases[0];
+          }
+          /**
+           * Returns true if the product can be purchased.
+           */
+          get canPurchase() {
+            return false;
+          }
+          /**
+           * Returns true if the product is owned.
+           *
+           * Important: This value will be false when the app starts and will only become
+           * true after purchase receipts have been loaded and validated. Without receipt validation,
+           * it might remain false depending on the platform, make sure to store the ownership status
+           * of non-consumable products in some way.
+           */
+          get owned() {
+            return false;
+          }
+          /**
+           * Find and return an offer for this product from its id
+           *
+           * If id isn't specified, returns the first offer.
+           *
+           * @param id - Identifier of the offer to return
+           * @return An Offer or undefined if no match is found
+           */
+          getOffer(id = "") {
+            if (!id)
+              return this.offers[0];
+            return this.offers.find((o) => o.id === id);
+          }
+          /**
+           * Add an offer to this product.
+           *
+           * @internal
+           */
+          addOffer(offer) {
+            if (this.getOffer(offer.id))
+              return this;
+            this.offers.push(offer);
+            return this;
+          }
+        }
+        CdvPurchase2.Product = Product;
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Utils) {
+          function objectValues(obj) {
+            const ret = [];
+            for (let key in obj) {
+              if (obj.hasOwnProperty(key)) {
+                ret.push(obj[key]);
+              }
+            }
+            return ret;
+          }
+          Utils.objectValues = objectValues;
+        })(CdvPurchase2.Utils || (CdvPurchase2.Utils = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Utils) {
+          function platformName(platform) {
+            switch (platform) {
+              case CdvPurchase2.Platform.APPLE_APPSTORE:
+                return "App Store";
+              case CdvPurchase2.Platform.GOOGLE_PLAY:
+                return "Google Play";
+              case CdvPurchase2.Platform.WINDOWS_STORE:
+                return "Windows Store";
+              case CdvPurchase2.Platform.BRAINTREE:
+                return "Braintree";
+              case CdvPurchase2.Platform.TEST:
+                return "Test";
+              default:
+                return platform;
+            }
+          }
+          Utils.platformName = platformName;
+        })(CdvPurchase2.Utils || (CdvPurchase2.Utils = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Internal) {
+          class ReceiptsToValidate {
+            constructor() {
+              this.array = [];
+            }
+            get length() {
+              return this.array.length;
+            }
+            get() {
+              return this.array.concat();
+            }
+            add(receipt) {
+              if (!this.has(receipt))
+                this.array.push(receipt);
+            }
+            clear() {
+              while (this.array.length !== 0)
+                this.array.pop();
+            }
+            has(receipt) {
+              return !!this.array.find((el) => el === receipt);
+            }
+          }
+          Internal.ReceiptsToValidate = ReceiptsToValidate;
+          class Validator {
+            constructor(controller, log) {
+              this.receiptsToValidate = new ReceiptsToValidate();
+              this.verifiedReceipts = [];
+              this.maxAttempts = 4;
+              this.failedAttempts = /* @__PURE__ */ new Map();
+              this.numRequests = 0;
+              this.numResponses = 0;
+              this.cache = {};
+              this.controller = controller;
+              this.log = log.child("Validator");
+            }
+            /**
+             * Schedule a new validation if the failure is temporary and attempts remain.
+             *
+             * @return true if a retry was scheduled
+             */
+            scheduleRetry(receipt, payload) {
+              var _a;
+              if (payload.ok || !isRetriableError(payload)) {
+                this.failedAttempts.delete(receipt);
+                if (payload.ok && this.retry)
+                  this.retry.retryTimeout = this.retry.minTimeout;
+                return false;
+              }
+              const attempts = ((_a = this.failedAttempts.get(receipt)) !== null && _a !== void 0 ? _a : 0) + 1;
+              if (attempts >= this.maxAttempts) {
+                this.log.warn(`Validation failed ${attempts} times, giving up: ${payload.message}`);
+                this.failedAttempts.delete(receipt);
+                return false;
+              }
+              this.failedAttempts.set(receipt, attempts);
+              if (!this.retry)
+                this.retry = new Internal.Retry();
+              this.log.info(`Validation failed (${payload.message}), retry in ${this.retry.retryTimeout}ms (attempt ${attempts + 1}/${this.maxAttempts})`);
+              this.retry.retry(() => {
+                this.receiptsToValidate.add(receipt);
+                this.run();
+              });
+              return true;
+            }
+            incrRequestsCounter() {
+              this.numRequests = this.numRequests + 1 | 0;
+              this.log.debug(`Validation requests=${this.numRequests} responses=${this.numResponses}`);
+            }
+            incrResponsesCounter() {
+              this.numResponses = this.numResponses + 1 | 0;
+              this.log.debug(`Validation requests=${this.numRequests} responses=${this.numResponses}`);
+            }
+            /** Add/update a verified receipt from the server response */
+            addVerifiedReceipt(receipt, data) {
+              for (const vr of this.verifiedReceipts) {
+                if (vr.platform === receipt.platform && vr.id === data.id) {
+                  this.log.debug("Updating existing receipt.");
+                  vr.set(receipt, data);
+                  return vr;
+                }
+              }
+              this.log.debug("Register a new verified receipt.");
+              const newVR = new CdvPurchase2.VerifiedReceipt(receipt, data, this.controller);
+              this.verifiedReceipts.push(newVR);
+              return newVR;
+            }
+            /** Add a receipt to the validation queue. It'll get validated after a few milliseconds. */
+            add(receiptOrTransaction) {
+              this.log.debug("Schedule validation: " + JSON.stringify(receiptOrTransaction));
+              const receipt = receiptOrTransaction instanceof CdvPurchase2.Transaction ? receiptOrTransaction.parentReceipt : receiptOrTransaction;
+              if (!this.receiptsToValidate.has(receipt)) {
+                this.incrRequestsCounter();
+                this.receiptsToValidate.add(receipt);
+              }
+            }
+            /** Run validation for all receipts in the queue */
+            run() {
+              const receipts = this.receiptsToValidate.get();
+              this.receiptsToValidate.clear();
+              const onResponse = (r) => __awaiter(this, void 0, void 0, function* () {
+                var _a;
+                const { receipt, payload } = r;
+                if (this.scheduleRetry(receipt, payload))
+                  return;
+                this.incrResponsesCounter();
+                try {
+                  const adapter = this.controller.adapters.find(receipt.platform);
+                  yield adapter === null || adapter === void 0 ? void 0 : adapter.handleReceiptValidationResponse(receipt, payload);
+                  if (payload.ok) {
+                    const vr = this.addVerifiedReceipt(receipt, payload.data);
+                    this.controller.verifiedCallbacks.trigger(vr, "payload_ok");
+                  } else if (payload.code === CdvPurchase2.ErrorCode.VALIDATOR_SUBSCRIPTION_EXPIRED) {
+                    const transactionId = (_a = receipt.lastTransaction()) === null || _a === void 0 ? void 0 : _a.transactionId;
+                    const vr = transactionId ? this.verifiedReceipts.find((r2) => {
+                      var _a2;
+                      return ((_a2 = r2.collection[0]) === null || _a2 === void 0 ? void 0 : _a2.transactionId) === transactionId;
+                    }) : void 0;
+                    if (vr) {
+                      vr === null || vr === void 0 ? void 0 : vr.collection.forEach((col) => {
+                        if (col.transactionId === transactionId)
+                          col.isExpired = true;
+                      });
+                      this.controller.verifiedCallbacks.trigger(vr, "payload_expired");
+                    } else {
+                      this.controller.unverifiedCallbacks.trigger({ receipt, payload, transient: false }, "no_verified_receipt");
+                    }
+                  } else {
+                    this.controller.unverifiedCallbacks.trigger({ receipt, payload, transient: isTransientError(payload) }, "validator_error");
+                  }
+                } catch (err) {
+                  this.log.error("Exception probably caused by an invalid response from the validator." + err.message);
+                  this.controller.unverifiedCallbacks.trigger({ receipt, payload: {
+                    ok: false,
+                    code: CdvPurchase2.ErrorCode.VERIFICATION_FAILED,
+                    message: err.message
+                  }, transient: false }, "validator_exception");
+                }
+              });
+              receipts.forEach((receipt) => this.runOnReceipt(receipt, onResponse));
+            }
+            runOnReceipt(receipt, callback) {
+              var _a, _b;
+              return __awaiter(this, void 0, void 0, function* () {
+                if (receipt.platform === CdvPurchase2.Platform.TEST) {
+                  this.log.debug("Using Test Adapter mock verify function.");
+                  return CdvPurchase2.Test.Adapter.verify(receipt, callback);
+                }
+                if (!this.controller.validator) {
+                  this.incrResponsesCounter();
+                  callback({
+                    receipt,
+                    payload: {
+                      ok: true,
+                      data: {
+                        id: ((_b = (_a = receipt.transactions) === null || _a === void 0 ? void 0 : _a[0]) === null || _b === void 0 ? void 0 : _b.transactionId) || "unknown",
+                        latest_receipt: true,
+                        transaction: { type: "test" }
+                        // dummy data
+                      }
+                    }
+                  });
+                  return;
+                }
+                const body = yield this.buildRequestBody(receipt);
+                if (!body) {
+                  this.incrResponsesCounter();
+                  return;
+                }
+                if (typeof this.controller.validator === "function")
+                  return this.runValidatorFunction(this.controller.validator, receipt, body, callback);
+                const target = typeof this.controller.validator === "string" ? {
+                  url: this.controller.validator,
+                  timeout: 2e4
+                  // validation request will timeout after 20 seconds by default
+                } : this.controller.validator;
+                return this.runValidatorRequest(target, receipt, body, callback);
+              });
+            }
+            runValidatorFunction(validator, receipt, body, callback) {
+              try {
+                validator(body, (payload) => callback({ receipt, payload }));
+              } catch (error) {
+                this.log.warn("user provided validator function failed with error: " + (error === null || error === void 0 ? void 0 : error.stack));
+              }
+            }
+            buildRequestBody(receipt) {
+              var _a, _b, _c;
+              return __awaiter(this, void 0, void 0, function* () {
+                const adapter = this.controller.adapters.find(receipt.platform);
+                const body = yield adapter === null || adapter === void 0 ? void 0 : adapter.receiptValidationBody(receipt);
+                if (!body)
+                  return;
+                const rawUsername = this.controller.getApplicationUsername();
+                body.additionalData = Object.assign(Object.assign({}, (_a = body.additionalData) !== null && _a !== void 0 ? _a : {}), { applicationUsername: rawUsername });
+                if (!body.additionalData.applicationUsername)
+                  delete body.additionalData.applicationUsername;
+                if (rawUsername) {
+                  const obfuscated = this.controller.obfuscateUsername(rawUsername, receipt.platform);
+                  if (obfuscated)
+                    body.additionalData.obfuscatedUsername = obfuscated;
+                }
+                body.device = Object.assign(Object.assign({}, (_b = body.device) !== null && _b !== void 0 ? _b : {}), yield CdvPurchase2.Validator.Internal.getDeviceInfo(this.controller));
+                if (((_c = body.offers) === null || _c === void 0 ? void 0 : _c.length) === 1) {
+                  const offer = body.offers[0];
+                  if (offer.pricingPhases.length === 1) {
+                    const pricing = offer.pricingPhases[0];
+                    body.currency = pricing.currency;
+                    body.priceMicros = pricing.priceMicros;
+                  } else if (offer.pricingPhases.length === 2) {
+                    const pricing = offer.pricingPhases[1];
+                    body.currency = pricing.currency;
+                    body.priceMicros = pricing.priceMicros;
+                    const intro = offer.pricingPhases[0];
+                    body.introPriceMicros = intro.priceMicros;
+                  }
+                }
+                if (!this.shouldSendProducts()) {
+                  delete body.products;
+                }
+                return body;
+              });
+            }
+            /** Check if the products array should be included in the validation request.
+             *  Returns true at most once per day, tracked via localStorage. */
+            shouldSendProducts() {
+              var _a, _b;
+              const STORAGE_KEY = "cdvpurchase_has_sent_products_in_validation";
+              const ONE_DAY_MS = 864e5;
+              try {
+                const stored = (_a = window.localStorage) === null || _a === void 0 ? void 0 : _a.getItem(STORAGE_KEY);
+                if (stored) {
+                  const lastSent = parseInt(stored, 10);
+                  if (!isNaN(lastSent) && Date.now() - lastSent < ONE_DAY_MS) {
+                    return false;
+                  }
+                }
+                (_b = window.localStorage) === null || _b === void 0 ? void 0 : _b.setItem(STORAGE_KEY, String(Date.now()));
+                return true;
+              } catch (_e) {
+                return true;
+              }
+            }
+            removeExpiredCache() {
+              const now = +/* @__PURE__ */ new Date();
+              const deleteList = [];
+              for (const hash in this.cache) {
+                if (this.cache[hash].expires < now) {
+                  deleteList.push(hash);
+                }
+              }
+              for (const hash of deleteList) {
+                delete this.cache[hash];
+              }
+            }
+            runValidatorRequest(target, receipt, body, callback) {
+              this.removeExpiredCache();
+              const bodyTransactionHash = CdvPurchase2.Utils.md5(JSON.stringify(body.transaction));
+              const cached = this.cache[bodyTransactionHash];
+              if (cached) {
+                this.log.debug("validator cache hit, using cached response");
+                return callback({ receipt, payload: cached.payload });
+              }
+              CdvPurchase2.Utils.ajax(this.log.child("Ajax"), {
+                url: target.url,
+                method: "POST",
+                customHeaders: target.headers,
+                timeout: target.timeout,
+                data: body,
+                success: (response) => {
+                  var _a;
+                  this.log.debug("validator success, response: " + JSON.stringify(response));
+                  if (!isValidatorResponsePayload(response))
+                    return callback({
+                      receipt,
+                      payload: {
+                        ok: false,
+                        code: CdvPurchase2.ErrorCode.BAD_RESPONSE,
+                        message: "Validator responded with invalid data",
+                        data: { latest_receipt: (_a = response === null || response === void 0 ? void 0 : response.data) === null || _a === void 0 ? void 0 : _a.latest_receipt }
+                      }
+                    });
+                  if (response.ok || !isTransientError(response)) {
+                    this.cache[bodyTransactionHash] = {
+                      payload: response,
+                      expires: +/* @__PURE__ */ new Date() + 12e4
+                      // expires in 2 minutes
+                    };
+                  }
+                  callback({ receipt, payload: response });
+                },
+                error: (status, message, data) => {
+                  var fullMessage = "Error " + status + ": " + message;
+                  this.log.debug("validator failed, response: " + JSON.stringify(fullMessage));
+                  this.log.debug("body => " + JSON.stringify(data));
+                  callback({
+                    receipt,
+                    payload: {
+                      ok: false,
+                      message: fullMessage,
+                      code: CdvPurchase2.ErrorCode.COMMUNICATION,
+                      status,
+                      data: {}
+                    }
+                  });
+                }
+              });
+            }
+          }
+          Internal.Validator = Validator;
+          const VALIDATOR_CONNECTION_FAILED = 6778002;
+          function isTransientError(payload) {
+            const status = payload.status;
+            if (typeof status === "number" && status >= 500)
+              return true;
+            if (payload.code === VALIDATOR_CONNECTION_FAILED)
+              return true;
+            if (payload.code === CdvPurchase2.ErrorCode.COMMUNICATION) {
+              if (typeof status !== "number" || status <= 0)
+                return true;
+              if (status === CdvPurchase2.Utils.Ajax.HTTP_REQUEST_TIMEOUT || status === 417)
+                return true;
+            }
+            return false;
+          }
+          Internal.isTransientError = isTransientError;
+          function isRetriableError(payload) {
+            return isTransientError(payload) || payload.code === CdvPurchase2.ErrorCode.BAD_RESPONSE;
+          }
+          function isValidatorResponsePayload(payload) {
+            if (!payload || typeof payload !== "object")
+              return false;
+            const p = payload;
+            if (typeof p.ok !== "boolean")
+              return false;
+            if (p.ok === true) {
+              const data = p.data;
+              if (!data || typeof data !== "object")
+                return false;
+              if (typeof data.id !== "string")
+                return false;
+              if (!data.transaction || typeof data.transaction !== "object")
+                return false;
+            }
+            return true;
+          }
+        })(CdvPurchase2.Internal || (CdvPurchase2.Internal = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Internal) {
+          class Adapters {
+            constructor() {
+              this.list = [];
+            }
+            /**
+             * Register a custom adapter factory for a platform.
+             *
+             * Use this to add support for platforms not built into the library.
+             *
+             * @param platform - The platform identifier
+             * @param factory - A function that creates an Adapter instance
+             *
+             * @example
+             * ```typescript
+             * CdvPurchase.Internal.Adapters.registerAdapter(
+             *     'my-custom-platform' as CdvPurchase.Platform,
+             *     (context, options) => new MyCustomAdapter(context, options)
+             * );
+             * ```
+             */
+            static registerAdapter(platform, factory) {
+              this.adapterFactories[platform] = factory;
+            }
+            /**
+             * Check if a custom adapter factory is registered for a platform.
+             */
+            static hasAdapterFactory(platform) {
+              return platform in this.adapterFactories;
+            }
+            /**
+             * Create an adapter instance using a registered factory.
+             *
+             * @returns The adapter instance, or undefined if no factory is registered.
+             */
+            static createAdapter(platform, context, options) {
+              const factory = this.adapterFactories[platform];
+              if (factory) {
+                return factory(context, options);
+              }
+              return void 0;
+            }
+            add(log, adapters, context) {
+              adapters.forEach((po) => {
+                log.info("");
+                if (this.find(po.platform))
+                  return;
+                switch (po.platform) {
+                  case CdvPurchase2.Platform.APPLE_APPSTORE:
+                    return this.list.push(new CdvPurchase2.AppleAppStore.Adapter(context, po.options || {}));
+                  case CdvPurchase2.Platform.GOOGLE_PLAY:
+                    return this.list.push(new CdvPurchase2.GooglePlay.Adapter(context));
+                  case CdvPurchase2.Platform.BRAINTREE:
+                    if (!po.options) {
+                      log.error("Options missing for Braintree initialization. Use {platform: Platform.BRAINTREE, options: {...}} in your call to store.initialize");
+                    }
+                    return this.list.push(new CdvPurchase2.Braintree.Adapter(context, po.options));
+                  case CdvPurchase2.Platform.TEST:
+                    return this.list.push(new CdvPurchase2.Test.Adapter(context));
+                  case CdvPurchase2.Platform.IAPTIC_JS:
+                    if (!po.options) {
+                      log.error("Options missing for IapticJS initialization. Use {platform: Platform.IAPTIC_JS, options: {...}} in your call to store.initialize");
+                    }
+                    return this.list.push(new CdvPurchase2.IapticJS.Adapter(context, po.options));
+                  default:
+                    const dynamicAdapter = Adapters.createAdapter(po.platform, context, po.options || {});
+                    if (dynamicAdapter) {
+                      return this.list.push(dynamicAdapter);
+                    }
+                    log.warn(`No adapter found for platform: ${po.platform}`);
+                    return;
+                }
+              });
+            }
+            /**
+             * Initialize some platform adapters.
+             */
+            initialize(platforms, context) {
+              return __awaiter(this, void 0, void 0, function* () {
+                if (typeof platforms === "string") {
+                  platforms = [platforms];
+                }
+                const newPlatforms = platforms.map((p) => typeof p === "string" ? { platform: p } : p).filter((p) => !this.find(p.platform));
+                const log = context.log.child("Adapters");
+                log.info("Adding platforms: " + JSON.stringify(newPlatforms));
+                this.add(log, newPlatforms, context);
+                const products = context.registeredProducts.byPlatform();
+                const result2 = yield Promise.all(newPlatforms.map((platformToInit) => __awaiter(this, void 0, void 0, function* () {
+                  var _a, _b, _c;
+                  const platformProducts = (_c = (_b = (_a = products.filter((p) => p.platform === platformToInit.platform)) === null || _a === void 0 ? void 0 : _a[0]) === null || _b === void 0 ? void 0 : _b.products) !== null && _c !== void 0 ? _c : [];
+                  const adapter = this.find(platformToInit.platform);
+                  if (!adapter)
+                    return;
+                  log.info(`${adapter.name} initializing...`);
+                  if (!adapter.isSupported) {
+                    log.info(`${adapter.name} is not supported.`);
+                    return;
+                  }
+                  const initResult = yield adapter.initialize();
+                  adapter.ready = true;
+                  log.info(`${adapter.name} initialized. ${initResult ? JSON.stringify(initResult) : ""}`);
+                  if (initResult === null || initResult === void 0 ? void 0 : initResult.code)
+                    return initResult;
+                  log.info(`${adapter.name} products: ${JSON.stringify(platformProducts)}`);
+                  const storefrontRefresh = context.storefronts.refreshWith(adapter).catch(() => {
+                  });
+                  let loadProductsResult = [];
+                  let loadReceiptsResult = [];
+                  if (platformProducts.length > 0) {
+                    if (adapter.supportsParallelLoading) {
+                      [loadProductsResult, loadReceiptsResult] = yield Promise.all([
+                        adapter.loadProducts(platformProducts),
+                        adapter.loadReceipts()
+                      ]);
+                    } else {
+                      loadProductsResult = yield adapter.loadProducts(platformProducts);
+                      loadReceiptsResult = yield adapter.loadReceipts();
+                    }
+                    log.info(`${adapter.name} products loaded: ${JSON.stringify(loadProductsResult)}`);
+                    const loadedProducts = loadProductsResult.filter((p) => p instanceof CdvPurchase2.Product);
+                    context.listener.productsUpdated(platformToInit.platform, loadedProducts);
+                    log.info(`${adapter.name} receipts loaded: ${JSON.stringify(loadReceiptsResult)}`);
+                  }
+                  yield storefrontRefresh;
+                  return loadProductsResult.filter((lr) => "code" in lr && "message" in lr)[0];
+                })));
+                return result2.filter((err) => err);
+              });
+            }
+            /**
+             * Retrieve a platform adapter.
+             */
+            find(platform) {
+              return this.list.filter((a) => a.id === platform)[0];
+            }
+            /**
+             * Retrieve the first platform adapter in the ready state, if any.
+             *
+             * You can optionally force the platform adapter you are looking for.
+             *
+             * Useful for methods that accept an optional "platform" argument, so they either act
+             * on the only active adapter or on the one selected by the user, if it's ready.
+             */
+            findReady(platform) {
+              return this.list.filter((adapter) => (!platform || adapter.id === platform) && adapter.ready)[0];
+            }
+          }
+          Adapters.adapterFactories = {};
+          Internal.Adapters = Adapters;
+        })(CdvPurchase2.Internal || (CdvPurchase2.Internal = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Internal) {
+          const DEFAULT_STOREFRONT_REFRESH_TIMEOUT_MS = 2e3;
+          class Storefronts {
+            constructor(logger) {
+              this.values = {};
+              this.callbacks = new Internal.Callbacks(logger, "storefrontUpdated()");
+            }
+            /**
+             * Refresh the cached value for a given adapter.
+             *
+             * The returned promise:
+             *   - resolves when the adapter responds within `timeoutMs`
+             *   - rejects with a timeout error otherwise
+             *
+             * Regardless of timeout, if the adapter eventually yields a value,
+             * the cache is silently updated and listeners are notified.
+             * A failed or empty response never overwrites the cache.
+             */
+            refreshWith(adapter, timeoutMs = DEFAULT_STOREFRONT_REFRESH_TIMEOUT_MS) {
+              return __awaiter(this, void 0, void 0, function* () {
+                if (!adapter.getStorefront)
+                  return;
+                const platform = adapter.id;
+                const fetch2 = adapter.getStorefront().then((code) => {
+                  if (code)
+                    this.setValue(platform, code);
+                }).catch(() => {
+                });
+                let timerId;
+                const timeout = new Promise((_, reject) => {
+                  timerId = setTimeout(() => reject(new Error("storefront refresh timeout")), timeoutMs);
+                });
+                try {
+                  yield Promise.race([fetch2, timeout]);
+                } finally {
+                  clearTimeout(timerId);
+                }
+              });
+            }
+            /**
+             * Retrieve a storefront value.
+             *
+             * - With a platform: always returns `{ platform, countryCode }`,
+             *   where `countryCode` may be undefined if nothing is cached.
+             * - Without a platform: returns the first cached non-empty
+             *   storefront, or `undefined` if nothing is cached.
+             */
+            getValueFor(platform) {
+              if (platform) {
+                return { platform, countryCode: this.values[platform] };
+              }
+              for (const p of Object.keys(this.values)) {
+                if (this.values[p]) {
+                  return { platform: p, countryCode: this.values[p] };
+                }
+              }
+              return void 0;
+            }
+            /** Register a change listener. */
+            listen(cb, callbackName) {
+              this.callbacks.push(cb, callbackName);
+            }
+            /** Remove a previously registered listener. */
+            off(cb) {
+              this.callbacks.remove(cb);
+            }
+            /** Update the cache and notify listeners on change. */
+            setValue(platform, countryCode) {
+              if (this.values[platform] === countryCode)
+                return;
+              this.values[platform] = countryCode;
+              this.callbacks.trigger({ platform, countryCode }, "storefront_changed");
+            }
+          }
+          Internal.Storefronts = Storefronts;
+        })(CdvPurchase2.Internal || (CdvPurchase2.Internal = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Internal) {
+          class StoreAdapterListener {
+            constructor(delegate, log) {
+              this.supportedPlatforms = [];
+              this.platformWithReceiptsReady = [];
+              this.lastTransactionState = {};
+              this.subscriptionFirstTransactionId = {};
+              this.lastCallTimeForState = {};
+              this.updatedReceiptsToProcess = [];
+              this.delegate = delegate;
+              this.log = log.child("AdapterListener");
+            }
+            static makeTransactionToken(transaction) {
+              return transaction.platform + "|" + transaction.transactionId;
+            }
+            /**
+             * Create a subscription dedup key from a transaction.
+             *
+             * StoreKit 2 can deliver the same subscription purchase event twice with
+             * different `transactionId` but identical `originalTransactionId` and
+             * `purchaseDate`. This key groups those duplicates together so only one
+             * `approved`/`finished` event is surfaced per billing period.
+             *
+             * Returns `undefined` for non-subscription transactions (no `originalTransactionId`).
+             */
+            static makeSubscriptionKey(transaction) {
+              if (transaction.platform !== CdvPurchase2.Platform.APPLE_APPSTORE)
+                return void 0;
+              const skTransaction = transaction;
+              if (!skTransaction.originalTransactionId)
+                return void 0;
+              if (!transaction.purchaseDate)
+                return void 0;
+              return transaction.platform + "|" + skTransaction.originalTransactionId + "|" + transaction.purchaseDate.getTime();
+            }
+            /**
+             * Set the list of supported platforms.
+             *
+             * Called by the store when it is initialized.
+             */
+            setSupportedPlatforms(platforms) {
+              this.log.debug(`setSupportedPlatforms: ${platforms.join(",")} (${this.platformWithReceiptsReady.length} have their receipts ready)`);
+              this.supportedPlatforms = platforms;
+              if (this.supportedPlatforms.length === this.platformWithReceiptsReady.length) {
+                this.log.debug("triggering receiptsReady()");
+                this.delegate.receiptsReadyCallbacks.trigger(void 0, "adapterListener_setSupportedPlatforms");
+              }
+            }
+            /**
+             * Trigger the "receiptsReady" event when all platforms have reported that their receipts are ready.
+             *
+             * This function is used by adapters to report that their receipts are ready.
+             * Once all adapters have reported their receipts, the "receiptsReady" event is triggered.
+             *
+             * @param platform The platform that has its receipts ready.
+             */
+            receiptsReady(platform) {
+              if (this.supportedPlatforms.length > 0 && this.platformWithReceiptsReady.length === this.supportedPlatforms.length) {
+                this.log.debug("receiptsReady: " + platform + "(skipping)");
+                return;
+              }
+              if (this.platformWithReceiptsReady.indexOf(platform) < 0) {
+                this.platformWithReceiptsReady.push(platform);
+                this.log.debug(`receiptsReady: ${platform} (${this.platformWithReceiptsReady.length}/${this.supportedPlatforms.length})`);
+                if (this.platformWithReceiptsReady.length === this.supportedPlatforms.length) {
+                  this.log.debug("triggering receiptsReady()");
+                  this.delegate.receiptsReadyCallbacks.trigger(void 0, "adapterListener_receiptsReady");
+                }
+              }
+            }
+            /**
+             * Trigger the "updated" event for each product.
+             */
+            productsUpdated(platform, products) {
+              products.forEach((product) => this.delegate.updatedCallbacks.trigger(product, "adapterListener_productsUpdated"));
+            }
+            /**
+             * Triggers the "approved", "pending" and "finished" events for transactions.
+             *
+             * - "approved" is triggered only if it hasn't been called for the same transaction in the last 5 seconds.
+             * - "finished" and "pending" are triggered only if the transaction state has changed.
+             *
+             * @param platform The platform that has its receipts updated.
+             * @param receipts The receipts that have been updated.
+             */
+            receiptsUpdated(platform, receipts) {
+              this.log.debug("receiptsUpdated: " + JSON.stringify(receipts.map((r) => ({
+                platform: r.platform,
+                transactions: r.transactions
+              }))));
+              for (const receipt of receipts) {
+                if (this.updatedReceiptsToProcess.indexOf(receipt) < 0) {
+                  this.updatedReceiptsToProcess.push(receipt);
+                }
+              }
+              if (this.updatedReceiptsProcessor !== void 0) {
+                clearTimeout(this.updatedReceiptsProcessor);
+              }
+              this.updatedReceiptsProcessor = setTimeout(() => {
+                this._processUpdatedReceipts();
+              }, 500);
+            }
+            _processUpdatedReceipts() {
+              this.log.debug("processing " + this.updatedReceiptsToProcess.length + " updated receipts");
+              const now = +/* @__PURE__ */ new Date();
+              const receipts = this.updatedReceiptsToProcess;
+              this.updatedReceiptsToProcess = [];
+              receipts.forEach((receipt) => {
+                this.delegate.updatedReceiptCallbacks.trigger(receipt, "adapterListener_receiptsUpdated");
+                receipt.transactions.forEach((transaction) => {
+                  var _a;
+                  const transactionToken = StoreAdapterListener.makeTransactionToken(transaction);
+                  const tokenWithState = transactionToken + "@" + transaction.state;
+                  const lastState = this.lastTransactionState[transactionToken];
+                  const subscriptionKey = StoreAdapterListener.makeSubscriptionKey(transaction);
+                  const isSubscriptionDuplicate = !!subscriptionKey && !!this.subscriptionFirstTransactionId[subscriptionKey] && this.subscriptionFirstTransactionId[subscriptionKey] !== transaction.transactionId;
+                  if (subscriptionKey && !this.subscriptionFirstTransactionId[subscriptionKey]) {
+                    this.subscriptionFirstTransactionId[subscriptionKey] = transaction.transactionId;
+                  }
+                  if (transaction.state === CdvPurchase2.TransactionState.APPROVED) {
+                    if (isSubscriptionDuplicate) {
+                      this.log.debug(`Auto-finishing subscription duplicate ${transactionToken}, already processed as ${this.subscriptionFirstTransactionId[subscriptionKey]}`);
+                      this.delegate.finishDuplicate(transaction);
+                    } else {
+                      const dedupKey = subscriptionKey ? subscriptionKey + "@" + transaction.state : tokenWithState;
+                      const lastCalled = (_a = this.lastCallTimeForState[dedupKey]) !== null && _a !== void 0 ? _a : 0;
+                      if (now - lastCalled > 6e4) {
+                        this.lastCallTimeForState[dedupKey] = now;
+                        this.delegate.approvedCallbacks.trigger(transaction, "adapterListener_receiptsUpdated_approved");
+                      } else {
+                        this.log.debug(`Skipping ${tokenWithState}, because it has been last called ${lastCalled > 0 ? Math.round(now - lastCalled) + "ms ago (" + now + "-" + lastCalled + ")" : "never"}`);
+                      }
+                    }
+                  } else if (lastState !== transaction.state) {
+                    if (transaction.state === CdvPurchase2.TransactionState.INITIATED) {
+                      this.lastCallTimeForState[tokenWithState] = now;
+                      this.delegate.initiatedCallbacks.trigger(transaction, "adapterListener_receiptsUpdated_initiated");
+                    } else if (transaction.state === CdvPurchase2.TransactionState.FINISHED) {
+                      if (isSubscriptionDuplicate) {
+                        this.log.debug(`Auto-finishing subscription duplicate ${transactionToken}, already processed as ${this.subscriptionFirstTransactionId[subscriptionKey]}`);
+                        this.delegate.finishDuplicate(transaction);
+                      } else {
+                        this.lastCallTimeForState[tokenWithState] = now;
+                        this.delegate.finishedCallbacks.trigger(transaction, "adapterListener_receiptsUpdated_finished");
+                      }
+                    } else if (transaction.state === CdvPurchase2.TransactionState.PENDING) {
+                      this.lastCallTimeForState[tokenWithState] = now;
+                      this.delegate.pendingCallbacks.trigger(transaction, "adapterListener_receiptsUpdated_pending");
+                    }
+                  }
+                  if (isSubscriptionDuplicate) {
+                    this.lastTransactionState[transactionToken] = CdvPurchase2.TransactionState.FINISHED;
+                  } else {
+                    this.lastTransactionState[transactionToken] = transaction.state;
+                  }
+                });
+              });
+            }
+          }
+          Internal.StoreAdapterListener = StoreAdapterListener;
+        })(CdvPurchase2.Internal || (CdvPurchase2.Internal = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Internal) {
+          class Callbacks {
+            /**
+             * @param className - Type of callbacks (used to help with debugging)
+             * @param finalStateMode - If true, newly registered callbacks will be called immediately when the event was already triggered.
+             */
+            constructor(logger, className, finalStateMode = false) {
+              this.callbacks = [];
+              this.numTriggers = 0;
+              this.logger = logger;
+              this.className = className;
+              this.finalStateMode = finalStateMode;
+            }
+            /** Add a callback to the list */
+            push(callback, callbackName) {
+              if (this.finalStateMode && this.numTriggers > 0) {
+                callback(this.lastTriggerArgument);
+              } else {
+                for (const existing of this.callbacks) {
+                  if (existing.callback === callback) {
+                    throw new Error("REGISTERING THE SAME CALLBACK TWICE? This is indicative of a bug in your integration.");
+                  }
+                }
+                this.callbacks.push({ callback, callbackName });
+              }
+            }
+            /** Call all registered callbacks with the given value */
+            trigger(value, reason) {
+              this.lastTriggerArgument = value;
+              this.numTriggers++;
+              const callbacks = this.callbacks;
+              if (this.finalStateMode) {
+                this.callbacks = [];
+              }
+              callbacks.forEach((callback) => {
+                CdvPurchase2.Utils.safeCall(this.logger, this.className, callback.callback, value, callback.callbackName, reason);
+              });
+            }
+            /** Remove a callback from the list */
+            remove(callback) {
+              this.callbacks = this.callbacks.filter((el) => el.callback !== callback);
+            }
+          }
+          Internal.Callbacks = Callbacks;
+        })(CdvPurchase2.Internal || (CdvPurchase2.Internal = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Internal) {
+          class ReadyCallbacks {
+            constructor(logger) {
+              this.isReady = false;
+              this.readyCallbacks = [];
+              this.logger = logger;
+            }
+            /** Register a callback to be called when the plugin is ready. */
+            add(cb) {
+              if (this.isReady)
+                return setTimeout(cb, 0);
+              this.readyCallbacks.push(cb);
+            }
+            /** Calls the ready callbacks */
+            trigger(reason) {
+              this.isReady = true;
+              this.readyCallbacks.forEach((cb) => CdvPurchase2.Utils.safeCall(this.logger, "ready()", cb, void 0, void 0, reason));
+              this.readyCallbacks = [];
+            }
+            remove(cb) {
+              this.readyCallbacks = this.readyCallbacks.filter((el) => el !== cb);
+            }
+          }
+          Internal.ReadyCallbacks = ReadyCallbacks;
+        })(CdvPurchase2.Internal || (CdvPurchase2.Internal = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Internal) {
+          function isValidRegisteredProduct(product) {
+            if (typeof product !== "object")
+              return false;
+            return product.hasOwnProperty("platform") && product.hasOwnProperty("id") && product.hasOwnProperty("type");
+          }
+          class RegisteredProducts {
+            constructor() {
+              this.list = [];
+            }
+            find(platform, id) {
+              return this.list.find((rp) => rp.platform === platform && rp.id === id);
+            }
+            add(product) {
+              const errors = [];
+              const products = Array.isArray(product) ? product : [product];
+              const newProducts = products.filter((p) => !this.find(p.platform, p.id));
+              for (const p of newProducts) {
+                if (isValidRegisteredProduct(p)) {
+                  if (p.platform === CdvPurchase2.Platform.TEST && !CdvPurchase2.Test.testProductsArray.some((tp) => tp.id === p.id)) {
+                    CdvPurchase2.Test.registerTestProduct(p);
+                  }
+                  this.list.push(p);
+                } else {
+                  errors.push(CdvPurchase2.storeError(CdvPurchase2.ErrorCode.LOAD, 'Invalid parameter to "register", expected "id", "type" and "platform". Got: ' + JSON.stringify(p), null, null));
+                }
+              }
+              return errors;
+            }
+            byPlatform() {
+              const byPlatform = {};
+              this.list.forEach((p) => {
+                byPlatform[p.platform] = (byPlatform[p.platform] || []).concat(p);
+              });
+              return Object.keys(byPlatform).map((platform) => ({
+                platform,
+                products: byPlatform[platform]
+              }));
+            }
+          }
+          Internal.RegisteredProducts = RegisteredProducts;
+        })(CdvPurchase2.Internal || (CdvPurchase2.Internal = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Internal) {
+          class TransactionStateMonitors {
+            constructor(when) {
+              this.monitors = [];
+              this.isListening = false;
+              this.when = when;
+            }
+            findMonitors(transaction) {
+              return this.monitors.filter((monitor) => monitor.transaction.platform === transaction.platform && monitor.transaction.transactionId === transaction.transactionId);
+            }
+            startListening() {
+              if (this.isListening) {
+                return;
+              }
+              this.isListening = true;
+              this.when.approved((transaction) => this.callOnChange(transaction), "transactionStateMonitors_callOnChange").finished((transaction) => this.callOnChange(transaction), "transactionStateMonitors_callOnChange");
+            }
+            callOnChange(transaction) {
+              this.findMonitors(transaction).forEach((monitor) => {
+                if (monitor.lastChange !== transaction.state) {
+                  monitor.lastChange = transaction.state;
+                  monitor.onChange(transaction.state);
+                }
+              });
+            }
+            /**
+             * Start monitoring the provided transaction for state changes.
+             */
+            start(transaction, onChange) {
+              this.startListening();
+              const monitorId = CdvPurchase2.Utils.uuidv4();
+              this.monitors.push({ monitorId, transaction, onChange, lastChange: transaction.state });
+              setTimeout(onChange, 0, transaction.state);
+              return {
+                transaction,
+                stop: () => this.stop(monitorId)
+              };
+            }
+            stop(monitorId) {
+              this.monitors = this.monitors.filter((m) => m.monitorId !== monitorId);
+            }
+          }
+          Internal.TransactionStateMonitors = TransactionStateMonitors;
+        })(CdvPurchase2.Internal || (CdvPurchase2.Internal = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Internal) {
+          class ReceiptsMonitor {
+            constructor(controller) {
+              this.hasCalledReceiptsVerified = false;
+              this.controller = controller;
+              this.log = controller.log.child("ReceiptsMonitor");
+            }
+            callReceiptsVerified() {
+              if (this.hasCalledReceiptsVerified)
+                return;
+              this.hasCalledReceiptsVerified = true;
+              this.log.info("receiptsVerified()");
+              this.controller.when().receiptsReady(() => {
+                setTimeout(() => {
+                  this.controller.receiptsVerified();
+                }, 0);
+              }, "receiptsMonitor_callReceiptsVerified");
+            }
+            launch() {
+              const check = () => {
+                this.log.debug(`check(${this.controller.numValidationResponses()}/${this.controller.numValidationRequests()})`);
+                if (this.controller.numValidationRequests() === this.controller.numValidationResponses()) {
+                  if (this.intervalChecker !== void 0) {
+                    clearInterval(this.intervalChecker);
+                    this.intervalChecker = void 0;
+                  }
+                  this.controller.off(check);
+                  this.callReceiptsVerified();
+                }
+              };
+              this.controller.when().verified(check, "receiptsMonitor_check").unverified(check, "receiptsMonitor_check").receiptsReady(() => {
+                this.log.debug("receiptsReady...");
+                if (!this.controller.hasLocalReceipts() || !this.controller.hasValidator()) {
+                  setTimeout(() => {
+                    check();
+                  }, 0);
+                }
+                this.intervalChecker = setInterval(() => {
+                  this.log.debug("keep checking every 10s...");
+                  check();
+                }, 1e4);
+              }, "receiptsMonitor_setup");
+            }
+          }
+          Internal.ReceiptsMonitor = ReceiptsMonitor;
+        })(CdvPurchase2.Internal || (CdvPurchase2.Internal = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Internal) {
+          class ExpiryMonitor {
+            constructor(controller, log) {
+              this.activePurchases = {};
+              this.notifiedPurchases = {};
+              this.activeTransactions = {};
+              this.notifiedTransactions = {};
+              this.controller = controller;
+              this.log = log.child("ExpiryMonitor");
+            }
+            stop() {
+              if (this.interval) {
+                clearInterval(this.interval);
+                this.interval = void 0;
+              }
+            }
+            launch() {
+              this.log.info("Starting expiry monitoring");
+              this.stop();
+              this.interval = setInterval(() => {
+                var _a, _b, _c, _d, _e, _f;
+                const now = +/* @__PURE__ */ new Date();
+                for (const receipt of this.controller.verifiedReceipts) {
+                  const gracePeriod = (_a = ExpiryMonitor.GRACE_PERIOD_MS[receipt.platform]) !== null && _a !== void 0 ? _a : ExpiryMonitor.GRACE_PERIOD_MS.DEFAULT;
+                  for (const purchase of receipt.collection) {
+                    if (purchase.expiryDate) {
+                      const expiryDate = purchase.expiryDate + gracePeriod;
+                      const transactionId = (_b = purchase.transactionId) !== null && _b !== void 0 ? _b : `${expiryDate}`;
+                      if (expiryDate > now) {
+                        this.activePurchases[transactionId] = true;
+                      }
+                      if (expiryDate < now && this.activePurchases[transactionId] && !this.notifiedPurchases[transactionId]) {
+                        this.log.info(`Verified purchase expired: ${transactionId}`);
+                        this.notifiedPurchases[transactionId] = true;
+                        this.controller.onVerifiedPurchaseExpired(purchase, receipt);
+                      }
+                    }
+                  }
+                }
+                for (const receipt of this.controller.localReceipts) {
+                  for (const transaction of receipt.transactions) {
+                    if (receipt.platform === "android-playstore" && !transaction.expirationDate) {
+                      const googleTransaction = transaction;
+                      if ((_c = googleTransaction.nativePurchase) === null || _c === void 0 ? void 0 : _c.autoRenewing) {
+                        const transactionId = (_d = transaction.transactionId) !== null && _d !== void 0 ? _d : `${now}`;
+                        if (!this.activeTransactions[transactionId]) {
+                          this.log.debug(`Tracking auto-renewing Google Play subscription without expiration: ${transactionId}`);
+                          this.activeTransactions[transactionId] = true;
+                        }
+                      }
+                    }
+                    if (transaction.expirationDate) {
+                      const gracePeriod = (_e = ExpiryMonitor.GRACE_PERIOD_MS[receipt.platform]) !== null && _e !== void 0 ? _e : ExpiryMonitor.GRACE_PERIOD_MS.DEFAULT;
+                      const expirationDate = +transaction.expirationDate + gracePeriod;
+                      const transactionId = (_f = transaction.transactionId) !== null && _f !== void 0 ? _f : `${expirationDate}`;
+                      if (expirationDate > now) {
+                        this.activeTransactions[transactionId] = true;
+                      }
+                      if (expirationDate < now && this.activeTransactions[transactionId] && !this.notifiedTransactions[transactionId]) {
+                        this.log.info(`Local transaction expired: ${transactionId}`);
+                        this.notifiedTransactions[transactionId] = true;
+                        this.controller.onTransactionExpired(transaction);
+                      }
+                    }
+                  }
+                }
+              }, ExpiryMonitor.INTERVAL_MS);
+            }
+          }
+          ExpiryMonitor.INTERVAL_MS = 1e4;
+          ExpiryMonitor.GRACE_PERIOD_MS = {
+            DEFAULT: 6e4,
+            "ios-appstore": 6e4,
+            "android-playstore": 3e4
+          };
+          Internal.ExpiryMonitor = ExpiryMonitor;
+        })(CdvPurchase2.Internal || (CdvPurchase2.Internal = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Utils) {
+          function md5toUUID(str) {
+            if (!str)
+              return "";
+            const hash = Utils.md5(str);
+            return hash.substring(0, 8) + "-" + hash.substring(8, 12) + "-3" + hash.substring(13, 16) + "-8" + hash.substring(17, 20) + "-" + hash.substring(20, 32);
+          }
+          Utils.md5toUUID = md5toUUID;
+        })(CdvPurchase2.Utils || (CdvPurchase2.Utils = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        class OfflineEntitlements {
+          constructor(store3, options = {}) {
+            var _a, _b, _c, _d;
+            this.cache = {};
+            this.lastSeenTimestamp = 0;
+            this.isReady = false;
+            this.lastEventPerProduct = {};
+            this.store = store3;
+            this.storage = (_a = options.storage) !== null && _a !== void 0 ? _a : OfflineEntitlements.createLocalStorageAdapter();
+            this.gracePeriodMs = (_b = options.gracePeriodMs) !== null && _b !== void 0 ? _b : OfflineEntitlements.DEFAULT_GRACE_PERIOD_MS;
+            this.onExpiredOffline = (_c = options.onExpiredOffline) !== null && _c !== void 0 ? _c : "readonly";
+            this.detectClockRollback = (_d = options.detectClockRollback) !== null && _d !== void 0 ? _d : false;
+            this.eventCallbacks = new CdvPurchase2.Internal.Callbacks(store3.log, "OfflineEntitlements");
+            this.store.when().verified((receipt) => {
+              void this.onVerified(receipt);
+            });
+          }
+          /** Wrap the global `localStorage` as an async `OfflineStorageAdapter`. */
+          static createLocalStorageAdapter() {
+            return {
+              getItem: (key) => Promise.resolve(localStorage.getItem(key)),
+              setItem: (key, value) => {
+                localStorage.setItem(key, value);
+                return Promise.resolve();
+              },
+              removeItem: (key) => {
+                localStorage.removeItem(key);
+                return Promise.resolve();
+              }
+            };
+          }
+          /** Load persisted entitlements from storage into the in-memory cache. Idempotent. */
+          ready() {
+            return __awaiter(this, void 0, void 0, function* () {
+              if (this.isReady)
+                return;
+              yield this.loadFromStorage();
+              this.isReady = true;
+            });
+          }
+          /** Reload from storage and re-evaluate. Resolves when the reload is complete. Call after reconnecting or manually. */
+          refresh() {
+            return this.loadFromStorage();
+          }
+          /** Register a callback for {@link OfflineEntitlementEvent}s. */
+          onEvent(callback) {
+            this.eventCallbacks.push(callback);
+          }
+          /** Remove all persisted entitlements from storage and clear the in-memory cache. For user logout. */
+          clear() {
+            return __awaiter(this, void 0, void 0, function* () {
+              this.cache = {};
+              this.lastSeenTimestamp = 0;
+              this.isReady = false;
+              this.lastEventPerProduct = {};
+              yield this.storage.removeItem(OfflineEntitlements.STORAGE_KEY);
+            });
+          }
+          /**
+           * Return `true` if the product is owned, using the persisted cache when
+           * the in-memory `verifiedReceipts` don't grant ownership.
+           *
+           * Returns `false` for all products until `ready()` has resolved.
+           */
+          isOwned(productId) {
+            if (!this.isReady) {
+              this.store.log.warn('OfflineEntitlements.isOwned("' + productId + '") called before ready() \u2014 returning false. Call await offline.ready() at startup.');
+              return false;
+            }
+            const online = CdvPurchase2.Internal.VerifiedReceipts.isOwned(this.store.verifiedReceipts, { id: productId });
+            if (online)
+              return true;
+            const now = +/* @__PURE__ */ new Date();
+            const persisted = this.findPersisted(productId);
+            if (!persisted) {
+              this.fireEvent("entitlement_missing", productId, "No persisted entitlement for this product.");
+              return false;
+            }
+            if (persisted.expiryDate !== void 0 && persisted.expiryDate !== null) {
+              if (this.detectClockRollback && this.lastSeenTimestamp > now) {
+                this.fireEvent("clock_rollback", persisted.id, "Clock appears to have rolled back; denying offline entitlement.");
+                return false;
+              }
+              if (persisted.isExpired) {
+                this.fireEvent("expired", persisted.id, "Subscription is marked as expired.");
+                return false;
+              }
+              if (now < persisted.expiryDate) {
+                return true;
+              }
+              const renewalIntent = persisted.renewalIntent;
+              if (renewalIntent === CdvPurchase2.RenewalIntent.RENEW && now < persisted.expiryDate + this.gracePeriodMs) {
+                this.fireEvent("grace", persisted.id, "Subscription expired but within grace period.");
+                return true;
+              }
+              if (renewalIntent === CdvPurchase2.RenewalIntent.LAPSE) {
+                return false;
+              }
+              if (this.onExpiredOffline === "readonly") {
+                this.fireEvent("readonly", persisted.id, "Subscription expired and grace period elapsed; granting readonly access.");
+                return true;
+              }
+              return false;
+            } else {
+              return true;
+            }
+          }
+          /**
+           * Retrieve the persisted entitlement for a product, analogous to
+           * `store.findInVerifiedReceipts()`.
+           *
+           * Returns the {@link PersistedPurchase} (with `expiryDate`,
+           * `renewalIntent`, `lastRenewalDate`, etc.) if one has been cached,
+           * or `undefined` if no offline entitlement exists for this product.
+           *
+           * Returns `undefined` for all products until `ready()` has resolved.
+           *
+           * @example
+           * ```typescript
+           * const entitlement = offline.find('premium');
+           * if (entitlement?.expiryDate) {
+           *     const daysLeft = Math.ceil((entitlement.expiryDate - Date.now()) / 86400000);
+           *     showRenewalBanner(daysLeft);
+           * }
+           * ```
+           */
+          find(productId) {
+            if (!this.isReady)
+              return void 0;
+            return this.findPersisted(productId);
+          }
+          /** Persist all `VerifiedPurchase`s in a verified receipt to storage. */
+          onVerified(receipt) {
+            var _a;
+            return __awaiter(this, void 0, void 0, function* () {
+              for (const purchase of receipt.collection) {
+                if (purchase.isConsumed)
+                  continue;
+                const platform = (_a = purchase.platform) !== null && _a !== void 0 ? _a : receipt.platform;
+                const product = this.store.get(purchase.id, platform);
+                if (product && product.type === CdvPurchase2.ProductType.CONSUMABLE)
+                  continue;
+                const key = platform + ":" + purchase.id;
+                this.cache[key] = {
+                  id: purchase.id,
+                  platform,
+                  expiryDate: purchase.expiryDate,
+                  isExpired: purchase.isExpired,
+                  renewalIntent: purchase.renewalIntent,
+                  lastRenewalDate: purchase.lastRenewalDate,
+                  purchaseDate: purchase.purchaseDate,
+                  cancelationReason: purchase.cancelationReason,
+                  isBillingRetryPeriod: purchase.isBillingRetryPeriod
+                };
+              }
+              this.lastSeenTimestamp = +/* @__PURE__ */ new Date();
+              yield this.saveToStorage();
+            });
+          }
+          /** Find the persisted purchase for a productId across all platforms. */
+          findPersisted(productId) {
+            var _a, _b, _c, _d;
+            let found;
+            for (const key of Object.keys(this.cache)) {
+              const entry = this.cache[key];
+              if (entry.id === productId) {
+                if (!found || ((_b = (_a = found.lastRenewalDate) !== null && _a !== void 0 ? _a : found.purchaseDate) !== null && _b !== void 0 ? _b : 0) < ((_d = (_c = entry.lastRenewalDate) !== null && _c !== void 0 ? _c : entry.purchaseDate) !== null && _d !== void 0 ? _d : 0)) {
+                  found = entry;
+                }
+              }
+            }
+            return found;
+          }
+          /** Load the persisted payload from storage into the in-memory cache. */
+          loadFromStorage() {
+            var _a, _b;
+            return __awaiter(this, void 0, void 0, function* () {
+              try {
+                const raw = yield this.storage.getItem(OfflineEntitlements.STORAGE_KEY);
+                if (!raw) {
+                  this.cache = {};
+                  this.lastSeenTimestamp = 0;
+                  return;
+                }
+                const parsed = JSON.parse(raw);
+                if (parsed.schemaVersion !== OfflineEntitlements.SCHEMA_VERSION) {
+                  this.store.log.warn("OfflineEntitlements: schema version mismatch, ignoring cached data.");
+                  this.cache = {};
+                  this.lastSeenTimestamp = 0;
+                  return;
+                }
+                this.cache = (_a = parsed.receipts) !== null && _a !== void 0 ? _a : {};
+                this.lastSeenTimestamp = (_b = parsed.lastSeenTimestamp) !== null && _b !== void 0 ? _b : 0;
+              } catch (err) {
+                this.store.log.warn("OfflineEntitlements: failed to load from storage: " + err.message);
+                this.cache = {};
+                this.lastSeenTimestamp = 0;
+              }
+            });
+          }
+          /** Serialize the in-memory cache to storage. */
+          saveToStorage() {
+            return __awaiter(this, void 0, void 0, function* () {
+              const payload = {
+                receipts: this.cache,
+                lastSeenTimestamp: this.lastSeenTimestamp,
+                schemaVersion: OfflineEntitlements.SCHEMA_VERSION
+              };
+              try {
+                yield this.storage.setItem(OfflineEntitlements.STORAGE_KEY, JSON.stringify(payload));
+              } catch (err) {
+                this.store.log.warn("OfflineEntitlements: failed to save to storage: " + err.message);
+              }
+            });
+          }
+          /** Fire an event to all registered callbacks, deduplicating per productId. */
+          fireEvent(type, productId, message) {
+            if (this.lastEventPerProduct[productId] === type)
+              return;
+            this.lastEventPerProduct[productId] = type;
+            this.eventCallbacks.trigger({ type, productId, message }, "offline_entitlements");
+          }
+        }
+        OfflineEntitlements.STORAGE_KEY = "cdvpurchase.offline_entitlements";
+        OfflineEntitlements.SCHEMA_VERSION = 1;
+        OfflineEntitlements.DEFAULT_GRACE_PERIOD_MS = 30 * 24 * 60 * 60 * 1e3;
+        CdvPurchase2.OfflineEntitlements = OfflineEntitlements;
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        CdvPurchase2.PLUGIN_VERSION = "13.19.1";
+        class Store2 {
+          constructor() {
+            this.adapters = new CdvPurchase2.Internal.Adapters();
+            this.registeredProducts = new CdvPurchase2.Internal.RegisteredProducts();
+            this.log = new CdvPurchase2.Logger(this);
+            this.verbosity = CdvPurchase2.LogLevel.ERROR;
+            this._legacyObfuscatorNoticeEmitted = false;
+            this._readyCallbacks = new CdvPurchase2.Internal.ReadyCallbacks(this.log);
+            this.updatedCallbacks = new CdvPurchase2.Internal.Callbacks(this.log, "productUpdated()");
+            this.updatedReceiptsCallbacks = new CdvPurchase2.Internal.Callbacks(this.log, "receiptUpdated()");
+            this.initiatedCallbacks = new CdvPurchase2.Internal.Callbacks(this.log, "initiated()");
+            this.approvedCallbacks = new CdvPurchase2.Internal.Callbacks(this.log, "approved()");
+            this.finishedCallbacks = new CdvPurchase2.Internal.Callbacks(this.log, "finished()");
+            this.pendingCallbacks = new CdvPurchase2.Internal.Callbacks(this.log, "pending()");
+            this.verifiedCallbacks = new CdvPurchase2.Internal.Callbacks(this.log, "verified()");
+            this.unverifiedCallbacks = new CdvPurchase2.Internal.Callbacks(this.log, "unverified()");
+            this.receiptsReadyCallbacks = new CdvPurchase2.Internal.Callbacks(this.log, "receiptsReady()", true);
+            this.receiptsVerifiedCallbacks = new CdvPurchase2.Internal.Callbacks(this.log, "receiptsVerified()", true);
+            this.errorCallbacks = new CdvPurchase2.Internal.Callbacks(this.log, "error()");
+            this._storefronts = new CdvPurchase2.Internal.Storefronts(this.log.child("Storefronts"));
+            this.initializedHasBeenCalled = false;
+            this.lastUpdate = 0;
+            this.minTimeBetweenUpdates = 6e5;
+            this.version = CdvPurchase2.PLUGIN_VERSION;
+            const store3 = this;
+            this.listener = new CdvPurchase2.Internal.StoreAdapterListener({
+              updatedCallbacks: this.updatedCallbacks,
+              updatedReceiptCallbacks: this.updatedReceiptsCallbacks,
+              initiatedCallbacks: this.initiatedCallbacks,
+              approvedCallbacks: this.approvedCallbacks,
+              finishedCallbacks: this.finishedCallbacks,
+              pendingCallbacks: this.pendingCallbacks,
+              receiptsReadyCallbacks: this.receiptsReadyCallbacks,
+              finishDuplicate: (transaction) => {
+                const adapter = this.adapters.findReady(transaction.platform);
+                if (adapter) {
+                  adapter.finish(transaction);
+                }
+              }
+            }, this.log);
+            this.transactionStateMonitors = new CdvPurchase2.Internal.TransactionStateMonitors(this.when());
+            this._validator = new CdvPurchase2.Internal.Validator({
+              adapters: this.adapters,
+              getApplicationUsername: this.getApplicationUsername.bind(this),
+              obfuscateUsername: this.obfuscateUsername.bind(this),
+              get localReceipts() {
+                return store3.localReceipts;
+              },
+              get validator() {
+                return store3.validator;
+              },
+              get validator_privacy_policy() {
+                return store3.validator_privacy_policy;
+              },
+              verifiedCallbacks: this.verifiedCallbacks,
+              unverifiedCallbacks: this.unverifiedCallbacks,
+              finish: (receipt) => this.finish(receipt)
+            }, this.log);
+            new CdvPurchase2.Internal.ReceiptsMonitor({
+              hasLocalReceipts: () => this.localReceipts.length > 0,
+              hasValidator: () => !!this.validator,
+              numValidationRequests: () => this._validator.numRequests,
+              numValidationResponses: () => this._validator.numResponses,
+              off: this.off.bind(this),
+              when: this.when.bind(this),
+              receiptsVerified: () => {
+                store3.receiptsVerifiedCallbacks.trigger(void 0, "receipts_monitor_controller");
+              },
+              log: this.log
+            }).launch();
+            this.expiryMonitor = new CdvPurchase2.Internal.ExpiryMonitor({
+              get localReceipts() {
+                return store3.validator ? [] : store3.localReceipts;
+              },
+              get verifiedReceipts() {
+                return store3.verifiedReceipts;
+              },
+              onTransactionExpired(transaction) {
+                var _a;
+                store3.log.debug(`Local transaction expired (${transaction.transactionId}), refreshing purchases`);
+                if (!store3.validator) {
+                  const productId = (_a = transaction.products[0]) === null || _a === void 0 ? void 0 : _a.id;
+                  if (productId && !store3.owned(productId)) {
+                    store3.updatedReceiptsCallbacks.trigger(transaction.parentReceipt, "expiry_monitor_transaction_expired");
+                  }
+                }
+              },
+              onVerifiedPurchaseExpired(verifiedPurchase, receipt) {
+                store3.verify(receipt.sourceReceipt);
+              }
+            }, this.log);
+            this.expiryMonitor.launch();
+          }
+          /**
+           * Retrieve a platform adapter.
+           *
+           * The platform adapter has to have been initialized before.
+           *
+           * @see {@link initialize}
+           */
+          getAdapter(platform) {
+            return this.adapters.find(platform);
+          }
+          /**
+           * Get the application username as a string by either calling or returning {@link Store.applicationUsername}
+          */
+          getApplicationUsername() {
+            if (this.applicationUsername instanceof Function)
+              return this.applicationUsername();
+            return this.applicationUsername;
+          }
+          /**
+           * Obfuscate the application username according to the configured obfuscation strategy.
+           *
+           * See {@link Obfuscator} for the per-mode output format.
+           *
+           * @internal
+           */
+          obfuscateUsername(applicationUsername, platform) {
+            var _a;
+            if (!applicationUsername)
+              return void 0;
+            const obfuscator = (_a = this.obfuscator) !== null && _a !== void 0 ? _a : "legacy";
+            if (typeof obfuscator === "function") {
+              return obfuscator(applicationUsername, platform);
+            }
+            switch (obfuscator) {
+              case "disabled":
+                return applicationUsername;
+              case "uuid":
+                return CdvPurchase2.Utils.md5toUUID(applicationUsername);
+              case "legacy":
+              default:
+                if (!this._legacyObfuscatorNoticeEmitted) {
+                  this._legacyObfuscatorNoticeEmitted = true;
+                  this.log.info('store.obfuscator defaults to "legacy" for backward compatibility. New integrations should set store.obfuscator = "uuid". See https://github.com/j3k0/cordova-plugin-purchase/issues/1665');
+                }
+                if (platform === CdvPurchase2.Platform.GOOGLE_PLAY) {
+                  return CdvPurchase2.Utils.md5(applicationUsername);
+                }
+                return CdvPurchase2.Utils.md5toUUID(applicationUsername);
+            }
+          }
+          /**
+           * Register a product.
+           *
+           * @example
+           * store.register([{
+           *       id: 'subscription1',
+           *       type: ProductType.PAID_SUBSCRIPTION,
+           *       platform: Platform.APPLE_APPSTORE,
+           *   }, {
+           *       id: 'subscription1',
+           *       type: ProductType.PAID_SUBSCRIPTION,
+           *       platform: Platform.GOOGLE_PLAY,
+           *   }, {
+           *       id: 'consumable1',
+           *       type: ProductType.CONSUMABLE,
+           *       platform: Platform.BRAINTREE,
+           *   }]);
+           *
+           * // Can also be used in development to register test products
+           * store.register([{
+           *   id: 'my-custom-product',
+           *   type: CdvPurchase.ProductType.CONSUMABLE,
+           *   platform: CdvPurchase.Platform.TEST,
+           *   title: '...',
+           *   description: 'A custom test consumable product',
+           *   pricing: {
+           *     price: '$2.99',
+           *     currency: 'USD',
+           *     priceMicros: 2990000
+           *   }
+           * }]);
+           */
+          register(product) {
+            const errors = this.registeredProducts.add(product);
+            errors.forEach((error) => {
+              CdvPurchase2.store.errorCallbacks.trigger(error, "register_error");
+              this.log.error(error);
+            });
+          }
+          /**
+           * Call to initialize the in-app purchase plugin.
+           *
+           * @param platforms - List of payment platforms to initialize, default to Store.defaultPlatform().
+           */
+          initialize(platforms = [this.defaultPlatform()]) {
+            return __awaiter(this, void 0, void 0, function* () {
+              if (this.initializedHasBeenCalled) {
+                this.log.warn("store.initialized() has been called already.");
+                return [];
+              }
+              this.log.info("initialize(" + JSON.stringify(platforms) + ") v" + CdvPurchase2.PLUGIN_VERSION);
+              this.initializedHasBeenCalled = true;
+              this.lastUpdate = +/* @__PURE__ */ new Date();
+              const store3 = this;
+              const ret = this.adapters.initialize(platforms, {
+                error: this.triggerError.bind(this),
+                get verbosity() {
+                  return store3.verbosity;
+                },
+                getApplicationUsername() {
+                  return store3.getApplicationUsername();
+                },
+                obfuscateUsername: (username, platform) => store3.obfuscateUsername(username, platform),
+                get obfuscator() {
+                  return store3.obfuscator;
+                },
+                get listener() {
+                  return store3.listener;
+                },
+                get log() {
+                  return store3.log;
+                },
+                get registeredProducts() {
+                  return store3.registeredProducts;
+                },
+                get storefronts() {
+                  return store3._storefronts;
+                },
+                apiDecorators: {
+                  canPurchase: this.canPurchase.bind(this),
+                  owned: this.owned.bind(this),
+                  finish: this.finish.bind(this),
+                  order: this.order.bind(this),
+                  verify: this.verify.bind(this)
+                }
+              });
+              ret.then(() => {
+                this._readyCallbacks.trigger("initialize_promise_resolved");
+                this.listener.setSupportedPlatforms(this.adapters.list.filter((a) => a.isSupported).map((a) => a.id));
+              });
+              return ret;
+            });
+          }
+          /**
+           * @deprecated - use store.initialize(), store.update() or store.restorePurchases()
+           */
+          refresh() {
+            throw new Error("use store.initialize() or store.update()");
+          }
+          /**
+           * Call to refresh the price of products and status of purchases.
+           */
+          update() {
+            return __awaiter(this, void 0, void 0, function* () {
+              this.log.info("update()");
+              if (!this._readyCallbacks.isReady) {
+                this.log.warn("Do not call store.update() at startup! It is meant to reload the price of products (if needed) long after initialization.");
+                return;
+              }
+              const now = +/* @__PURE__ */ new Date();
+              if (this.lastUpdate > now - this.minTimeBetweenUpdates) {
+                this.log.info("Skipping store.update() as the last call occurred less than store.minTimeBetweenUpdates millis ago.");
+                return;
+              }
+              this.lastUpdate = now;
+              for (const registration of this.registeredProducts.byPlatform()) {
+                const adapter = this.adapters.findReady(registration.platform);
+                const products = yield adapter === null || adapter === void 0 ? void 0 : adapter.loadProducts(registration.products);
+                products === null || products === void 0 ? void 0 : products.forEach((p) => {
+                  if (p instanceof CdvPurchase2.Product)
+                    this.updatedCallbacks.trigger(p, "update_has_loaded_products");
+                });
+                if (adapter) {
+                  this._storefronts.refreshWith(adapter).catch(() => {
+                  });
+                }
+              }
+            });
+          }
+          /**
+           * Register a callback to be called when the plugin is ready.
+           *
+           * This happens when all the platforms are initialized and their products loaded.
+           */
+          ready(cb) {
+            this._readyCallbacks.add(cb);
+          }
+          /** true if the plugin is initialized and ready */
+          get isReady() {
+            return this._readyCallbacks.isReady;
+          }
+          /**
+           * Register event callbacks.
+           *
+           * Events overview:
+           * - `productUpdated`: Called when product metadata is loaded from the store
+           * - `receiptUpdated`: Called when local receipt information changes (ownership status change, for example)
+           * - `verified`: Called after successful receipt validation (requires a receipt validator)
+           *
+           * @example
+           * // Monitor ownership with receipt validation
+           * store.when()
+           *      .approved(transaction => transaction.verify())
+           *      .verified(receipt => {
+           *          if (store.owned("my-product")) {
+           *              // Product is owned and verified
+           *          }
+           *      });
+           *
+           * @example
+           * // Monitor ownership without receipt validation
+           * store.when().receiptUpdated(receipt => {
+           *   if (store.owned("my-product")) {
+           *     // Product is owned according to local data
+           *   }
+           * });
+           */
+          when() {
+            const ret = {
+              productUpdated: (cb, callbackName) => (this.updatedCallbacks.push(cb, callbackName), ret),
+              receiptUpdated: (cb, callbackName) => (this.updatedReceiptsCallbacks.push(cb, callbackName), ret),
+              updated: (cb, callbackName) => (this.updatedCallbacks.push(cb, callbackName), this.updatedReceiptsCallbacks.push(cb, callbackName), ret),
+              // owned: (cb: Callback<Product>) => (this.ownedCallbacks.push(cb), ret),
+              approved: (cb, callbackName) => (this.approvedCallbacks.push(cb, callbackName), ret),
+              initiated: (cb, callbackName) => (this.initiatedCallbacks.push(cb, callbackName), ret),
+              pending: (cb, callbackName) => (this.pendingCallbacks.push(cb, callbackName), ret),
+              finished: (cb, callbackName) => (this.finishedCallbacks.push(cb, callbackName), ret),
+              verified: (cb, callbackName) => (this.verifiedCallbacks.push(cb, callbackName), ret),
+              unverified: (cb, callbackName) => (this.unverifiedCallbacks.push(cb, callbackName), ret),
+              receiptsReady: (cb, callbackName) => (this.receiptsReadyCallbacks.push(cb, callbackName), ret),
+              receiptsVerified: (cb, callbackName) => (this.receiptsVerifiedCallbacks.push(cb, callbackName), ret),
+              storefrontUpdated: (cb, callbackName) => (this._storefronts.listen(cb, callbackName), ret)
+            };
+            return ret;
+          }
+          /**
+           * Remove a callback from any listener it might have been added to.
+           */
+          off(callback) {
+            this.updatedCallbacks.remove(callback);
+            this.updatedReceiptsCallbacks.remove(callback);
+            this.approvedCallbacks.remove(callback);
+            this.finishedCallbacks.remove(callback);
+            this.pendingCallbacks.remove(callback);
+            this.verifiedCallbacks.remove(callback);
+            this.unverifiedCallbacks.remove(callback);
+            this.receiptsReadyCallbacks.remove(callback);
+            this.receiptsVerifiedCallbacks.remove(callback);
+            this.errorCallbacks.remove(callback);
+            this._readyCallbacks.remove(callback);
+            this._storefronts.off(callback);
+          }
+          /**
+           * Setup a function to be notified of changes to a transaction state.
+           *
+           * @param transaction The transaction to monitor.
+           * @param onChange Function to be called when the transaction status changes.
+           * @return A monitor which can be stopped with `monitor.stop()`
+           *
+           * @example
+           * const monitor = store.monitor(transaction, state => {
+           *   console.log('new state: ' + state);
+           *   if (state === TransactionState.FINISHED)
+           *     monitor.stop();
+           * });
+           */
+          monitor(transaction, onChange, callbackName) {
+            return this.transactionStateMonitors.start(transaction, CdvPurchase2.Utils.safeCallback(this.log, "monitor()", onChange, callbackName, "transactionStateMonitors_stateChanged"));
+          }
+          /**
+           * List of all active products.
+           *
+           * Products are active if their details have been successfully loaded from the store.
+           */
+          get products() {
+            return [].concat(...this.adapters.list.map((a) => a.products));
+          }
+          /**
+           * Find a product from its id and platform
+           *
+           * @param productId Product identifier on the platform.
+           * @param platform The product the product exists in. Can be omitted if you're only using a single payment platform.
+           */
+          get(productId, platform) {
+            var _a;
+            return (_a = this.adapters.findReady(platform)) === null || _a === void 0 ? void 0 : _a.products.find((p) => p.id === productId);
+          }
+          /**
+           * List of all receipts present on the device.
+           */
+          get localReceipts() {
+            return [].concat(...this.adapters.list.map((a) => a.receipts));
+          }
+          /** List of all transaction from the local receipts. */
+          get localTransactions() {
+            const ret = [];
+            for (const receipt of this.localReceipts) {
+              ret.push(...receipt.transactions);
+            }
+            return ret;
+          }
+          /**
+           * List of receipts verified with the receipt validation service.
+           *
+           * Those receipt contains more information and are generally more up-to-date than the local ones.
+           */
+          get verifiedReceipts() {
+            return this._validator.verifiedReceipts;
+          }
+          /**
+           * List of all purchases from the verified receipts.
+           */
+          get verifiedPurchases() {
+            return CdvPurchase2.Internal.VerifiedReceipts.getVerifiedPurchases(this.verifiedReceipts);
+          }
+          /**
+           * Find the last verified purchase for a given product, from those verified by the receipt validator.
+           */
+          findInVerifiedReceipts(product) {
+            return CdvPurchase2.Internal.VerifiedReceipts.find(this.verifiedReceipts, product);
+          }
+          /**
+           * Find the latest transaction for a given product, from those reported by the device.
+           */
+          findInLocalReceipts(product) {
+            return CdvPurchase2.Internal.LocalReceipts.find(this.localReceipts, product);
+          }
+          /** Return true if a product or offer can be purchased */
+          canPurchase(offer) {
+            const product = offer instanceof CdvPurchase2.Offer ? this.get(offer.productId, offer.platform) : offer;
+            const adapter = this.adapters.findReady(offer.platform);
+            if (!(adapter === null || adapter === void 0 ? void 0 : adapter.checkSupport("order")))
+              return false;
+            return CdvPurchase2.Internal.LocalReceipts.canPurchase(this.localReceipts, product);
+          }
+          /**
+           * Return true if a product is owned
+           *
+           * Important: The value will be false when the app starts and will only become
+           * true after purchase receipts have been loaded and validated. Without receipt validation,
+           * it might remain false depending on the platform, make sure to store the ownership status
+           * of non-consumable products in some way.
+           *
+           * @param product - The product object or identifier of the product.
+           */
+          owned(product) {
+            return CdvPurchase2.Internal.owned({
+              product: typeof product === "string" ? { id: product } : product,
+              verifiedReceipts: this.validator ? this.verifiedReceipts : void 0,
+              localReceipts: this.localReceipts
+            });
+          }
+          /**
+           * Place an order for a given offer.
+           */
+          order(offer, additionalData) {
+            return __awaiter(this, void 0, void 0, function* () {
+              this.log.info(`order(${offer.productId})`);
+              const adapter = this.adapters.findReady(offer.platform);
+              if (!adapter)
+                return CdvPurchase2.storeError(CdvPurchase2.ErrorCode.PAYMENT_NOT_ALLOWED, "Adapter not found or not ready (" + offer.platform + ")", offer.platform, null);
+              const ret = yield adapter.order(offer, additionalData || {});
+              if (ret && "isError" in ret)
+                CdvPurchase2.store.triggerError(ret);
+              this._storefronts.refreshWith(adapter).catch(() => {
+              });
+              return ret;
+            });
+          }
+          /**
+           * Request a payment.
+           *
+           * A payment is a custom amount to charge the user. Make sure the selected payment platform
+           * supports Payment Requests.
+           *
+           * @param paymentRequest Parameters of the payment request
+           * @param additionalData Additional parameters
+           */
+          requestPayment(paymentRequest, additionalData) {
+            var _a, _b, _c, _d, _e;
+            const adapter = this.adapters.findReady(paymentRequest.platform);
+            if (!adapter)
+              return CdvPurchase2.PaymentRequestPromise.failed(CdvPurchase2.ErrorCode.PAYMENT_NOT_ALLOWED, "Adapter not found or not ready (" + paymentRequest.platform + ")", paymentRequest.platform, null);
+            if (!paymentRequest.amountMicros) {
+              paymentRequest.amountMicros = 0;
+              for (const item of paymentRequest.items) {
+                paymentRequest.amountMicros += (_b = (_a = item === null || item === void 0 ? void 0 : item.pricing) === null || _a === void 0 ? void 0 : _a.priceMicros) !== null && _b !== void 0 ? _b : 0;
+              }
+            }
+            if (!paymentRequest.currency) {
+              for (const item of paymentRequest.items) {
+                if ((_c = item === null || item === void 0 ? void 0 : item.pricing) === null || _c === void 0 ? void 0 : _c.currency) {
+                  paymentRequest.currency = item.pricing.currency;
+                }
+              }
+            } else {
+              for (const item of paymentRequest.items) {
+                if ((_d = item === null || item === void 0 ? void 0 : item.pricing) === null || _d === void 0 ? void 0 : _d.currency) {
+                  if (paymentRequest.currency !== item.pricing.currency) {
+                    return CdvPurchase2.PaymentRequestPromise.failed(CdvPurchase2.ErrorCode.PAYMENT_INVALID, "Currencies do not match", paymentRequest.platform, item.id);
+                  }
+                } else if (item === null || item === void 0 ? void 0 : item.pricing) {
+                  item.pricing.currency = paymentRequest.currency;
+                }
+              }
+            }
+            if (paymentRequest.items.length === 1) {
+              const item = paymentRequest.items[0];
+              if (item && !item.pricing) {
+                item.pricing = {
+                  priceMicros: (_e = paymentRequest.amountMicros) !== null && _e !== void 0 ? _e : 0,
+                  currency: paymentRequest.currency
+                };
+              }
+            }
+            const promise = new CdvPurchase2.PaymentRequestPromise();
+            adapter.requestPayment(paymentRequest, additionalData).then((result2) => {
+              this._storefronts.refreshWith(adapter).catch(() => {
+              });
+              promise.trigger(result2);
+              if (result2 instanceof CdvPurchase2.Transaction) {
+                const onStateChange = (state2) => {
+                  promise.trigger(result2);
+                  if (result2.state === CdvPurchase2.TransactionState.FINISHED)
+                    monitor.stop();
+                };
+                const monitor = this.monitor(result2, onStateChange, "requestPayment_onStateChange");
+              }
+            });
+            return promise;
+          }
+          /**
+           * Returns true if a platform supports the requested functionality.
+           *
+           * @example
+           * store.checkSupport(Platform.APPLE_APPSTORE, 'requestPayment');
+           * // => false
+           */
+          checkSupport(platform, functionality) {
+            const adapter = this.adapters.find(platform);
+            if (!adapter)
+              return false;
+            return adapter.checkSupport(functionality);
+          }
+          /**
+           * Verify a receipt or transacting with the receipt validation service.
+           *
+           * This will be called from the Receipt or Transaction objects using the API decorators.
+           */
+          verify(receiptOrTransaction) {
+            return __awaiter(this, void 0, void 0, function* () {
+              this.log.info(`verify(${receiptOrTransaction.className})`);
+              this._validator.add(receiptOrTransaction);
+              setTimeout(() => this._validator.run(), 200);
+            });
+          }
+          /**
+           * Finalize a transaction.
+           *
+           * This will be called from the Receipt, Transaction or VerifiedReceipt objects using the API decorators.
+           *
+           * If the transaction has already been consumed or acknowledged according to the verification API,
+           * the native platform's finish method will be skipped to avoid errors.
+           */
+          finish(receipt) {
+            return __awaiter(this, void 0, void 0, function* () {
+              this.log.info(`finish(${receipt.className})`);
+              const transactions = receipt instanceof CdvPurchase2.VerifiedReceipt ? receipt.sourceReceipt.transactions : receipt instanceof CdvPurchase2.Receipt ? receipt.transactions : [receipt];
+              transactions.forEach((transaction) => {
+                var _a;
+                let skipNativeFinish = false;
+                if (this.validator && receipt instanceof CdvPurchase2.VerifiedReceipt) {
+                  const verifiedPurchase = receipt.collection.find((p) => {
+                    return p.transactionId && p.transactionId === transaction.transactionId;
+                  });
+                  if (verifiedPurchase) {
+                    if (verifiedPurchase.isAcknowledged === true) {
+                      this.log.info(`Transaction ${transaction.transactionId} already acknowledged according to verification API`);
+                      transaction.isAcknowledged = true;
+                      skipNativeFinish = true;
+                    }
+                    if (verifiedPurchase.isConsumed === true) {
+                      this.log.info(`Transaction ${transaction.transactionId} already consumed according to verification API`);
+                      transaction.isConsumed = true;
+                      skipNativeFinish = true;
+                    }
+                  }
+                }
+                const adapter = this.adapters.findReady(transaction.platform);
+                if ((adapter === null || adapter === void 0 ? void 0 : adapter.canSkipFinish) && skipNativeFinish && transaction.state === CdvPurchase2.TransactionState.APPROVED) {
+                  transaction.state = CdvPurchase2.TransactionState.FINISHED;
+                } else {
+                  (_a = this.adapters.findReady(transaction.platform)) === null || _a === void 0 ? void 0 : _a.finish(transaction);
+                }
+              });
+            });
+          }
+          /**
+           * Replay the users transactions.
+           *
+           * This method exists to cover an Apple AppStore requirement.
+           */
+          restorePurchases() {
+            return __awaiter(this, void 0, void 0, function* () {
+              let error;
+              for (const adapter of this.adapters.list) {
+                if (adapter.ready) {
+                  error = error !== null && error !== void 0 ? error : yield adapter.restorePurchases();
+                  this._storefronts.refreshWith(adapter).catch(() => {
+                  });
+                }
+              }
+              return error;
+            });
+          }
+          /**
+           * Open the subscription management interface for the selected platform.
+           *
+           * If platform is not specified, the first available platform will be used.
+           *
+           * @example
+           * const activeSubscription: Purchase = // ...
+           * store.manageSubscriptions(activeSubscription.platform);
+           */
+          manageSubscriptions(platform) {
+            return __awaiter(this, void 0, void 0, function* () {
+              this.log.info("manageSubscriptions()");
+              const adapter = this.adapters.findReady(platform);
+              if (!adapter)
+                return CdvPurchase2.storeError(CdvPurchase2.ErrorCode.SETUP, "Found no adapter ready to handle 'manageSubscription'", platform !== null && platform !== void 0 ? platform : null, null);
+              return adapter.manageSubscriptions();
+            });
+          }
+          /**
+           * Opens the billing methods page on AppStore, Play, Microsoft, ...
+           *
+           * From this page, the user can update their payment methods.
+           *
+           * If platform is not specified, the first available platform will be used.
+           *
+           * @example
+           * if (purchase.isBillingRetryPeriod)
+           *     store.manageBilling(purchase.platform);
+           */
+          manageBilling(platform) {
+            return __awaiter(this, void 0, void 0, function* () {
+              this.log.info("manageBilling()");
+              const adapter = this.adapters.findReady(platform);
+              if (!adapter)
+                return CdvPurchase2.storeError(CdvPurchase2.ErrorCode.SETUP, "Found no adapter ready to handle 'manageBilling'", platform !== null && platform !== void 0 ? platform : null, null);
+              return adapter.manageBilling();
+            });
+          }
+          /**
+           * Retrieve the billing country code from the platform's storefront.
+           *
+           * Returns a `Storefront` object with the platform and its ISO 3166-1
+           * alpha-2 country code (e.g., "US", "FR"). The country code may be
+           * undefined if the underlying fetch has not yet completed or failed —
+           * the platform is still reported. Returns `undefined` only when no
+           * matching adapter is ready.
+           *
+           * The cache is populated before the `storeReady` event fires (with a
+           * best-effort timeout), and refreshed after orders and `restorePurchases()`.
+           *
+           * @param platform - Optional platform. If omitted, returns the first
+           *                   cached non-empty storefront, or a `{ platform, countryCode: undefined }`
+           *                   object for the first ready adapter.
+           *
+           * @example
+           * const storefront = store.getStorefront();
+           * if (storefront?.countryCode) {
+           *     console.log(`Billing country: ${storefront.countryCode}`);
+           * }
+           */
+          getStorefront(platform) {
+            if (platform) {
+              const adapter = this.adapters.findReady(platform);
+              if (!adapter)
+                return void 0;
+              return this._storefronts.getValueFor(platform);
+            }
+            const cached = this._storefronts.getValueFor();
+            if (cached)
+              return cached;
+            const firstReady = this.adapters.findReady();
+            if (!firstReady)
+              return void 0;
+            return { platform: firstReady.id, countryCode: void 0 };
+          }
+          /**
+           * The default payment platform to use depending on the OS.
+           *
+           * - on iOS: `APPLE_APPSTORE`
+           * - on Android: `GOOGLE_PLAY`
+           */
+          defaultPlatform() {
+            switch (CdvPurchase2.Utils.platformId()) {
+              case "android":
+                return CdvPurchase2.Platform.GOOGLE_PLAY;
+              case "ios":
+                return CdvPurchase2.Platform.APPLE_APPSTORE;
+              default:
+                return CdvPurchase2.Platform.TEST;
+            }
+          }
+          /**
+           * Register an error handler.
+           *
+           * @param error An error callback that takes the error as an argument
+           *
+           * @example
+           * store.error(function(error) {
+           *   console.error('CdvPurchase ERROR: ' + error.message);
+           * });
+           */
+          error(error) {
+            this.errorCallbacks.push(error);
+          }
+          /**
+           * Trigger an error event.
+           *
+           * @internal
+           */
+          triggerError(error) {
+            this.errorCallbacks.trigger(error, "triggerError");
+          }
+        }
+        CdvPurchase2.Store = Store2;
+      })(CdvPurchase || (CdvPurchase = {}));
+      initCDVPurchase();
+      (function(CdvPurchase2) {
+        (function(ProductType2) {
+          ProductType2["CONSUMABLE"] = "consumable";
+          ProductType2["NON_CONSUMABLE"] = "non consumable";
+          ProductType2["FREE_SUBSCRIPTION"] = "free subscription";
+          ProductType2["PAID_SUBSCRIPTION"] = "paid subscription";
+          ProductType2["NON_RENEWING_SUBSCRIPTION"] = "non renewing subscription";
+          ProductType2["APPLICATION"] = "application";
+        })(CdvPurchase2.ProductType || (CdvPurchase2.ProductType = {}));
+        (function(RecurrenceMode) {
+          RecurrenceMode["NON_RECURRING"] = "NON_RECURRING";
+          RecurrenceMode["FINITE_RECURRING"] = "FINITE_RECURRING";
+          RecurrenceMode["INFINITE_RECURRING"] = "INFINITE_RECURRING";
+        })(CdvPurchase2.RecurrenceMode || (CdvPurchase2.RecurrenceMode = {}));
+        (function(PaymentMode) {
+          PaymentMode["PAY_AS_YOU_GO"] = "PayAsYouGo";
+          PaymentMode["UP_FRONT"] = "UpFront";
+          PaymentMode["FREE_TRIAL"] = "FreeTrial";
+        })(CdvPurchase2.PaymentMode || (CdvPurchase2.PaymentMode = {}));
+        (function(Platform2) {
+          Platform2["APPLE_APPSTORE"] = "ios-appstore";
+          Platform2["GOOGLE_PLAY"] = "android-playstore";
+          Platform2["WINDOWS_STORE"] = "windows-store-transaction";
+          Platform2["BRAINTREE"] = "braintree";
+          Platform2["TEST"] = "test";
+          Platform2["IAPTIC_JS"] = "iaptic-js";
+        })(CdvPurchase2.Platform || (CdvPurchase2.Platform = {}));
+        (function(TransactionState) {
+          TransactionState["INITIATED"] = "initiated";
+          TransactionState["PENDING"] = "pending";
+          TransactionState["APPROVED"] = "approved";
+          TransactionState["CANCELLED"] = "cancelled";
+          TransactionState["FINISHED"] = "finished";
+          TransactionState["UNKNOWN_STATE"] = "";
+        })(CdvPurchase2.TransactionState || (CdvPurchase2.TransactionState = {}));
+        (function(RenewalIntent) {
+          RenewalIntent["LAPSE"] = "Lapse";
+          RenewalIntent["RENEW"] = "Renew";
+        })(CdvPurchase2.RenewalIntent || (CdvPurchase2.RenewalIntent = {}));
+        (function(PriceConsentStatus) {
+          PriceConsentStatus["NOTIFIED"] = "Notified";
+          PriceConsentStatus["AGREED"] = "Agreed";
+        })(CdvPurchase2.PriceConsentStatus || (CdvPurchase2.PriceConsentStatus = {}));
+        (function(CancelationReason) {
+          CancelationReason["NOT_CANCELED"] = "";
+          CancelationReason["DEVELOPER"] = "Developer";
+          CancelationReason["SYSTEM"] = "System";
+          CancelationReason["SYSTEM_REPLACED"] = "System.Replaced";
+          CancelationReason["SYSTEM_PRODUCT_UNAVAILABLE"] = "System.ProductUnavailable";
+          CancelationReason["SYSTEM_BILLING_ERROR"] = "System.BillingError";
+          CancelationReason["SYSTEM_DELETED"] = "System.Deleted";
+          CancelationReason["CUSTOMER"] = "Customer";
+          CancelationReason["CUSTOMER_TECHNICAL_ISSUES"] = "Customer.TechnicalIssues";
+          CancelationReason["CUSTOMER_PRICE_INCREASE"] = "Customer.PriceIncrease";
+          CancelationReason["CUSTOMER_COST"] = "Customer.Cost";
+          CancelationReason["CUSTOMER_FOUND_BETTER_APP"] = "Customer.FoundBetterApp";
+          CancelationReason["CUSTOMER_NOT_USEFUL_ENOUGH"] = "Customer.NotUsefulEnough";
+          CancelationReason["CUSTOMER_OTHER_REASON"] = "Customer.OtherReason";
+          CancelationReason["UNKNOWN"] = "Unknown";
+        })(CdvPurchase2.CancelationReason || (CdvPurchase2.CancelationReason = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        class Offer {
+          /** @internal */
+          constructor(options, decorator) {
+            this.className = "Offer";
+            this.id = options.id;
+            this.pricingPhases = options.pricingPhases;
+            Object.defineProperty(this, "productId", { enumerable: true, get: () => options.product.id });
+            Object.defineProperty(this, "productType", { enumerable: true, get: () => options.product.type });
+            Object.defineProperty(this, "productGroup", { enumerable: true, get: () => options.product.group });
+            Object.defineProperty(this, "platform", { enumerable: true, get: () => options.product.platform });
+            Object.defineProperty(this, "order", { enumerable: false, get: () => (additionalData) => decorator.order(this, additionalData) });
+            Object.defineProperty(this, "canPurchase", { enumerable: false, get: () => decorator.canPurchase(this) });
+          }
+          /** Identifier of the product related to this offer */
+          get productId() {
+            return "";
+          }
+          /** Type of the product related to this offer */
+          get productType() {
+            return CdvPurchase2.ProductType.APPLICATION;
+          }
+          /** Group the product related to this offer is member of */
+          get productGroup() {
+            return void 0;
+          }
+          /** Platform this offer is available from */
+          get platform() {
+            return CdvPurchase2.Platform.TEST;
+          }
+          /**
+           * Initiate a purchase of this offer.
+           *
+           * @example
+           * store.get("my-product").getOffer().order();
+           */
+          order(additionalData) {
+            return __awaiter(this, void 0, void 0, function* () {
+              return;
+            });
+          }
+          /**
+           * true if the offer can be purchased.
+           */
+          get canPurchase() {
+            return false;
+          }
+        }
+        CdvPurchase2.Offer = Offer;
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        class PaymentRequestPromise {
+          constructor() {
+            this.failedCallbacks = new CdvPurchase2.Internal.PromiseLike();
+            this.initiatedCallbacks = new CdvPurchase2.Internal.PromiseLike();
+            this.approvedCallbacks = new CdvPurchase2.Internal.PromiseLike();
+            this.finishedCallbacks = new CdvPurchase2.Internal.PromiseLike();
+            this.cancelledCallback = new CdvPurchase2.Internal.PromiseLike();
+          }
+          failed(callback) {
+            this.failedCallbacks.push(callback);
+            return this;
+          }
+          initiated(callback) {
+            this.initiatedCallbacks.push(callback);
+            return this;
+          }
+          approved(callback) {
+            this.approvedCallbacks.push(callback);
+            return this;
+          }
+          finished(callback) {
+            this.finishedCallbacks.push(callback);
+            return this;
+          }
+          cancelled(callback) {
+            this.cancelledCallback.push(callback);
+            return this;
+          }
+          /** @internal */
+          trigger(argument) {
+            if (!argument) {
+              this.cancelledCallback.resolve();
+            } else if ("isError" in argument) {
+              this.failedCallbacks.resolve(argument);
+            } else {
+              switch (argument.state) {
+                case CdvPurchase2.TransactionState.INITIATED:
+                  this.initiatedCallbacks.resolve(argument);
+                  break;
+                case CdvPurchase2.TransactionState.APPROVED:
+                  this.approvedCallbacks.resolve(argument);
+                  break;
+                case CdvPurchase2.TransactionState.FINISHED:
+                  this.finishedCallbacks.resolve(argument);
+                  break;
+              }
+            }
+            return this;
+          }
+          /**
+           * Return a failed promise.
+           *
+           * @internal
+           */
+          static failed(code, message, platform, productId) {
+            return new PaymentRequestPromise().trigger(CdvPurchase2.storeError(code, message, platform, productId));
+          }
+          /**
+           * Return a failed promise.
+           *
+           * @internal
+           */
+          static cancelled() {
+            return new PaymentRequestPromise().trigger();
+          }
+          /**
+           * Return an initiated transaction.
+           *
+           * @internal
+           */
+          static initiated(transaction) {
+            return new PaymentRequestPromise().trigger(transaction);
+          }
+        }
+        CdvPurchase2.PaymentRequestPromise = PaymentRequestPromise;
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        class Receipt {
+          /** @internal */
+          constructor(platform, decorator) {
+            this.className = "Receipt";
+            this.transactions = [];
+            this.platform = platform;
+            Object.defineProperty(this, "verify", { "enumerable": false, get() {
+              return () => decorator.verify(this);
+            } });
+            Object.defineProperty(this, "finish", { "enumerable": false, get() {
+              return () => decorator.finish(this);
+            } });
+          }
+          /** Verify a receipt */
+          verify() {
+            return __awaiter(this, void 0, void 0, function* () {
+            });
+          }
+          /** Finish all transactions in a receipt */
+          finish() {
+            return __awaiter(this, void 0, void 0, function* () {
+            });
+          }
+          /** Return true if the receipt contains the given transaction */
+          hasTransaction(value) {
+            return !!this.transactions.find((t2) => t2 === value);
+          }
+          /** Return the last transaction in this receipt */
+          lastTransaction() {
+            return this.transactions[this.transactions.length - 1];
+          }
+        }
+        CdvPurchase2.Receipt = Receipt;
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        class Transaction {
+          /** @internal */
+          constructor(platform, parentReceipt, decorator) {
+            this.className = "Transaction";
+            this.transactionId = "";
+            this.state = CdvPurchase2.TransactionState.UNKNOWN_STATE;
+            this.products = [];
+            this.platform = platform;
+            Object.defineProperty(this, "finish", { "enumerable": false, get() {
+              return () => decorator.finish(this);
+            } });
+            Object.defineProperty(this, "verify", { "enumerable": false, get() {
+              return () => decorator.verify(this);
+            } });
+            Object.defineProperty(this, "parentReceipt", { "enumerable": false, get() {
+              return parentReceipt;
+            } });
+          }
+          /**
+           * Finish a transaction.
+           *
+           * When the application has delivered the product, it should finalizes the order.
+           * Only after that, money will be transferred to your account.
+           * This method ensures that no customers is charged for a product that couldn't be delivered.
+           *
+           * @example
+           * store.when()
+           *   .approved(transaction => transaction.verify())
+           *   .verified(receipt => receipt.finish())
+           */
+          finish() {
+            return __awaiter(this, void 0, void 0, function* () {
+            });
+          }
+          // actual implementation in the constructor
+          /**
+           * Verify a transaction.
+           *
+           * This will trigger a call to the receipt validation service for the attached receipt.
+           * Once the receipt has been verified, you can finish the transaction.
+           *
+           * @example
+           * store.when()
+           *   .approved(transaction => transaction.verify())
+           *   .verified(receipt => receipt.finish())
+           */
+          verify() {
+            return __awaiter(this, void 0, void 0, function* () {
+            });
+          }
+          // actual implementation in the constructor
+          /**
+           * Return the receipt this transaction is part of.
+           */
+          get parentReceipt() {
+            return {};
+          }
+          // actual implementation in the constructor
+        }
+        CdvPurchase2.Transaction = Transaction;
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Internal) {
+          class LocalReceipts {
+            /**
+             * Find the latest transaction for a given product, from those reported by the device.
+             */
+            static find(localReceipts, product) {
+              var _a, _b;
+              if (!product)
+                return void 0;
+              let found;
+              for (const receipt of localReceipts) {
+                if (product.platform && receipt.platform !== product.platform)
+                  continue;
+                for (const transaction of receipt.transactions) {
+                  for (const trProducts of transaction.products) {
+                    if (trProducts.id === product.id) {
+                      if (!found || ((_a = transaction.purchaseDate) !== null && _a !== void 0 ? _a : 0) < ((_b = found.purchaseDate) !== null && _b !== void 0 ? _b : 1))
+                        found = transaction;
+                    }
+                  }
+                }
+              }
+              return found;
+            }
+            /** Return true if a product is owned */
+            static isOwned(localReceipts, product) {
+              if (!product)
+                return false;
+              const transaction = LocalReceipts.find(localReceipts, product);
+              if (!transaction)
+                return false;
+              if (transaction.isConsumed)
+                return false;
+              if (transaction.isPending)
+                return false;
+              if (transaction.expirationDate)
+                return transaction.expirationDate.getTime() > +/* @__PURE__ */ new Date();
+              return true;
+            }
+            static canPurchase(localReceipts, product) {
+              if (!product)
+                return false;
+              const transaction = LocalReceipts.find(localReceipts, product);
+              if (!transaction)
+                return true;
+              if (transaction.isConsumed)
+                return true;
+              if (transaction.isPending)
+                return false;
+              if (transaction.expirationDate)
+                return transaction.expirationDate.getTime() <= +/* @__PURE__ */ new Date();
+              return false;
+            }
+          }
+          Internal.LocalReceipts = LocalReceipts;
+        })(CdvPurchase2.Internal || (CdvPurchase2.Internal = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Internal) {
+          function owned2(options) {
+            if (options.verifiedReceipts !== void 0) {
+              return Internal.VerifiedReceipts.isOwned(options.verifiedReceipts, options.product);
+            } else if (options.localReceipts !== void 0) {
+              return Internal.LocalReceipts.isOwned(options.localReceipts, options.product);
+            } else {
+              return false;
+            }
+          }
+          Internal.owned = owned2;
+        })(CdvPurchase2.Internal || (CdvPurchase2.Internal = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Internal) {
+          class PromiseLike {
+            constructor() {
+              this.resolved = false;
+              this.callbacks = [];
+            }
+            /** Add a callback to the list */
+            push(callback) {
+              if (this.resolved)
+                setTimeout(callback, 0, this.resolvedArgument);
+              else
+                this.callbacks.push(callback);
+            }
+            /** Call all registered callbacks with the given value */
+            resolve(value) {
+              if (this.resolved)
+                return;
+              this.resolved = true;
+              this.resolvedArgument = value;
+              this.callbacks.forEach((cb) => setTimeout(cb, 0, value));
+              this.callbacks = [];
+            }
+          }
+          Internal.PromiseLike = PromiseLike;
+        })(CdvPurchase2.Internal || (CdvPurchase2.Internal = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Internal) {
+          class Retry {
+            constructor(minTimeout = 5e3, maxTimeout = 12e4) {
+              this.maxTimeout = 12e4;
+              this.minTimeout = 5e3;
+              this.retryTimeout = 5e3;
+              this.retries = [];
+              this.minTimeout = minTimeout;
+              this.maxTimeout = maxTimeout;
+              this.retryTimeout = minTimeout;
+              document.addEventListener("online", () => {
+                const a = this.retries;
+                this.retries = [];
+                this.retryTimeout = this.minTimeout;
+                for (var i = 0; i < a.length; ++i) {
+                  clearTimeout(a[i].tid);
+                  a[i].fn.call(this);
+                }
+              }, false);
+            }
+            retry(fn) {
+              var tid = setTimeout(() => {
+                this.retries = this.retries.filter(function(o) {
+                  return tid !== o.tid;
+                });
+                fn();
+              }, this.retryTimeout);
+              this.retries.push({ tid, fn });
+              this.retryTimeout *= 2;
+              if (this.retryTimeout > this.maxTimeout)
+                this.retryTimeout = this.maxTimeout;
+            }
+          }
+          Internal.Retry = Retry;
+        })(CdvPurchase2.Internal || (CdvPurchase2.Internal = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Internal) {
+          class VerifiedReceipts {
+            /**
+             * Find the last verified purchase for a given product, from those verified by the receipt validator.
+             */
+            static find(verifiedReceipts, product) {
+              var _a, _b;
+              if (!product)
+                return void 0;
+              let found;
+              for (const receipt of verifiedReceipts) {
+                if (product.platform && receipt.platform !== product.platform)
+                  continue;
+                for (const purchase of receipt.collection) {
+                  if (purchase.id === product.id) {
+                    if (((_a = found === null || found === void 0 ? void 0 : found.purchaseDate) !== null && _a !== void 0 ? _a : 0) < ((_b = purchase.purchaseDate) !== null && _b !== void 0 ? _b : 1))
+                      found = purchase;
+                  }
+                }
+              }
+              return found;
+            }
+            /** Return true if a product is owned, based on the content of the list of verified receipts  */
+            static isOwned(verifiedReceipts, product) {
+              if (!product)
+                return false;
+              const purchase = VerifiedReceipts.find(verifiedReceipts, product);
+              if (!purchase)
+                return false;
+              if (purchase === null || purchase === void 0 ? void 0 : purchase.isExpired)
+                return false;
+              if (purchase === null || purchase === void 0 ? void 0 : purchase.expiryDate) {
+                return purchase.expiryDate > +/* @__PURE__ */ new Date();
+              }
+              return true;
+            }
+            static getVerifiedPurchases(verifiedReceipts) {
+              var _a, _b, _c, _d;
+              const indexed = {};
+              for (const receipt of verifiedReceipts) {
+                for (const purchase of receipt.collection) {
+                  const key = receipt.platform + ":" + purchase.id;
+                  const existing = indexed[key];
+                  if (!existing || existing && ((_b = (_a = existing.lastRenewalDate) !== null && _a !== void 0 ? _a : existing.purchaseDate) !== null && _b !== void 0 ? _b : 0) < ((_d = (_c = purchase.lastRenewalDate) !== null && _c !== void 0 ? _c : purchase.purchaseDate) !== null && _d !== void 0 ? _d : 0)) {
+                    indexed[key] = Object.assign(Object.assign({}, purchase), { platform: receipt.platform });
+                  }
+                }
+              }
+              return Object.keys(indexed).map((key) => indexed[key]);
+            }
+          }
+          Internal.VerifiedReceipts = VerifiedReceipts;
+        })(CdvPurchase2.Internal || (CdvPurchase2.Internal = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(ApplePay) {
+          (function(ContactField) {
+            ContactField["Name"] = "name";
+            ContactField["EmailAddress"] = "emailAddress";
+            ContactField["PhoneNumber"] = "phoneNumber";
+            ContactField["PostalAddress"] = "postalAddress";
+            ContactField["PhoneticName"] = "phoneticName";
+          })(ApplePay.ContactField || (ApplePay.ContactField = {}));
+          (function(PaymentNetwork) {
+            PaymentNetwork["Amex"] = "Amex";
+            PaymentNetwork["Barcode"] = "Barcode";
+            PaymentNetwork["CartesBancaires"] = "CartesBancaires";
+            PaymentNetwork["ChinaUnionPay"] = "ChinaUnionPay";
+            PaymentNetwork["Dankort"] = "Dankort";
+            PaymentNetwork["Discover"] = "Discover";
+            PaymentNetwork["Eftpos"] = "Eftpos";
+            PaymentNetwork["Electron"] = "Electron";
+            PaymentNetwork["Elo"] = "Elo";
+            PaymentNetwork["Girocard"] = "Girocard";
+            PaymentNetwork["IDCredit"] = "IDCredit";
+            PaymentNetwork["Interac"] = "Interac";
+            PaymentNetwork["JCB"] = "JCB";
+            PaymentNetwork["Mada"] = "Mada";
+            PaymentNetwork["Maestro"] = "Maestro";
+            PaymentNetwork["MasterCard"] = "MasterCard";
+            PaymentNetwork["Mir"] = "Mir";
+            PaymentNetwork["Nanaco"] = "Nanaco";
+            PaymentNetwork["PrivateLabel"] = "PrivateLabel";
+            PaymentNetwork["QuicPay"] = "QuicPay";
+            PaymentNetwork["Suica"] = "Suica";
+            PaymentNetwork["Visa"] = "Visa";
+            PaymentNetwork["VPay"] = "VPay";
+            PaymentNetwork["Waon"] = "Waon";
+          })(ApplePay.PaymentNetwork || (ApplePay.PaymentNetwork = {}));
+          (function(MerchantCapability) {
+            MerchantCapability["ThreeDS"] = "3DS";
+            MerchantCapability["EMV"] = "EMV";
+            MerchantCapability["Credit"] = "Credit";
+            MerchantCapability["Debit"] = "Debit";
+          })(ApplePay.MerchantCapability || (ApplePay.MerchantCapability = {}));
+        })(CdvPurchase2.ApplePay || (CdvPurchase2.ApplePay = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(AppleAppStore) {
+          function virtualTransactionId(productId) {
+            return `virtual.${productId}`;
+          }
+          class Adapter {
+            constructor(context, options) {
+              var _a, _b;
+              this.id = CdvPurchase2.Platform.APPLE_APPSTORE;
+              this.name = "AppStore";
+              this.ready = false;
+              this._canMakePayments = false;
+              this.forceReceiptReload = false;
+              this._products = [];
+              this.validProducts = {};
+              this._paymentMonitor = () => {
+              };
+              this.supportsParallelLoading = true;
+              this._appStoreReceiptLoading = false;
+              this._appStoreReceiptCallbacks = [];
+              this.context = context;
+              this.log = context.log.child("AppleAppStore");
+              const useCapacitor = AppleAppStore.CapacitorBridge.CapacitorNativeBridge.isAvailable();
+              this.useSK2 = useCapacitor || AppleAppStore.SK2Bridge.SK2NativeBridge.isAvailable();
+              if (useCapacitor) {
+                this.log.info("Capacitor plugin detected, using Capacitor SK2 bridge");
+                this.bridge = new AppleAppStore.CapacitorBridge.CapacitorNativeBridge();
+              } else if (AppleAppStore.SK2Bridge.SK2NativeBridge.isAvailable()) {
+                this.log.info("StoreKit 2 extension detected, using SK2 bridge");
+                this.bridge = new AppleAppStore.SK2Bridge.SK2NativeBridge();
+              } else {
+                this.bridge = new AppleAppStore.Bridge.Bridge();
+              }
+              this.discountEligibilityDeterminer = options.discountEligibilityDeterminer;
+              this.needAppReceipt = this.useSK2 ? false : (_a = options.needAppReceipt) !== null && _a !== void 0 ? _a : true;
+              this.autoFinish = (_b = options.autoFinish) !== null && _b !== void 0 ? _b : false;
+              this.pseudoReceipt = new CdvPurchase2.Receipt(CdvPurchase2.Platform.APPLE_APPSTORE, this.context.apiDecorators);
+              this.receiptsUpdated = CdvPurchase2.Utils.createDebouncer(() => {
+                this._receiptsUpdated();
+              }, 300);
+            }
+            get products() {
+              return this._products;
+            }
+            /**
+             * Resolve the username string passed to the native bridge for a
+             * purchase. SK1 + 'legacy' keeps the raw username for backward
+             * compatibility; every other mode obfuscates through the
+             * configured strategy. 'disabled' always returns the raw value.
+             */
+            resolveBridgeUsername() {
+              var _a;
+              const raw = this.context.getApplicationUsername();
+              if (!raw)
+                return void 0;
+              const obfuscator = (_a = this.context.obfuscator) !== null && _a !== void 0 ? _a : "legacy";
+              if (obfuscator === "disabled")
+                return raw;
+              if (obfuscator === "legacy" && !this.useSK2)
+                return raw;
+              return this.context.obfuscateUsername(raw, CdvPurchase2.Platform.APPLE_APPSTORE);
+            }
+            /** Find a given product from ID */
+            getProduct(id) {
+              return this._products.find((p) => p.id === id);
+            }
+            get receipts() {
+              if (!this.isSupported)
+                return [];
+              return (this._receipt ? [this._receipt] : []).concat(this.pseudoReceipt ? this.pseudoReceipt : []);
+            }
+            addValidProducts(registerProducts, validProducts) {
+              validProducts.forEach((vp) => {
+                const rp = registerProducts.find((p) => p.id === vp.id);
+                if (!rp)
+                  return;
+                this.validProducts[vp.id] = Object.assign(Object.assign({}, vp), rp);
+              });
+            }
+            /** Returns true on iOS, the only platform supported by this adapter */
+            get isSupported() {
+              return CdvPurchase2.Utils.platformId() === "ios";
+            }
+            upsertTransactionInProgress(productId, state2) {
+              const transactionId = virtualTransactionId(productId);
+              return new Promise((resolve) => {
+                const existing = this.pseudoReceipt.transactions.find((t2) => t2.transactionId === transactionId);
+                if (existing) {
+                  existing.state = state2;
+                  existing.refresh(productId);
+                  resolve(existing);
+                } else {
+                  const tr = new AppleAppStore.SKTransaction(CdvPurchase2.Platform.APPLE_APPSTORE, this.pseudoReceipt, this.context.apiDecorators);
+                  tr.state = state2;
+                  tr.transactionId = transactionId;
+                  tr.refresh(productId);
+                  this.pseudoReceipt.transactions.push(tr);
+                  resolve(tr);
+                }
+              });
+            }
+            /** Remove a transaction from the pseudo receipt */
+            removeTransactionInProgress(productId) {
+              const transactionId = virtualTransactionId(productId);
+              this.pseudoReceipt.transactions = this.pseudoReceipt.transactions.filter((t2) => t2.transactionId !== transactionId);
+            }
+            /** Insert or update a transaction in the pseudo receipt, based on data collected from the native side */
+            upsertTransaction(productId, transactionId, state2) {
+              return __awaiter(this, void 0, void 0, function* () {
+                return new Promise((resolve) => {
+                  this.initializeAppReceipt(() => {
+                    var _a;
+                    if (!this._receipt) {
+                      this.log.warn("Application receipt unavailable, creating a fallback receipt to avoid blocking transactions");
+                      this._receipt = new AppleAppStore.SKApplicationReceipt({
+                        appStoreReceipt: "",
+                        bundleIdentifier: "",
+                        bundleShortVersion: "",
+                        bundleNumericVersion: 0,
+                        bundleSignature: ""
+                      }, this.needAppReceipt, this.context.apiDecorators);
+                    }
+                    const existing = (_a = this._receipt) === null || _a === void 0 ? void 0 : _a.transactions.find((t2) => t2.transactionId === transactionId);
+                    if (existing) {
+                      existing.state = state2;
+                      existing.refresh(productId);
+                      resolve(existing);
+                    } else {
+                      const tr = new AppleAppStore.SKTransaction(CdvPurchase2.Platform.APPLE_APPSTORE, this._receipt, this.context.apiDecorators);
+                      tr.state = state2;
+                      tr.transactionId = transactionId;
+                      tr.refresh(productId);
+                      this._receipt.transactions.push(tr);
+                      resolve(tr);
+                    }
+                  });
+                });
+              });
+            }
+            removeTransaction(transactionId) {
+              if (this._receipt) {
+                this._receipt.transactions = this._receipt.transactions.filter((t2) => t2.transactionId !== transactionId);
+              }
+            }
+            /** Notify the store that the receipts have been updated */
+            _receiptsUpdated() {
+              if (this._receipt) {
+                this.log.debug("receipt updated and ready.");
+                this.context.listener.receiptsUpdated(CdvPurchase2.Platform.APPLE_APPSTORE, [this._receipt, this.pseudoReceipt]);
+                this.context.listener.receiptsReady(CdvPurchase2.Platform.APPLE_APPSTORE);
+              } else {
+                this.log.debug("receipt updated.");
+                this.context.listener.receiptsUpdated(CdvPurchase2.Platform.APPLE_APPSTORE, [this.pseudoReceipt]);
+              }
+            }
+            setPaymentMonitor(fn) {
+              this._paymentMonitor = fn;
+            }
+            callPaymentMonitor(status, code, message) {
+              this._paymentMonitor(status);
+            }
+            initialize() {
+              return new Promise((resolve) => {
+                this.log.info("bridge.init");
+                const bridgeLogger = this.log.child("Bridge");
+                this.bridge.init({
+                  autoFinish: this.autoFinish,
+                  debug: this.context.verbosity === CdvPurchase2.LogLevel.DEBUG,
+                  log: (msg) => bridgeLogger.debug(msg),
+                  error: (code, message, options) => {
+                    this.log.error("ERROR: " + code + " - " + message);
+                    if (code === CdvPurchase2.ErrorCode.PAYMENT_CANCELLED) {
+                      this.callPaymentMonitor("cancelled", CdvPurchase2.ErrorCode.PAYMENT_CANCELLED, message);
+                      return;
+                    } else {
+                      this.context.error(appStoreError(code, message, (options === null || options === void 0 ? void 0 : options.productId) || null));
+                    }
+                  },
+                  ready: () => {
+                    this.log.info("ready");
+                  },
+                  purchased: (transactionIdentifier, productId, originalTransactionIdentifier, transactionDate, discountId, expirationDate, jwsRepresentation, quantity) => __awaiter(this, void 0, void 0, function* () {
+                    this.log.info("purchase: id:" + transactionIdentifier + " product:" + productId + " originalTransaction:" + originalTransactionIdentifier + " - date:" + transactionDate + " - discount:" + discountId + (jwsRepresentation ? " - jws:present" : "") + (quantity && quantity > 1 ? " - quantity:" + quantity : ""));
+                    const transaction = yield this.upsertTransaction(productId, transactionIdentifier, CdvPurchase2.TransactionState.APPROVED);
+                    transaction.refresh(productId, originalTransactionIdentifier, transactionDate, discountId, expirationDate, jwsRepresentation, quantity);
+                    this.removeTransactionInProgress(productId);
+                    this.receiptsUpdated.call();
+                    this.callPaymentMonitor("purchased");
+                  }),
+                  purchaseEnqueued: (productId, quantity) => __awaiter(this, void 0, void 0, function* () {
+                    this.log.info("purchaseEnqueued: " + productId + " - " + quantity);
+                    yield this.upsertTransactionInProgress(productId, CdvPurchase2.TransactionState.INITIATED);
+                    this.context.listener.receiptsUpdated(CdvPurchase2.Platform.APPLE_APPSTORE, [this.pseudoReceipt]);
+                  }),
+                  purchaseFailed: (productId, code, message) => {
+                    this.log.info("purchaseFailed: " + productId + " - " + code + " - " + message);
+                    this.removeTransactionInProgress(productId);
+                    this.context.listener.receiptsUpdated(CdvPurchase2.Platform.APPLE_APPSTORE, [this.pseudoReceipt]);
+                    this.callPaymentMonitor("failed", code, message);
+                  },
+                  purchasing: (productId) => __awaiter(this, void 0, void 0, function* () {
+                    this.log.info("purchasing: " + productId);
+                    yield this.upsertTransactionInProgress(productId, CdvPurchase2.TransactionState.INITIATED);
+                    this.context.listener.receiptsUpdated(CdvPurchase2.Platform.APPLE_APPSTORE, [this.pseudoReceipt]);
+                  }),
+                  deferred: (productId) => __awaiter(this, void 0, void 0, function* () {
+                    this.log.info("deferred: " + productId);
+                    yield this.upsertTransactionInProgress(productId, CdvPurchase2.TransactionState.PENDING);
+                    this.context.listener.receiptsUpdated(CdvPurchase2.Platform.APPLE_APPSTORE, [this.pseudoReceipt]);
+                    this.callPaymentMonitor("deferred");
+                  }),
+                  finished: (transactionIdentifier, productId) => __awaiter(this, void 0, void 0, function* () {
+                    yield this.receiptsUpdated.wait();
+                    this.log.info("finish: " + transactionIdentifier + " - " + productId);
+                    this.removeTransactionInProgress(productId);
+                    const finishedTransaction = yield this.upsertTransaction(productId, transactionIdentifier, CdvPurchase2.TransactionState.FINISHED);
+                    finishedTransaction.isAcknowledged = true;
+                    this.receiptsUpdated.call();
+                  }),
+                  restored: (transactionIdentifier, productId, originalTransactionIdentifier, transactionDate, discountId, expirationDate, jwsRepresentation, quantity, isFinished) => __awaiter(this, void 0, void 0, function* () {
+                    this.log.info("restore: " + transactionIdentifier + " - " + productId);
+                    const transaction = yield this.upsertTransaction(productId, transactionIdentifier, CdvPurchase2.TransactionState.APPROVED);
+                    transaction.refresh(productId, originalTransactionIdentifier, transactionDate, discountId, expirationDate, jwsRepresentation, quantity);
+                    if (isFinished !== void 0)
+                      transaction.isAcknowledged = isFinished;
+                    this.receiptsUpdated.call();
+                  }),
+                  receiptsRefreshed: (receipt) => {
+                    this.log.info("receiptsRefreshed");
+                    if (this._receipt)
+                      this._receipt.refresh(receipt, this.needAppReceipt, this.context.apiDecorators);
+                  },
+                  restoreFailed: (errorCode) => {
+                    this.log.info("restoreFailed: " + errorCode);
+                    if (this.onRestoreCompleted) {
+                      this.onRestoreCompleted(appStoreError(errorCode, "Restore purchases failed", null));
+                      this.onRestoreCompleted = void 0;
+                    }
+                  },
+                  restoreCompleted: () => {
+                    this.log.info("restoreCompleted");
+                    if (this.onRestoreCompleted) {
+                      this.onRestoreCompleted(void 0);
+                      this.onRestoreCompleted = void 0;
+                    }
+                  }
+                }, () => __awaiter(this, void 0, void 0, function* () {
+                  this.log.info("bridge.init done");
+                  yield this.canMakePayments();
+                  resolve(void 0);
+                }), (code, message) => {
+                  this.log.info("bridge.init failed: " + code + " - " + message);
+                  resolve(appStoreError(code, message, null));
+                });
+              });
+            }
+            loadReceipts() {
+              return __awaiter(this, void 0, void 0, function* () {
+                if (this.bridge.pendingTransactionsReady) {
+                  yield this.bridge.pendingTransactionsReady;
+                  yield new Promise((r) => setTimeout(r, 0));
+                }
+                return new Promise((resolve) => {
+                  this.initializeAppReceipt(() => {
+                    this.receiptsUpdated.call();
+                    if (this._receipt) {
+                      resolve([this._receipt, this.pseudoReceipt]);
+                    } else {
+                      resolve([this.pseudoReceipt]);
+                    }
+                  });
+                });
+              });
+            }
+            canMakePayments() {
+              return __awaiter(this, void 0, void 0, function* () {
+                return new Promise((resolve) => {
+                  this.bridge.canMakePayments(() => {
+                    this._canMakePayments = true;
+                    resolve(true);
+                  }, (message) => {
+                    this.log.warn(`canMakePayments: ${message}`);
+                    this._canMakePayments = false;
+                    resolve(false);
+                  });
+                });
+              });
+            }
+            /**
+             * Create the application receipt
+             */
+            initializeAppReceipt(callback) {
+              return __awaiter(this, void 0, void 0, function* () {
+                if (this._receipt) {
+                  this.log.debug("initializeAppReceipt() => already initialized.");
+                  return callback(void 0);
+                }
+                this._appStoreReceiptCallbacks.push(callback);
+                if (this._appStoreReceiptLoading) {
+                  this.log.debug("initializeAppReceipt() => already loading.");
+                  return;
+                }
+                this._appStoreReceiptLoading = true;
+                const nativeData = yield this.loadAppStoreReceipt();
+                const callCallbacks = (arg) => {
+                  const callbacks = this._appStoreReceiptCallbacks;
+                  this._appStoreReceiptCallbacks = [];
+                  callbacks.forEach((cb) => {
+                    cb(arg);
+                  });
+                };
+                if (!(nativeData === null || nativeData === void 0 ? void 0 : nativeData.appStoreReceipt)) {
+                  if (this.useSK2) {
+                    this.log.info("SK2 mode: no appStoreReceipt (expected), creating empty receipt");
+                    this._receipt = new AppleAppStore.SKApplicationReceipt(nativeData || {
+                      appStoreReceipt: "",
+                      bundleIdentifier: "",
+                      bundleShortVersion: "",
+                      bundleNumericVersion: 0,
+                      bundleSignature: ""
+                    }, this.needAppReceipt, this.context.apiDecorators);
+                    this._appStoreReceiptLoading = false;
+                    callCallbacks(void 0);
+                    return;
+                  }
+                  this.log.warn("no appStoreReceipt");
+                  this._appStoreReceiptLoading = false;
+                  callCallbacks(appStoreError(CdvPurchase2.ErrorCode.REFRESH, "No appStoreReceipt", null));
+                  return;
+                }
+                this._receipt = new AppleAppStore.SKApplicationReceipt(nativeData, this.needAppReceipt, this.context.apiDecorators);
+                this._appStoreReceiptLoading = false;
+                callCallbacks(void 0);
+              });
+            }
+            prepareReceipt(nativeData) {
+              if (nativeData === null || nativeData === void 0 ? void 0 : nativeData.appStoreReceipt) {
+                if (!this._receipt) {
+                  this._receipt = new AppleAppStore.SKApplicationReceipt(nativeData, this.needAppReceipt, this.context.apiDecorators);
+                } else {
+                  this._receipt.refresh(nativeData, this.needAppReceipt, this.context.apiDecorators);
+                }
+              }
+            }
+            /** Promisified loading of the AppStore receipt */
+            loadAppStoreReceipt() {
+              return __awaiter(this, void 0, void 0, function* () {
+                let resolved = false;
+                return new Promise((resolve) => {
+                  var _a;
+                  if (((_a = this.bridge.appStoreReceipt) === null || _a === void 0 ? void 0 : _a.appStoreReceipt) && !this.forceReceiptReload) {
+                    this.log.debug("using cached appstore receipt");
+                    return resolve(this.bridge.appStoreReceipt);
+                  }
+                  this.log.debug("loading appstore receipt...");
+                  this.forceReceiptReload = false;
+                  this.bridge.loadReceipts((receipt) => {
+                    this.log.debug("appstore receipt loaded");
+                    if (!resolved)
+                      resolve(receipt);
+                    resolved = true;
+                  }, (code, message) => {
+                    this.log.warn("Failed to load appStoreReceipt: " + code + " - " + message);
+                    if (!resolved)
+                      resolve(void 0);
+                    resolved = true;
+                  });
+                  setTimeout(function() {
+                    if (!resolved)
+                      resolve(void 0);
+                    resolved = true;
+                  }, 5e3);
+                }).then((result2) => {
+                  this.context.listener.receiptsReady(CdvPurchase2.Platform.APPLE_APPSTORE);
+                  return result2;
+                }).catch((reason) => {
+                  this.context.listener.receiptsReady(CdvPurchase2.Platform.APPLE_APPSTORE);
+                  return reason;
+                });
+              });
+            }
+            loadEligibility(validProducts) {
+              return __awaiter(this, void 0, void 0, function* () {
+                this.log.debug("load eligibility: " + JSON.stringify(validProducts));
+                const { requests, nativeAnswers } = AppleAppStore.Internal.collectEligibilityRequests(validProducts);
+                if (requests.length === 0) {
+                  return new AppleAppStore.Internal.DiscountEligibilities([], []);
+                }
+                const allNative = nativeAnswers.every((a) => a !== void 0);
+                if (allNative) {
+                  this.log.debug("native eligibility answers cover all requests, skipping determiner.");
+                  return new AppleAppStore.Internal.DiscountEligibilities(requests, nativeAnswers);
+                }
+                if (!this.discountEligibilityDeterminer) {
+                  this.log.debug("No discount eligibility determiner; using native answers only where available.");
+                  const defaultForMissing = requests.map((r) => r.discountType === "Introductory");
+                  return new AppleAppStore.Internal.DiscountEligibilities(requests, AppleAppStore.Internal.mergeNativeEligibility(defaultForMissing, nativeAnswers));
+                }
+                const applicationReceipt = yield this.loadAppStoreReceipt();
+                let response;
+                if (!applicationReceipt || !applicationReceipt.appStoreReceipt) {
+                  this.log.debug("no receipt, assuming introductory price are available.");
+                  response = requests.map((r) => r.discountType === "Introductory");
+                } else {
+                  this.log.debug("calling discount eligibility determiner.");
+                  response = yield this.callDiscountEligibilityDeterminer(applicationReceipt, requests);
+                  this.log.debug("response: " + JSON.stringify(response));
+                }
+                return new AppleAppStore.Internal.DiscountEligibilities(requests, AppleAppStore.Internal.mergeNativeEligibility(response, nativeAnswers));
+              });
+            }
+            callDiscountEligibilityDeterminer(applicationReceipt, eligibilityRequests) {
+              return new Promise((resolve) => {
+                if (!this.discountEligibilityDeterminer)
+                  return resolve([]);
+                this.discountEligibilityDeterminer(applicationReceipt, eligibilityRequests, resolve);
+              });
+            }
+            loadProducts(products) {
+              return new Promise((resolve) => {
+                this.log.info("bridge.load");
+                this.bridge.load(products.map((p) => p.id), (validProducts, invalidProducts) => __awaiter(this, void 0, void 0, function* () {
+                  this.log.info("bridge.loaded: " + JSON.stringify({ validProducts, invalidProducts }));
+                  this.addValidProducts(products, validProducts);
+                  const eligibilities = yield this.loadEligibility(validProducts);
+                  this.log.info("eligibilities ready: " + JSON.stringify(eligibilities));
+                  const ret = products.map((p) => {
+                    if (invalidProducts.indexOf(p.id) >= 0) {
+                      this.log.debug(`${p.id} is invalid`);
+                      return appStoreError(CdvPurchase2.ErrorCode.INVALID_PRODUCT_ID, "Product not found in AppStore. #400", p.id);
+                    } else {
+                      const valid = validProducts.find((v) => v.id === p.id);
+                      this.log.debug(`${p.id} is valid: ${JSON.stringify(valid)}`);
+                      if (!valid)
+                        return appStoreError(CdvPurchase2.ErrorCode.INVALID_PRODUCT_ID, "Product not found in AppStore. #404", p.id);
+                      let product = this.getProduct(p.id);
+                      if (product) {
+                        this.log.debug("refreshing existing product");
+                        product === null || product === void 0 ? void 0 : product.refresh(valid, this.context.apiDecorators, eligibilities);
+                      } else {
+                        this.log.debug("registering new product");
+                        product = new AppleAppStore.SKProduct(valid, p, this.context.apiDecorators, eligibilities);
+                        this._products.push(product);
+                      }
+                      return product;
+                    }
+                  });
+                  this.log.debug(`Products loaded: ${JSON.stringify(ret)}`);
+                  resolve(ret);
+                }), (code, message) => {
+                  return products.map((p) => appStoreError(code, message, null));
+                });
+              });
+            }
+            order(offer, additionalData) {
+              return __awaiter(this, void 0, void 0, function* () {
+                let resolved = false;
+                return new Promise((resolve) => {
+                  var _a, _b;
+                  const callResolve = (result2) => {
+                    if (resolved)
+                      return;
+                    this.setPaymentMonitor(() => {
+                    });
+                    resolved = true;
+                    resolve(result2);
+                  };
+                  this.log.info("order");
+                  const quantity = (_a = additionalData === null || additionalData === void 0 ? void 0 : additionalData.quantity) !== null && _a !== void 0 ? _a : 1;
+                  if (quantity < 1 || quantity > 10 || !Number.isInteger(quantity)) {
+                    return callResolve(appStoreError(CdvPurchase2.ErrorCode.PURCHASE, "Invalid quantity: must be an integer between 1 and 10", offer.productId));
+                  }
+                  const discountId = offer.id !== AppleAppStore.DEFAULT_OFFER_ID ? offer.id : void 0;
+                  const discount = (_b = additionalData === null || additionalData === void 0 ? void 0 : additionalData.appStore) === null || _b === void 0 ? void 0 : _b.discount;
+                  if (discountId && !discount) {
+                    return callResolve(appStoreError(CdvPurchase2.ErrorCode.MISSING_OFFER_PARAMS, "Missing additionalData.appStore.discount when ordering a discount offer", offer.productId));
+                  }
+                  if (discountId && (discount === null || discount === void 0 ? void 0 : discount.id) !== discountId) {
+                    return callResolve(appStoreError(CdvPurchase2.ErrorCode.INVALID_OFFER_IDENTIFIER, "Offer identifier does not match additionalData.appStore.discount.id", offer.productId));
+                  }
+                  this.setPaymentMonitor((status, code, message) => {
+                    this.log.info("order.paymentMonitor => " + status + " " + (code !== null && code !== void 0 ? code : "") + " " + (message !== null && message !== void 0 ? message : ""));
+                    if (resolved)
+                      return;
+                    switch (status) {
+                      case "cancelled":
+                        callResolve(appStoreError(code !== null && code !== void 0 ? code : CdvPurchase2.ErrorCode.PAYMENT_CANCELLED, message !== null && message !== void 0 ? message : "The user cancelled the order.", offer.productId));
+                        break;
+                      case "failed":
+                        setTimeout(() => {
+                          callResolve(appStoreError(code !== null && code !== void 0 ? code : CdvPurchase2.ErrorCode.PURCHASE, message !== null && message !== void 0 ? message : "Purchase failed", offer.productId));
+                        }, 500);
+                        break;
+                      case "purchased":
+                      case "deferred":
+                        callResolve(void 0);
+                        break;
+                    }
+                  });
+                  const success = () => {
+                    this.log.info("order.success");
+                  };
+                  const error = () => {
+                    this.log.info("order.error");
+                    callResolve(appStoreError(CdvPurchase2.ErrorCode.PURCHASE, "Failed to place order", offer.productId));
+                  };
+                  this.forceReceiptReload = true;
+                  warnIfDeprecatedAdditionalUsername(this.log, additionalData);
+                  const username = this.resolveBridgeUsername();
+                  this.bridge.purchase(offer.productId, quantity, username, discount, success, error);
+                });
+              });
+            }
+            finish(transaction) {
+              return new Promise((resolve) => {
+                this.log.info("finish(" + transaction.transactionId + ")");
+                if (transaction.transactionId === AppleAppStore.APPLICATION_VIRTUAL_TRANSACTION_ID || transaction.transactionId === virtualTransactionId(transaction.products[0].id)) {
+                  transaction.state = CdvPurchase2.TransactionState.FINISHED;
+                  this.receiptsUpdated.call();
+                  return resolve(void 0);
+                }
+                const wasAlreadyFinished = transaction.state === CdvPurchase2.TransactionState.FINISHED;
+                const success = () => {
+                  transaction.state = CdvPurchase2.TransactionState.FINISHED;
+                  if (!wasAlreadyFinished) {
+                    this.receiptsUpdated.call();
+                  }
+                  resolve(void 0);
+                };
+                const error = (msg) => {
+                  var _a, _b;
+                  if (msg === null || msg === void 0 ? void 0 : msg.includes("[#CdvPurchase:100]")) {
+                    transaction.state = CdvPurchase2.TransactionState.FINISHED;
+                    resolve(void 0);
+                  } else {
+                    resolve(appStoreError(CdvPurchase2.ErrorCode.FINISH, "Failed to finish transaction", (_b = (_a = transaction.products[0]) === null || _a === void 0 ? void 0 : _a.id) !== null && _b !== void 0 ? _b : null));
+                  }
+                };
+                this.bridge.finish(transaction.transactionId, success, error);
+              });
+            }
+            refreshReceipt() {
+              return new Promise((resolve) => {
+                const success = (receipt) => {
+                  resolve(receipt);
+                };
+                const error = (code, message) => {
+                  resolve(appStoreError(code, message, null));
+                };
+                this.bridge.refreshReceipts(success, error);
+              });
+            }
+            receiptValidationBody(receipt) {
+              var _a, _b;
+              return __awaiter(this, void 0, void 0, function* () {
+                if (receipt.platform !== CdvPurchase2.Platform.APPLE_APPSTORE)
+                  return;
+                if (receipt !== this._receipt)
+                  return;
+                const skReceipt = receipt;
+                let applicationReceipt = skReceipt.nativeData;
+                if (this.forceReceiptReload) {
+                  const nativeData = yield this.loadAppStoreReceipt();
+                  this.forceReceiptReload = false;
+                  if (nativeData) {
+                    applicationReceipt = nativeData;
+                    this.prepareReceipt(nativeData);
+                  }
+                }
+                if (!this.useSK2 && !skReceipt.nativeData.appStoreReceipt) {
+                  this.log.info("Cannot prepare the receipt validation body, because appStoreReceipt is missing. Refreshing...");
+                  const result2 = yield this.refreshReceipt();
+                  if (!result2 || "isError" in result2) {
+                    this.log.warn("Failed to refresh receipt, cannot run receipt validation.");
+                    if (result2)
+                      this.log.error(result2);
+                    return;
+                  }
+                  this.log.info("Receipt refreshed.");
+                  applicationReceipt = result2;
+                }
+                const transaction = skReceipt.transactions.slice(-1)[0];
+                const products = CdvPurchase2.Utils.objectValues(this.validProducts).map((vp) => new AppleAppStore.SKProduct(vp, vp, this.context.apiDecorators, { isEligible: () => true }));
+                if (this.useSK2) {
+                  if (!(transaction === null || transaction === void 0 ? void 0 : transaction.jwsRepresentation)) {
+                    this.log.warn("SK2 mode but no JWS on transaction, skipping validation");
+                    return void 0;
+                  }
+                  return {
+                    id: applicationReceipt.bundleIdentifier,
+                    type: CdvPurchase2.ProductType.APPLICATION,
+                    products,
+                    transaction: {
+                      type: "apple-sk2",
+                      id: (_b = (_a = transaction === null || transaction === void 0 ? void 0 : transaction.products) === null || _a === void 0 ? void 0 : _a[0]) === null || _b === void 0 ? void 0 : _b.id,
+                      jwsRepresentation: transaction.jwsRepresentation
+                    }
+                  };
+                }
+                const txBody = {
+                  type: "ios-appstore",
+                  id: transaction === null || transaction === void 0 ? void 0 : transaction.transactionId,
+                  appStoreReceipt: applicationReceipt.appStoreReceipt
+                };
+                return {
+                  id: applicationReceipt.bundleIdentifier,
+                  type: CdvPurchase2.ProductType.APPLICATION,
+                  products,
+                  transaction: txBody
+                };
+              });
+            }
+            handleReceiptValidationResponse(_receipt, response) {
+              var _a, _b;
+              return __awaiter(this, void 0, void 0, function* () {
+                let localReceiptUpdated = false;
+                if (response.ok) {
+                  const vTransaction = (_a = response.data) === null || _a === void 0 ? void 0 : _a.transaction;
+                  const isApple = (vTransaction === null || vTransaction === void 0 ? void 0 : vTransaction.type) === "ios-appstore" || (vTransaction === null || vTransaction === void 0 ? void 0 : vTransaction.type) === "apple-sk2";
+                  if (isApple && vTransaction && "original_application_version" in vTransaction) {
+                    (_b = this._receipt) === null || _b === void 0 ? void 0 : _b.transactions.forEach((t2) => {
+                      if (t2.transactionId === AppleAppStore.APPLICATION_VIRTUAL_TRANSACTION_ID) {
+                        if (vTransaction.original_purchase_date_ms) {
+                          t2.purchaseDate = new Date(parseInt(vTransaction.original_purchase_date_ms));
+                          localReceiptUpdated = true;
+                        }
+                      }
+                    });
+                  }
+                }
+                if (localReceiptUpdated)
+                  this.context.listener.receiptsUpdated(CdvPurchase2.Platform.APPLE_APPSTORE, [_receipt]);
+              });
+            }
+            requestPayment(payment, additionalData) {
+              return __awaiter(this, void 0, void 0, function* () {
+                return appStoreError(CdvPurchase2.ErrorCode.UNKNOWN, "requestPayment not supported", null);
+              });
+            }
+            manageSubscriptions() {
+              return __awaiter(this, void 0, void 0, function* () {
+                this.bridge.manageSubscriptions();
+                return;
+              });
+            }
+            manageBilling() {
+              return __awaiter(this, void 0, void 0, function* () {
+                this.bridge.manageBilling();
+                return;
+              });
+            }
+            checkSupport(functionality) {
+              if (functionality === "order")
+                return this._canMakePayments;
+              const supported = [
+                "order",
+                "orderQuantity",
+                "manageBilling",
+                "manageSubscriptions",
+                "getStorefront"
+              ];
+              return supported.indexOf(functionality) >= 0;
+            }
+            restorePurchases() {
+              return new Promise((resolve) => {
+                this.onRestoreCompleted = (error) => {
+                  this.onRestoreCompleted = void 0;
+                  this.bridge.refreshReceipts((obj) => {
+                    resolve(error);
+                  }, (code, message) => {
+                    resolve(error || appStoreError(code, message, null));
+                  });
+                };
+                this.forceReceiptReload = true;
+                this.bridge.restore();
+              });
+            }
+            presentCodeRedemptionSheet() {
+              return new Promise((resolve) => {
+                this.bridge.presentCodeRedemptionSheet(resolve);
+              });
+            }
+            getStorefront() {
+              return __awaiter(this, void 0, void 0, function* () {
+                if (!this.bridge.getStorefront)
+                  return void 0;
+                const countryCode = yield this.bridge.getStorefront();
+                if (!countryCode)
+                  return void 0;
+                return isoAlpha3ToAlpha2(countryCode) || countryCode;
+              });
+            }
+          }
+          AppleAppStore.Adapter = Adapter;
+          const ISO_ALPHA3_TO_ALPHA2 = {
+            AFG: "AF",
+            ALB: "AL",
+            DZA: "DZ",
+            ASM: "AS",
+            AND: "AD",
+            AGO: "AO",
+            AIA: "AI",
+            ATA: "AQ",
+            ATG: "AG",
+            ARG: "AR",
+            ARM: "AM",
+            ABW: "AW",
+            AUS: "AU",
+            AUT: "AT",
+            AZE: "AZ",
+            BHS: "BS",
+            BHR: "BH",
+            BGD: "BD",
+            BRB: "BB",
+            BLR: "BY",
+            BEL: "BE",
+            BLZ: "BZ",
+            BEN: "BJ",
+            BMU: "BM",
+            BTN: "BT",
+            BOL: "BO",
+            BES: "BQ",
+            BIH: "BA",
+            BWA: "BW",
+            BVT: "BV",
+            BRA: "BR",
+            IOT: "IO",
+            BRN: "BN",
+            BGR: "BG",
+            BFA: "BF",
+            BDI: "BI",
+            CPV: "CV",
+            KHM: "KH",
+            CMR: "CM",
+            CAN: "CA",
+            CYM: "KY",
+            CAF: "CF",
+            TCD: "TD",
+            CHL: "CL",
+            CHN: "CN",
+            CXR: "CX",
+            CCK: "CC",
+            COL: "CO",
+            COM: "KM",
+            COG: "CG",
+            COD: "CD",
+            COK: "CK",
+            CRI: "CR",
+            CIV: "CI",
+            HRV: "HR",
+            CUB: "CU",
+            CUW: "CW",
+            CYP: "CY",
+            CZE: "CZ",
+            DNK: "DK",
+            DJI: "DJ",
+            DMA: "DM",
+            DOM: "DO",
+            ECU: "EC",
+            EGY: "EG",
+            SLV: "SV",
+            GNQ: "GQ",
+            ERI: "ER",
+            EST: "EE",
+            SWZ: "SZ",
+            ETH: "ET",
+            FLK: "FK",
+            FRO: "FO",
+            FJI: "FJ",
+            FIN: "FI",
+            FRA: "FR",
+            GUF: "GF",
+            PYF: "PF",
+            ATF: "TF",
+            GAB: "GA",
+            GMB: "GM",
+            GEO: "GE",
+            DEU: "DE",
+            GHA: "GH",
+            GIB: "GI",
+            GRC: "GR",
+            GRL: "GL",
+            GRD: "GD",
+            GLP: "GP",
+            GUM: "GU",
+            GTM: "GT",
+            GGY: "GG",
+            GIN: "GN",
+            GNB: "GW",
+            GUY: "GY",
+            HTI: "HT",
+            HMD: "HM",
+            VAT: "VA",
+            HND: "HN",
+            HKG: "HK",
+            HUN: "HU",
+            ISL: "IS",
+            IND: "IN",
+            IDN: "ID",
+            IRN: "IR",
+            IRQ: "IQ",
+            IRL: "IE",
+            IMN: "IM",
+            ISR: "IL",
+            ITA: "IT",
+            JAM: "JM",
+            JPN: "JP",
+            JEY: "JE",
+            JOR: "JO",
+            KAZ: "KZ",
+            KEN: "KE",
+            KIR: "KI",
+            PRK: "KP",
+            KOR: "KR",
+            KWT: "KW",
+            KGZ: "KG",
+            LAO: "LA",
+            LVA: "LV",
+            LBN: "LB",
+            LSO: "LS",
+            LBR: "LR",
+            LBY: "LY",
+            LIE: "LI",
+            LTU: "LT",
+            LUX: "LU",
+            MAC: "MO",
+            MDG: "MG",
+            MWI: "MW",
+            MYS: "MY",
+            MDV: "MV",
+            MLI: "ML",
+            MLT: "MT",
+            MHL: "MH",
+            MTQ: "MQ",
+            MRT: "MR",
+            MUS: "MU",
+            MYT: "YT",
+            MEX: "MX",
+            FSM: "FM",
+            MDA: "MD",
+            MCO: "MC",
+            MNG: "MN",
+            MNE: "ME",
+            MSR: "MS",
+            MAR: "MA",
+            MOZ: "MZ",
+            MMR: "MM",
+            NAM: "NA",
+            NRU: "NR",
+            NPL: "NP",
+            NLD: "NL",
+            NCL: "NC",
+            NZL: "NZ",
+            NIC: "NI",
+            NER: "NE",
+            NGA: "NG",
+            NIU: "NU",
+            NFK: "NF",
+            MKD: "MK",
+            MNP: "MP",
+            NOR: "NO",
+            OMN: "OM",
+            PAK: "PK",
+            PLW: "PW",
+            PSE: "PS",
+            PAN: "PA",
+            PNG: "PG",
+            PRY: "PY",
+            PER: "PE",
+            PHL: "PH",
+            PCN: "PN",
+            POL: "PL",
+            PRT: "PT",
+            PRI: "PR",
+            QAT: "QA",
+            REU: "RE",
+            ROU: "RO",
+            RUS: "RU",
+            RWA: "RW",
+            BLM: "BL",
+            SHN: "SH",
+            KNA: "KN",
+            LCA: "LC",
+            MAF: "MF",
+            SPM: "PM",
+            VCT: "VC",
+            WSM: "WS",
+            SMR: "SM",
+            STP: "ST",
+            SAU: "SA",
+            SEN: "SN",
+            SRB: "RS",
+            SYC: "SC",
+            SLE: "SL",
+            SGP: "SG",
+            SXM: "SX",
+            SVK: "SK",
+            SVN: "SI",
+            SLB: "SB",
+            SOM: "SO",
+            ZAF: "ZA",
+            SGS: "GS",
+            SSD: "SS",
+            ESP: "ES",
+            LKA: "LK",
+            SDN: "SD",
+            SUR: "SR",
+            SJM: "SJ",
+            SWE: "SE",
+            CHE: "CH",
+            SYR: "SY",
+            TWN: "TW",
+            TJK: "TJ",
+            TZA: "TZ",
+            THA: "TH",
+            TLS: "TL",
+            TGO: "TG",
+            TKL: "TK",
+            TON: "TO",
+            TTO: "TT",
+            TUN: "TN",
+            TUR: "TR",
+            TKM: "TM",
+            TCA: "TC",
+            TUV: "TV",
+            UGA: "UG",
+            UKR: "UA",
+            ARE: "AE",
+            GBR: "GB",
+            USA: "US",
+            UMI: "UM",
+            URY: "UY",
+            UZB: "UZ",
+            VUT: "VU",
+            VEN: "VE",
+            VNM: "VN",
+            VGB: "VG",
+            VIR: "VI",
+            WLF: "WF",
+            ESH: "EH",
+            YEM: "YE",
+            ZMB: "ZM",
+            ZWE: "ZW"
+          };
+          function isoAlpha3ToAlpha2(alpha3) {
+            return ISO_ALPHA3_TO_ALPHA2[alpha3.toUpperCase()];
+          }
+          function appStoreError(code, message, productId) {
+            return CdvPurchase2.storeError(code, message, CdvPurchase2.Platform.APPLE_APPSTORE, productId);
+          }
+          let deprecatedAdditionalUsernameNoticed = false;
+          function warnIfDeprecatedAdditionalUsername(log, additionalData) {
+            if (!additionalData || !additionalData["applicationUsername"])
+              return;
+            if (deprecatedAdditionalUsernameNoticed)
+              return;
+            deprecatedAdditionalUsernameNoticed = true;
+            log.warn("additionalData.applicationUsername is deprecated and ignored. Set store.applicationUsername instead.");
+          }
+        })(CdvPurchase2.AppleAppStore || (CdvPurchase2.AppleAppStore = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(AppleAppStore) {
+          (function(CapacitorBridge) {
+            let log = function log2(msg) {
+              console.log("StoreKit[capacitor]: " + msg);
+            };
+            const noop2 = (..._args) => {
+            };
+            class CapacitorNativeBridge {
+              constructor() {
+                this.appStoreReceipt = null;
+                this.transactionsForProduct = {};
+                this.isSK2 = true;
+                this.pendingTransactionUpdates = [];
+                this.initialized = false;
+                this.needRestoreNotification = false;
+                this.options = {
+                  error: noop2,
+                  ready: noop2,
+                  purchased: noop2,
+                  purchaseEnqueued: noop2,
+                  purchasing: noop2,
+                  purchaseFailed: noop2,
+                  deferred: noop2,
+                  finished: noop2,
+                  restored: noop2,
+                  receiptsRefreshed: noop2,
+                  restoreCompleted: noop2,
+                  restoreFailed: noop2
+                };
+              }
+              /** Check if the Capacitor purchase plugin is available */
+              static isAvailable() {
+                const marker = window.CdvPurchaseCapacitor;
+                return !!(marker && marker.installed);
+              }
+              get plugin() {
+                var _a, _b;
+                return (_b = (_a = window.Capacitor) === null || _a === void 0 ? void 0 : _a.Plugins) === null || _b === void 0 ? void 0 : _b.PurchasePlugin;
+              }
+              init(options, success, error) {
+                if (options.log)
+                  log = options.log;
+                this.options = Object.assign(Object.assign({}, this.options), options);
+                const plugin = this.plugin;
+                if (!plugin) {
+                  error(CdvPurchase2.ErrorCode.SETUP, "Capacitor PurchasePlugin not available");
+                  return;
+                }
+                plugin.addListener("transactionUpdated", (data) => {
+                  this.transactionUpdated(data.state, data.errorCode, data.errorText, data.transactionIdentifier, data.productId, data.transactionReceipt, data.originalTransactionIdentifier, data.transactionDate, data.discountId, data.expirationDate, data.jwsRepresentation, data.quantity, data.isFinished);
+                });
+                plugin.addListener("restoreCompleted", () => {
+                  this.restoreCompletedTransactionsFinished();
+                });
+                plugin.addListener("restoreFailed", (data) => {
+                  this.restoreCompletedTransactionsFailed(data.errorCode);
+                });
+                const initOpts = {};
+                if (options.autoFinish !== void 0)
+                  initOpts.autoFinish = options.autoFinish;
+                if (options.debug !== void 0)
+                  initOpts.debug = options.debug;
+                plugin.init(initOpts).then(() => {
+                  this.initialized = true;
+                  const pending = this.pendingTransactionUpdates;
+                  this.pendingTransactionUpdates = [];
+                  for (const args of pending) {
+                    this.transactionUpdated(args.state, args.errorCode, args.errorText, args.transactionIdentifier, args.productId, args.transactionReceipt, args.originalTransactionIdentifier, args.transactionDate, args.discountId, args.expirationDate, args.jwsRepresentation, args.quantity, args.isFinished);
+                  }
+                  if (this.options.ready)
+                    this.options.ready();
+                  success();
+                }).catch((err) => {
+                  error(CdvPurchase2.ErrorCode.SETUP, (err === null || err === void 0 ? void 0 : err.message) || "init failed");
+                });
+              }
+              load(productIds, success, error) {
+                this.plugin.load({ productIds }).then((result2) => success(result2.validProducts, result2.invalidProductIds)).catch((err) => error(CdvPurchase2.ErrorCode.LOAD, (err === null || err === void 0 ? void 0 : err.message) || "load failed"));
+              }
+              purchase(productId, quantity, applicationUsername, discount, success, error) {
+                this.plugin.purchase({ productId, quantity, applicationUsername, discount }).then(() => success()).catch(() => error());
+              }
+              finish(transactionId, success, error) {
+                this.plugin.finish({ transactionId }).then(() => success()).catch((err) => error((err === null || err === void 0 ? void 0 : err.message) || "finish failed"));
+              }
+              canMakePayments(success, error) {
+                this.plugin.canMakePayments().then((result2) => {
+                  if (result2.canMakePayments)
+                    success();
+                  else
+                    error("cannot make payments");
+                }).catch((err) => error((err === null || err === void 0 ? void 0 : err.message) || "canMakePayments failed"));
+              }
+              restore(callback) {
+                this.needRestoreNotification = true;
+                this.plugin.restore().then(() => {
+                  if (callback)
+                    callback(true);
+                }).catch(() => {
+                  if (callback)
+                    callback(false);
+                });
+              }
+              manageSubscriptions(callback) {
+                this.plugin.manageSubscriptions().then(() => {
+                  if (callback)
+                    callback(true);
+                }).catch(() => {
+                  if (callback)
+                    callback(false);
+                });
+              }
+              manageBilling(callback) {
+                this.plugin.manageBilling().then(() => {
+                  if (callback)
+                    callback(true);
+                }).catch(() => {
+                  if (callback)
+                    callback(false);
+                });
+              }
+              presentCodeRedemptionSheet(callback) {
+                this.plugin.presentCodeRedemptionSheet().then(() => {
+                  if (callback)
+                    callback(true);
+                }).catch(() => {
+                  if (callback)
+                    callback(false);
+                });
+              }
+              refreshReceipts(successCb, errorCb) {
+                this.plugin.refreshReceipts().then((result2) => {
+                  this.appStoreReceipt = result2.receipt;
+                  if (this.options.receiptsRefreshed) {
+                    this.options.receiptsRefreshed(result2.receipt);
+                  }
+                  successCb(result2.receipt);
+                }).catch((err) => errorCb(CdvPurchase2.ErrorCode.REFRESH_RECEIPTS, (err === null || err === void 0 ? void 0 : err.message) || "refreshReceipts failed"));
+              }
+              loadReceipts(callback, errorCb) {
+                this.plugin.loadReceipts().then((result2) => {
+                  this.appStoreReceipt = result2.receipt;
+                  callback(result2.receipt);
+                }).catch((err) => errorCb(CdvPurchase2.ErrorCode.LOAD, (err === null || err === void 0 ? void 0 : err.message) || "loadReceipts failed"));
+              }
+              // Called when the native side sends a transaction update
+              transactionUpdated(state2, errorCode, errorText, transactionIdentifier, productId, transactionReceipt, originalTransactionIdentifier, transactionDate, discountId, expirationDate, jwsRepresentation, quantity, isFinished) {
+                if (!this.initialized) {
+                  this.pendingTransactionUpdates.push({
+                    state: state2,
+                    errorCode,
+                    errorText,
+                    transactionIdentifier,
+                    productId,
+                    transactionReceipt,
+                    originalTransactionIdentifier,
+                    transactionDate,
+                    discountId,
+                    expirationDate,
+                    jwsRepresentation,
+                    quantity,
+                    isFinished
+                  });
+                  return;
+                }
+                if (!this.transactionsForProduct[productId]) {
+                  this.transactionsForProduct[productId] = [];
+                }
+                if (transactionIdentifier && this.transactionsForProduct[productId].indexOf(transactionIdentifier) < 0) {
+                  this.transactionsForProduct[productId].push(transactionIdentifier);
+                }
+                switch (state2) {
+                  case "PaymentTransactionStatePurchasing":
+                    if (this.options.purchasing) {
+                      this.options.purchasing(productId);
+                    }
+                    break;
+                  case "PaymentTransactionStatePurchased":
+                    if (this.options.purchased) {
+                      this.options.purchased(transactionIdentifier, productId, originalTransactionIdentifier, transactionDate, discountId, expirationDate, jwsRepresentation, quantity);
+                    }
+                    break;
+                  case "PaymentTransactionStateFailed":
+                    if (this.options.purchaseFailed) {
+                      this.options.purchaseFailed(productId, errorCode || 0, errorText || "Unknown error");
+                    }
+                    if (this.options.error) {
+                      this.options.error(errorCode || 0, errorText || "Unknown error", { productId });
+                    }
+                    break;
+                  case "PaymentTransactionStateRestored":
+                    if (this.options.restored) {
+                      this.options.restored(transactionIdentifier, productId, originalTransactionIdentifier, transactionDate, discountId, expirationDate, jwsRepresentation, quantity, isFinished);
+                    }
+                    break;
+                  case "PaymentTransactionStateDeferred":
+                    if (this.options.deferred) {
+                      this.options.deferred(productId);
+                    }
+                    break;
+                  case "PaymentTransactionStateFinished":
+                    if (this.options.finished) {
+                      this.options.finished(transactionIdentifier, productId);
+                    }
+                    break;
+                }
+              }
+              restoreCompletedTransactionsFinished() {
+                if (!this.needRestoreNotification)
+                  return;
+                this.needRestoreNotification = false;
+                if (this.options.restoreCompleted) {
+                  this.options.restoreCompleted();
+                }
+              }
+              restoreCompletedTransactionsFailed(errorCode) {
+                if (this.options.restoreFailed) {
+                  this.options.restoreFailed(errorCode);
+                }
+              }
+              /** Retrieve the storefront country code from StoreKit */
+              getStorefront() {
+                return new Promise((resolve) => {
+                  const plugin = this.plugin;
+                  if (!plugin) {
+                    log("getStorefront failed: plugin not available");
+                    resolve(void 0);
+                    return;
+                  }
+                  plugin.getStorefront().then((result2) => resolve(result2.countryCode || void 0)).catch((err) => {
+                    log("getStorefront failed: " + ((err === null || err === void 0 ? void 0 : err.message) || err));
+                    resolve(void 0);
+                  });
+                });
+              }
+            }
+            CapacitorBridge.CapacitorNativeBridge = CapacitorNativeBridge;
+          })(AppleAppStore.CapacitorBridge || (AppleAppStore.CapacitorBridge = {}));
+        })(CdvPurchase2.AppleAppStore || (CdvPurchase2.AppleAppStore = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(AppleAppStore) {
+          (function(SK2Bridge) {
+            const noop2 = (args) => {
+            };
+            let log = noop2;
+            function exec(methodName, options, success, error) {
+              window.cordova.exec(success, error, "StoreKit2Plugin", methodName, options);
+            }
+            function protectCall(callback, context, ...args) {
+              if (!callback)
+                return;
+              try {
+                callback.apply(this, args);
+              } catch (err) {
+                log("exception in " + context + ': "' + err + '"');
+              }
+            }
+            class SK2NativeBridge {
+              constructor() {
+                this.transactionsForProduct = {};
+                this.initialized = false;
+                this.registeredProducts = [];
+                this.needRestoreNotification = false;
+                this.pendingUpdates = [];
+                this.isSK2 = true;
+                window.storekit2 = this;
+                this.options = {
+                  error: noop2,
+                  ready: noop2,
+                  purchased: noop2,
+                  purchaseEnqueued: noop2,
+                  purchasing: noop2,
+                  purchaseFailed: noop2,
+                  deferred: noop2,
+                  finished: noop2,
+                  restored: noop2,
+                  receiptsRefreshed: noop2,
+                  restoreFailed: noop2,
+                  restoreCompleted: noop2
+                };
+              }
+              /** Check if the SK2 extension plugin is installed */
+              static isAvailable() {
+                const marker = window.CdvPurchaseStoreKit2;
+                return !!(marker && marker.installed);
+              }
+              init(options, success, error) {
+                this.options = {
+                  error: options.error || noop2,
+                  ready: options.ready || noop2,
+                  purchased: options.purchased || noop2,
+                  purchaseEnqueued: options.purchaseEnqueued || noop2,
+                  purchasing: options.purchasing || noop2,
+                  purchaseFailed: options.purchaseFailed || noop2,
+                  deferred: options.deferred || noop2,
+                  finished: options.finished || noop2,
+                  restored: options.restored || noop2,
+                  receiptsRefreshed: options.receiptsRefreshed || noop2,
+                  restoreFailed: options.restoreFailed || noop2,
+                  restoreCompleted: options.restoreCompleted || noop2
+                };
+                if (options.debug) {
+                  exec("debug", [], noop2, noop2);
+                  log = options.log || function(msg) {
+                    console.log("[CdvPurchase.AppleAppStore.SK2Bridge] " + msg);
+                  };
+                }
+                if (options.autoFinish) {
+                  exec("autoFinish", [], noop2, noop2);
+                }
+                const setupOk = () => {
+                  log("setup ok");
+                  protectCall(this.options.ready, "options.ready");
+                  protectCall(success, "init.success");
+                  this.initialized = true;
+                  this.pendingTransactionsReady = new Promise((resolve) => {
+                    this._pendingTransactionsResolve = resolve;
+                  });
+                  setTimeout(() => this.processPendingTransactions(), 50);
+                };
+                const setupFailed = (err) => {
+                  log("setup failed");
+                  protectCall(error, "init.error", CdvPurchase2.ErrorCode.SETUP, "Setup failed: " + err);
+                };
+                exec("setup", [], setupOk, setupFailed);
+              }
+              processPendingTransactions() {
+                log("processing pending transactions");
+                exec("processPendingTransactions", [], () => {
+                  this.finalizeTransactionUpdates();
+                  if (this._pendingTransactionsResolve) {
+                    this._pendingTransactionsResolve();
+                    this._pendingTransactionsResolve = void 0;
+                  }
+                }, void 0);
+              }
+              purchase(productId, quantity, applicationUsername, discount, success, error) {
+                quantity = quantity | 0 || 1;
+                const options = this.options;
+                if (this.registeredProducts.indexOf(productId) < 0) {
+                  const msg = "Purchasing " + productId + " failed. Ensure the product was loaded first with load()!";
+                  log(msg);
+                  if (typeof options.error === "function") {
+                    protectCall(options.error, "options.error", CdvPurchase2.ErrorCode.PURCHASE, "Trying to purchase an unknown product.", { productId, quantity });
+                  }
+                  return;
+                }
+                const purchaseOk = () => {
+                  log("Purchase enqueued " + productId);
+                  if (typeof options.purchaseEnqueued === "function") {
+                    protectCall(options.purchaseEnqueued, "options.purchaseEnqueued", productId, quantity);
+                  }
+                  protectCall(success, "purchase.success");
+                };
+                const purchaseFailed = () => {
+                  const errMsg = "Purchase failed: " + productId;
+                  log(errMsg);
+                  if (typeof options.error === "function") {
+                    protectCall(options.error, "options.error", CdvPurchase2.ErrorCode.PURCHASE, errMsg, { productId, quantity });
+                  }
+                  protectCall(error, "purchase.error");
+                };
+                exec("purchase", [productId, quantity, applicationUsername, discount || {}], purchaseOk, purchaseFailed);
+              }
+              canMakePayments(success, error) {
+                return exec("canMakePayments", [], success, error);
+              }
+              restore(callback) {
+                this.needRestoreNotification = true;
+                exec("restoreCompletedTransactions", [], callback, callback);
+              }
+              manageSubscriptions(callback) {
+                exec("manageSubscriptions", [], callback, callback);
+              }
+              manageBilling(callback) {
+                exec("manageBilling", [], callback, callback);
+              }
+              presentCodeRedemptionSheet(callback) {
+                exec("presentCodeRedemptionSheet", [], callback, callback);
+              }
+              load(productIds, success, error) {
+                const options = this.options;
+                if (!productIds || !productIds.length) {
+                  protectCall(success, "load.success", [], []);
+                  return;
+                }
+                log("load " + JSON.stringify(productIds));
+                const loadOk = (array) => {
+                  const valid = array[0];
+                  const invalid = array[1];
+                  log("load ok: { valid:" + JSON.stringify(valid) + " invalid:" + JSON.stringify(invalid) + " }");
+                  protectCall(success, "load.success", valid, invalid);
+                };
+                const loadFailed = (errMessage) => {
+                  log("load failed: " + errMessage);
+                  protectCall(options.error, "options.error", CdvPurchase2.ErrorCode.LOAD, "Load failed: " + errMessage);
+                  protectCall(error, "load.error", CdvPurchase2.ErrorCode.LOAD, "Load failed: " + errMessage);
+                };
+                this.registeredProducts = this.registeredProducts.concat(productIds);
+                exec("load", [productIds], loadOk, loadFailed);
+              }
+              finish(transactionId, success, error) {
+                exec("finishTransaction", [transactionId], success, error);
+              }
+              finalizeTransactionUpdates() {
+                for (let i = 0; i < this.pendingUpdates.length; ++i) {
+                  const args = this.pendingUpdates[i];
+                  this.transactionUpdated(args.state, args.errorCode, args.errorText, args.transactionIdentifier, args.productId, args.transactionReceipt, args.originalTransactionIdentifier, args.transactionDate, args.discountId, args.expirationDate, args.jwsRepresentation, args.quantity);
+                }
+                this.pendingUpdates = [];
+              }
+              lastTransactionUpdated() {
+              }
+              /** Called from native. Same as SK1 but with extra SK2 fields. */
+              transactionUpdated(state2, errorCode, errorText, transactionIdentifier, productId, transactionReceipt, originalTransactionIdentifier, transactionDate, discountId, expirationDate, jwsRepresentation, quantity) {
+                if (!this.initialized) {
+                  this.pendingUpdates.push({
+                    state: state2,
+                    errorCode,
+                    errorText,
+                    transactionIdentifier,
+                    productId,
+                    transactionReceipt,
+                    originalTransactionIdentifier,
+                    transactionDate,
+                    discountId,
+                    expirationDate,
+                    jwsRepresentation,
+                    quantity
+                  });
+                  return;
+                }
+                log("transaction updated:" + transactionIdentifier + " state:" + state2 + " product:" + productId);
+                if (productId && transactionIdentifier) {
+                  if (this.transactionsForProduct[productId]) {
+                    this.transactionsForProduct[productId].push(transactionIdentifier);
+                  } else {
+                    this.transactionsForProduct[productId] = [transactionIdentifier];
+                  }
+                }
+                switch (state2) {
+                  case "PaymentTransactionStatePurchasing":
+                    protectCall(this.options.purchasing, "options.purchasing", productId);
+                    return;
+                  case "PaymentTransactionStatePurchased":
+                    protectCall(this.options.purchased, "options.purchased", transactionIdentifier, productId, originalTransactionIdentifier, transactionDate, discountId, expirationDate, jwsRepresentation, quantity);
+                    return;
+                  case "PaymentTransactionStateDeferred":
+                    protectCall(this.options.deferred, "options.deferred", productId);
+                    return;
+                  case "PaymentTransactionStateFailed":
+                    protectCall(this.options.purchaseFailed, "options.purchaseFailed", productId, errorCode || CdvPurchase2.ErrorCode.UNKNOWN, errorText || "ERROR");
+                    protectCall(this.options.error, "options.error", errorCode || CdvPurchase2.ErrorCode.UNKNOWN, errorText || "ERROR", { productId });
+                    return;
+                  case "PaymentTransactionStateRestored":
+                    protectCall(this.options.restored, "options.restored", transactionIdentifier, productId, originalTransactionIdentifier, transactionDate, discountId, expirationDate, jwsRepresentation, quantity);
+                    return;
+                  case "PaymentTransactionStateFinished":
+                    protectCall(this.options.finished, "options.finished", transactionIdentifier, productId);
+                    return;
+                }
+              }
+              restoreCompletedTransactionsFinished() {
+                if (!this.needRestoreNotification)
+                  return;
+                this.needRestoreNotification = false;
+                protectCall(this.options.restoreCompleted, "options.restoreCompleted");
+              }
+              restoreCompletedTransactionsFailed(errorCode) {
+                if (!this.needRestoreNotification)
+                  return;
+                this.needRestoreNotification = false;
+                protectCall(this.options.restoreFailed, "options.restoreFailed", errorCode);
+              }
+              parseReceiptArgs(args) {
+                return {
+                  appStoreReceipt: args[0],
+                  bundleIdentifier: args[1],
+                  bundleShortVersion: args[2],
+                  bundleNumericVersion: args[3],
+                  bundleSignature: args[4]
+                };
+              }
+              refreshReceipts(successCb, errorCb) {
+                const loaded = (args) => {
+                  const data = this.parseReceiptArgs(args);
+                  this.appStoreReceipt = data;
+                  protectCall(this.options.receiptsRefreshed, "options.receiptsRefreshed", data);
+                  protectCall(successCb, "refreshReceipts.success", data);
+                };
+                const error = (errMessage) => {
+                  log("refresh receipt failed: " + errMessage);
+                  protectCall(errorCb, "refreshReceipts.error", CdvPurchase2.ErrorCode.REFRESH_RECEIPTS, "Failed to refresh receipt: " + errMessage);
+                };
+                this.appStoreReceipt = null;
+                exec("appStoreRefreshReceipt", [], loaded, error);
+              }
+              /** Retrieve the storefront country code from StoreKit */
+              getStorefront() {
+                return new Promise((resolve) => {
+                  window.cordova.exec((countryCode) => {
+                    resolve(countryCode || void 0);
+                  }, (err) => {
+                    log("getStorefront failed: " + err);
+                    resolve(void 0);
+                  }, "StoreKit2Plugin", "getStorefront", []);
+                });
+              }
+              loadReceipts(callback, errorCb) {
+                const loaded = (args) => {
+                  const data = this.parseReceiptArgs(args);
+                  this.appStoreReceipt = data;
+                  protectCall(callback, "loadReceipts.callback", data);
+                };
+                log("loading appStoreReceipt (SK2)");
+                exec("appStoreReceipt", [], loaded, void 0);
+              }
+            }
+            SK2Bridge.SK2NativeBridge = SK2NativeBridge;
+          })(AppleAppStore.SK2Bridge || (AppleAppStore.SK2Bridge = {}));
+        })(CdvPurchase2.AppleAppStore || (CdvPurchase2.AppleAppStore = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(AppleAppStore) {
+          (function(Bridge_1) {
+            const noop2 = (args) => {
+            };
+            let log = noop2;
+            function exec(methodName, options, success, error) {
+              window.cordova.exec(success, error, "InAppPurchase", methodName, options);
+            }
+            function protectCall(callback, context, ...args) {
+              if (!callback) {
+                return;
+              }
+              try {
+                callback.apply(this, args);
+              } catch (err) {
+                log("exception in " + context + ': "' + err + '"');
+              }
+            }
+            class Bridge {
+              constructor() {
+                this.transactionsForProduct = {};
+                this.initialized = false;
+                this.registeredProducts = [];
+                this.needRestoreNotification = false;
+                this.pendingUpdates = [];
+                this.onPurchased = false;
+                this.onFailed = false;
+                this.onRestored = false;
+                window.storekit = this;
+                this.options = {
+                  error: noop2,
+                  ready: noop2,
+                  purchased: noop2,
+                  purchaseEnqueued: noop2,
+                  purchasing: noop2,
+                  purchaseFailed: noop2,
+                  deferred: noop2,
+                  finished: noop2,
+                  restored: noop2,
+                  receiptsRefreshed: noop2,
+                  restoreFailed: noop2,
+                  restoreCompleted: noop2
+                };
+              }
+              /**
+               * Initialize the AppStore bridge.
+               *
+               * This calls the native "setup" method from the "InAppPurchase" Objective-C class.
+               *
+               * @param options Options for the bridge
+               * @param success Called when the bridge is ready
+               * @param error Called when the bridge failed to initialize
+               */
+              init(options, success, error) {
+                this.options = {
+                  error: options.error || noop2,
+                  ready: options.ready || noop2,
+                  purchased: options.purchased || noop2,
+                  purchaseEnqueued: options.purchaseEnqueued || noop2,
+                  purchasing: options.purchasing || noop2,
+                  purchaseFailed: options.purchaseFailed || noop2,
+                  deferred: options.deferred || noop2,
+                  finished: options.finished || noop2,
+                  restored: options.restored || noop2,
+                  receiptsRefreshed: options.receiptsRefreshed || noop2,
+                  restoreFailed: options.restoreFailed || noop2,
+                  restoreCompleted: options.restoreCompleted || noop2
+                };
+                if (options.debug) {
+                  exec("debug", [], noop2, noop2);
+                  log = options.log || function(msg) {
+                    console.log("[CdvPurchase.AppAppStore.Bridge] " + msg);
+                  };
+                }
+                if (options.autoFinish) {
+                  exec("autoFinish", [], noop2, noop2);
+                }
+                const setupOk = () => {
+                  log("setup ok");
+                  protectCall(this.options.ready, "options.ready");
+                  protectCall(success, "init.success");
+                  this.initialized = true;
+                  this.pendingTransactionsReady = new Promise((resolve) => {
+                    this._pendingTransactionsResolve = resolve;
+                  });
+                  setTimeout(() => this.processPendingTransactions(), 50);
+                };
+                const setupFailed = (err) => {
+                  log("setup failed");
+                  protectCall(error, "init.error", CdvPurchase2.ErrorCode.SETUP, "Setup failed: " + err);
+                };
+                exec("setup", [], setupOk, setupFailed);
+              }
+              processPendingTransactions() {
+                log("processing pending transactions");
+                exec("processPendingTransactions", [], () => {
+                  this.finalizeTransactionUpdates();
+                  if (this._pendingTransactionsResolve) {
+                    this._pendingTransactionsResolve();
+                    this._pendingTransactionsResolve = void 0;
+                  }
+                }, void 0);
+              }
+              /**
+               * Makes an in-app purchase.
+               *
+               * @param {String} productId The product identifier. e.g. "com.example.MyApp.myproduct"
+               * @param {int} quantity Quantity of product to purchase
+               */
+              purchase(productId, quantity, applicationUsername, discount, success, error) {
+                quantity = quantity | 0 || 1;
+                const options = this.options;
+                if (this.registeredProducts.indexOf(productId) < 0) {
+                  const msg = "Purchasing " + productId + " failed.  Ensure the product was loaded first with Bridge.load(...)!";
+                  log(msg);
+                  if (typeof options.error === "function") {
+                    protectCall(options.error, "options.error", CdvPurchase2.ErrorCode.PURCHASE, "Trying to purchase a unknown product.", { productId, quantity });
+                  }
+                  return;
+                }
+                const purchaseOk = () => {
+                  log("Purchase enqueued " + productId);
+                  if (typeof options.purchaseEnqueued === "function") {
+                    protectCall(options.purchaseEnqueued, "options.purchaseEnqueued", productId, quantity);
+                  }
+                  protectCall(success, "purchase.success");
+                };
+                const purchaseFailed = () => {
+                  const errMsg = "Purchase failed: " + productId;
+                  log(errMsg);
+                  if (typeof options.error === "function") {
+                    protectCall(options.error, "options.error", CdvPurchase2.ErrorCode.PURCHASE, errMsg, { productId, quantity });
+                  }
+                  protectCall(error, "purchase.error");
+                };
+                exec("purchase", [productId, quantity, applicationUsername, discount || {}], purchaseOk, purchaseFailed);
+              }
+              /**
+               * Checks if device/user is allowed to make in-app purchases
+               */
+              canMakePayments(success, error) {
+                return exec("canMakePayments", [], success, error);
+              }
+              /**
+               * Asks the payment queue to restore previously completed purchases.
+               *
+               * The restored transactions are passed to the onRestored callback, so make sure you define a handler for that first.
+               */
+              restore(callback) {
+                this.needRestoreNotification = true;
+                exec("restoreCompletedTransactions", [], callback, callback);
+              }
+              manageSubscriptions(callback) {
+                exec("manageSubscriptions", [], callback, callback);
+              }
+              manageBilling(callback) {
+                exec("manageBilling", [], callback, callback);
+              }
+              presentCodeRedemptionSheet(callback) {
+                exec("presentCodeRedemptionSheet", [], callback, callback);
+              }
+              /**
+               * Retrieves localized product data, including price (as localized
+               * string), name, description of multiple products.
+               *
+               * @param {Array} productIds
+               *   An array of product identifier strings.
+               *
+               * @param {Function} callback
+               *   Called once with the result of the products request. Signature:
+               *
+               *     function(validProducts, invalidProductIds)
+               *
+               *   where validProducts receives an array of objects of the form:
+               *
+               *     {
+               *       id: "<productId>",
+               *       title: "<localised title>",
+               *       description: "<localised escription>",
+               *       price: "<localised price>"
+               *     }
+               *
+               *  and invalidProductIds receives an array of product identifier
+               *  strings which were rejected by the app store.
+               */
+              load(productIds, success, error) {
+                const options = this.options;
+                if (typeof productIds === "string") {
+                  productIds = [productIds];
+                }
+                if (!productIds) {
+                  protectCall(success, "load.success", [], []);
+                } else if (!productIds.length) {
+                  protectCall(success, "load.success", [], []);
+                } else {
+                  if (typeof productIds[0] !== "string") {
+                    const msg = "invalid productIds given to store.load: " + JSON.stringify(productIds);
+                    log(msg);
+                    protectCall(options.error, "options.error", CdvPurchase2.ErrorCode.LOAD, msg);
+                    protectCall(error, "load.error", CdvPurchase2.ErrorCode.LOAD, msg);
+                    return;
+                  }
+                  log("load " + JSON.stringify(productIds));
+                  const loadOk = (array) => {
+                    const valid = array[0];
+                    const invalid = array[1];
+                    log("load ok: { valid:" + JSON.stringify(valid) + " invalid:" + JSON.stringify(invalid) + " }");
+                    protectCall(success, "load.success", valid, invalid);
+                  };
+                  const loadFailed = (errMessage) => {
+                    log("load failed");
+                    log(errMessage);
+                    const message = "Load failed: " + errMessage;
+                    protectCall(options.error, "options.error", CdvPurchase2.ErrorCode.LOAD, message);
+                    protectCall(error, "load.error", CdvPurchase2.ErrorCode.LOAD, message);
+                  };
+                  this.registeredProducts = this.registeredProducts.concat(productIds);
+                  exec("load", [productIds], loadOk, loadFailed);
+                }
+              }
+              /*
+               * Finish an unfinished transaction.
+               *
+               * @param {String} transactionId
+               *    Identifier of the transaction to finish.
+               *
+               * You have to call this method manually except when using the autoFinish option.
+               */
+              finish(transactionId, success, error) {
+                exec("finishTransaction", [transactionId], success, error);
+              }
+              finalizeTransactionUpdates() {
+                for (let i = 0; i < this.pendingUpdates.length; ++i) {
+                  const args = this.pendingUpdates[i];
+                  this.transactionUpdated(args.state, args.errorCode, args.errorText, args.transactionIdentifier, args.productId, args.transactionReceipt, args.originalTransactionIdentifier, args.transactionDate, args.discountId, args.quantity);
+                }
+                this.pendingUpdates = [];
+              }
+              lastTransactionUpdated() {
+              }
+              // This is called from native.
+              //
+              // Note that it may eventually be called before initialization... unfortunately.
+              // In this case, we'll just keep pending updates in a list for later processing.
+              transactionUpdated(state2, errorCode, errorText, transactionIdentifier, productId, transactionReceipt, originalTransactionIdentifier, transactionDate, discountId, quantity) {
+                if (!this.initialized) {
+                  this.pendingUpdates.push({ state: state2, errorCode, errorText, transactionIdentifier, productId, transactionReceipt, originalTransactionIdentifier, transactionDate, discountId, quantity });
+                  return;
+                }
+                log("transaction updated:" + transactionIdentifier + " state:" + state2 + " product:" + productId);
+                if (productId && transactionIdentifier) {
+                  if (this.transactionsForProduct[productId]) {
+                    this.transactionsForProduct[productId].push(transactionIdentifier);
+                  } else {
+                    this.transactionsForProduct[productId] = [transactionIdentifier];
+                  }
+                }
+                switch (state2) {
+                  case "PaymentTransactionStatePurchasing":
+                    protectCall(this.options.purchasing, "options.purchasing", productId);
+                    return;
+                  case "PaymentTransactionStatePurchased":
+                    protectCall(this.options.purchased, "options.purchase", transactionIdentifier, productId, originalTransactionIdentifier, transactionDate, discountId, void 0, void 0, quantity);
+                    return;
+                  case "PaymentTransactionStateDeferred":
+                    protectCall(this.options.deferred, "options.deferred", productId);
+                    return;
+                  case "PaymentTransactionStateFailed":
+                    protectCall(this.options.purchaseFailed, "options.purchaseFailed", productId, errorCode || CdvPurchase2.ErrorCode.UNKNOWN, errorText || "ERROR");
+                    protectCall(this.options.error, "options.error", errorCode || CdvPurchase2.ErrorCode.UNKNOWN, errorText || "ERROR", { productId });
+                    return;
+                  case "PaymentTransactionStateRestored":
+                    protectCall(this.options.restored, "options.restore", transactionIdentifier, productId, void 0, void 0, void 0, void 0, void 0, quantity);
+                    return;
+                  case "PaymentTransactionStateFinished":
+                    protectCall(this.options.finished, "options.finish", transactionIdentifier, productId);
+                    return;
+                }
+              }
+              restoreCompletedTransactionsFinished() {
+                if (!this.needRestoreNotification)
+                  return;
+                this.needRestoreNotification = false;
+                protectCall(this.options.restoreCompleted, "options.restoreCompleted");
+              }
+              restoreCompletedTransactionsFailed(errorCode) {
+                if (!this.needRestoreNotification)
+                  return;
+                this.needRestoreNotification = false;
+                protectCall(this.options.restoreFailed, "options.restoreFailed", errorCode);
+              }
+              parseReceiptArgs(args) {
+                const base64 = args[0];
+                const bundleIdentifier = args[1];
+                const bundleShortVersion = args[2];
+                const bundleNumericVersion = args[3];
+                const bundleSignature = args[4];
+                log("infoPlist: " + bundleIdentifier + "," + bundleShortVersion + "," + bundleNumericVersion + "," + bundleSignature);
+                return {
+                  appStoreReceipt: base64,
+                  bundleIdentifier,
+                  bundleShortVersion,
+                  bundleNumericVersion,
+                  bundleSignature
+                };
+              }
+              refreshReceipts(successCb, errorCb) {
+                const loaded = (args) => {
+                  const data = this.parseReceiptArgs(args);
+                  this.appStoreReceipt = data;
+                  protectCall(this.options.receiptsRefreshed, "options.receiptsRefreshed", data);
+                  protectCall(successCb, "refreshReceipts.success", data);
+                };
+                const error = (errMessage) => {
+                  log("refresh receipt failed: " + errMessage);
+                  if (errMessage.includes("(@AMSErrorDomain:100)")) {
+                    log('authentication failed, indicated by the string "(@AMSErrorDomain:100)"');
+                  }
+                  protectCall(this.options.error, "options.error", CdvPurchase2.ErrorCode.REFRESH_RECEIPTS, "Failed to refresh receipt: " + errMessage);
+                  protectCall(errorCb, "refreshReceipts.error", CdvPurchase2.ErrorCode.REFRESH_RECEIPTS, "Failed to refresh receipt: " + errMessage);
+                };
+                this.appStoreReceipt = null;
+                log("refreshing appStoreReceipt");
+                exec("appStoreRefreshReceipt", [], loaded, error);
+              }
+              /** Retrieve the storefront country code from StoreKit */
+              getStorefront() {
+                return new Promise((resolve) => {
+                  exec("getStorefront", [], (countryCode) => {
+                    resolve(countryCode || void 0);
+                  }, (err) => {
+                    log("getStorefront failed: " + err);
+                    resolve(void 0);
+                  });
+                });
+              }
+              loadReceipts(callback, errorCb) {
+                const loaded = (args) => {
+                  const data = this.parseReceiptArgs(args);
+                  this.appStoreReceipt = data;
+                  protectCall(callback, "loadReceipts.callback", data);
+                };
+                const error = (errMessage) => {
+                };
+                log("loading appStoreReceipt");
+                exec("appStoreReceipt", [], loaded, error);
+              }
+            }
+            Bridge_1.Bridge = Bridge;
+          })(AppleAppStore.Bridge || (AppleAppStore.Bridge = {}));
+        })(CdvPurchase2.AppleAppStore || (CdvPurchase2.AppleAppStore = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(AppleAppStore) {
+          (function(Internal) {
+            class DiscountEligibilities {
+              constructor(request, response) {
+                this.request = request;
+                this.response = response;
+              }
+              isEligible(productId, discountType, discountId) {
+                var _a;
+                for (let i = 0; i < this.request.length; ++i) {
+                  const req = this.request[i];
+                  if (req.productId === productId && req.discountId === discountId && req.discountType === discountType) {
+                    return (_a = this.response[i]) !== null && _a !== void 0 ? _a : false;
+                  }
+                }
+                return true;
+              }
+            }
+            Internal.DiscountEligibilities = DiscountEligibilities;
+            function collectEligibilityRequests(validProducts) {
+              const requests = [];
+              const nativeAnswers = [];
+              validProducts.forEach((valid) => {
+                var _a, _b, _c;
+                (_a = valid.discounts) === null || _a === void 0 ? void 0 : _a.forEach((discount) => {
+                  requests.push({
+                    productId: valid.id,
+                    discountId: discount.id,
+                    discountType: discount.type
+                  });
+                  nativeAnswers.push(discount.type === "Introductory" ? valid.introPriceEligible : void 0);
+                });
+                if (((_c = (_b = valid.discounts) === null || _b === void 0 ? void 0 : _b.length) !== null && _c !== void 0 ? _c : 0) === 0 && valid.introPrice) {
+                  requests.push({
+                    productId: valid.id,
+                    discountId: "intro",
+                    discountType: "Introductory"
+                  });
+                  nativeAnswers.push(valid.introPriceEligible);
+                }
+              });
+              return { requests, nativeAnswers };
+            }
+            Internal.collectEligibilityRequests = collectEligibilityRequests;
+            function mergeNativeEligibility(determinerResponse, nativeAnswers) {
+              return determinerResponse.map((r, i) => nativeAnswers[i] !== void 0 ? nativeAnswers[i] : r);
+            }
+            Internal.mergeNativeEligibility = mergeNativeEligibility;
+          })(AppleAppStore.Internal || (AppleAppStore.Internal = {}));
+        })(CdvPurchase2.AppleAppStore || (CdvPurchase2.AppleAppStore = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(AppleAppStore) {
+          AppleAppStore.DEFAULT_OFFER_ID = "$";
+          class SKOffer extends CdvPurchase2.Offer {
+            constructor(options, decorator) {
+              super(options, decorator);
+              this.offerType = options.offerType;
+            }
+          }
+          AppleAppStore.SKOffer = SKOffer;
+          class SKProduct extends CdvPurchase2.Product {
+            constructor(validProduct, p, decorator, eligibilities) {
+              super(p, decorator);
+              this.raw = validProduct;
+              this.refresh(validProduct, decorator, eligibilities);
+            }
+            removeIneligibleDiscounts(eligibilities) {
+              this.offers = this.offers.filter((offer) => {
+                const skOffer = offer;
+                if (skOffer.offerType === "Default")
+                  return true;
+                return eligibilities.isEligible(this.id, skOffer.offerType, offer.id);
+              });
+            }
+            refresh(valid, decorator, eligibilities) {
+              var _a;
+              this.raw = valid;
+              this.title = valid.title;
+              this.description = valid.description;
+              this.countryCode = valid.countryCode;
+              if (valid.group)
+                this.group = valid.group;
+              this.removeIneligibleDiscounts(eligibilities);
+              const finalPhase = {
+                price: valid.price,
+                priceMicros: valid.priceMicros,
+                currency: valid.currency,
+                billingPeriod: formatBillingPeriod(valid.billingPeriod, valid.billingPeriodUnit),
+                paymentMode: this.type === CdvPurchase2.ProductType.PAID_SUBSCRIPTION ? CdvPurchase2.PaymentMode.PAY_AS_YOU_GO : CdvPurchase2.PaymentMode.UP_FRONT,
+                recurrenceMode: this.type === CdvPurchase2.ProductType.PAID_SUBSCRIPTION ? CdvPurchase2.RecurrenceMode.INFINITE_RECURRING : CdvPurchase2.RecurrenceMode.NON_RECURRING
+              };
+              (_a = valid.discounts) === null || _a === void 0 ? void 0 : _a.forEach((discount) => {
+                if (eligibilities.isEligible(valid.id, discount.type, discount.id)) {
+                  const pricingPhases = [];
+                  const numCycles = discount.paymentMode === CdvPurchase2.PaymentMode.PAY_AS_YOU_GO ? discount.period : 1;
+                  const numPeriods = discount.paymentMode === CdvPurchase2.PaymentMode.PAY_AS_YOU_GO ? 1 : discount.period;
+                  const discountPhase = {
+                    price: discount.price,
+                    priceMicros: discount.priceMicros,
+                    currency: valid.currency,
+                    billingPeriod: formatBillingPeriod(numPeriods, discount.periodUnit),
+                    billingCycles: numCycles,
+                    paymentMode: discount.paymentMode,
+                    recurrenceMode: CdvPurchase2.RecurrenceMode.FINITE_RECURRING
+                  };
+                  pricingPhases.push(discountPhase);
+                  pricingPhases.push(finalPhase);
+                  this.addOffer(new SKOffer({ id: discount.id, product: this, pricingPhases, offerType: discount.type }, decorator));
+                }
+              });
+              if (!hasIntroductoryOffer(this)) {
+                const defaultPhases = [];
+                if (valid.introPrice && valid.introPriceMicros !== void 0 && eligibilities.isEligible(valid.id, "Introductory", "intro")) {
+                  const introPrice = {
+                    price: valid.introPrice,
+                    priceMicros: valid.introPriceMicros,
+                    currency: valid.currency,
+                    billingPeriod: formatBillingPeriod(valid.introPricePeriod, valid.introPricePeriodUnit),
+                    paymentMode: valid.introPricePaymentMode,
+                    recurrenceMode: CdvPurchase2.RecurrenceMode.FINITE_RECURRING,
+                    billingCycles: 1
+                  };
+                  defaultPhases.push(introPrice);
+                }
+                defaultPhases.push(finalPhase);
+                this.addOffer(new SKOffer({
+                  id: AppleAppStore.DEFAULT_OFFER_ID,
+                  product: this,
+                  pricingPhases: defaultPhases,
+                  offerType: "Default"
+                }, decorator));
+              }
+              const defaultIndex = this.offers.findIndex((o) => o.id === AppleAppStore.DEFAULT_OFFER_ID);
+              if (defaultIndex > 0) {
+                const [defaultOffer] = this.offers.splice(defaultIndex, 1);
+                this.offers.unshift(defaultOffer);
+              }
+              function hasIntroductoryOffer(product) {
+                return product.offers.filter((offer) => {
+                  const skOffer = offer;
+                  return skOffer.offerType === "Introductory" || skOffer.offerType === "Default" && skOffer.pricingPhases.length > 1;
+                }).length > 0;
+              }
+              function formatBillingPeriod(numPeriods, period) {
+                if (numPeriods && period)
+                  return `P${numPeriods}${period[0]}`;
+                else
+                  return void 0;
+              }
+            }
+          }
+          AppleAppStore.SKProduct = SKProduct;
+        })(CdvPurchase2.AppleAppStore || (CdvPurchase2.AppleAppStore = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(AppleAppStore) {
+          AppleAppStore.APPLICATION_VIRTUAL_TRANSACTION_ID = "appstore.application";
+          class SKApplicationReceipt extends CdvPurchase2.Receipt {
+            constructor(applicationReceipt, needApplicationReceipt, decorator) {
+              super(CdvPurchase2.Platform.APPLE_APPSTORE, decorator);
+              this.nativeData = applicationReceipt;
+              this.refresh(this.nativeData, needApplicationReceipt, decorator);
+            }
+            refresh(nativeData, needApplicationReceipt, decorator) {
+              this.nativeData = nativeData;
+              if (needApplicationReceipt) {
+                const existing = this.transactions.find((t3) => t3.transactionId === AppleAppStore.APPLICATION_VIRTUAL_TRANSACTION_ID);
+                if (existing) {
+                  return;
+                }
+                const t2 = new CdvPurchase2.Transaction(CdvPurchase2.Platform.APPLE_APPSTORE, this, decorator);
+                t2.transactionId = AppleAppStore.APPLICATION_VIRTUAL_TRANSACTION_ID;
+                t2.state = CdvPurchase2.TransactionState.APPROVED;
+                t2.products.push({
+                  id: nativeData.bundleIdentifier
+                });
+                this.transactions.push(t2);
+              }
+            }
+          }
+          AppleAppStore.SKApplicationReceipt = SKApplicationReceipt;
+          class SKTransaction extends CdvPurchase2.Transaction {
+            refresh(productId, originalTransactionIdentifier, transactionDate, discountId, expirationDateMs, jwsRepresentation, quantity) {
+              if (productId)
+                this.products = [{ id: productId, offerId: discountId }];
+              if (originalTransactionIdentifier)
+                this.originalTransactionId = originalTransactionIdentifier;
+              if (transactionDate)
+                this.purchaseDate = /* @__PURE__ */ new Date(+transactionDate);
+              if (expirationDateMs)
+                this.expirationDate = /* @__PURE__ */ new Date(+expirationDateMs);
+              if (jwsRepresentation)
+                this.jwsRepresentation = jwsRepresentation;
+              if (quantity !== void 0)
+                this.quantity = quantity;
+            }
+          }
+          AppleAppStore.SKTransaction = SKTransaction;
+        })(CdvPurchase2.AppleAppStore || (CdvPurchase2.AppleAppStore = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(AppleAppStore) {
+          (function(VerifyReceipt) {
+            (function(AppleExpirationIntent) {
+              AppleExpirationIntent["CANCELED"] = "1";
+              AppleExpirationIntent["BILLING_ERROR"] = "2";
+              AppleExpirationIntent["PRICE_INCREASE"] = "3";
+              AppleExpirationIntent["PRODUCT_NOT_AVAILABLE"] = "4";
+              AppleExpirationIntent["UNKNOWN"] = "5";
+            })(VerifyReceipt.AppleExpirationIntent || (VerifyReceipt.AppleExpirationIntent = {}));
+          })(AppleAppStore.VerifyReceipt || (AppleAppStore.VerifyReceipt = {}));
+        })(CdvPurchase2.AppleAppStore || (CdvPurchase2.AppleAppStore = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Braintree) {
+          class BraintreeReceipt extends CdvPurchase2.Receipt {
+            constructor(paymentRequest, dropInResult, decorator) {
+              var _a, _b, _c;
+              super(CdvPurchase2.Platform.BRAINTREE, decorator);
+              const transaction = new CdvPurchase2.Transaction(CdvPurchase2.Platform.BRAINTREE, this, decorator);
+              transaction.purchaseDate = /* @__PURE__ */ new Date();
+              transaction.products = ((_a = paymentRequest.items) === null || _a === void 0 ? void 0 : _a.filter((p) => p).map((product) => ({ id: (product === null || product === void 0 ? void 0 : product.id) || "" }))) || [];
+              transaction.state = CdvPurchase2.TransactionState.APPROVED;
+              transaction.transactionId = (_c = (_b = dropInResult.paymentMethodNonce) === null || _b === void 0 ? void 0 : _b.nonce) !== null && _c !== void 0 ? _c : `UNKNOWN_${dropInResult.paymentMethodType}_${dropInResult.paymentDescription}`;
+              this.transactions = [transaction];
+              this.dropInResult = dropInResult;
+              this.paymentRequest = paymentRequest;
+              this.refresh(paymentRequest, dropInResult, decorator);
+            }
+            refresh(paymentRequest, dropInResult, decorator) {
+              var _a, _b;
+              this.dropInResult = dropInResult;
+              this.paymentRequest = paymentRequest;
+              const transaction = new CdvPurchase2.Transaction(CdvPurchase2.Platform.BRAINTREE, this, decorator);
+              transaction.products = paymentRequest.items.filter((p) => p).map((product) => ({ id: (product === null || product === void 0 ? void 0 : product.id) || "" }));
+              transaction.state = CdvPurchase2.TransactionState.APPROVED;
+              transaction.transactionId = (_b = (_a = dropInResult.paymentMethodNonce) === null || _a === void 0 ? void 0 : _a.nonce) !== null && _b !== void 0 ? _b : `UNKNOWN_${dropInResult.paymentMethodType}_${dropInResult.paymentDescription}`;
+              transaction.amountMicros = paymentRequest.amountMicros;
+              transaction.currency = paymentRequest.currency;
+              this.transactions = [transaction];
+            }
+          }
+          Braintree.BraintreeReceipt = BraintreeReceipt;
+          class Adapter {
+            constructor(context, options) {
+              this.id = CdvPurchase2.Platform.BRAINTREE;
+              this.name = "BrainTree";
+              this.ready = false;
+              this.products = [];
+              this._receipts = [];
+              this.supportsParallelLoading = false;
+              this.context = context;
+              this.log = context.log.child("Braintree");
+              this.options = options;
+            }
+            get receipts() {
+              return this._receipts;
+            }
+            get isSupported() {
+              return Braintree.IosBridge.Bridge.isSupported() || Braintree.AndroidBridge.Bridge.isSupported();
+            }
+            /**
+             * Initialize the Braintree Adapter.
+             */
+            initialize() {
+              return new Promise((resolve) => {
+                this.log.info("initialize()");
+                if (Braintree.IosBridge.Bridge.isSupported()) {
+                  this.log.info("instantiating ios bridge...");
+                  this.iosBridge = new Braintree.IosBridge.Bridge(this.log, (callback) => {
+                    if (this.options.tokenizationKey)
+                      callback(this.options.tokenizationKey);
+                    else if (this.options.clientTokenProvider)
+                      this.options.clientTokenProvider(callback);
+                    else
+                      callback(braintreeError(CdvPurchase2.ErrorCode.CLIENT_INVALID, "Braintree iOS Bridge requires a clientTokenProvider or tokenizationKey"));
+                  }, this.options.applePay);
+                  this.iosBridge.initialize(this.context, resolve);
+                } else if (Braintree.AndroidBridge.Bridge.isSupported() && !this.androidBridge) {
+                  this.log.info("instantiating android bridge...");
+                  this.androidBridge = new Braintree.AndroidBridge.Bridge(this.log);
+                  this.log.info("calling android bridge -> initialize...");
+                  const auth = this.options.tokenizationKey ? this.options.tokenizationKey : this.options.clientTokenProvider ? this.options.clientTokenProvider : "";
+                  this.androidBridge.initialize(auth, resolve);
+                } else {
+                  this.log.info("platform not supported...");
+                  resolve(void 0);
+                }
+                this.context.listener.receiptsReady(CdvPurchase2.Platform.BRAINTREE);
+              });
+            }
+            loadProducts(products) {
+              return __awaiter(this, void 0, void 0, function* () {
+                return products.map((p) => braintreeError(CdvPurchase2.ErrorCode.PRODUCT_NOT_AVAILABLE, "N/A"));
+              });
+            }
+            loadReceipts() {
+              return __awaiter(this, void 0, void 0, function* () {
+                this.context.listener.receiptsReady(CdvPurchase2.Platform.BRAINTREE);
+                return [];
+              });
+            }
+            order(offer) {
+              return __awaiter(this, void 0, void 0, function* () {
+                return braintreeError(CdvPurchase2.ErrorCode.UNKNOWN, "N/A: Not implemented with Braintree");
+              });
+            }
+            finish(transaction) {
+              return __awaiter(this, void 0, void 0, function* () {
+                transaction.state = CdvPurchase2.TransactionState.FINISHED;
+                this.context.listener.receiptsUpdated(CdvPurchase2.Platform.TEST, [transaction.parentReceipt]);
+                return;
+              });
+            }
+            manageSubscriptions() {
+              return __awaiter(this, void 0, void 0, function* () {
+                this.log.info("N/A: manageSubscriptions() is not available with Braintree");
+                return;
+              });
+            }
+            manageBilling() {
+              return __awaiter(this, void 0, void 0, function* () {
+                this.log.info("N/A: manageBilling() is not available with Braintree");
+                return;
+              });
+            }
+            // async getNonce(paymentMethod: PaymentMethod): Promise<Nonce | IError> {
+            //     return new Promise(resolve => {
+            //         if (this.options.nonceProvider) {
+            //             this.options.nonceProvider(paymentMethod, resolve);
+            //         }
+            //         else {
+            //             resolve({
+            //                 code: ErrorCode.UNAUTHORIZED_REQUEST_DATA,
+            //                 message: 'Braintree requires a nonceProvider',
+            //             });
+            //         }
+            //     });
+            // }
+            launchDropIn(paymentRequest, dropInRequest) {
+              return __awaiter(this, void 0, void 0, function* () {
+                if (this.androidBridge)
+                  return this.androidBridge.launchDropIn(dropInRequest);
+                if (this.iosBridge)
+                  return this.iosBridge.launchDropIn(paymentRequest, dropInRequest);
+                return braintreeError(CdvPurchase2.ErrorCode.PURCHASE, "Braintree is not available");
+              });
+            }
+            requestPayment(paymentRequest, additionalData) {
+              var _a, _b, _c, _d, _e, _f, _g, _h, _j;
+              return __awaiter(this, void 0, void 0, function* () {
+                this.log.info("requestPayment()" + JSON.stringify(paymentRequest));
+                const dropInRequest = ((_a = additionalData === null || additionalData === void 0 ? void 0 : additionalData.braintree) === null || _a === void 0 ? void 0 : _a.dropInRequest) || {};
+                if (!(yield Braintree.IosBridge.ApplePayPlugin.isSupported(this.log))) {
+                  this.log.info("Apple Pay is not supported.");
+                  dropInRequest.applePayDisabled = true;
+                }
+                if (this.options.googlePay || dropInRequest.googlePayRequest) {
+                  const googlePay = Object.assign(Object.assign({}, (_b = this.options.googlePay) !== null && _b !== void 0 ? _b : {}), (_c = dropInRequest.googlePayRequest) !== null && _c !== void 0 ? _c : {});
+                  if (!googlePay.transactionInfo) {
+                    googlePay.transactionInfo = {
+                      currencyCode: (_d = paymentRequest.currency) !== null && _d !== void 0 ? _d : "",
+                      totalPrice: ((_e = paymentRequest.amountMicros) !== null && _e !== void 0 ? _e : 0) / 1e6,
+                      totalPriceStatus: Braintree.GooglePay.TotalPriceStatus.FINAL
+                    };
+                  }
+                  dropInRequest.googlePayRequest = googlePay;
+                }
+                if (this.options.threeDSecure || dropInRequest.threeDSecureRequest) {
+                  const threeDS = Object.assign(Object.assign({}, (_f = this.options.threeDSecure) !== null && _f !== void 0 ? _f : {}), (_g = dropInRequest.threeDSecureRequest) !== null && _g !== void 0 ? _g : {});
+                  if (!threeDS.amount) {
+                    threeDS.amount = asDecimalString((_h = paymentRequest.amountMicros) !== null && _h !== void 0 ? _h : 0);
+                  }
+                  if (!threeDS.billingAddress && paymentRequest.billingAddress) {
+                    threeDS.billingAddress = {
+                      givenName: paymentRequest.billingAddress.givenName,
+                      surname: paymentRequest.billingAddress.surname,
+                      countryCodeAlpha2: paymentRequest.billingAddress.countryCode,
+                      postalCode: paymentRequest.billingAddress.postalCode,
+                      locality: paymentRequest.billingAddress.locality,
+                      streetAddress: paymentRequest.billingAddress.streetAddress1,
+                      extendedAddress: paymentRequest.billingAddress.streetAddress2,
+                      line3: paymentRequest.billingAddress.streetAddress3,
+                      phoneNumber: paymentRequest.billingAddress.phoneNumber,
+                      region: paymentRequest.billingAddress.region
+                    };
+                  }
+                  if (!threeDS.email) {
+                    threeDS.email = paymentRequest.email;
+                  }
+                  dropInRequest.threeDSecureRequest = threeDS;
+                }
+                const response = yield this.launchDropIn(paymentRequest, dropInRequest);
+                if (!dropInResponseIsOK(response))
+                  return dropInResponseError(this.log, response);
+                const dropInResult = response;
+                this.log.info("launchDropIn success: " + JSON.stringify({ paymentRequest, dropInResult }));
+                if (!((_j = dropInResult.paymentMethodNonce) === null || _j === void 0 ? void 0 : _j.nonce)) {
+                  return braintreeError(CdvPurchase2.ErrorCode.BAD_RESPONSE, "launchDropIn returned no paymentMethodNonce");
+                }
+                let receipt = this._receipts.find((r) => {
+                  var _a2, _b2;
+                  return ((_a2 = r.dropInResult.paymentMethodNonce) === null || _a2 === void 0 ? void 0 : _a2.nonce) === ((_b2 = dropInResult.paymentMethodNonce) === null || _b2 === void 0 ? void 0 : _b2.nonce);
+                });
+                if (receipt) {
+                  receipt.refresh(paymentRequest, dropInResult, this.context.apiDecorators);
+                } else {
+                  receipt = new BraintreeReceipt(paymentRequest, dropInResult, this.context.apiDecorators);
+                  this.receipts.push(receipt);
+                }
+                this.context.listener.receiptsUpdated(CdvPurchase2.Platform.BRAINTREE, [receipt]);
+                return receipt.transactions[0];
+              });
+            }
+            receiptValidationBody(receipt) {
+              var _a, _b, _c, _d, _e;
+              return __awaiter(this, void 0, void 0, function* () {
+                if (!isBraintreeReceipt(receipt)) {
+                  this.log.error("Unexpected error, expecting a BraintreeReceipt: " + JSON.stringify(receipt));
+                  return;
+                }
+                this.log.info("create receiptValidationBody for: " + JSON.stringify(receipt));
+                return {
+                  id: (_c = (_b = (_a = receipt.paymentRequest.items) === null || _a === void 0 ? void 0 : _a[0]) === null || _b === void 0 ? void 0 : _b.id) !== null && _c !== void 0 ? _c : "unknown",
+                  type: CdvPurchase2.ProductType.CONSUMABLE,
+                  priceMicros: receipt.paymentRequest.amountMicros,
+                  currency: receipt.paymentRequest.currency,
+                  products: [],
+                  transaction: {
+                    type: CdvPurchase2.Platform.BRAINTREE,
+                    deviceData: receipt.dropInResult.deviceData,
+                    id: "nonce",
+                    paymentMethodNonce: (_e = (_d = receipt.dropInResult.paymentMethodNonce) === null || _d === void 0 ? void 0 : _d.nonce) !== null && _e !== void 0 ? _e : "",
+                    paymentDescription: receipt.dropInResult.paymentDescription,
+                    paymentMethodType: receipt.dropInResult.paymentMethodType
+                  }
+                };
+              });
+            }
+            /**
+             * Handle a response from a receipt validation process.
+             *
+             * @param receipt The receipt being validated.
+             * @param response The response payload from the receipt validation process.
+             * @returns A promise that resolves when the response has been handled.
+             */
+            handleReceiptValidationResponse(receipt, response) {
+              var _a;
+              return __awaiter(this, void 0, void 0, function* () {
+                this.log.info("receipt validation response: " + JSON.stringify(response));
+                if ((response === null || response === void 0 ? void 0 : response.data) && "transaction" in response.data) {
+                  if (response.data.transaction.type === "braintree") {
+                    const lCustomerId = (_a = response.data.transaction.data.transaction) === null || _a === void 0 ? void 0 : _a.customer.id;
+                    if (lCustomerId && !Braintree.customerId) {
+                      this.log.info("customerId updated: " + lCustomerId);
+                      Braintree.customerId = lCustomerId;
+                    }
+                  }
+                }
+              });
+            }
+            checkSupport(functionality) {
+              return functionality === "requestPayment";
+            }
+            restorePurchases() {
+              return __awaiter(this, void 0, void 0, function* () {
+                return void 0;
+              });
+            }
+          }
+          Braintree.Adapter = Adapter;
+          function asDecimalString(amountMicros) {
+            const amountCents = "" + amountMicros / 1e4;
+            return (amountCents.slice(0, -2) || "0") + "." + (amountCents.slice(-2, -1) || "0") + (amountCents.slice(-1) || "0");
+          }
+          function isBraintreeReceipt(receipt) {
+            return receipt.platform === CdvPurchase2.Platform.BRAINTREE;
+          }
+          const dropInResponseIsOK = (response) => {
+            return !!response && !("code" in response && "message" in response);
+          };
+          const dropInResponseError = (log, response) => {
+            if (!response) {
+              log.warn("launchDropIn failed: no response");
+              return braintreeError(CdvPurchase2.ErrorCode.BAD_RESPONSE, "Braintree failed to launch drop in");
+            } else {
+              if (response.code === CdvPurchase2.ErrorCode.PAYMENT_CANCELLED) {
+                log.info("User cancelled the payment request");
+                return void 0;
+              }
+              log.warn("launchDropIn failed: " + JSON.stringify(response));
+              return response;
+            }
+          };
+          function braintreeError(code, message) {
+            return CdvPurchase2.storeError(code, message, CdvPurchase2.Platform.BRAINTREE, null);
+          }
+          Braintree.braintreeError = braintreeError;
+        })(CdvPurchase2.Braintree || (CdvPurchase2.Braintree = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Braintree) {
+          const PLUGIN_ID = "BraintreePlugin";
+          (function(AndroidBridge) {
+            class Bridge {
+              constructor(log) {
+                this.log = log.child("AndroidBridge");
+              }
+              /** Receive asynchronous messages from the native side */
+              listener(msg) {
+                this.log.debug("listener: " + JSON.stringify(msg));
+                if (!msg || !msg.type) {
+                  return;
+                }
+                if (msg.type === "getClientToken") {
+                  this.getClientToken();
+                } else if (msg.type === "ready") ;
+              }
+              // Braintree reported an error
+              // private onError(message: string) {
+              //     this.log.warn("Braintree reported an error: " + message);
+              //     // TODO - bubble that up to the client
+              // }
+              /*
+               * Initialize the braintree client.
+               *
+               * @param clientTokenProvider Provide clientTokens to the SDK when it needs them.
+               */
+              initialize(clientTokenProvider, callback) {
+                try {
+                  if (typeof clientTokenProvider === "string") {
+                    const token = clientTokenProvider;
+                    this.clientTokenProvider = (callback2) => {
+                      callback2(token);
+                    };
+                  } else {
+                    this.clientTokenProvider = clientTokenProvider;
+                  }
+                  this.log.info("exec.setListener()");
+                  const listener = this.listener.bind(this);
+                  window.cordova.exec(listener, null, PLUGIN_ID, "setListener", []);
+                  callback(void 0);
+                } catch (err) {
+                  this.log.warn("initialization failed: " + (err === null || err === void 0 ? void 0 : err.message));
+                  callback(Braintree.braintreeError(CdvPurchase2.ErrorCode.SETUP, "Failed to initialize Braintree Android Bridge: " + (err === null || err === void 0 ? void 0 : err.message)));
+                }
+              }
+              /**
+               * Fetches a client token and sends it to the SDK.
+               *
+               * This method is called by the native side when the SDK requests a Client Token.
+               */
+              getClientToken() {
+                this.log.info("getClientToken()");
+                if (this.clientTokenProvider) {
+                  this.log.debug("clientTokenProvider set, calling.");
+                  this.clientTokenProvider((value) => {
+                    if (typeof value === "string") {
+                      window.cordova.exec(null, null, PLUGIN_ID, "onClientTokenSuccess", [value]);
+                    } else {
+                      window.cordova.exec(null, null, PLUGIN_ID, "onClientTokenFailure", [value.code, value.message]);
+                    }
+                  });
+                } else {
+                  this.log.debug("clientTokenProvider not set, retrying later...");
+                  setTimeout(() => this.getClientToken(), 1e3);
+                }
+              }
+              /** Returns true on Android, the only platform supported by this Braintree bridge */
+              static isSupported() {
+                return CdvPurchase2.Utils.platformId() === "android";
+              }
+              isApplePaySupported() {
+                return __awaiter(this, void 0, void 0, function* () {
+                  return false;
+                });
+              }
+              launchDropIn(dropInRequest) {
+                return new Promise((resolve) => {
+                  window.cordova.exec((result2) => {
+                    this.log.info("dropInSuccess: " + JSON.stringify(result2));
+                    resolve(result2);
+                  }, (err) => {
+                    this.log.info("dropInFailure: " + err);
+                    const errCode = err.split("|")[0];
+                    const errMessage = err.split("|").slice(1).join("");
+                    if (errCode === "UserCanceledException") {
+                      resolve(Braintree.braintreeError(CdvPurchase2.ErrorCode.PAYMENT_CANCELLED, errMessage));
+                    } else if (errCode === "AuthorizationException") {
+                      resolve(Braintree.braintreeError(CdvPurchase2.ErrorCode.UNAUTHORIZED_REQUEST_DATA, errMessage));
+                    } else {
+                      resolve(Braintree.braintreeError(CdvPurchase2.ErrorCode.UNKNOWN, err));
+                    }
+                  }, PLUGIN_ID, "launchDropIn", [dropInRequest]);
+                });
+              }
+            }
+            AndroidBridge.Bridge = Bridge;
+          })(Braintree.AndroidBridge || (Braintree.AndroidBridge = {}));
+        })(CdvPurchase2.Braintree || (CdvPurchase2.Braintree = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Braintree) {
+          (function(IosBridge) {
+            const PLUGIN_ID = "BraintreeApplePayPlugin";
+            class ApplePayPlugin {
+              /**
+               * Retrieve the plugin definition.
+               *
+               * Useful to check if it is installed.
+               */
+              static get() {
+                return window.CdvPurchaseBraintreeApplePay;
+              }
+              /**
+               * Initiate a payment with Apple Pay.
+               */
+              static requestPayment(request) {
+                return new Promise((resolve) => {
+                  var _a;
+                  if (!((_a = ApplePayPlugin.get()) === null || _a === void 0 ? void 0 : _a.installed)) {
+                    return resolve(Braintree.braintreeError(CdvPurchase2.ErrorCode.SETUP, "cordova-plugin-purchase-braintree-applepay does not appear to be installed."));
+                  } else {
+                    const success = (result2) => {
+                      resolve(result2);
+                    };
+                    const failure = (err) => {
+                      const message = err !== null && err !== void 0 ? err : "payment request failed";
+                      resolve(Braintree.braintreeError(CdvPurchase2.ErrorCode.PURCHASE, "Braintree+ApplePay ERROR: " + message));
+                    };
+                    window.cordova.exec(success, failure, PLUGIN_ID, "presentDropInPaymentUI", [request]);
+                  }
+                });
+              }
+              /**
+               * Returns true if the device supports Apple Pay.
+               *
+               * This does not necessarily mean the user has a card setup already.
+               */
+              static isSupported(log) {
+                return new Promise((resolve) => {
+                  var _a;
+                  if (CdvPurchase2.Utils.platformId() !== "ios") {
+                    log.info("BraintreeApplePayPlugin is only available for ios.");
+                    return resolve(false);
+                  }
+                  if (!((_a = ApplePayPlugin.get()) === null || _a === void 0 ? void 0 : _a.installed)) {
+                    log.info("BraintreeApplePayPlugin does not appear to be installed.");
+                    return resolve(false);
+                  }
+                  try {
+                    window.cordova.exec((result2) => {
+                      resolve(result2);
+                    }, () => {
+                      log.info("BraintreeApplePayPlugin is not available.");
+                      resolve(false);
+                    }, PLUGIN_ID, "isApplePaySupported", []);
+                  } catch (err) {
+                    log.info("BraintreeApplePayPlugin is not installed.");
+                    resolve(false);
+                  }
+                });
+              }
+            }
+            IosBridge.ApplePayPlugin = ApplePayPlugin;
+          })(Braintree.IosBridge || (Braintree.IosBridge = {}));
+        })(CdvPurchase2.Braintree || (CdvPurchase2.Braintree = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Braintree) {
+          (function(IosBridge) {
+            class Bridge {
+              constructor(log, clientTokenProvider, applePayOptions) {
+                this.log = log.child("IosBridge");
+                this.clientTokenProvider = clientTokenProvider;
+                this.applePayOptions = applePayOptions;
+              }
+              initialize(verbosity, callback) {
+                window.cordova.exec(null, null, "BraintreePlugin", "setVerbosity", [verbosity.verbosity]);
+                window.cordova.exec((message) => this.log.debug("(Native) " + message), null, "BraintreePlugin", "setLogger", []);
+                setTimeout(() => callback(void 0), 0);
+              }
+              continueDropInForApplePay(paymentRequest, DropInRequest, dropInResult) {
+                var _a, _b, _c, _d, _e, _f, _g, _h, _j;
+                return __awaiter(this, void 0, void 0, function* () {
+                  const request = ((_b = (_a = this.applePayOptions) === null || _a === void 0 ? void 0 : _a.preparePaymentRequest) === null || _b === void 0 ? void 0 : _b.call(_a, paymentRequest)) || {
+                    merchantCapabilities: [CdvPurchase2.ApplePay.MerchantCapability.ThreeDS]
+                  };
+                  if (!request.paymentSummaryItems) {
+                    const items = paymentRequest.items.filter((p) => p).map((product, index) => {
+                      var _a2, _b2, _c2;
+                      return {
+                        type: "final",
+                        label: (product === null || product === void 0 ? void 0 : product.title) || (product === null || product === void 0 ? void 0 : product.id) || `Item #${index + 1}`,
+                        amount: `${Math.round(((_c2 = (_b2 = (_a2 = product === null || product === void 0 ? void 0 : product.pricing) === null || _a2 === void 0 ? void 0 : _a2.priceMicros) !== null && _b2 !== void 0 ? _b2 : paymentRequest.amountMicros) !== null && _c2 !== void 0 ? _c2 : 0) / 1e4) / 100}`
+                      };
+                    });
+                    const total = {
+                      type: "final",
+                      label: (_d = (_c = this.applePayOptions) === null || _c === void 0 ? void 0 : _c.companyName) !== null && _d !== void 0 ? _d : "Total",
+                      amount: `${Math.round(((_e = paymentRequest.amountMicros) !== null && _e !== void 0 ? _e : 0) / 1e4) / 100}`
+                    };
+                    request.paymentSummaryItems = [...items, total];
+                  }
+                  const result2 = yield IosBridge.ApplePayPlugin.requestPayment(request);
+                  this.log.info("Result from Apple Pay: " + JSON.stringify(result2));
+                  if ("isError" in result2)
+                    return result2;
+                  if (result2.userCancelled) {
+                    return Braintree.braintreeError(CdvPurchase2.ErrorCode.PAYMENT_CANCELLED, "User cancelled the payment request");
+                  }
+                  return {
+                    paymentMethodNonce: {
+                      isDefault: false,
+                      nonce: (_g = (_f = result2.applePayCardNonce) === null || _f === void 0 ? void 0 : _f.nonce) !== null && _g !== void 0 ? _g : "",
+                      type: (_j = (_h = result2.applePayCardNonce) === null || _h === void 0 ? void 0 : _h.type) !== null && _j !== void 0 ? _j : ""
+                    },
+                    paymentMethodType: dropInResult.paymentMethodType,
+                    deviceData: dropInResult.deviceData,
+                    paymentDescription: dropInResult.paymentDescription
+                  };
+                });
+              }
+              launchDropIn(paymentRequest, dropInRequest) {
+                return new Promise((resolve) => __awaiter(this, void 0, void 0, function* () {
+                  const onSuccess = (result2) => {
+                    this.log.info("dropInSuccess: " + JSON.stringify(result2));
+                    if (result2.paymentMethodType === Braintree.DropIn.PaymentMethod.APPLE_PAY) {
+                      this.log.info("it's an ApplePay request, we have to process it.");
+                      this.continueDropInForApplePay(paymentRequest, dropInRequest, result2).then(resolve);
+                    } else {
+                      resolve(result2);
+                    }
+                  };
+                  const onError = (errorString) => {
+                    this.log.info("dropInFailure: " + errorString);
+                    const [errCode, errMessage] = errorString.split("|");
+                    if (errCode === "UserCanceledException") {
+                      resolve(Braintree.braintreeError(CdvPurchase2.ErrorCode.PAYMENT_CANCELLED, errMessage));
+                    } else {
+                      resolve(Braintree.braintreeError(CdvPurchase2.ErrorCode.UNKNOWN, "ERROR " + errCode + ": " + errMessage));
+                    }
+                  };
+                  this.clientTokenProvider((clientToken) => {
+                    if (typeof clientToken === "string")
+                      window.cordova.exec(onSuccess, onError, "BraintreePlugin", "launchDropIn", [clientToken, dropInRequest]);
+                    else
+                      resolve(clientToken);
+                  });
+                }));
+              }
+              braintreePlugin() {
+                return window.CdvPurchaseBraintree;
+              }
+              static isSupported() {
+                return CdvPurchase2.Utils.platformId() === "ios";
+              }
+            }
+            IosBridge.Bridge = Bridge;
+          })(Braintree.IosBridge || (Braintree.IosBridge = {}));
+        })(CdvPurchase2.Braintree || (CdvPurchase2.Braintree = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Braintree) {
+          (function(DropIn) {
+            (function(CardFormFieldStatus) {
+              CardFormFieldStatus[CardFormFieldStatus["DISABLED"] = 0] = "DISABLED";
+              CardFormFieldStatus[CardFormFieldStatus["OPTIONAL"] = 1] = "OPTIONAL";
+              CardFormFieldStatus[CardFormFieldStatus["REQUIRED"] = 2] = "REQUIRED";
+            })(DropIn.CardFormFieldStatus || (DropIn.CardFormFieldStatus = {}));
+          })(Braintree.DropIn || (Braintree.DropIn = {}));
+        })(CdvPurchase2.Braintree || (CdvPurchase2.Braintree = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Braintree) {
+          (function(DropIn) {
+            (function(PaymentMethod) {
+              PaymentMethod["GOOGLE_PAY"] = "GOOGLE_PAY";
+              PaymentMethod["LASER"] = "LASER";
+              PaymentMethod["UK_MAESTRO"] = "UK_MAESTRO";
+              PaymentMethod["SWITCH"] = "SWITCH";
+              PaymentMethod["SOLOR"] = "SOLO";
+              PaymentMethod["APPLE_PAY"] = "APPLE_PAY";
+              PaymentMethod["AMEX"] = "AMEX";
+              PaymentMethod["DINERS_CLUB"] = "DINERS_CLUB";
+              PaymentMethod["DISCOVER"] = "DISCOVER";
+              PaymentMethod["JCB"] = "JCB";
+              PaymentMethod["MAESTRO"] = "MAESTRO";
+              PaymentMethod["MASTERCARD"] = "MASTERCARD";
+              PaymentMethod["PAYPAL"] = "PAYPAL";
+              PaymentMethod["VISA"] = "VISA";
+              PaymentMethod["VENMO"] = "VENMO";
+              PaymentMethod["UNIONPAY"] = "UNIONPAY";
+              PaymentMethod["HIPER"] = "HIPER";
+              PaymentMethod["HIPERCARD"] = "HIPERCARD";
+              PaymentMethod["UNKNOWN"] = "UNKNOWN";
+            })(DropIn.PaymentMethod || (DropIn.PaymentMethod = {}));
+          })(Braintree.DropIn || (Braintree.DropIn = {}));
+        })(CdvPurchase2.Braintree || (CdvPurchase2.Braintree = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Braintree) {
+          (function(GooglePay) {
+            (function(BillingAddressFormat) {
+              BillingAddressFormat[BillingAddressFormat["MIN"] = 0] = "MIN";
+              BillingAddressFormat[BillingAddressFormat["FULL"] = 1] = "FULL";
+            })(GooglePay.BillingAddressFormat || (GooglePay.BillingAddressFormat = {}));
+            (function(TotalPriceStatus) {
+              TotalPriceStatus[TotalPriceStatus["NOT_CURRENTLY_KNOWN"] = 1] = "NOT_CURRENTLY_KNOWN";
+              TotalPriceStatus[TotalPriceStatus["ESTIMATED"] = 2] = "ESTIMATED";
+              TotalPriceStatus[TotalPriceStatus["FINAL"] = 3] = "FINAL";
+            })(GooglePay.TotalPriceStatus || (GooglePay.TotalPriceStatus = {}));
+          })(Braintree.GooglePay || (Braintree.GooglePay = {}));
+        })(CdvPurchase2.Braintree || (CdvPurchase2.Braintree = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Braintree) {
+          (function(ThreeDSecure) {
+            (function(AccountType) {
+              AccountType["UNSPECIFIED"] = "00";
+              AccountType["CREDIT"] = "01";
+              AccountType["DEBIT"] = "02";
+            })(ThreeDSecure.AccountType || (ThreeDSecure.AccountType = {}));
+            (function(ShippingMethod) {
+              ShippingMethod[ShippingMethod["UNSPECIFIED"] = 0] = "UNSPECIFIED";
+              ShippingMethod[ShippingMethod["SAME_DAY"] = 1] = "SAME_DAY";
+              ShippingMethod[ShippingMethod["EXPEDITED"] = 2] = "EXPEDITED";
+              ShippingMethod[ShippingMethod["PRIORITY"] = 3] = "PRIORITY";
+              ShippingMethod[ShippingMethod["GROUND"] = 4] = "GROUND";
+              ShippingMethod[ShippingMethod["ELECTRONIC_DELIVERY"] = 5] = "ELECTRONIC_DELIVERY";
+              ShippingMethod[ShippingMethod["SHIP_TO_STORE"] = 6] = "SHIP_TO_STORE";
+            })(ThreeDSecure.ShippingMethod || (ThreeDSecure.ShippingMethod = {}));
+            (function(Version) {
+              Version[Version["V1"] = 0] = "V1";
+              Version[Version["V2"] = 1] = "V2";
+            })(ThreeDSecure.Version || (ThreeDSecure.Version = {}));
+          })(Braintree.ThreeDSecure || (Braintree.ThreeDSecure = {}));
+        })(CdvPurchase2.Braintree || (CdvPurchase2.Braintree = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(GooglePlay) {
+          class Transaction extends CdvPurchase2.Transaction {
+            constructor(purchase, parentReceipt, decorator) {
+              super(CdvPurchase2.Platform.GOOGLE_PLAY, parentReceipt, decorator);
+              this.nativePurchase = purchase;
+              this.refresh(purchase, true);
+            }
+            static toState(fromConstructor, state2, isAcknowledged, isConsumed) {
+              switch (state2) {
+                case GooglePlay.Bridge.PurchaseState.PENDING:
+                  return CdvPurchase2.TransactionState.INITIATED;
+                case GooglePlay.Bridge.PurchaseState.PURCHASED:
+                  if (isConsumed)
+                    return CdvPurchase2.TransactionState.FINISHED;
+                  else if (isAcknowledged)
+                    return CdvPurchase2.TransactionState.APPROVED;
+                  else if (fromConstructor)
+                    return CdvPurchase2.TransactionState.INITIATED;
+                  else
+                    return CdvPurchase2.TransactionState.APPROVED;
+                case GooglePlay.Bridge.PurchaseState.UNSPECIFIED_STATE:
+                  return CdvPurchase2.TransactionState.UNKNOWN_STATE;
+              }
+            }
+            /**
+             * Refresh the value in the transaction based on the native purchase update
+             */
+            refresh(purchase, fromConstructor) {
+              var _a, _b;
+              this.nativePurchase = purchase;
+              this.transactionId = `${purchase.orderId || purchase.purchaseToken}`;
+              this.purchaseId = `${purchase.purchaseToken}`;
+              this.products = purchase.productIds.map((productId) => ({ id: productId }));
+              if (purchase.purchaseTime)
+                this.purchaseDate = new Date(purchase.purchaseTime);
+              this.isPending = purchase.getPurchaseState === GooglePlay.Bridge.PurchaseState.PENDING;
+              if (typeof purchase.acknowledged !== "undefined")
+                this.isAcknowledged = purchase.acknowledged;
+              if (typeof purchase.consumed !== "undefined")
+                this.isConsumed = purchase.consumed;
+              if (typeof purchase.autoRenewing !== "undefined")
+                this.renewalIntent = purchase.autoRenewing ? CdvPurchase2.RenewalIntent.RENEW : CdvPurchase2.RenewalIntent.LAPSE;
+              if (typeof purchase.quantity !== "undefined")
+                this.quantity = purchase.quantity;
+              if (purchase.expiryTimeMillis) {
+                const expiryTime = parseInt(purchase.expiryTimeMillis, 10);
+                if (!isNaN(expiryTime)) {
+                  this.expirationDate = new Date(expiryTime);
+                }
+              }
+              this.state = Transaction.toState(fromConstructor !== null && fromConstructor !== void 0 ? fromConstructor : false, purchase.getPurchaseState, (_a = this.isAcknowledged) !== null && _a !== void 0 ? _a : false, (_b = this.isConsumed) !== null && _b !== void 0 ? _b : false);
+            }
+            removed() {
+              if (this.renewalIntent) {
+                this.expirationDate = new Date(Date.now() - CdvPurchase2.Internal.ExpiryMonitor.GRACE_PERIOD_MS[CdvPurchase2.Platform.GOOGLE_PLAY]);
+              } else {
+                this.isConsumed = true;
+              }
+              this.state = CdvPurchase2.TransactionState.CANCELLED;
+            }
+          }
+          GooglePlay.Transaction = Transaction;
+          class Receipt extends CdvPurchase2.Receipt {
+            /** @internal */
+            constructor(purchase, decorator) {
+              super(CdvPurchase2.Platform.GOOGLE_PLAY, decorator);
+              this.transactions = [new Transaction(purchase, this, decorator)];
+              this.purchaseToken = purchase.purchaseToken;
+              this.orderId = purchase.orderId;
+            }
+            /** Refresh the content of the purchase based on the native BridgePurchase */
+            refreshPurchase(purchase) {
+              var _a;
+              (_a = this.transactions[0]) === null || _a === void 0 ? void 0 : _a.refresh(purchase);
+              this.orderId = purchase.orderId;
+            }
+            removed() {
+              this.transactions.forEach((t2) => t2 === null || t2 === void 0 ? void 0 : t2.removed());
+            }
+          }
+          GooglePlay.Receipt = Receipt;
+          class Adapter {
+            constructor(context, autoRefreshIntervalMillis = 1e3 * 3600 * 24) {
+              this.id = CdvPurchase2.Platform.GOOGLE_PLAY;
+              this.name = "GooglePlay";
+              this.ready = false;
+              this.supportsParallelLoading = false;
+              this.canSkipFinish = true;
+              this._receipts = [];
+              this.bridge = GooglePlay.Bridge.CapacitorBridge.isAvailable() ? new GooglePlay.Bridge.CapacitorBridge() : new GooglePlay.Bridge.Bridge();
+              this.initialized = false;
+              this.retry = new CdvPurchase2.Internal.Retry();
+              this.autoRefreshIntervalMillis = 0;
+              this.refreshSchedule = {};
+              if (Adapter._instance)
+                throw new Error("GooglePlay adapter already initialized");
+              this._products = new GooglePlay.Products(context.apiDecorators);
+              this.autoRefreshIntervalMillis = autoRefreshIntervalMillis;
+              this.context = context;
+              this.log = context.log.child("GooglePlay");
+              Adapter._instance = this;
+            }
+            /** List of products managed by the GooglePlay adapter */
+            get products() {
+              return this._products.products;
+            }
+            get receipts() {
+              return this._receipts;
+            }
+            /** Returns true on Android, the only platform supported by this adapter */
+            get isSupported() {
+              return CdvPurchase2.Utils.platformId() === "android";
+            }
+            initialize() {
+              return __awaiter(this, void 0, void 0, function* () {
+                this.log.info("Initialize");
+                if (this.initializationPromise)
+                  return this.initializationPromise;
+                return this.initializationPromise = new Promise((resolve) => {
+                  const bridgeLogger = this.log.child("Bridge");
+                  const iabOptions = {
+                    onSetPurchases: this.onSetPurchases.bind(this),
+                    onPurchasesUpdated: this.onPurchasesUpdated.bind(this),
+                    onPurchaseConsumed: this.onPurchaseConsumed.bind(this),
+                    showLog: this.context.verbosity >= CdvPurchase2.LogLevel.DEBUG ? true : false,
+                    log: (msg) => bridgeLogger.info(msg)
+                  };
+                  const iabReady = () => {
+                    this.log.debug("Ready");
+                    if (this.autoRefreshIntervalMillis > 0) {
+                      window.setInterval(() => this.getPurchases(), this.autoRefreshIntervalMillis);
+                    }
+                    resolve(void 0);
+                  };
+                  const iabError = (err, code) => {
+                    this.initialized = false;
+                    if (Number(code) === CdvPurchase2.ErrorCode.STORE_BLOCKED) {
+                      const error = playStoreError(CdvPurchase2.ErrorCode.STORE_BLOCKED, "Init failed - " + err, null);
+                      this.context.error(error);
+                      resolve(error);
+                      return;
+                    }
+                    this.context.error(playStoreError(CdvPurchase2.ErrorCode.SETUP, "Init failed - " + err, null));
+                    this.retry.retry(() => this.initialize());
+                  };
+                  this.bridge.init(iabReady, iabError, iabOptions);
+                });
+              });
+            }
+            /** Prepare the list of SKUs sorted by type */
+            getSkusOf(products) {
+              const inAppSkus = [];
+              const subsSkus = [];
+              for (const product of products) {
+                if (product.type === CdvPurchase2.ProductType.PAID_SUBSCRIPTION)
+                  subsSkus.push(product.id);
+                else
+                  inAppSkus.push(product.id);
+              }
+              return { inAppSkus, subsSkus };
+            }
+            /** @inheritdoc */
+            loadReceipts() {
+              return new Promise((resolve) => {
+                this.getPurchases().then((err) => {
+                  resolve(this._receipts);
+                });
+              });
+            }
+            /** @inheritDoc */
+            loadProducts(products) {
+              return new Promise((resolve) => {
+                this.log.debug("Load: " + JSON.stringify(products));
+                const iabLoaded = (validProducts) => {
+                  this.log.debug("Loaded: " + JSON.stringify(validProducts));
+                  if (!Array.isArray(validProducts)) {
+                    const message = `Invalid product list received: ${JSON.stringify(validProducts)}, retrying later...`;
+                    this.log.warn(message);
+                    this.retry.retry(go);
+                    this.context.error(playStoreError(CdvPurchase2.ErrorCode.LOAD, message, null));
+                    return;
+                  }
+                  const ret = products.map((registeredProduct) => {
+                    const validProduct = validProducts.find((vp) => vp.productId === registeredProduct.id);
+                    if (validProduct && validProduct.productId) {
+                      return this._products.addProduct(registeredProduct, validProduct);
+                    } else {
+                      return playStoreError(CdvPurchase2.ErrorCode.INVALID_PRODUCT_ID, `Product with id ${registeredProduct.id} not found.`, registeredProduct.id);
+                    }
+                  });
+                  resolve(ret);
+                };
+                const go = () => {
+                  const { inAppSkus, subsSkus } = this.getSkusOf(products);
+                  this.log.debug("getAvailableProducts: " + JSON.stringify(inAppSkus) + " | " + JSON.stringify(subsSkus));
+                  this.bridge.getAvailableProducts(inAppSkus, subsSkus, iabLoaded, (err) => {
+                    this.retry.retry(go);
+                    this.context.error(playStoreError(CdvPurchase2.ErrorCode.LOAD, "Loading product info failed - " + err + " - retrying later...", null));
+                  });
+                };
+                go();
+              });
+            }
+            /** @inheritDoc */
+            finish(transaction) {
+              return new Promise((resolve) => {
+                const onSuccess = () => {
+                  if (transaction.state !== CdvPurchase2.TransactionState.FINISHED) {
+                    transaction.state = CdvPurchase2.TransactionState.FINISHED;
+                    this.context.listener.receiptsUpdated(CdvPurchase2.Platform.GOOGLE_PLAY, [transaction.parentReceipt]);
+                  }
+                  resolve(void 0);
+                };
+                const firstProduct = transaction.products[0];
+                if (!firstProduct)
+                  return resolve(playStoreError(CdvPurchase2.ErrorCode.FINISH, "Cannot finish a transaction with no product", null));
+                const product = this._products.getProduct(firstProduct.id);
+                if (!product)
+                  return resolve(playStoreError(CdvPurchase2.ErrorCode.FINISH, "Cannot finish transaction, unknown product " + firstProduct.id, firstProduct.id));
+                const receipt = this._receipts.find((r) => r.hasTransaction(transaction));
+                if (!receipt)
+                  return resolve(playStoreError(CdvPurchase2.ErrorCode.FINISH, "Cannot finish transaction, linked receipt not found.", product.id));
+                if (!receipt.purchaseToken)
+                  return resolve(playStoreError(CdvPurchase2.ErrorCode.FINISH, "Cannot finish transaction, linked receipt contains no purchaseToken.", product.id));
+                const onFailure = (message, code) => resolve(playStoreError(code || CdvPurchase2.ErrorCode.UNKNOWN, message, product.id));
+                if (product.type === CdvPurchase2.ProductType.NON_RENEWING_SUBSCRIPTION || product.type === CdvPurchase2.ProductType.CONSUMABLE) {
+                  if (!transaction.isConsumed)
+                    return this.bridge.consumePurchase(onSuccess, onFailure, receipt.purchaseToken);
+                } else {
+                  if (!transaction.isAcknowledged)
+                    return this.bridge.acknowledgePurchase(onSuccess, onFailure, receipt.purchaseToken);
+                }
+                resolve(void 0);
+              });
+            }
+            /** Called by the bridge when a purchase has been consumed */
+            onPurchaseConsumed(purchase) {
+              this.log.debug("onPurchaseConsumed: " + purchase.orderId);
+              purchase.acknowledged = true;
+              purchase.consumed = true;
+              this.onPurchasesUpdated([purchase]);
+            }
+            /**
+             * Schedule a purchase refresh for a subscription without expiration date
+             */
+            scheduleRefreshForSubscription(purchase) {
+              if (!purchase.purchaseToken)
+                return;
+              const schedule = this.refreshSchedule[purchase.purchaseToken] || [];
+              if (schedule.length === 0) {
+                this.refreshSchedule[purchase.purchaseToken] = schedule;
+              }
+              let refreshIntervals = [Adapter.REFRESH_INTERVALS.SANDBOX, Adapter.REFRESH_INTERVALS.PRODUCTION];
+              refreshIntervals.forEach((refreshInterval) => {
+                const refreshTime = purchase.purchaseTime + refreshInterval;
+                if (schedule.find((s) => s.refreshTime === refreshTime) || refreshTime < Date.now()) {
+                  return;
+                }
+                this.log.debug(`Scheduling refresh for purchase token ${purchase.purchaseToken} at ${new Date(refreshTime).toISOString()}`);
+                const timeoutId = window.setTimeout(() => {
+                  this.log.debug(`Executing scheduled refresh for purchase token ${purchase.purchaseToken}`);
+                  delete this.refreshSchedule[purchase.purchaseToken];
+                  this.getPurchases().catch((err) => {
+                    this.log.warn(`Failed scheduled refresh: ${err}`);
+                  });
+                }, refreshTime - Date.now());
+                schedule.push({
+                  timeoutId,
+                  refreshTime
+                });
+              });
+            }
+            /**
+             * Detect subscriptions that need scheduled refreshes
+             */
+            scheduleRefreshesForSubscriptions(purchases) {
+              for (const purchase of purchases) {
+                if (purchase.autoRenewing !== false)
+                  continue;
+                const productId = purchase.productIds[0];
+                const product = productId ? this._products.getProduct(productId) : void 0;
+                if (!product || product.type !== CdvPurchase2.ProductType.PAID_SUBSCRIPTION)
+                  continue;
+                if (!purchase.expiryTimeMillis) {
+                  this.scheduleRefreshForSubscription(purchase);
+                }
+              }
+            }
+            /**
+             * Called when the platform reports some purchases
+             */
+            onSetPurchases(purchases) {
+              this.log.debug("onSetPurchases: " + JSON.stringify(purchases));
+              this.onPurchasesUpdated(purchases);
+              this.context.listener.receiptsReady(CdvPurchase2.Platform.GOOGLE_PLAY);
+              this.scheduleRefreshesForSubscriptions(purchases);
+            }
+            /**
+             * Called when the platform reports updates for some purchases
+             *
+             * Notice that purchases can be removed from the array, we should handle that so they stop
+             * being "owned" by the user.
+             */
+            onPurchasesUpdated(purchases) {
+              this.log.debug("onPurchaseUpdated: " + purchases.map((p) => p.orderId).join(", "));
+              const removedReceipts = this.receipts.filter((r) => !purchases.find((p) => p.purchaseToken === r.purchaseToken));
+              if (removedReceipts.length > 0) {
+                this.log.debug("Removed purchases: " + removedReceipts.map((r) => r.purchaseToken).join(", "));
+                removedReceipts.forEach((receipt) => receipt.removed());
+              }
+              purchases.forEach((purchase) => {
+                var _a;
+                const existingReceipt = this.receipts.find((r) => r.purchaseToken === purchase.purchaseToken);
+                if (existingReceipt) {
+                  const firstTransaction = existingReceipt.transactions[0];
+                  if (firstTransaction) {
+                    const firstProductId = (_a = firstTransaction.products[0]) === null || _a === void 0 ? void 0 : _a.id;
+                    if (firstProductId) {
+                      const product = this._products.getProduct(firstProductId);
+                      if (product && product.type === CdvPurchase2.ProductType.PAID_SUBSCRIPTION) {
+                        if (purchase.getPurchaseState === GooglePlay.Bridge.PurchaseState.PURCHASED && purchase.expiryTimeMillis) {
+                          const expiryTime = parseInt(purchase.expiryTimeMillis, 10);
+                          if (!isNaN(expiryTime)) {
+                            firstTransaction.expirationDate = new Date(expiryTime);
+                            this.log.debug(`Updated expirationDate for ${firstProductId} to ${firstTransaction.expirationDate} (autoRenewing: ${purchase.autoRenewing})`);
+                          }
+                        }
+                      }
+                    }
+                  }
+                  existingReceipt.refreshPurchase(purchase);
+                  this.context.listener.receiptsUpdated(CdvPurchase2.Platform.GOOGLE_PLAY, [existingReceipt]);
+                } else {
+                  const newReceipt = new Receipt(purchase, this.context.apiDecorators);
+                  this.receipts.push(newReceipt);
+                  this.context.listener.receiptsUpdated(CdvPurchase2.Platform.GOOGLE_PLAY, [newReceipt]);
+                  if (newReceipt.transactions[0].state === CdvPurchase2.TransactionState.INITIATED && !newReceipt.transactions[0].isPending) {
+                    newReceipt.refreshPurchase(purchase);
+                    this.context.listener.receiptsUpdated(CdvPurchase2.Platform.GOOGLE_PLAY, [newReceipt]);
+                  }
+                }
+              });
+            }
+            onPriceChangeConfirmationResult(result2) {
+            }
+            /** Refresh purchases from GooglePlay */
+            getPurchases() {
+              return new Promise((resolve) => {
+                this.log.debug("getPurchases");
+                const success = () => {
+                  this.log.debug("getPurchases success");
+                  setTimeout(() => resolve(void 0), 0);
+                };
+                const failure = (message, code) => {
+                  this.log.warn("getPurchases failed: " + message + " (" + code + ")");
+                  setTimeout(() => resolve(playStoreError(code || CdvPurchase2.ErrorCode.UNKNOWN, message, null)), 0);
+                };
+                this.bridge.getPurchases(success, failure);
+              });
+            }
+            /** @inheritDoc */
+            order(offer, additionalData) {
+              return __awaiter(this, void 0, void 0, function* () {
+                warnIfDeprecatedAdditionalUsername(this.log, additionalData);
+                additionalData = withObfuscatedAccountId(additionalData, this.context);
+                return new Promise((resolve) => {
+                  this.log.info("Order - " + JSON.stringify(offer));
+                  const buySuccess = () => resolve(void 0);
+                  const buyFailed = (message, code) => {
+                    this.log.warn("Order failed: " + JSON.stringify({ message, code }));
+                    if (Number(code) === CdvPurchase2.ErrorCode.STORE_BLOCKED) {
+                      resolve(playStoreError(CdvPurchase2.ErrorCode.STORE_BLOCKED, message, offer.productId));
+                      return;
+                    }
+                    resolve(playStoreError(code !== null && code !== void 0 ? code : CdvPurchase2.ErrorCode.UNKNOWN, message, offer.productId));
+                  };
+                  if (offer.productType === CdvPurchase2.ProductType.PAID_SUBSCRIPTION) {
+                    const idAndToken = "token" in offer ? offer.productId + "@" + offer.token : offer.productId;
+                    const oldPurchaseToken = this.findOldPurchaseToken(offer.productId, offer.productGroup);
+                    if (oldPurchaseToken) {
+                      if (!additionalData.googlePlay)
+                        additionalData.googlePlay = { oldPurchaseToken };
+                      else if (!additionalData.googlePlay.oldPurchaseToken) {
+                        additionalData.googlePlay.oldPurchaseToken = oldPurchaseToken;
+                      }
+                    }
+                    this.bridge.subscribe(buySuccess, buyFailed, idAndToken, additionalData);
+                  } else {
+                    const idAndToken = "token" in offer && offer.token ? offer.productId + "@" + offer.token : offer.productId;
+                    this.bridge.buy(buySuccess, buyFailed, idAndToken, additionalData);
+                  }
+                });
+              });
+            }
+            /**
+             * Find a purchaseToken for an owned product in the same group as the requested one.
+             *
+             * @param productId - The product identifier to request matching purchaseToken for.
+             * @param productGroup - The group of the product to request matching purchaseToken for.
+             *
+             * @return A purchaseToken, undefined if none have been found.
+             */
+            findOldPurchaseToken(productId, productGroup) {
+              if (!productGroup)
+                return void 0;
+              const oldReceipt = this._receipts.find((r) => {
+                return !!r.transactions.find((t2) => {
+                  return !!t2.products.find((p) => {
+                    const product = this._products.getProduct(p.id);
+                    if (!product)
+                      return false;
+                    if (!CdvPurchase2.Internal.LocalReceipts.isOwned([r], product))
+                      return false;
+                    return p.id === productId || productGroup && product.group === productGroup;
+                  });
+                });
+              });
+              return oldReceipt === null || oldReceipt === void 0 ? void 0 : oldReceipt.purchaseToken;
+            }
+            /**
+             * Prepare for receipt validation
+             */
+            receiptValidationBody(receipt) {
+              var _a;
+              return __awaiter(this, void 0, void 0, function* () {
+                const transaction = receipt.transactions[0];
+                if (!transaction)
+                  return;
+                const productId = (_a = transaction.products[0]) === null || _a === void 0 ? void 0 : _a.id;
+                if (!productId)
+                  return;
+                const product = this._products.getProduct(productId);
+                if (!product)
+                  return;
+                const purchase = transaction.nativePurchase;
+                return {
+                  id: productId,
+                  type: product.type,
+                  offers: product.offers,
+                  products: this._products.products,
+                  transaction: {
+                    type: CdvPurchase2.Platform.GOOGLE_PLAY,
+                    id: receipt.transactions[0].transactionId,
+                    purchaseToken: purchase.purchaseToken,
+                    signature: purchase.signature,
+                    receipt: purchase.receipt
+                  }
+                };
+              });
+            }
+            handleReceiptValidationResponse(receipt, response) {
+              var _a;
+              return __awaiter(this, void 0, void 0, function* () {
+                if (response === null || response === void 0 ? void 0 : response.ok) {
+                  const transaction = (_a = response === null || response === void 0 ? void 0 : response.data) === null || _a === void 0 ? void 0 : _a.transaction;
+                  if ((transaction === null || transaction === void 0 ? void 0 : transaction.type) !== CdvPurchase2.Platform.GOOGLE_PLAY)
+                    return;
+                  switch (transaction.kind) {
+                  }
+                }
+                return;
+              });
+            }
+            requestPayment(payment, additionalData) {
+              return __awaiter(this, void 0, void 0, function* () {
+                return playStoreError(CdvPurchase2.ErrorCode.UNKNOWN, "requestPayment not supported", null);
+              });
+            }
+            manageSubscriptions() {
+              return __awaiter(this, void 0, void 0, function* () {
+                this.bridge.manageSubscriptions();
+                return;
+              });
+            }
+            manageBilling() {
+              return __awaiter(this, void 0, void 0, function* () {
+                this.bridge.manageBilling();
+                return;
+              });
+            }
+            getStorefront() {
+              return __awaiter(this, void 0, void 0, function* () {
+                return new Promise((resolve) => {
+                  this.bridge.getStorefront((countryCode) => {
+                    resolve(countryCode || void 0);
+                  }, (message) => {
+                    this.log.warn("getStorefront failed: " + message);
+                    resolve(void 0);
+                  });
+                });
+              });
+            }
+            checkSupport(functionality) {
+              const supported = [
+                "order",
+                "manageBilling",
+                "manageSubscriptions",
+                "getStorefront"
+              ];
+              return supported.indexOf(functionality) >= 0;
+            }
+            restorePurchases() {
+              return new Promise((resolve) => {
+                this.bridge.getPurchases(() => resolve(void 0), (message, code) => {
+                  this.log.warn("getPurchases() failed: " + (code !== null && code !== void 0 ? code : "ERROR") + ": " + message);
+                  resolve(playStoreError(code !== null && code !== void 0 ? code : CdvPurchase2.ErrorCode.UNKNOWN, message, null));
+                });
+              });
+            }
+          }
+          Adapter.trimProductTitles = true;
+          Adapter.REFRESH_INTERVALS = {
+            SANDBOX: 6 * 60 * 1e3,
+            PRODUCTION: 7 * 24 * 60 * 60 * 1e3 + 10 * 60 * 1e3
+            // 7 days + 10 minutes for production
+          };
+          GooglePlay.Adapter = Adapter;
+          let deprecatedAdditionalUsernameNoticed = false;
+          function warnIfDeprecatedAdditionalUsername(log, additionalData) {
+            if (!additionalData || !additionalData["applicationUsername"])
+              return;
+            if (deprecatedAdditionalUsernameNoticed)
+              return;
+            deprecatedAdditionalUsernameNoticed = true;
+            log.warn("additionalData.applicationUsername is deprecated and ignored. Set store.applicationUsername instead.");
+          }
+          function withObfuscatedAccountId(additionalData, context) {
+            var _a;
+            const next = Object.assign({}, additionalData !== null && additionalData !== void 0 ? additionalData : {});
+            next.googlePlay = Object.assign({}, (_a = additionalData === null || additionalData === void 0 ? void 0 : additionalData.googlePlay) !== null && _a !== void 0 ? _a : {});
+            if (!next.googlePlay.accountId) {
+              const username = context.getApplicationUsername();
+              if (username) {
+                next.googlePlay.accountId = context.obfuscateUsername(username, CdvPurchase2.Platform.GOOGLE_PLAY);
+              }
+            }
+            return next;
+          }
+          function playStoreError(code, message, productId) {
+            return CdvPurchase2.storeError(code, message, CdvPurchase2.Platform.GOOGLE_PLAY, productId);
+          }
+        })(CdvPurchase2.GooglePlay || (CdvPurchase2.GooglePlay = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(GooglePlay) {
+          (function(Bridge) {
+            let log = function log2(msg) {
+              console.log("InAppBilling[capacitor]: " + msg);
+            };
+            class CapacitorBridge {
+              constructor() {
+                this.options = {};
+              }
+              /** Check if the Capacitor purchase plugin is available */
+              static isAvailable() {
+                const marker = window.CdvPurchaseCapacitor;
+                return !!(marker && marker.installed);
+              }
+              get plugin() {
+                var _a, _b;
+                return (_b = (_a = window.Capacitor) === null || _a === void 0 ? void 0 : _a.Plugins) === null || _b === void 0 ? void 0 : _b.PurchasePlugin;
+              }
+              init(success, fail, options) {
+                if (!options)
+                  options = {};
+                if (options.log)
+                  log = options.log;
+                this.options = {
+                  showLog: options.showLog !== false,
+                  onPurchaseConsumed: options.onPurchaseConsumed,
+                  onPurchasesUpdated: options.onPurchasesUpdated,
+                  onSetPurchases: options.onSetPurchases,
+                  onPriceChangeConfirmationResult: options.onPriceChangeConfirmationResult
+                };
+                if (this.options.showLog) {
+                  log("init");
+                }
+                const plugin = this.plugin;
+                if (!plugin) {
+                  fail("Capacitor PurchasePlugin not available");
+                  return;
+                }
+                plugin.addListener("setPurchases", (data) => {
+                  if (this.options.onSetPurchases) {
+                    this.options.onSetPurchases(data.purchases);
+                  }
+                });
+                plugin.addListener("purchasesUpdated", (data) => {
+                  if (this.options.onPurchasesUpdated) {
+                    this.options.onPurchasesUpdated(data.purchases);
+                  }
+                });
+                plugin.addListener("purchaseConsumed", (data) => {
+                  if (this.options.onPurchaseConsumed) {
+                    this.options.onPurchaseConsumed(data.purchase);
+                  }
+                });
+                plugin.addListener("priceChangeConfirmationResult", (data) => {
+                  if (this.options.onPriceChangeConfirmationResult) {
+                    this.options.onPriceChangeConfirmationResult(data.result);
+                  }
+                });
+                plugin.init().then(() => success()).catch((err) => fail((err === null || err === void 0 ? void 0 : err.message) || "init failed", err === null || err === void 0 ? void 0 : err.code));
+              }
+              load(success, fail, skus, inAppSkus, subsSkus) {
+                if (this.options.showLog) {
+                  log("load " + JSON.stringify(skus));
+                }
+                this.plugin.getAvailableProducts({ inAppSkus, subsSkus }).then(() => success()).catch((err) => fail((err === null || err === void 0 ? void 0 : err.message) || "load failed", err === null || err === void 0 ? void 0 : err.code));
+              }
+              getPurchases(success, fail) {
+                if (this.options.showLog) {
+                  log("getPurchases()");
+                }
+                this.plugin.getPurchases().then(() => success()).catch((err) => fail((err === null || err === void 0 ? void 0 : err.message) || "getPurchases failed", err === null || err === void 0 ? void 0 : err.code));
+              }
+              buy(success, fail, productId, additionalData) {
+                if (this.options.showLog) {
+                  log("buy()");
+                }
+                this.plugin.buy({
+                  productId,
+                  additionalData: extendAdditionalData(additionalData)
+                }).then(() => success()).catch((err) => fail((err === null || err === void 0 ? void 0 : err.message) || "buy failed", err === null || err === void 0 ? void 0 : err.code));
+              }
+              subscribe(success, fail, productId, additionalData) {
+                if (this.options.showLog) {
+                  log("subscribe()");
+                }
+                this.plugin.subscribe({
+                  productId,
+                  additionalData: extendAdditionalData(additionalData)
+                }).then(() => success()).catch((err) => fail((err === null || err === void 0 ? void 0 : err.message) || "subscribe failed", err === null || err === void 0 ? void 0 : err.code));
+              }
+              consumePurchase(success, fail, purchaseToken) {
+                if (this.options.showLog) {
+                  log("consumePurchase()");
+                }
+                this.plugin.consumePurchase({ purchaseToken }).then(() => success()).catch((err) => fail((err === null || err === void 0 ? void 0 : err.message) || "consumePurchase failed", err === null || err === void 0 ? void 0 : err.code));
+              }
+              acknowledgePurchase(success, fail, purchaseToken) {
+                if (this.options.showLog) {
+                  log("acknowledgePurchase()");
+                }
+                this.plugin.acknowledgePurchase({ purchaseToken }).then(() => success()).catch((err) => fail((err === null || err === void 0 ? void 0 : err.message) || "acknowledgePurchase failed", err === null || err === void 0 ? void 0 : err.code));
+              }
+              getAvailableProducts(inAppSkus, subsSkus, success, fail) {
+                if (this.options.showLog) {
+                  log("getAvailableProducts()");
+                }
+                this.plugin.getAvailableProducts({ inAppSkus, subsSkus }).then((result2) => success(result2.products)).catch((err) => fail((err === null || err === void 0 ? void 0 : err.message) || "getAvailableProducts failed", err === null || err === void 0 ? void 0 : err.code));
+              }
+              manageSubscriptions() {
+                this.plugin.manageSubscriptions();
+              }
+              manageBilling() {
+                this.plugin.manageBilling();
+              }
+              launchPriceChangeConfirmationFlow(productId) {
+                this.plugin.launchPriceChangeConfirmationFlow({ productId });
+              }
+              getStorefront(success, fail) {
+                if (this.options.showLog) {
+                  log("getStorefront()");
+                }
+                this.plugin.getStorefront().then((result2) => success(result2.countryCode)).catch((err) => fail((err === null || err === void 0 ? void 0 : err.message) || "getStorefront failed", err === null || err === void 0 ? void 0 : err.code));
+              }
+            }
+            Bridge.CapacitorBridge = CapacitorBridge;
+            function ensureObject(obj) {
+              return !!obj && obj.constructor === Object ? obj : {};
+            }
+            function extendAdditionalData(ad) {
+              return ensureObject(ad === null || ad === void 0 ? void 0 : ad.googlePlay);
+            }
+          })(GooglePlay.Bridge || (GooglePlay.Bridge = {}));
+        })(CdvPurchase2.GooglePlay || (CdvPurchase2.GooglePlay = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(GooglePlay) {
+          (function(Bridge) {
+            (function(RecurrenceMode) {
+              RecurrenceMode["FINITE_RECURRING"] = "FINITE_RECURRING";
+              RecurrenceMode["INFINITE_RECURRING"] = "INFINITE_RECURRING";
+              RecurrenceMode["NON_RECURRING"] = "NON_RECURRING";
+            })(Bridge.RecurrenceMode || (Bridge.RecurrenceMode = {}));
+          })(GooglePlay.Bridge || (GooglePlay.Bridge = {}));
+        })(CdvPurchase2.GooglePlay || (CdvPurchase2.GooglePlay = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(GooglePlay) {
+          (function(ProrationMode) {
+            ProrationMode["IMMEDIATE_WITH_TIME_PRORATION"] = "IMMEDIATE_WITH_TIME_PRORATION";
+            ProrationMode["IMMEDIATE_AND_CHARGE_PRORATED_PRICE"] = "IMMEDIATE_AND_CHARGE_PRORATED_PRICE";
+            ProrationMode["IMMEDIATE_WITHOUT_PRORATION"] = "IMMEDIATE_WITHOUT_PRORATION";
+            ProrationMode["DEFERRED"] = "DEFERRED";
+            ProrationMode["IMMEDIATE_AND_CHARGE_FULL_PRICE"] = "IMMEDIATE_AND_CHARGE_FULL_PRICE";
+          })(GooglePlay.ProrationMode || (GooglePlay.ProrationMode = {}));
+          (function(ReplacementMode) {
+            ReplacementMode["WITH_TIME_PRORATION"] = "IMMEDIATE_WITH_TIME_PRORATION";
+            ReplacementMode["CHARGE_PRORATED_PRICE"] = "IMMEDIATE_AND_CHARGE_PRORATED_PRICE";
+            ReplacementMode["WITHOUT_PRORATION"] = "IMMEDIATE_WITHOUT_PRORATION";
+            ReplacementMode["DEFERRED"] = "DEFERRED";
+            ReplacementMode["CHARGE_FULL_PRICE"] = "IMMEDIATE_AND_CHARGE_FULL_PRICE";
+          })(GooglePlay.ReplacementMode || (GooglePlay.ReplacementMode = {}));
+          (function(Bridge_2) {
+            let log = function log2(msg) {
+              console.log("InAppBilling[js]: " + msg);
+            };
+            (function(PurchaseState) {
+              PurchaseState[PurchaseState["UNSPECIFIED_STATE"] = 0] = "UNSPECIFIED_STATE";
+              PurchaseState[PurchaseState["PURCHASED"] = 1] = "PURCHASED";
+              PurchaseState[PurchaseState["PENDING"] = 2] = "PENDING";
+            })(Bridge_2.PurchaseState || (Bridge_2.PurchaseState = {}));
+            class Bridge {
+              constructor() {
+                this.options = {};
+              }
+              init(success, fail, options) {
+                if (!options)
+                  options = {};
+                if (options.log)
+                  log = options.log;
+                this.options = {
+                  showLog: options.showLog !== false,
+                  onPurchaseConsumed: options.onPurchaseConsumed,
+                  onPurchasesUpdated: options.onPurchasesUpdated,
+                  onSetPurchases: options.onSetPurchases
+                };
+                if (this.options.showLog) {
+                  log("setup ok");
+                }
+                const listener = this.listener.bind(this);
+                window.cordova.exec(listener, function(err) {
+                }, "InAppBillingPlugin", "setListener", []);
+                window.cordova.exec(success, errorCb(fail), "InAppBillingPlugin", "init", []);
+              }
+              load(success, fail, skus, inAppSkus, subsSkus) {
+                if (typeof skus !== "undefined") {
+                  if (typeof skus === "string") {
+                    skus = [skus];
+                  }
+                  if (skus.length > 0) {
+                    if (typeof skus[0] !== "string") {
+                      var msg = "invalid productIds: " + JSON.stringify(skus);
+                      if (this.options.showLog) {
+                        log(msg);
+                      }
+                      fail(msg, CdvPurchase2.ErrorCode.INVALID_PRODUCT_ID);
+                      return;
+                    }
+                    if (this.options.showLog) {
+                      log("load " + JSON.stringify(skus));
+                    }
+                  }
+                }
+                window.cordova.exec(success, errorCb(fail), "InAppBillingPlugin", "load", [skus, inAppSkus, subsSkus]);
+              }
+              listener(msg) {
+                if (this.options.showLog) {
+                  log("listener: " + JSON.stringify(msg));
+                }
+                if (!msg || !msg.type) {
+                  return;
+                }
+                if (msg.type === "setPurchases" && this.options.onSetPurchases) {
+                  this.options.onSetPurchases(msg.data.purchases);
+                }
+                if (msg.type === "purchasesUpdated" && this.options.onPurchasesUpdated) {
+                  this.options.onPurchasesUpdated(msg.data.purchases);
+                }
+                if (msg.type === "purchaseConsumed" && this.options.onPurchaseConsumed) {
+                  this.options.onPurchaseConsumed(msg.data.purchase);
+                }
+                if (msg.type === "onPriceChangeConfirmationResultOK" && this.options.onPriceChangeConfirmationResult) {
+                  this.options.onPriceChangeConfirmationResult("OK");
+                }
+                if (msg.type === "onPriceChangeConfirmationResultUserCanceled" && this.options.onPriceChangeConfirmationResult) {
+                  this.options.onPriceChangeConfirmationResult("UserCanceled");
+                }
+                if (msg.type === "onPriceChangeConfirmationResultUnknownSku" && this.options.onPriceChangeConfirmationResult) {
+                  this.options.onPriceChangeConfirmationResult("UnknownProduct");
+                }
+              }
+              getPurchases(success, fail) {
+                if (this.options.showLog) {
+                  log("getPurchases()");
+                }
+                return window.cordova.exec(success, errorCb(fail), "InAppBillingPlugin", "getPurchases", ["null"]);
+              }
+              buy(success, fail, productId, additionalData) {
+                if (this.options.showLog) {
+                  log("buy()");
+                }
+                return window.cordova.exec(success, errorCb(fail), "InAppBillingPlugin", "buy", [
+                  productId,
+                  extendAdditionalData(additionalData)
+                ]);
+              }
+              subscribe(success, fail, productId, additionalData) {
+                var _a;
+                if (this.options.showLog) {
+                  log("subscribe()");
+                }
+                if (((_a = additionalData.googlePlay) === null || _a === void 0 ? void 0 : _a.oldPurchaseToken) && this.options.showLog) {
+                  log("subscribe() -> upgrading from an old purchase");
+                }
+                return window.cordova.exec(success, errorCb(fail), "InAppBillingPlugin", "subscribe", [
+                  productId,
+                  extendAdditionalData(additionalData)
+                ]);
+              }
+              consumePurchase(success, fail, purchaseToken) {
+                if (this.options.showLog) {
+                  log("consumePurchase()");
+                }
+                return window.cordova.exec(success, errorCb(fail), "InAppBillingPlugin", "consumePurchase", [purchaseToken]);
+              }
+              acknowledgePurchase(success, fail, purchaseToken) {
+                if (this.options.showLog) {
+                  log("acknowledgePurchase()");
+                }
+                return window.cordova.exec(success, errorCb(fail), "InAppBillingPlugin", "acknowledgePurchase", [purchaseToken]);
+              }
+              getAvailableProducts(inAppSkus, subsSkus, success, fail) {
+                if (this.options.showLog) {
+                  log("getAvailableProducts()");
+                }
+                return window.cordova.exec(success, errorCb(fail), "InAppBillingPlugin", "getAvailableProducts", [inAppSkus, subsSkus]);
+              }
+              manageSubscriptions() {
+                return window.cordova.exec(function() {
+                }, function() {
+                }, "InAppBillingPlugin", "manageSubscriptions", []);
+              }
+              manageBilling() {
+                return window.cordova.exec(function() {
+                }, function() {
+                }, "InAppBillingPlugin", "manageBilling", []);
+              }
+              getStorefront(success, fail) {
+                if (this.options.showLog) {
+                  log("getStorefront()");
+                }
+                return window.cordova.exec(success, errorCb(fail), "InAppBillingPlugin", "getStorefront", []);
+              }
+              launchPriceChangeConfirmationFlow(productId) {
+                return window.cordova.exec(function() {
+                }, function() {
+                }, "InAppBillingPlugin", "launchPriceChangeConfirmationFlow", [productId]);
+              }
+            }
+            Bridge_2.Bridge = Bridge;
+            function errorCb(fail) {
+              return function(error) {
+                if (!fail)
+                  return;
+                const tokens = typeof error === "string" ? error.split("|") : [];
+                if (tokens.length > 1 && /^[-+]?(\d+)$/.test(tokens[0])) {
+                  var code = tokens[0];
+                  var message = tokens[1];
+                  fail(message, +code);
+                } else {
+                  fail(error);
+                }
+              };
+            }
+            function ensureObject(obj) {
+              return !!obj && obj.constructor === Object ? obj : {};
+            }
+            function extendAdditionalData(ad) {
+              return ensureObject(ad === null || ad === void 0 ? void 0 : ad.googlePlay);
+            }
+          })(GooglePlay.Bridge || (GooglePlay.Bridge = {}));
+        })(CdvPurchase2.GooglePlay || (CdvPurchase2.GooglePlay = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(GooglePlay) {
+          class GProduct extends CdvPurchase2.Product {
+          }
+          GooglePlay.GProduct = GProduct;
+          class InAppOffer extends CdvPurchase2.Offer {
+            constructor(options, decorator) {
+              super(options, decorator);
+              this.type = "inapp";
+              this.token = options.token;
+            }
+          }
+          GooglePlay.InAppOffer = InAppOffer;
+          class SubscriptionOffer extends CdvPurchase2.Offer {
+            constructor(options, decorator) {
+              super(options, decorator);
+              this.type = "subs";
+              this.tags = options.tags;
+              this.token = options.token;
+            }
+          }
+          GooglePlay.SubscriptionOffer = SubscriptionOffer;
+          class Products {
+            constructor(decorator) {
+              this.products = [];
+              this.offers = [];
+              this.decorator = decorator;
+            }
+            getProduct(id) {
+              return this.products.find((p) => p.id === id);
+            }
+            getOffer(id) {
+              return this.offers.find((p) => p.id === id);
+            }
+            /**  */
+            addProduct(registeredProduct, vp) {
+              const existingProduct = this.getProduct(registeredProduct.id);
+              const p = existingProduct !== null && existingProduct !== void 0 ? existingProduct : new GProduct(registeredProduct, this.decorator);
+              p.title = vp.title || vp.name || p.title;
+              if (GooglePlay.Adapter.trimProductTitles)
+                p.title = p.title.replace(/ \(.*\)$/, "");
+              p.description = vp.description || p.description;
+              if ("product_format" in vp && vp.product_format === "v12.0") {
+                if (vp.product_type === "subs")
+                  this.onSubsV12Loaded(p, vp);
+                else
+                  this.onInAppLoaded(p, vp);
+              } else {
+                this.onInAppLoaded(p, vp);
+              }
+              if (!existingProduct) {
+                this.products.push(p);
+              }
+              return p;
+            }
+            onSubsV12Loaded(product, vp) {
+              vp.offers.forEach((productOffer) => {
+                const lastPhase = productOffer.pricing_phases.slice(-1)[0];
+                if ((lastPhase === null || lastPhase === void 0 ? void 0 : lastPhase.recurrence_mode) === CdvPurchase2.RecurrenceMode.FINITE_RECURRING) {
+                  const baseOffer = findBasePlan(productOffer.base_plan_id);
+                  if (baseOffer && baseOffer !== productOffer) {
+                    productOffer.pricing_phases.push(...baseOffer.pricing_phases);
+                  }
+                }
+                const offer = this.iabSubsOfferV12Loaded(product, vp, productOffer);
+                product.addOffer(offer);
+              });
+              function findBasePlan(basePlanId) {
+                if (!basePlanId)
+                  return null;
+                for (const offer of vp.offers) {
+                  if (offer.base_plan_id === basePlanId && !offer.offer_id) {
+                    return offer;
+                  }
+                }
+                return null;
+              }
+              return product;
+            }
+            makeOfferId(productId, productOffer) {
+              if (productOffer.base_plan_id) {
+                if (productOffer.offer_id) {
+                  return productId + "@" + productOffer.base_plan_id + "@" + productOffer.offer_id;
+                }
+                return productId + "@" + productOffer.base_plan_id;
+              }
+              return productId + "@" + productOffer.token;
+            }
+            iabSubsOfferV12Loaded(product, vp, productOffer) {
+              const offerId = this.makeOfferId(vp.productId, productOffer);
+              const existingOffer = this.getOffer(offerId);
+              const pricingPhases = productOffer.pricing_phases.map((p) => this.toPricingPhase(p));
+              if (existingOffer) {
+                existingOffer.pricingPhases = pricingPhases;
+                return existingOffer;
+              } else {
+                const offer = new SubscriptionOffer({ id: offerId, product, pricingPhases, token: productOffer.token, tags: productOffer.tags }, this.decorator);
+                this.offers.push(offer);
+                return offer;
+              }
+            }
+            /*
+                        private iabSubsV11Loaded(p: Product, vp: SubscriptionV11): Product {
+                            // console.log('iabSubsV11Loaded: ' + JSON.stringify(vp));
+                            var p = store.products.byId[vp.productId];
+                            var attributes = {
+                                state: store.VALID,
+                                title: vp.name || trimTitle(vp.title),
+                                description: vp.description,
+                            };
+                            var currency = vp.price_currency_code || "";
+                            var price = vp.formatted_price || vp.price;
+                            var priceMicros = vp.price_amount_micros;
+                            var subscriptionPeriod = vp.subscriptionPeriod ? vp.subscriptionPeriod : "";
+                            var introPriceSubscriptionPeriod = vp.introductoryPricePeriod ? vp.introductoryPricePeriod : "";
+                            var introPriceNumberOfPeriods = vp.introductoryPriceCycles ? vp.introductoryPriceCycles : 0;
+                            var introPricePeriodUnit = normalizeISOPeriodUnit(introPriceSubscriptionPeriod);
+                            var introPricePeriodCount = normalizeISOPeriodCount(introPriceSubscriptionPeriod);
+                            var introPricePeriod = (introPriceNumberOfPeriods || 1) * (introPricePeriodCount || 1);
+                            var introPriceMicros = vp.introductoryPriceAmountMicros ? vp.introductoryPriceAmountMicros : "";
+                            var introPrice = vp.introductoryPrice ? vp.introductoryPrice : "";
+                            var introPricePaymentMode;
+            
+                            if (vp.freeTrialPeriod) {
+                                introPricePaymentMode = 'FreeTrial';
+                                try {
+                                    introPricePeriodUnit = normalizeISOPeriodUnit(vp.freeTrialPeriod);
+                                    introPricePeriodCount = normalizeISOPeriodCount(vp.freeTrialPeriod);
+                                    introPricePeriod = introPricePeriodCount;
+                                }
+                                catch (e) {
+                                    store.log.warn('Failed to parse free trial period: ' + vp.freeTrialPeriod);
+                                }
+                            }
+                            else if (vp.introductoryPrice) {
+                                if (vp.introductoryPrice < vp.price && subscriptionPeriod === introPriceSubscriptionPeriod) {
+                                    introPricePaymentMode = 'PayAsYouGo';
+                                }
+                                else if (introPriceNumberOfPeriods === 1) {
+                                    introPricePaymentMode = 'UpFront';
+                                }
+                            }
+            
+                            if (!introPricePaymentMode) {
+                                introPricePeriod = null;
+                                introPricePeriodUnit = null;
+                            }
+            
+                            var parsedSubscriptionPeriod = {};
+                            if (subscriptionPeriod) {
+                                parsedSubscriptionPeriod.unit = normalizeISOPeriodUnit(subscriptionPeriod);
+                                parsedSubscriptionPeriod.count = normalizeISOPeriodCount(subscriptionPeriod);
+                            }
+            
+                            var trialPeriod = vp.trial_period || null;
+                            var trialPeriodUnit = vp.trial_period_unit || null;
+                            var billingPeriod = parsedSubscriptionPeriod.count || vp.billing_period || null;
+                            var billingPeriodUnit = parsedSubscriptionPeriod.unit || vp.billing_period_unit || null;
+            
+                            var pricingPhases = [];
+                            if (trialPeriod) {
+                                pricingPhases.push({
+                                    paymentMode: 'FreeTrial',
+                                    recurrenceMode: store.FINITE_RECURRING,
+                                    period: vp.freeTrialPeriod || toISO8601Duration(trialPeriodUnit, trialPeriod),
+                                    cycles: 1,
+                                    price: null,
+                                    priceMicros: 0,
+                                    currency: currency,
+                                });
+                            }
+                            else if (introPricePeriod) {
+                                pricingPhases.push({
+                                    paymentMode: 'PayAsYouGo',
+                                    recurrenceMode: store.FINITE_RECURRING,
+                                    period: vp.introPriceSubscriptionPeriod || toISO8601Duration(introPricePeriodUnit, introPricePeriodCount),
+                                    cycles: vp.introductoryPriceCycles || 1,
+                                    price: null, // formatted price not available
+                                    priceMicros: introPriceMicros,
+                                    currency: currency,
+                                });
+                            }
+            
+                            pricingPhases.push({
+                                paymentMode: 'PayAsYouGo',
+                                recurrenceMode: store.INFINITE_RECURRING,
+                                period: vp.subscriptionPeriod || toISO8601Duration(billingPeriodUnit, billingPeriod), // ISO8601 duration
+                                cycles: 0,
+                                price: price,
+                                priceMicros: priceMicros,
+                                currency: currency,
+                            });
+                            attributes.pricingPhases = pricingPhases;
+            
+                            if (store.compatibility > 0 && store.compatibility < 11.999) {
+                                Object.assign(attributes, {
+                                    price: price,
+                                    priceMicros: priceMicros,
+                                    currency: currency,
+                                    trialPeriod: trialPeriod,
+                                    trialPeriodUnit: trialPeriodUnit,
+                                    billingPeriod: billingPeriod,
+                                    billingPeriodUnit: billingPeriodUnit,
+                                    introPrice: introPrice,
+                                    introPriceMicros: introPriceMicros,
+                                    introPricePeriod: introPricePeriod,
+                                    introPricePeriodUnit: introPricePeriodUnit,
+                                    introPricePaymentMode: introPricePaymentMode,
+                                });
+                            }
+            
+                            if (store.compatibility > 0 && store.compatibility < 9.999) {
+                                Object.assign(attributes, {
+                                    introPriceNumberOfPeriods: introPricePeriod,
+                                    introPriceSubscriptionPeriod: introPricePeriodUnit,
+                                });
+                            }
+            
+                            p.set(attributes);
+                            p.trigger("loaded");
+                        }
+                        */
+            onInAppLoaded(p, vp) {
+              var _a, _b, _c, _d;
+              if (vp.offers && vp.offers.length > 0) {
+                vp.offers.forEach((productOffer) => {
+                  const offerId = productOffer.offer_id ? vp.productId + "@" + productOffer.offer_id : vp.productId;
+                  const pricingPhases2 = [{
+                    price: productOffer.formatted_price,
+                    priceMicros: productOffer.price_amount_micros,
+                    currency: productOffer.price_currency_code,
+                    recurrenceMode: CdvPurchase2.RecurrenceMode.NON_RECURRING
+                  }];
+                  const existingOffer2 = this.getOffer(offerId);
+                  if (existingOffer2) {
+                    existingOffer2.pricingPhases = pricingPhases2;
+                  } else {
+                    const offer = new InAppOffer({ id: offerId, product: p, pricingPhases: pricingPhases2, token: productOffer.offer_token }, this.decorator);
+                    this.offers.push(offer);
+                    p.addOffer(offer);
+                  }
+                });
+                return p;
+              }
+              const existingOffer = this.getOffer(vp.productId);
+              const pricingPhases = [{
+                price: (_b = (_a = vp.formatted_price) !== null && _a !== void 0 ? _a : vp.price) !== null && _b !== void 0 ? _b : `${((_c = vp.price_amount_micros) !== null && _c !== void 0 ? _c : 0) / 1e6} ${vp.price_currency_code}`,
+                priceMicros: (_d = vp.price_amount_micros) !== null && _d !== void 0 ? _d : 0,
+                currency: vp.price_currency_code,
+                recurrenceMode: CdvPurchase2.RecurrenceMode.NON_RECURRING
+              }];
+              if (existingOffer) {
+                existingOffer.pricingPhases = pricingPhases;
+                p.offers = [existingOffer];
+              } else {
+                const newOffer = new InAppOffer({ id: vp.productId, product: p, pricingPhases }, this.decorator);
+                this.offers.push(newOffer);
+                p.offers = [newOffer];
+              }
+              return p;
+            }
+            toPaymentMode(phase) {
+              return phase.price_amount_micros === 0 ? CdvPurchase2.PaymentMode.FREE_TRIAL : phase.recurrence_mode === GooglePlay.Bridge.RecurrenceMode.NON_RECURRING ? CdvPurchase2.PaymentMode.UP_FRONT : CdvPurchase2.PaymentMode.PAY_AS_YOU_GO;
+            }
+            toRecurrenceMode(mode2) {
+              switch (mode2) {
+                case GooglePlay.Bridge.RecurrenceMode.FINITE_RECURRING:
+                  return CdvPurchase2.RecurrenceMode.FINITE_RECURRING;
+                case GooglePlay.Bridge.RecurrenceMode.INFINITE_RECURRING:
+                  return CdvPurchase2.RecurrenceMode.INFINITE_RECURRING;
+                case GooglePlay.Bridge.RecurrenceMode.NON_RECURRING:
+                  return CdvPurchase2.RecurrenceMode.NON_RECURRING;
+              }
+            }
+            toPricingPhase(phase) {
+              return {
+                price: phase.formatted_price,
+                priceMicros: phase.price_amount_micros,
+                currency: phase.price_currency_code,
+                billingPeriod: phase.billing_period,
+                billingCycles: phase.billing_cycle_count,
+                recurrenceMode: this.toRecurrenceMode(phase.recurrence_mode),
+                paymentMode: this.toPaymentMode(phase)
+              };
+            }
+          }
+          GooglePlay.Products = Products;
+        })(CdvPurchase2.GooglePlay || (CdvPurchase2.GooglePlay = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(GooglePlay) {
+          (function(PublisherAPI) {
+            (function(GoogleErrorReason) {
+              GoogleErrorReason["SUBSCRIPTION_NO_LONGER_AVAILABLE"] = "subscriptionPurchaseNoLongerAvailable";
+              GoogleErrorReason["PURCHASE_TOKEN_NO_LONGER_VALID"] = "purchaseTokenNoLongerValid";
+            })(PublisherAPI.GoogleErrorReason || (PublisherAPI.GoogleErrorReason = {}));
+            (function(ErrorCode2) {
+              ErrorCode2[ErrorCode2["GONE"] = 410] = "GONE";
+            })(PublisherAPI.ErrorCode || (PublisherAPI.ErrorCode = {}));
+          })(GooglePlay.PublisherAPI || (GooglePlay.PublisherAPI = {}));
+        })(CdvPurchase2.GooglePlay || (CdvPurchase2.GooglePlay = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Utils) {
+          const HEX2STR = "0123456789abcdef".split("");
+          function toHexString(r) {
+            for (var n = "", e = 0; e < 4; e++)
+              n += HEX2STR[r >> 8 * e + 4 & 15] + HEX2STR[r >> 8 * e & 15];
+            return n;
+          }
+          function hexStringFromArray(array) {
+            const out = [];
+            for (var arrayLength = array.length, i = 0; i < arrayLength; i++)
+              out.push(toHexString(array[i]));
+            return out.join("");
+          }
+          function add32(r, n) {
+            return r + n & 4294967295;
+          }
+          function complexShift(r, n, e, t2, o, u, shiftFunction) {
+            function shiftAdd32(op0, op1, v1) {
+              return add32(op0 << op1 | op0 >>> 32 - op1, v1);
+            }
+            function add32x4(i0, i1, j0, j1) {
+              return add32(add32(i1, i0), add32(j0, j1));
+            }
+            return shiftAdd32(add32x4(r, n, t2, u), o, e);
+          }
+          var step1Function = function(shiftFunction, n, e, t2, o, u, f, a) {
+            return complexShift(e & t2 | ~e & o, n, e, u, f, a);
+          };
+          var step2Function = function(shiftFunction, n, e, t2, o, u, f, a) {
+            return complexShift(e & o | t2 & ~o, n, e, u, f, a);
+          };
+          var step3Function = function(shiftFunction, n, e, t2, o, u, f, a) {
+            return complexShift(e ^ t2 ^ o, n, e, u, f, a);
+          };
+          var step4Function = function(shiftFunction, n, e, t2, o, u, f, a) {
+            return complexShift(t2 ^ (e | ~o), n, e, u, f, a);
+          };
+          function hashStep(inOutVec4, strAsInts, shiftFunction) {
+            if (!shiftFunction)
+              shiftFunction = add32;
+            let v0 = inOutVec4[0];
+            let v1 = inOutVec4[1];
+            let v2 = inOutVec4[2];
+            let v3 = inOutVec4[3];
+            var step1 = step1Function.bind(null, shiftFunction);
+            v0 = step1(v0, v1, v2, v3, strAsInts[0], 7, -680876936);
+            v3 = step1(v3, v0, v1, v2, strAsInts[1], 12, -389564586);
+            v2 = step1(v2, v3, v0, v1, strAsInts[2], 17, 606105819);
+            v1 = step1(v1, v2, v3, v0, strAsInts[3], 22, -1044525330);
+            v0 = step1(v0, v1, v2, v3, strAsInts[4], 7, -176418897);
+            v3 = step1(v3, v0, v1, v2, strAsInts[5], 12, 1200080426);
+            v2 = step1(v2, v3, v0, v1, strAsInts[6], 17, -1473231341);
+            v1 = step1(v1, v2, v3, v0, strAsInts[7], 22, -45705983);
+            v0 = step1(v0, v1, v2, v3, strAsInts[8], 7, 1770035416);
+            v3 = step1(v3, v0, v1, v2, strAsInts[9], 12, -1958414417);
+            v2 = step1(v2, v3, v0, v1, strAsInts[10], 17, -42063);
+            v1 = step1(v1, v2, v3, v0, strAsInts[11], 22, -1990404162);
+            v0 = step1(v0, v1, v2, v3, strAsInts[12], 7, 1804603682);
+            v3 = step1(v3, v0, v1, v2, strAsInts[13], 12, -40341101);
+            v2 = step1(v2, v3, v0, v1, strAsInts[14], 17, -1502002290);
+            v1 = step1(v1, v2, v3, v0, strAsInts[15], 22, 1236535329);
+            var step2 = step2Function.bind(null, shiftFunction);
+            v0 = step2(v0, v1, v2, v3, strAsInts[1], 5, -165796510);
+            v3 = step2(v3, v0, v1, v2, strAsInts[6], 9, -1069501632);
+            v2 = step2(v2, v3, v0, v1, strAsInts[11], 14, 643717713);
+            v1 = step2(v1, v2, v3, v0, strAsInts[0], 20, -373897302);
+            v0 = step2(v0, v1, v2, v3, strAsInts[5], 5, -701558691);
+            v3 = step2(v3, v0, v1, v2, strAsInts[10], 9, 38016083);
+            v2 = step2(v2, v3, v0, v1, strAsInts[15], 14, -660478335);
+            v1 = step2(v1, v2, v3, v0, strAsInts[4], 20, -405537848);
+            v0 = step2(v0, v1, v2, v3, strAsInts[9], 5, 568446438);
+            v3 = step2(v3, v0, v1, v2, strAsInts[14], 9, -1019803690);
+            v2 = step2(v2, v3, v0, v1, strAsInts[3], 14, -187363961);
+            v1 = step2(v1, v2, v3, v0, strAsInts[8], 20, 1163531501);
+            v0 = step2(v0, v1, v2, v3, strAsInts[13], 5, -1444681467);
+            v3 = step2(v3, v0, v1, v2, strAsInts[2], 9, -51403784);
+            v2 = step2(v2, v3, v0, v1, strAsInts[7], 14, 1735328473);
+            v1 = step2(v1, v2, v3, v0, strAsInts[12], 20, -1926607734);
+            var step3 = step3Function.bind(null, shiftFunction);
+            v0 = step3(v0, v1, v2, v3, strAsInts[5], 4, -378558);
+            v3 = step3(v3, v0, v1, v2, strAsInts[8], 11, -2022574463);
+            v2 = step3(v2, v3, v0, v1, strAsInts[11], 16, 1839030562);
+            v1 = step3(v1, v2, v3, v0, strAsInts[14], 23, -35309556);
+            v0 = step3(v0, v1, v2, v3, strAsInts[1], 4, -1530992060);
+            v3 = step3(v3, v0, v1, v2, strAsInts[4], 11, 1272893353);
+            v2 = step3(v2, v3, v0, v1, strAsInts[7], 16, -155497632);
+            v1 = step3(v1, v2, v3, v0, strAsInts[10], 23, -1094730640);
+            v0 = step3(v0, v1, v2, v3, strAsInts[13], 4, 681279174);
+            v3 = step3(v3, v0, v1, v2, strAsInts[0], 11, -358537222);
+            v2 = step3(v2, v3, v0, v1, strAsInts[3], 16, -722521979);
+            v1 = step3(v1, v2, v3, v0, strAsInts[6], 23, 76029189);
+            v0 = step3(v0, v1, v2, v3, strAsInts[9], 4, -640364487);
+            v3 = step3(v3, v0, v1, v2, strAsInts[12], 11, -421815835);
+            v2 = step3(v2, v3, v0, v1, strAsInts[15], 16, 530742520);
+            v1 = step3(v1, v2, v3, v0, strAsInts[2], 23, -995338651);
+            var step4 = step4Function.bind(null, shiftFunction);
+            v0 = step4(v0, v1, v2, v3, strAsInts[0], 6, -198630844);
+            v3 = step4(v3, v0, v1, v2, strAsInts[7], 10, 1126891415);
+            v2 = step4(v2, v3, v0, v1, strAsInts[14], 15, -1416354905);
+            v1 = step4(v1, v2, v3, v0, strAsInts[5], 21, -57434055);
+            v0 = step4(v0, v1, v2, v3, strAsInts[12], 6, 1700485571);
+            v3 = step4(v3, v0, v1, v2, strAsInts[3], 10, -1894986606);
+            v2 = step4(v2, v3, v0, v1, strAsInts[10], 15, -1051523);
+            v1 = step4(v1, v2, v3, v0, strAsInts[1], 21, -2054922799);
+            v0 = step4(v0, v1, v2, v3, strAsInts[8], 6, 1873313359);
+            v3 = step4(v3, v0, v1, v2, strAsInts[15], 10, -30611744);
+            v2 = step4(v2, v3, v0, v1, strAsInts[6], 15, -1560198380);
+            v1 = step4(v1, v2, v3, v0, strAsInts[13], 21, 1309151649);
+            v0 = step4(v0, v1, v2, v3, strAsInts[4], 6, -145523070);
+            v3 = step4(v3, v0, v1, v2, strAsInts[11], 10, -1120210379);
+            v2 = step4(v2, v3, v0, v1, strAsInts[2], 15, 718787259);
+            v1 = step4(v1, v2, v3, v0, strAsInts[9], 21, -343485551);
+            inOutVec4[0] = shiftFunction(v0, inOutVec4[0]);
+            inOutVec4[1] = shiftFunction(v1, inOutVec4[1]);
+            inOutVec4[2] = shiftFunction(v2, inOutVec4[2]);
+            inOutVec4[3] = shiftFunction(v3, inOutVec4[3]);
+          }
+          function stringToIntArray(r) {
+            for (var ret = [], e = 0; e < 64; e += 4)
+              ret[e >> 2] = r.charCodeAt(e) + (r.charCodeAt(e + 1) << 8) + (r.charCodeAt(e + 2) << 16) + (r.charCodeAt(e + 3) << 24);
+            return ret;
+          }
+          function computeMD5(str, shiftFunction) {
+            let lastCharIndex;
+            const strLength = str.length;
+            const vec4 = [1732584193, -271733879, -1732584194, 271733878];
+            for (lastCharIndex = 64; lastCharIndex <= strLength; lastCharIndex += 64)
+              hashStep(vec4, stringToIntArray(str.substring(lastCharIndex - 64, lastCharIndex)), shiftFunction);
+            const vec16 = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+            const reminderLength = (str = str.substring(lastCharIndex - 64)).length;
+            let vec16Index;
+            for (vec16Index = 0; vec16Index < reminderLength; vec16Index++)
+              vec16[vec16Index >> 2] |= str.charCodeAt(vec16Index) << (vec16Index % 4 << 3);
+            vec16[vec16Index >> 2] |= 128 << (vec16Index % 4 << 3);
+            if (vec16Index > 55) {
+              hashStep(vec4, vec16, shiftFunction);
+              for (vec16Index = 16; vec16Index--; )
+                vec16[vec16Index] = 0;
+            }
+            vec16[14] = 8 * strLength;
+            hashStep(vec4, vec16, shiftFunction);
+            return vec4;
+          }
+          function md5(str) {
+            if (!str)
+              return "";
+            let shiftFunction;
+            if ("5d41402abc4b2a76b9719d911017c592" !== hexStringFromArray(computeMD5("hello")))
+              shiftFunction = function(r, n) {
+                const e = (65535 & r) + (65535 & n);
+                return (r >> 16) + (n >> 16) + (e >> 16) << 16 | 65535 & e;
+              };
+            return hexStringFromArray(computeMD5(str, shiftFunction));
+          }
+          Utils.md5 = md5;
+        })(CdvPurchase2.Utils || (CdvPurchase2.Utils = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(IapticJS) {
+          class Receipt extends CdvPurchase2.Receipt {
+            constructor(purchases, accessToken, context) {
+              super(CdvPurchase2.Platform.IAPTIC_JS, context.apiDecorators);
+              Object.defineProperty(this, "context", { "enumerable": false, "writable": true, value: context });
+              this.purchases = purchases;
+              this.accessToken = accessToken;
+              this.transactions = purchases.map((p) => new Transaction(this, p, context.apiDecorators));
+            }
+            // Add a refresh method if needed to update based on new purchase data
+            refresh(purchases) {
+              this.purchases = purchases;
+              this.transactions = purchases.map((p) => {
+                const existing = this.transactions.find((t2) => t2.purchase.purchaseId === p.purchaseId);
+                if (existing) {
+                  existing.refresh(p);
+                  return existing;
+                }
+                return new Transaction(this, p, this.context.apiDecorators);
+              });
+            }
+          }
+          IapticJS.Receipt = Receipt;
+          class Transaction extends CdvPurchase2.Transaction {
+            constructor(receipt, purchase, decorator) {
+              super(CdvPurchase2.Platform.IAPTIC_JS, receipt, decorator);
+              this.purchase = purchase;
+              this.refresh(purchase);
+            }
+            refresh(purchase) {
+              this.purchase = purchase;
+              const platformPrefix = purchase.platform ? `${purchase.platform}:` : "stripe:";
+              const productId = purchase.productId.startsWith(platformPrefix) ? purchase.productId : `${platformPrefix}${purchase.productId}`;
+              this.products = [{ id: productId }];
+              this.transactionId = purchase.transactionId;
+              this.purchaseId = purchase.purchaseId;
+              this.purchaseDate = new Date(purchase.purchaseDate);
+              this.expirationDate = purchase.expirationDate ? new Date(purchase.expirationDate) : void 0;
+              this.lastRenewalDate = purchase.lastRenewalDate ? new Date(purchase.lastRenewalDate) : void 0;
+              this.renewalIntent = purchase.renewalIntent === "Renew" ? CdvPurchase2.RenewalIntent.RENEW : CdvPurchase2.RenewalIntent.LAPSE;
+              this.state = CdvPurchase2.TransactionState.APPROVED;
+              this.isAcknowledged = true;
+              this.amountMicros = purchase.amountMicros;
+              this.currency = purchase.currency;
+            }
+          }
+          IapticJS.Transaction = Transaction;
+          class Adapter {
+            constructor(context, options) {
+              this.id = CdvPurchase2.Platform.IAPTIC_JS;
+              this.name = "IapticJS";
+              this.ready = false;
+              this.products = [];
+              this._receipts = [];
+              this.supportsParallelLoading = false;
+              this.context = context;
+              this.log = context.log.child("IapticJS");
+              this.options = options;
+              this.backendAdapterType = options.type;
+            }
+            get receipts() {
+              return this._receipts;
+            }
+            upsertProduct(product) {
+              this.log.debug(`upsertProduct(${product.id})`);
+              const existingIndex = this.products.findIndex((p) => p.id === product.id);
+              if (existingIndex >= 0) {
+                this.products[existingIndex] = product;
+              } else {
+                this.products.push(product);
+              }
+            }
+            get isSupported() {
+              return typeof window.IapticJS !== "undefined" && typeof window.IapticJS.createAdapter === "function";
+            }
+            initialize() {
+              return __awaiter(this, void 0, void 0, function* () {
+                this.log.info("initialize()");
+                if (!this.isSupported) {
+                  const msg = "iaptic-js SDK is not available. Please ensure it is loaded.";
+                  this.log.warn(msg);
+                  return iapticJsError(CdvPurchase2.ErrorCode.SETUP, msg, null);
+                }
+                try {
+                  this.log.info(`Creating iaptic-js adapter with options: ${JSON.stringify(this.options)}`);
+                  this.iapticAdapterInstance = window.IapticJS.createAdapter(this.options);
+                  this.ready = true;
+                  yield this.loadReceipts();
+                  this.log.info("IapticJS Adapter Initialized");
+                  this.context.listener.receiptsReady(CdvPurchase2.Platform.IAPTIC_JS);
+                  return void 0;
+                } catch (err) {
+                  this.ready = false;
+                  const message = (err === null || err === void 0 ? void 0 : err.message) || "Failed to initialize IapticJS adapter";
+                  this.log.error("Initialization failed: " + message);
+                  return iapticJsError(CdvPurchase2.ErrorCode.SETUP, message, null);
+                }
+              });
+            }
+            loadProducts(products) {
+              return __awaiter(this, void 0, void 0, function* () {
+                this.log.info(`loadProducts() for ${products.length} registered products`);
+                if (!this.ready || !this.iapticAdapterInstance) {
+                  return products.map((p) => iapticJsError(CdvPurchase2.ErrorCode.SETUP, "Adapter not initialized", p.id));
+                }
+                try {
+                  const iapticProducts = yield this.iapticAdapterInstance.getProducts();
+                  this.log.debug("Fetched products from iaptic-js: " + JSON.stringify(iapticProducts.map((p) => p.id)));
+                  const results = products.map((registeredProduct) => {
+                    var _a;
+                    const iapticProduct = iapticProducts.find((p) => {
+                      const iapticIdWithoutPrefix = p.id.includes(":") ? p.id.split(":", 2)[1] : p.id;
+                      const registeredIdWithoutPrefix = registeredProduct.id.includes(":") ? registeredProduct.id.split(":", 2)[1] : registeredProduct.id;
+                      return iapticIdWithoutPrefix === registeredIdWithoutPrefix;
+                    });
+                    if (!iapticProduct) {
+                      this.log.warn(`Registered product ID "${registeredProduct.id}" not found in fetched iaptic-js products.`);
+                      return iapticJsError(CdvPurchase2.ErrorCode.PRODUCT_NOT_AVAILABLE, `Product ${registeredProduct.id} not found via iaptic-js`, registeredProduct.id);
+                    }
+                    const platformProductId = `${CdvPurchase2.Platform.IAPTIC_JS}:${iapticProduct.id.split(":").pop()}`;
+                    let product = this.products.find((p) => p.id === platformProductId);
+                    if (!product) {
+                      product = new CdvPurchase2.Product(Object.assign(Object.assign({}, registeredProduct), { platform: CdvPurchase2.Platform.IAPTIC_JS, id: platformProductId }), this.context.apiDecorators);
+                      this.upsertProduct(product);
+                    }
+                    product.title = iapticProduct.title;
+                    product.description = (_a = iapticProduct.description) !== null && _a !== void 0 ? _a : "";
+                    product.offers = [];
+                    iapticProduct.offers.forEach((o) => {
+                      const offerPlatformPrefix = o.platform ? `${o.platform}:` : "stripe:";
+                      const offerIdWithoutPrefix = o.id.includes(":") ? o.id.split(":", 2)[1] : o.id;
+                      const fullOfferId = `${offerPlatformPrefix}${offerIdWithoutPrefix}`;
+                      const offer = new CdvPurchase2.Offer({
+                        id: fullOfferId,
+                        product,
+                        pricingPhases: o.pricingPhases.map((pp) => ({
+                          priceMicros: pp.priceMicros,
+                          currency: pp.currency,
+                          billingPeriod: pp.billingPeriod,
+                          paymentMode: pp.paymentMode,
+                          recurrenceMode: pp.recurrenceMode,
+                          price: window.IapticJS.Utils.formatCurrency(pp.priceMicros, pp.currency)
+                          // Use Utils for formatting
+                        }))
+                      }, this.context.apiDecorators);
+                      product.addOffer(offer);
+                    });
+                    this.log.debug(`Processed product ${product.id} with ${product.offers.length} offers.`);
+                    return product;
+                  });
+                  this.context.listener.productsUpdated(CdvPurchase2.Platform.IAPTIC_JS, this.products);
+                  return results;
+                } catch (err) {
+                  this.log.error("Failed to load products: " + err.message);
+                  return products.map((p) => iapticJsError(CdvPurchase2.ErrorCode.LOAD, err.message || "Failed to load products", p.id));
+                }
+              });
+            }
+            loadReceipts() {
+              var _a, _b;
+              return __awaiter(this, void 0, void 0, function* () {
+                this.log.info("loadReceipts()");
+                if (!this.ready || !this.iapticAdapterInstance) {
+                  this.log.warn("Adapter not ready, skipping loadReceipts.");
+                  return this._receipts;
+                }
+                try {
+                  const accessToken = this.iapticAdapterInstance.getAccessToken();
+                  if (!accessToken) {
+                    this.log.info("No stored access token found.");
+                    if (this._receipts.length > 0) {
+                      this._receipts = [];
+                      this.context.listener.receiptsUpdated(CdvPurchase2.Platform.IAPTIC_JS, []);
+                    }
+                    return this._receipts;
+                  }
+                  this.log.info("Fetching purchases with stored access token.");
+                  const purchases = yield this.iapticAdapterInstance.getPurchases(accessToken);
+                  const currentToken = (_a = this.iapticAdapterInstance.getAccessToken()) !== null && _a !== void 0 ? _a : accessToken;
+                  if (purchases.length > 0) {
+                    let receipt = this._receipts.find((r) => r.accessToken === currentToken);
+                    if (!receipt) {
+                      this.log.info(`Creating new receipt for token hash ${currentToken.substring(0, 10)}...`);
+                      receipt = new Receipt(purchases, currentToken, this.context);
+                      this._receipts = [receipt];
+                    } else {
+                      this.log.info(`Refreshing existing receipt for token hash ${currentToken.substring(0, 10)}...`);
+                      receipt.refresh(purchases);
+                    }
+                    this.context.listener.receiptsUpdated(CdvPurchase2.Platform.IAPTIC_JS, [receipt]);
+                  } else {
+                    if (this._receipts.length > 0) {
+                      this.log.info("No purchases found for token, clearing local receipts.");
+                      this._receipts = [];
+                      this.context.listener.receiptsUpdated(CdvPurchase2.Platform.IAPTIC_JS, []);
+                    }
+                  }
+                  this.context.listener.receiptsReady(CdvPurchase2.Platform.IAPTIC_JS);
+                  return this._receipts;
+                } catch (err) {
+                  this.log.warn("Failed to load receipts: " + err.message);
+                  if ((_b = err.message) === null || _b === void 0 ? void 0 : _b.includes("Invalid access token")) {
+                    this.log.warn("Invalid access token detected, clearing stored data.");
+                    this.iapticAdapterInstance.clearStoredData();
+                    this._receipts = [];
+                    this.context.listener.receiptsUpdated(CdvPurchase2.Platform.IAPTIC_JS, []);
+                  }
+                  this.context.listener.receiptsReady(CdvPurchase2.Platform.IAPTIC_JS);
+                  return [];
+                }
+              });
+            }
+            order(offer, additionalData) {
+              return __awaiter(this, void 0, void 0, function* () {
+                this.log.info(`order() - Offer ID: ${offer.id}`);
+                if (!this.ready || !this.iapticAdapterInstance) {
+                  return iapticJsError(CdvPurchase2.ErrorCode.SETUP, "Adapter not initialized", offer.productId);
+                }
+                try {
+                  yield this.iapticAdapterInstance.order({
+                    offerId: offer.id,
+                    applicationUsername: (additionalData === null || additionalData === void 0 ? void 0 : additionalData.applicationUsername) || this.context.getApplicationUsername() || "",
+                    successUrl: window.location.href,
+                    cancelUrl: window.location.href,
+                    accessToken: this.iapticAdapterInstance.getAccessToken()
+                    // Pass existing token
+                  });
+                  this.log.info(`Order initiated for offer ${offer.id}. User will be redirected.`);
+                  return void 0;
+                } catch (err) {
+                  this.log.error("Order failed: " + err.message);
+                  return iapticJsError(CdvPurchase2.ErrorCode.PURCHASE, err.message || "Failed to initiate order", offer.productId);
+                }
+              });
+            }
+            finish(transaction) {
+              return __awaiter(this, void 0, void 0, function* () {
+                this.log.info(`finish(${transaction.transactionId}) - No-op for IapticJS/Stripe`);
+                transaction.state = CdvPurchase2.TransactionState.FINISHED;
+                const parentReceipt = this._receipts.find((r) => r.transactions.indexOf(transaction) >= 0);
+                if (parentReceipt) {
+                  this.context.listener.receiptsUpdated(CdvPurchase2.Platform.IAPTIC_JS, [parentReceipt]);
+                }
+                return void 0;
+              });
+            }
+            receiptValidationBody(receipt) {
+              var _a, _b, _c;
+              return __awaiter(this, void 0, void 0, function* () {
+                if (receipt.platform !== CdvPurchase2.Platform.IAPTIC_JS)
+                  return void 0;
+                this.log.info(`receiptValidationBody for IapticJS - AccessToken: ${receipt.accessToken ? "present" : "missing"}`);
+                if (!receipt.accessToken) {
+                  this.log.warn("Cannot prepare validation body: IapticJS receipt is missing accessToken.");
+                  return void 0;
+                }
+                const firstPurchase = receipt.purchases[0];
+                const product = firstPurchase ? this.context.registeredProducts.find(CdvPurchase2.Platform.IAPTIC_JS, firstPurchase.productId) : void 0;
+                const productIdForBody = (_b = (_a = product === null || product === void 0 ? void 0 : product.id) !== null && _a !== void 0 ? _a : firstPurchase === null || firstPurchase === void 0 ? void 0 : firstPurchase.productId) !== null && _b !== void 0 ? _b : "unknown-product";
+                const productTypeForBody = (_c = product === null || product === void 0 ? void 0 : product.type) !== null && _c !== void 0 ? _c : firstPurchase ? CdvPurchase2.ProductType.PAID_SUBSCRIPTION : CdvPurchase2.ProductType.CONSUMABLE;
+                return {
+                  id: productIdForBody,
+                  type: productTypeForBody,
+                  products: this.products.map((p) => ({
+                    id: p.id,
+                    type: p.type,
+                    offers: p.offers.map((o) => ({ id: o.id, pricingPhases: o.pricingPhases }))
+                  })),
+                  transaction: {
+                    type: "iaptic",
+                    adapter: this.backendAdapterType,
+                    accessToken: receipt.accessToken
+                  }
+                };
+              });
+            }
+            handleReceiptValidationResponse(receipt, response) {
+              var _a, _b;
+              return __awaiter(this, void 0, void 0, function* () {
+                this.log.info("handleReceiptValidationResponse for IapticJS");
+                if (response.ok) {
+                  (_a = response.data) === null || _a === void 0 ? void 0 : _a.transaction;
+                  const collection = (_b = response.data) === null || _b === void 0 ? void 0 : _b.collection;
+                  if (collection) {
+                    const purchases = collection.map((vp) => {
+                      var _a2;
+                      return {
+                        purchaseId: vp.purchaseId,
+                        transactionId: vp.transactionId,
+                        productId: vp.id,
+                        platform: "stripe",
+                        purchaseDate: vp.purchaseDate ? new Date(vp.purchaseDate).toISOString() : "",
+                        lastRenewalDate: vp.lastRenewalDate ? new Date(vp.lastRenewalDate).toISOString() : "",
+                        expirationDate: vp.expiryDate ? new Date(vp.expiryDate).toISOString() : "",
+                        renewalIntent: vp.renewalIntent === CdvPurchase2.RenewalIntent.RENEW ? "Renew" : "Cancel",
+                        isTrialPeriod: (_a2 = vp.isTrialPeriod) !== null && _a2 !== void 0 ? _a2 : false,
+                        amountMicros: 0,
+                        currency: ""
+                        // Not typically in VerifiedPurchase
+                      };
+                    });
+                    receipt.refresh(purchases);
+                  } else {
+                    receipt.refresh([]);
+                  }
+                  this.context.listener.receiptsUpdated(CdvPurchase2.Platform.IAPTIC_JS, [receipt]);
+                } else {
+                  this.log.warn(`Receipt validation failed: ${response.message} (Code: ${response.code})`);
+                  if (response.code === CdvPurchase2.ErrorCode.COMMUNICATION) {
+                    this.log.info("Clearing potentially invalid access token due to validation failure.");
+                    this.iapticAdapterInstance.clearStoredData();
+                    this._receipts = this._receipts.filter((r) => r !== receipt);
+                    this.context.listener.receiptsUpdated(CdvPurchase2.Platform.IAPTIC_JS, []);
+                  }
+                }
+              });
+            }
+            requestPayment(payment, additionalData) {
+              return __awaiter(this, void 0, void 0, function* () {
+                this.log.warn("requestPayment is not directly supported for IapticJS/Stripe. Use order().");
+                return iapticJsError(CdvPurchase2.ErrorCode.UNKNOWN, "requestPayment not supported, use order() instead", null);
+              });
+            }
+            manageSubscriptions() {
+              return __awaiter(this, void 0, void 0, function* () {
+                if (!this.ready || !this.iapticAdapterInstance) {
+                  return iapticJsError(CdvPurchase2.ErrorCode.SETUP, "Adapter not initialized", null);
+                }
+                try {
+                  yield this.iapticAdapterInstance.redirectToCustomerPortal({
+                    returnUrl: window.location.href
+                  });
+                  return void 0;
+                } catch (err) {
+                  this.log.error("Failed to redirect to customer portal: " + err.message);
+                  return iapticJsError(CdvPurchase2.ErrorCode.UNKNOWN, err.message || "Failed to open subscription management", null);
+                }
+              });
+            }
+            manageBilling() {
+              return __awaiter(this, void 0, void 0, function* () {
+                return this.manageSubscriptions();
+              });
+            }
+            checkSupport(functionality) {
+              const supported = ["order", "manageSubscriptions", "manageBilling"];
+              return supported.indexOf(functionality) !== -1;
+            }
+            restorePurchases() {
+              return __awaiter(this, void 0, void 0, function* () {
+                this.log.info("restorePurchases() - calling loadReceipts()");
+                if (!this.ready || !this.iapticAdapterInstance) {
+                  return iapticJsError(CdvPurchase2.ErrorCode.SETUP, "Adapter not initialized", null);
+                }
+                try {
+                  yield this.loadReceipts();
+                  return void 0;
+                } catch (err) {
+                  this.log.error("Restore purchases failed during loadReceipts: " + err.message);
+                  return iapticJsError(CdvPurchase2.ErrorCode.REFRESH, err.message || "Failed to restore purchases", null);
+                }
+              });
+            }
+          }
+          IapticJS.Adapter = Adapter;
+          function iapticJsError(code, message, productId) {
+            return CdvPurchase2.storeError(code, message, CdvPurchase2.Platform.IAPTIC_JS, productId);
+          }
+        })(CdvPurchase2.IapticJS || (CdvPurchase2.IapticJS = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Test) {
+          const platform = CdvPurchase2.Platform.TEST;
+          let verifiedPurchases = [];
+          function updateVerifiedPurchases(tr) {
+            tr.products.forEach((p) => {
+              var _a, _b, _c, _d;
+              const existing = verifiedPurchases.find((v) => p.id === v.id);
+              const attributes = {
+                id: p.id,
+                purchaseDate: (_a = tr.purchaseDate) === null || _a === void 0 ? void 0 : _a.getTime(),
+                expiryDate: (_b = tr.expirationDate) === null || _b === void 0 ? void 0 : _b.getTime(),
+                lastRenewalDate: (_c = tr.lastRenewalDate) === null || _c === void 0 ? void 0 : _c.getTime(),
+                renewalIntent: tr.renewalIntent,
+                renewalIntentChangeDate: (_d = tr.renewalIntentChangeDate) === null || _d === void 0 ? void 0 : _d.getTime()
+              };
+              if (existing) {
+                Object.assign(existing, attributes);
+              } else {
+                verifiedPurchases.push(attributes);
+              }
+            });
+          }
+          class Adapter {
+            constructor(context) {
+              this.id = CdvPurchase2.Platform.TEST;
+              this.name = "Test";
+              this.ready = false;
+              this.products = [];
+              this.receipts = [];
+              this.supportsParallelLoading = true;
+              this.context = context;
+              this.log = context.log.child("Test");
+            }
+            get isSupported() {
+              return true;
+            }
+            initialize() {
+              return __awaiter(this, void 0, void 0, function* () {
+                return;
+              });
+            }
+            loadReceipts() {
+              return __awaiter(this, void 0, void 0, function* () {
+                return new Promise((resolve) => {
+                  setTimeout(() => {
+                    this.context.listener.receiptsReady(CdvPurchase2.Platform.TEST);
+                    resolve(this.receipts);
+                  }, 600);
+                });
+              });
+            }
+            loadProducts(products) {
+              return __awaiter(this, void 0, void 0, function* () {
+                return products.map((registerProduct) => {
+                  const isCustomProduct = !!Test.customTestProducts[registerProduct.id];
+                  const isBuiltInProduct = !!Test.testProductsArray.find((p) => p.id === registerProduct.id && p.type === registerProduct.type);
+                  if (!isCustomProduct && !isBuiltInProduct) {
+                    return testStoreError(CdvPurchase2.ErrorCode.PRODUCT_NOT_AVAILABLE, "This product is not available", registerProduct.id);
+                  }
+                  const existingProduct = this.products.find((p) => p.id === registerProduct.id);
+                  if (existingProduct)
+                    return existingProduct;
+                  if (registerProduct.id === Test.testProducts.PAID_SUBSCRIPTION_ACTIVE.id) {
+                    setTimeout(() => {
+                      this.reportActiveSubscription();
+                    }, 500);
+                  }
+                  const product = Test.initTestProduct(registerProduct.id, this.context.apiDecorators);
+                  if (!product)
+                    return testStoreError(CdvPurchase2.ErrorCode.PRODUCT_NOT_AVAILABLE, "Could not load this product", registerProduct.id);
+                  this.products.push(product);
+                  this.context.listener.productsUpdated(CdvPurchase2.Platform.TEST, [product]);
+                  return product;
+                });
+              });
+            }
+            order(offer) {
+              return __awaiter(this, void 0, void 0, function* () {
+                if (offer.id.indexOf("-fail-") > 0) {
+                  return testStoreError(CdvPurchase2.ErrorCode.PURCHASE, "Purchase failed.", offer.productId);
+                }
+                const product = this.products.find((p) => p.id === offer.productId);
+                if (!CdvPurchase2.Internal.LocalReceipts.canPurchase(this.receipts, product)) {
+                  return testStoreError(CdvPurchase2.ErrorCode.PURCHASE, "Product already owned", offer.productId);
+                }
+                const response = prompt(`Do you want to purchase ${offer.productId} for ${offer.pricingPhases[0].price}?
+Enter "Y" to confirm.
+Enter "E" to fail with an error.Anything else to cancel.`);
+                if ((response === null || response === void 0 ? void 0 : response.toUpperCase()) === "E")
+                  return testStoreError(CdvPurchase2.ErrorCode.PURCHASE, "Purchase failed", offer.productId);
+                if ((response === null || response === void 0 ? void 0 : response.toUpperCase()) !== "Y")
+                  return testStoreError(CdvPurchase2.ErrorCode.PAYMENT_CANCELLED, "Purchase flow has been cancelled by the user", offer.productId);
+                const receipt = new CdvPurchase2.Receipt(platform, this.context.apiDecorators);
+                const tr = new CdvPurchase2.Transaction(platform, receipt, this.context.apiDecorators);
+                receipt.transactions = [tr];
+                tr.products = [{
+                  id: offer.productId,
+                  offerId: offer.id
+                }];
+                tr.state = CdvPurchase2.TransactionState.APPROVED;
+                tr.purchaseDate = /* @__PURE__ */ new Date();
+                tr.transactionId = offer.productId + "-" + (/* @__PURE__ */ new Date()).getTime();
+                tr.isAcknowledged = false;
+                if (offer.productType === CdvPurchase2.ProductType.PAID_SUBSCRIPTION) {
+                  tr.expirationDate = /* @__PURE__ */ new Date(+/* @__PURE__ */ new Date() + 6048e5);
+                  tr.renewalIntent = CdvPurchase2.RenewalIntent.RENEW;
+                }
+                updateVerifiedPurchases(tr);
+                this.receipts.push(receipt);
+                this.context.listener.receiptsUpdated(CdvPurchase2.Platform.TEST, [receipt]);
+              });
+            }
+            finish(transaction) {
+              return new Promise((resolve) => {
+                setTimeout(() => {
+                  transaction.state = CdvPurchase2.TransactionState.FINISHED;
+                  transaction.isAcknowledged = true;
+                  updateVerifiedPurchases(transaction);
+                  const product = this.products.find((p) => transaction.products[0].id === p.id);
+                  if ((product === null || product === void 0 ? void 0 : product.type) === CdvPurchase2.ProductType.CONSUMABLE)
+                    transaction.isConsumed = true;
+                  const receipts = this.receipts.filter((r) => r.hasTransaction(transaction));
+                  this.context.listener.receiptsUpdated(platform, receipts);
+                  resolve(void 0);
+                }, 500);
+              });
+            }
+            receiptValidationBody(receipt) {
+              return __awaiter(this, void 0, void 0, function* () {
+                return;
+              });
+            }
+            handleReceiptValidationResponse(receipt, response) {
+              return __awaiter(this, void 0, void 0, function* () {
+                return;
+              });
+            }
+            /**
+             * This function simulates a payment process by prompting the user to confirm the payment.
+             *
+             * It creates a `Receipt` and `Transaction` object and returns the `Transaction` object if the user enters "Y" in the prompt.
+             *
+             * @param paymentRequest - An object containing information about the payment, such as the amount and currency.
+             * @param additionalData - Additional data to be included in the receipt.
+             *
+             * @returns A promise that resolves to either an error object (if the user enters "E" in the prompt),
+             * a `Transaction` object (if the user confirms the payment), or `undefined` (if the user does not confirm the payment).
+             *
+             * @example
+             *
+             * const paymentRequest = {
+             *   amountMicros: 1000000,
+             *   currency: "USD",
+             *   items: [{ id: "product-1" }, { id: "product-2" }]
+             * };
+             * const result = await requestPayment(paymentRequest);
+             * if (result?.isError) {
+             *   console.error(`Error: ${result.message}`);
+             * } else if (result) {
+             *   console.log(`Transaction approved: ${result.transactionId}`);
+             * } else {
+             *   console.log("Payment cancelled by user");
+             * }
+             */
+            requestPayment(paymentRequest, additionalData) {
+              var _a;
+              return __awaiter(this, void 0, void 0, function* () {
+                yield CdvPurchase2.Utils.asyncDelay(100);
+                const response = prompt(`Mock payment of ${((_a = paymentRequest.amountMicros) !== null && _a !== void 0 ? _a : 0) / 1e6} ${paymentRequest.currency}. Enter "Y" to confirm. Enter "E" to trigger an error.`);
+                if ((response === null || response === void 0 ? void 0 : response.toUpperCase()) === "E")
+                  return testStoreError(CdvPurchase2.ErrorCode.PAYMENT_NOT_ALLOWED, "Payment not allowed", null);
+                if ((response === null || response === void 0 ? void 0 : response.toUpperCase()) !== "Y")
+                  return;
+                const receipt = new CdvPurchase2.Receipt(platform, this.context.apiDecorators);
+                const transaction = new CdvPurchase2.Transaction(CdvPurchase2.Platform.TEST, receipt, this.context.apiDecorators);
+                transaction.purchaseDate = /* @__PURE__ */ new Date();
+                transaction.products = paymentRequest.items.filter((p) => p).map((product) => ({ id: (product === null || product === void 0 ? void 0 : product.id) || "" })), transaction.state = CdvPurchase2.TransactionState.APPROVED;
+                transaction.transactionId = "payment-" + (/* @__PURE__ */ new Date()).getTime();
+                transaction.amountMicros = paymentRequest.amountMicros;
+                transaction.currency = paymentRequest.currency;
+                receipt.transactions = [transaction];
+                this.receipts.push(receipt);
+                setTimeout(() => {
+                  this.context.listener.receiptsUpdated(platform, [receipt]);
+                }, 400);
+                return transaction;
+              });
+            }
+            manageSubscriptions() {
+              return __awaiter(this, void 0, void 0, function* () {
+                alert("Pseudo subscription management interface. Close it when you are done.");
+                return;
+              });
+            }
+            manageBilling() {
+              return __awaiter(this, void 0, void 0, function* () {
+                alert("Pseudo billing management interface. Close it when you are done.");
+                return;
+              });
+            }
+            reportActiveSubscription() {
+              if (this.receipts.find((r) => r.transactions[0].transactionId === transactionId(1))) {
+                return;
+              }
+              const RENEWS_EVERY_MS = 2 * 6e4;
+              const receipt = new CdvPurchase2.Receipt(platform, this.context.apiDecorators);
+              const makeTransaction = (n) => {
+                var _a, _b;
+                const tr = new CdvPurchase2.Transaction(platform, receipt, this.context.apiDecorators);
+                tr.products = [{
+                  id: Test.testProducts.PAID_SUBSCRIPTION_ACTIVE.id,
+                  offerId: Test.testProducts.PAID_SUBSCRIPTION_ACTIVE.extra.offerId
+                }];
+                tr.state = CdvPurchase2.TransactionState.APPROVED;
+                tr.transactionId = transactionId(n);
+                tr.isAcknowledged = n == 1;
+                tr.renewalIntent = CdvPurchase2.RenewalIntent.RENEW;
+                const firstPurchase = +(((_b = (_a = receipt === null || receipt === void 0 ? void 0 : receipt.transactions) === null || _a === void 0 ? void 0 : _a[0]) === null || _b === void 0 ? void 0 : _b.purchaseDate) || /* @__PURE__ */ new Date());
+                tr.purchaseDate = new Date(firstPurchase);
+                tr.lastRenewalDate = new Date(firstPurchase + RENEWS_EVERY_MS * (n - 1));
+                tr.expirationDate = new Date(firstPurchase + RENEWS_EVERY_MS * n);
+                updateVerifiedPurchases(tr);
+                return tr;
+              };
+              receipt.transactions.push(makeTransaction(1));
+              this.receipts.push(receipt);
+              this.context.listener.receiptsUpdated(CdvPurchase2.Platform.TEST, [receipt]);
+              function transactionId(n) {
+                return "test-active-subscription-transaction-" + n;
+              }
+              let transactionNumber = 1;
+              setInterval(() => {
+                this.log.info("auto-renewing the mock subscription");
+                transactionNumber += 1;
+                receipt.transactions.push(makeTransaction(transactionNumber));
+                this.context.listener.receiptsUpdated(CdvPurchase2.Platform.TEST, [receipt]);
+              }, RENEWS_EVERY_MS);
+            }
+            static verify(receipt, callback) {
+              setTimeout(() => {
+                var _a, _b;
+                callback({
+                  receipt,
+                  payload: {
+                    ok: true,
+                    data: {
+                      id: (_b = (_a = receipt.transactions[0]) === null || _a === void 0 ? void 0 : _a.products[0]) === null || _b === void 0 ? void 0 : _b.id,
+                      latest_receipt: true,
+                      transaction: { type: "test" },
+                      collection: verifiedPurchases
+                    }
+                  }
+                });
+              }, 500);
+            }
+            checkSupport(functionality) {
+              return true;
+            }
+            restorePurchases() {
+              return __awaiter(this, void 0, void 0, function* () {
+                return void 0;
+              });
+            }
+            getStorefront() {
+              return __awaiter(this, void 0, void 0, function* () {
+                return "US";
+              });
+            }
+          }
+          Test.Adapter = Adapter;
+          function testStoreError(code, message, productId) {
+            return CdvPurchase2.storeError(code, message, CdvPurchase2.Platform.TEST, productId);
+          }
+        })(CdvPurchase2.Test || (CdvPurchase2.Test = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Test) {
+          const platform = CdvPurchase2.Platform.TEST;
+          Test.customTestProducts = {};
+          Test.testProducts = {
+            /**
+             * A valid consumable product.
+             *
+             * - id: "test-consumable"
+             * - type: ProductType.CONSUMABLE
+             */
+            CONSUMABLE: {
+              platform,
+              id: "test-consumable",
+              type: CdvPurchase2.ProductType.CONSUMABLE
+            },
+            /**
+             * A consumable product for which the purchase will always fail.
+             *
+             * - id: "test-consumable-fail"
+             * - type: ProductType.CONSUMABLE
+             */
+            CONSUMABLE_FAILING: {
+              platform,
+              id: "test-consumable-fail",
+              type: CdvPurchase2.ProductType.CONSUMABLE
+            },
+            /**
+             * A valid non-consumable product.
+             *
+             * - id: "test-non-consumable"
+             * - type: ProductType.NON_CONSUMABLE
+             */
+            NON_CONSUMABLE: {
+              platform,
+              id: "test-non-consumable",
+              type: CdvPurchase2.ProductType.NON_CONSUMABLE
+            },
+            /**
+             * A paid-subscription that auto-renews for the duration of the session.
+             *
+             * This subscription has a free trial period, that renews every week, 3 times.
+             * It then costs $4.99 per month.
+             *
+             * - id: "test-subscription"
+             * - type: ProductType.PAID_SUBSCRIPTION
+             */
+            PAID_SUBSCRIPTION: {
+              platform,
+              id: "test-subscription",
+              type: CdvPurchase2.ProductType.PAID_SUBSCRIPTION
+            },
+            /**
+             * A paid-subscription that is already active when the app starts.
+             *
+             * It behaves as if the user subscribed on a different device. It will renew forever.
+             *
+             * - id: "test-subscription-active"
+             * - type: ProductType.PAID_SUBSCRIPTION
+             */
+            PAID_SUBSCRIPTION_ACTIVE: {
+              platform,
+              id: "test-subscription-active",
+              type: CdvPurchase2.ProductType.PAID_SUBSCRIPTION,
+              /** @internal */
+              extra: {
+                offerId: "test-paid-subscription-active-offer1"
+              }
+            }
+          };
+          Test.testProductsArray = CdvPurchase2.Utils.objectValues(Test.testProducts);
+          const defaultPricingPhaseConfig = {
+            [CdvPurchase2.ProductType.CONSUMABLE]: [{
+              price: "$1.99",
+              currency: "USD",
+              priceMicros: 199e4,
+              paymentMode: CdvPurchase2.PaymentMode.UP_FRONT,
+              recurrenceMode: CdvPurchase2.RecurrenceMode.NON_RECURRING
+            }],
+            [CdvPurchase2.ProductType.NON_CONSUMABLE]: [{
+              price: "$4.99",
+              currency: "USD",
+              priceMicros: 499e4,
+              paymentMode: CdvPurchase2.PaymentMode.UP_FRONT,
+              recurrenceMode: CdvPurchase2.RecurrenceMode.NON_RECURRING
+            }],
+            [CdvPurchase2.ProductType.PAID_SUBSCRIPTION]: [{
+              price: "$9.99",
+              currency: "USD",
+              priceMicros: 999e4,
+              paymentMode: CdvPurchase2.PaymentMode.PAY_AS_YOU_GO,
+              recurrenceMode: CdvPurchase2.RecurrenceMode.INFINITE_RECURRING,
+              billingPeriod: "P1M"
+            }]
+          };
+          function registerTestProduct(config) {
+            if (!config.id)
+              throw new Error("Product ID is required");
+            if (config.type === void 0)
+              throw new Error("Product type is required");
+            const metadata = {
+              title: config.title || `Test ${config.type}`,
+              description: config.description || `A test ${config.type} product`,
+              offerId: config.offerId || `${config.id}-offer1`,
+              pricing: config.pricing || defaultPricingPhaseConfig[config.type]
+            };
+            const productConfig = {
+              platform,
+              id: config.id,
+              type: config.type,
+              customMetadata: metadata
+            };
+            Test.customTestProducts[config.id] = productConfig;
+            return productConfig;
+          }
+          Test.registerTestProduct = registerTestProduct;
+          function initTestProduct(productId, decorator) {
+            if (Test.customTestProducts[productId]) {
+              const customConfig = Test.customTestProducts[productId];
+              const product2 = new CdvPurchase2.Product({
+                platform,
+                id: customConfig.id,
+                type: customConfig.type
+              }, decorator);
+              if (customConfig.customMetadata) {
+                product2.title = customConfig.customMetadata.title;
+                product2.description = customConfig.customMetadata.description;
+                const offerId = customConfig.customMetadata.offerId;
+                let pricingPhases = [];
+                if (Array.isArray(customConfig.customMetadata.pricing)) {
+                  pricingPhases = customConfig.customMetadata.pricing;
+                } else if (customConfig.customMetadata.pricing) {
+                  const pricing = customConfig.customMetadata.pricing;
+                  pricingPhases = [{
+                    price: pricing.price,
+                    currency: pricing.currency,
+                    priceMicros: pricing.priceMicros,
+                    paymentMode: customConfig.type === CdvPurchase2.ProductType.PAID_SUBSCRIPTION ? CdvPurchase2.PaymentMode.PAY_AS_YOU_GO : CdvPurchase2.PaymentMode.UP_FRONT,
+                    recurrenceMode: customConfig.type === CdvPurchase2.ProductType.PAID_SUBSCRIPTION ? CdvPurchase2.RecurrenceMode.INFINITE_RECURRING : CdvPurchase2.RecurrenceMode.NON_RECURRING,
+                    billingPeriod: customConfig.type === CdvPurchase2.ProductType.PAID_SUBSCRIPTION ? "P1M" : void 0
+                  }];
+                }
+                product2.addOffer(new CdvPurchase2.Offer({
+                  id: offerId,
+                  product: product2,
+                  pricingPhases
+                }, decorator));
+              }
+              return product2;
+            }
+            const key = Object.keys(Test.testProducts).find((key2) => Test.testProducts[key2] && Test.testProducts[key2].id === productId);
+            if (!key)
+              return;
+            const product = new CdvPurchase2.Product(Test.testProducts[key], decorator);
+            switch (key) {
+              case "CONSUMABLE":
+                product.title = "Test Consumable";
+                product.description = "A consumable product that you can purchase";
+                product.addOffer(new CdvPurchase2.Offer({
+                  id: "test-consumable-offer1",
+                  pricingPhases: [{
+                    price: "$4.99",
+                    currency: "USD",
+                    priceMicros: 499e4,
+                    paymentMode: CdvPurchase2.PaymentMode.UP_FRONT,
+                    recurrenceMode: CdvPurchase2.RecurrenceMode.NON_RECURRING
+                  }],
+                  product
+                }, decorator));
+                break;
+              case "CONSUMABLE_FAILING":
+                product.title = "Failing Consumable";
+                product.description = "A consumable product that cannot be purchased";
+                product.addOffer(new CdvPurchase2.Offer({
+                  id: "test-consumable-fail-offer1",
+                  pricingPhases: [{
+                    price: "$1.99",
+                    currency: "USD",
+                    priceMicros: 199e4,
+                    paymentMode: CdvPurchase2.PaymentMode.UP_FRONT,
+                    recurrenceMode: CdvPurchase2.RecurrenceMode.NON_RECURRING
+                  }],
+                  product
+                }, decorator));
+                break;
+              case "NON_CONSUMABLE":
+                product.title = "Non Consumable";
+                product.description = "A non consumable product";
+                product.addOffer(new CdvPurchase2.Offer({
+                  id: "test-non-consumable-offer1",
+                  pricingPhases: [{
+                    price: "$9.99",
+                    currency: "USD",
+                    priceMicros: 999e4,
+                    paymentMode: CdvPurchase2.PaymentMode.UP_FRONT,
+                    recurrenceMode: CdvPurchase2.RecurrenceMode.NON_RECURRING
+                  }],
+                  product
+                }, decorator));
+                break;
+              case "PAID_SUBSCRIPTION":
+                product.title = "A subscription product";
+                product.description = "An auto-renewing paid subscription with a trial period";
+                product.addOffer(new CdvPurchase2.Offer({
+                  id: "test-paid-subscription-offer1",
+                  product,
+                  pricingPhases: [{
+                    price: "$0.00",
+                    currency: "USD",
+                    priceMicros: 0,
+                    paymentMode: CdvPurchase2.PaymentMode.FREE_TRIAL,
+                    recurrenceMode: CdvPurchase2.RecurrenceMode.FINITE_RECURRING,
+                    billingCycles: 3,
+                    billingPeriod: "P1W"
+                  }, {
+                    price: "$4.99",
+                    currency: "USD",
+                    priceMicros: 499e4,
+                    paymentMode: CdvPurchase2.PaymentMode.PAY_AS_YOU_GO,
+                    recurrenceMode: CdvPurchase2.RecurrenceMode.INFINITE_RECURRING,
+                    billingPeriod: "P1M"
+                  }]
+                }, decorator));
+                break;
+              case "PAID_SUBSCRIPTION_ACTIVE":
+                product.title = "An owned subscription product";
+                product.description = "An active paid subscription";
+                product.addOffer(new CdvPurchase2.Offer({
+                  id: Test.testProducts.PAID_SUBSCRIPTION_ACTIVE.extra.offerId,
+                  product,
+                  pricingPhases: [{
+                    price: "$19.99",
+                    currency: "USD",
+                    priceMicros: 1999e4,
+                    paymentMode: CdvPurchase2.PaymentMode.PAY_AS_YOU_GO,
+                    recurrenceMode: CdvPurchase2.RecurrenceMode.INFINITE_RECURRING,
+                    billingPeriod: "P1Y"
+                  }]
+                }, decorator));
+                break;
+              default:
+                const unhandledSwitchCase = key;
+                throw new Error(`Unhandled enum case: ${unhandledSwitchCase}`);
+            }
+            return product;
+          }
+          Test.initTestProduct = initTestProduct;
+        })(CdvPurchase2.Test || (CdvPurchase2.Test = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(WindowsStore) {
+          class Adapter {
+            constructor() {
+              this.id = CdvPurchase2.Platform.WINDOWS_STORE;
+              this.name = "WindowsStore";
+              this.ready = false;
+              this.supportsParallelLoading = false;
+              this.products = [];
+              this.receipts = [];
+            }
+            initialize() {
+              return __awaiter(this, void 0, void 0, function* () {
+                return;
+              });
+            }
+            get isSupported() {
+              return false;
+            }
+            loadProducts(products) {
+              return __awaiter(this, void 0, void 0, function* () {
+                return products.map((p) => windowsStoreError(CdvPurchase2.ErrorCode.PRODUCT_NOT_AVAILABLE, "TODO", p.id));
+              });
+            }
+            loadReceipts() {
+              return __awaiter(this, void 0, void 0, function* () {
+                return [];
+              });
+            }
+            order(offer) {
+              return __awaiter(this, void 0, void 0, function* () {
+                return windowsStoreError(CdvPurchase2.ErrorCode.UNKNOWN, "TODO: Not implemented", offer.productId);
+              });
+            }
+            finish(transaction) {
+              return __awaiter(this, void 0, void 0, function* () {
+                return windowsStoreError(CdvPurchase2.ErrorCode.UNKNOWN, "TODO: Not implemented", null);
+              });
+            }
+            handleReceiptValidationResponse(receipt, response) {
+              return __awaiter(this, void 0, void 0, function* () {
+                return;
+              });
+            }
+            receiptValidationBody(receipt) {
+              return __awaiter(this, void 0, void 0, function* () {
+                return;
+              });
+            }
+            requestPayment(payment, additionalData) {
+              return __awaiter(this, void 0, void 0, function* () {
+                return windowsStoreError(CdvPurchase2.ErrorCode.UNKNOWN, "requestPayment not supported", null);
+              });
+            }
+            manageSubscriptions() {
+              return __awaiter(this, void 0, void 0, function* () {
+                return windowsStoreError(CdvPurchase2.ErrorCode.UNKNOWN, "manageSubscriptions not supported", null);
+              });
+            }
+            manageBilling() {
+              return __awaiter(this, void 0, void 0, function* () {
+                return windowsStoreError(CdvPurchase2.ErrorCode.UNKNOWN, "manageBilling not supported", null);
+              });
+            }
+            checkSupport(functionality) {
+              return false;
+            }
+            restorePurchases() {
+              return __awaiter(this, void 0, void 0, function* () {
+                return void 0;
+              });
+            }
+          }
+          WindowsStore.Adapter = Adapter;
+          function windowsStoreError(code, message, productId) {
+            return CdvPurchase2.storeError(code, message, CdvPurchase2.Platform.WINDOWS_STORE, productId);
+          }
+        })(CdvPurchase2.WindowsStore || (CdvPurchase2.WindowsStore = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Utils) {
+          let Ajax;
+          (function(Ajax2) {
+            Ajax2.HTTP_REQUEST_TIMEOUT = 408;
+          })(Ajax = Utils.Ajax || (Utils.Ajax = {}));
+          function ajax(log, options) {
+            if (typeof window !== "undefined" && window.cordova && window.cordova.plugin && window.cordova.plugin.http) {
+              return ajaxWithHttpPlugin(log, options);
+            }
+            var doneCb = function() {
+            };
+            var xhr = new XMLHttpRequest();
+            if (options.timeout) {
+              xhr.timeout = options.timeout;
+              xhr.ontimeout = function() {
+                log.warn("ajax -> request to " + options.url + " timeout");
+                Utils.callExternal(log, "ajax.error", options.error, Ajax.HTTP_REQUEST_TIMEOUT, "Timeout");
+              };
+            }
+            xhr.open(options.method || "POST", options.url, true);
+            xhr.onreadystatechange = function() {
+              try {
+                if (xhr.readyState === 4) {
+                  if (xhr.status === 200) {
+                    Utils.callExternal(log, "ajax.success", options.success, JSON.parse(xhr.responseText));
+                  } else {
+                    log.warn("ajax -> request to " + options.url + " failed with status " + xhr.status + " (" + xhr.statusText + ")");
+                    Utils.callExternal(log, "ajax.error", options.error, xhr.status, xhr.statusText);
+                  }
+                }
+              } catch (e) {
+                log.warn("ajax -> request to " + options.url + " failed with an exception: " + e.message);
+                if (options.error)
+                  options.error(417, e.message, null);
+              }
+              if (xhr.readyState === 4)
+                Utils.callExternal(log, "ajax.done", doneCb);
+            };
+            const customHeaders = options.customHeaders;
+            if (customHeaders) {
+              Object.keys(customHeaders).forEach(function(header) {
+                log.debug("ajax -> adding custom header: " + header);
+                xhr.setRequestHeader(header, customHeaders[header]);
+              });
+            }
+            xhr.setRequestHeader("Accept", "application/json");
+            log.debug("ajax -> send request to " + options.url);
+            if (options.data) {
+              xhr.setRequestHeader("Content-Type", "application/json;charset=UTF-8");
+              xhr.send(JSON.stringify(options.data));
+            } else {
+              xhr.send();
+            }
+            return {
+              done: function(cb) {
+                doneCb = cb;
+                return this;
+              }
+            };
+          }
+          Utils.ajax = ajax;
+          function ajaxWithHttpPlugin(log, options) {
+            let doneCb = function() {
+            };
+            const ajaxOptions = {
+              method: (options.method || "get").toLowerCase(),
+              data: options.data,
+              serializer: "json"
+              // responseType: 'json',
+            };
+            if (options.customHeaders) {
+              log.debug("ajax[http] -> adding custom headers: " + JSON.stringify(options.customHeaders));
+              ajaxOptions.headers = options.customHeaders;
+            }
+            log.debug("ajax[http] -> send request to " + options.url);
+            const ajaxDone = (response) => {
+              try {
+                if (response.status == 200) {
+                  Utils.callExternal(log, "ajax.success", options.success, JSON.parse(response.data));
+                } else {
+                  log.warn("ajax[http] -> request to " + options.url + " failed with status " + response.status + " (" + response.error + ")");
+                  Utils.callExternal(log, "ajax.error", options.error, response.status, response.error);
+                }
+              } catch (e) {
+                log.warn("ajax[http] -> request to " + options.url + " failed with an exception: " + e.message);
+                if (options.error)
+                  Utils.callExternal(log, "ajax.error", options.error, 417, e.message);
+              }
+              Utils.callExternal(log, "ajax.done", doneCb);
+            };
+            window.cordova.plugin.http.sendRequest(options.url, ajaxOptions, ajaxDone, ajaxDone);
+            return {
+              done: function(cb) {
+                doneCb = cb;
+                return this;
+              }
+            };
+          }
+        })(CdvPurchase2.Utils || (CdvPurchase2.Utils = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Utils) {
+          function callExternal(log, name, callback, ...args) {
+            try {
+              const args2 = Array.prototype.slice.call(arguments, 3);
+              if (callback)
+                callback.apply(CdvPurchase2.store, args2);
+            } catch (e) {
+              log.logCallbackException(name, e);
+            }
+          }
+          Utils.callExternal = callExternal;
+        })(CdvPurchase2.Utils || (CdvPurchase2.Utils = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Utils) {
+          function delay(fn, milliseconds) {
+            return setTimeout(fn, milliseconds);
+          }
+          Utils.delay = delay;
+          function debounce(fn, milliseconds) {
+            return createDebouncer(fn, milliseconds).call;
+          }
+          Utils.debounce = debounce;
+          function createDebouncer(fn, milliseconds) {
+            let timeout = null;
+            let waiting = [];
+            const later = function(context, args) {
+              const toCall = waiting;
+              waiting = [];
+              timeout = null;
+              fn();
+              toCall.forEach((fn2) => fn2());
+            };
+            const debounced = function() {
+              if (timeout)
+                window.clearTimeout(timeout);
+              timeout = setTimeout(later, milliseconds);
+            };
+            return {
+              call: debounced,
+              wait: () => new Promise((resolve) => {
+                if (timeout)
+                  waiting.push(resolve);
+                else
+                  resolve();
+              })
+            };
+          }
+          Utils.createDebouncer = createDebouncer;
+          function asyncDelay(milliseconds) {
+            return new Promise((resolve) => setTimeout(resolve, milliseconds));
+          }
+          Utils.asyncDelay = asyncDelay;
+        })(CdvPurchase2.Utils || (CdvPurchase2.Utils = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Utils) {
+          function formatBillingCycleEN(pricingPhase) {
+            switch (fixedRecurrenceMode(pricingPhase)) {
+              case CdvPurchase2.RecurrenceMode.FINITE_RECURRING:
+                return `${pricingPhase.billingCycles}x ${Utils.formatDurationEN(pricingPhase.billingPeriod)}`;
+              case CdvPurchase2.RecurrenceMode.NON_RECURRING:
+                return "for " + Utils.formatDurationEN(pricingPhase.billingPeriod);
+              default:
+                return "every " + Utils.formatDurationEN(pricingPhase.billingPeriod, { omitOne: true });
+            }
+          }
+          Utils.formatBillingCycleEN = formatBillingCycleEN;
+          function fixedRecurrenceMode(pricingPhase) {
+            var _a;
+            const cycles = (_a = pricingPhase.billingCycles) !== null && _a !== void 0 ? _a : 0;
+            if (pricingPhase.recurrenceMode === CdvPurchase2.RecurrenceMode.FINITE_RECURRING) {
+              if (cycles == 1)
+                return CdvPurchase2.RecurrenceMode.NON_RECURRING;
+              if (cycles <= 0)
+                return CdvPurchase2.RecurrenceMode.INFINITE_RECURRING;
+            }
+            return pricingPhase.recurrenceMode;
+          }
+        })(CdvPurchase2.Utils || (CdvPurchase2.Utils = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Utils) {
+          function formatDurationEN(iso, options) {
+            if (!iso)
+              return "";
+            const l = iso.length;
+            const n = iso.slice(1, l - 1);
+            if (n === "1") {
+              if (options === null || options === void 0 ? void 0 : options.omitOne) {
+                return { "D": "day", "W": "week", "M": "month", "Y": "year" }[iso[l - 1]] || iso[l - 1];
+              } else {
+                return { "D": "1 day", "W": "1 week", "M": "1 month", "Y": "1 year" }[iso[l - 1]] || iso[l - 1];
+              }
+            } else {
+              const u = { "D": "days", "W": "weeks", "M": "months", "Y": "years" }[iso[l - 1]] || iso[l - 1];
+              return `${n} ${u}`;
+            }
+          }
+          Utils.formatDurationEN = formatDurationEN;
+        })(CdvPurchase2.Utils || (CdvPurchase2.Utils = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Utils) {
+          function platformId() {
+            var _a, _b, _c;
+            if ((_a = window.cordova) === null || _a === void 0 ? void 0 : _a.platformId)
+              return (_b = window.cordova) === null || _b === void 0 ? void 0 : _b.platformId;
+            if ((_c = window.Capacitor) === null || _c === void 0 ? void 0 : _c.getPlatform)
+              return window.Capacitor.getPlatform();
+            return "web";
+          }
+          Utils.platformId = platformId;
+        })(CdvPurchase2.Utils || (CdvPurchase2.Utils = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Utils) {
+          function safeCallback(logger, className, callback, callbackName, reason) {
+            return function(value) {
+              safeCall(logger, className, callback, value, callbackName, reason);
+            };
+          }
+          Utils.safeCallback = safeCallback;
+          function safeCall(logger, className, callback, value, callbackName, reason) {
+            if (!callback) {
+              return;
+            }
+            if (!callbackName) {
+              callbackName = callback.name || "#" + Utils.md5(callback.toString());
+            }
+            setTimeout(() => {
+              try {
+                logger.debug(`Calling callback: type=${className} name=${callbackName} reason=${reason}`);
+                callback(value);
+              } catch (error) {
+                logger.error(`Error in callback: type=${className} name=${callbackName} reason=${reason}`);
+                logger.debug(callback.toString());
+                const errorAsError = error;
+                if ("message" in errorAsError)
+                  logger.error(errorAsError.message);
+                if ("fileName" in error)
+                  logger.error("in " + error.fileName + ":" + error.lineNumber);
+                if ("stack" in errorAsError)
+                  logger.error(errorAsError.stack);
+              }
+            }, 0);
+          }
+          Utils.safeCall = safeCall;
+        })(CdvPurchase2.Utils || (CdvPurchase2.Utils = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Utils) {
+          function getCryptoExtension() {
+            return window.crypto || window.msCrypto;
+          }
+          function uuidv4() {
+            return ("10000000-1000-4000-8000" + -1e11).replace(/[018]/g, function(c) {
+              return (c ^ getCryptoExtension().getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16);
+            });
+          }
+          Utils.uuidv4 = uuidv4;
+        })(CdvPurchase2.Utils || (CdvPurchase2.Utils = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Validator) {
+          (function(Internal) {
+            function isArray(arg) {
+              return Object.prototype.toString.call(arg) === "[object Array]";
+            }
+            function isObject(arg) {
+              return Object.prototype.toString.call(arg) === "[object Object]";
+            }
+            function getPrivacyPolicy(store3) {
+              if (typeof store3.validator_privacy_policy === "string")
+                return store3.validator_privacy_policy.split(",");
+              else if (isArray(store3.validator_privacy_policy))
+                return store3.validator_privacy_policy;
+              else
+                return ["analytics", "support", "fraud"];
+            }
+            function getCapacitorDevice(includeId) {
+              var _a, _b, _c;
+              return __awaiter(this, void 0, void 0, function* () {
+                const capacitorDevice = (_b = (_a = window.Capacitor) === null || _a === void 0 ? void 0 : _a.Plugins) === null || _b === void 0 ? void 0 : _b.Device;
+                if (!capacitorDevice)
+                  return {};
+                const device = {};
+                try {
+                  const info = yield capacitorDevice.getInfo();
+                  if (isObject(info)) {
+                    device.model = info.model;
+                    device.platform = info.operatingSystem === "ios" ? "iOS" : info.operatingSystem === "android" ? "Android" : info.operatingSystem;
+                    device.version = info.osVersion;
+                    device.manufacturer = info.manufacturer;
+                    device.isVirtual = info.isVirtual;
+                  }
+                } catch (e) {
+                }
+                if (includeId) {
+                  try {
+                    const id = yield capacitorDevice.getId();
+                    device.uuid = (_c = id === null || id === void 0 ? void 0 : id.identifier) !== null && _c !== void 0 ? _c : id === null || id === void 0 ? void 0 : id.uuid;
+                  } catch (e) {
+                  }
+                }
+                return device;
+              });
+            }
+            function getDeviceInfo(store3) {
+              return __awaiter(this, void 0, void 0, function* () {
+                const privacyPolicy = getPrivacyPolicy(store3);
+                function allowed(policy) {
+                  return privacyPolicy.indexOf(policy) >= 0;
+                }
+                const ret = {
+                  plugin: "cordova-plugin-purchase/" + CdvPurchase2.PLUGIN_VERSION
+                };
+                const wdw = window;
+                const device = isObject(wdw.device) ? wdw.device : yield getCapacitorDevice(allowed("tracking") || allowed("fraud"));
+                if (allowed("analytics") || allowed("support")) {
+                  const ionic = wdw.Ionic || wdw.ionic;
+                  if (ionic && ionic.version)
+                    ret.ionic = ionic.version;
+                  if (device.cordova)
+                    ret.cordova = device.cordova;
+                  if (device.model)
+                    ret.model = device.model;
+                  if (device.platform)
+                    ret.platform = device.platform;
+                  if (device.version)
+                    ret.version = device.version;
+                  if (device.manufacturer)
+                    ret.manufacturer = device.manufacturer;
+                }
+                if (allowed("tracking")) {
+                  if (device.serial)
+                    ret.serial = device.serial;
+                  if (device.uuid)
+                    ret.uuid = device.uuid;
+                }
+                if (device.isVirtual)
+                  ret.isVirtual = device.isVirtual;
+                if (allowed("fraud")) {
+                  var fingerprint = "";
+                  if (device.serial)
+                    fingerprint = "serial:" + device.serial;
+                  else if (device.uuid)
+                    fingerprint = "uuid:" + device.uuid;
+                  else {
+                    if (device.model)
+                      fingerprint += "/" + device.model;
+                    if (device.manufacturer)
+                      fingerprint += "/" + device.manufacturer;
+                  }
+                  if (fingerprint)
+                    ret.fingerprint = CdvPurchase2.Utils.md5(fingerprint);
+                }
+                return ret;
+              });
+            }
+            Internal.getDeviceInfo = getDeviceInfo;
+          })(Validator.Internal || (Validator.Internal = {}));
+        })(CdvPurchase2.Validator || (CdvPurchase2.Validator = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        (function(Validator) {
+          /* @__PURE__ */ (function(Request) {
+          })(Validator.Request || (Validator.Request = {}));
+        })(CdvPurchase2.Validator || (CdvPurchase2.Validator = {}));
+      })(CdvPurchase || (CdvPurchase = {}));
+      (function(CdvPurchase2) {
+        class VerifiedReceipt {
+          /**
+           * @internal
+           */
+          constructor(receipt, response, decorator) {
+            var _a;
+            this.className = "VerifiedReceipt";
+            this.id = response.id;
+            this.sourceReceipt = receipt;
+            this.collection = (_a = response.collection) !== null && _a !== void 0 ? _a : [];
+            this.latestReceipt = response.latest_receipt;
+            this.nativeTransactions = [response.transaction];
+            this.warning = response.warning;
+            this.validationDate = response.date ? new Date(response.date) : /* @__PURE__ */ new Date();
+            Object.defineProperty(this, "raw", { "enumerable": false, get() {
+              return response;
+            } });
+            Object.defineProperty(this, "finish", { "enumerable": false, get() {
+              return () => decorator.finish(this);
+            } });
+          }
+          /** Platform this receipt originated from */
+          get platform() {
+            return this.sourceReceipt.platform;
+          }
+          /** Get raw response data from the receipt validation request */
+          get raw() {
+            return {};
+          }
+          // actual implementation as "defineProperty" in constructor.
+          /**
+           * Update the receipt content
+           *
+           * @internal
+           */
+          set(receipt, response) {
+            var _a;
+            this.id = response.id;
+            this.sourceReceipt = receipt;
+            this.collection = (_a = response.collection) !== null && _a !== void 0 ? _a : [];
+            this.latestReceipt = response.latest_receipt;
+            this.nativeTransactions = [response.transaction];
+            this.warning = response.warning;
+          }
+          /** Finish all transactions in the receipt */
+          finish() {
+            return __awaiter(this, void 0, void 0, function* () {
+            });
+          }
+        }
+        CdvPurchase2.VerifiedReceipt = VerifiedReceipt;
+      })(CdvPurchase || (CdvPurchase = {}));
+      store = CdvPurchase.store;
+      Store = CdvPurchase.Store;
+      ProductType = CdvPurchase.ProductType;
+      Platform = CdvPurchase.Platform;
+      LogLevel = CdvPurchase.LogLevel;
+      ErrorCode = CdvPurchase.ErrorCode;
+      Logger = CdvPurchase.Logger;
+      Iaptic = CdvPurchase.Iaptic;
+    }
+  });
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\main.mjs
+  init_dist();
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\generated\app-config.mjs
+  var app_config_default = {
+    "schemaVersion": 1,
+    "appId": "com.kantan.numbersumpuzzle.p8",
+    "appName": "\u6570\u5B57\u30D1\u30BA\u30EB",
+    "storageNamespace": "number-sum-puzzle-p8",
+    "privacyPolicyUrl": "https://arakiyuuta0314-sketch.github.io/app-legal-pages/privacy/",
+    "supportUrl": "https://arakiyuuta0314-sketch.github.io/",
+    "contactEmail": "yuta.room.info@gmail.com",
+    "ads": {
+      "mode": "disabled",
+      "appId": "ca-app-pub-3940256099942544~1458002511",
+      "bannerId": "ca-app-pub-3940256099942544/2934735716",
+      "interstitialId": "ca-app-pub-3940256099942544/4411468910",
+      "rewardedId": "ca-app-pub-3940256099942544/1712485313"
+    },
+    "purchase": {
+      "enabled": false,
+      "removeAdsProductId": "com.kantan.numbersumpuzzle.p8.remove_ads"
+    },
+    "ios": {
+      "deviceFamily": "universal",
+      "version": "1.0",
+      "usesNonExemptEncryption": null,
+      "iconFile": "release/assets/p8-icon.png"
+    },
+    "storeName": "\u6570\u5B57\u30D1\u30BA\u30EB - \u5408\u8A08\u3074\u3063\u305F\u308A"
+  };
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\generated\ad-build-manifest.json
+  var ad_build_manifest_default = {
+    schemaVersion: 1,
+    channel: "testflight",
+    fingerprint: "3006724c606d843dc98540d6eee233995ab94d6ca8119d4466fac32fd329124c",
+    advertising: false,
+    mode: "disabled",
+    appId: "com.kantan.numbersumpuzzle.p8",
+    adMobAppId: "ca-app-pub-3940256099942544~1458002511"
+  };
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\lib\feedback.mjs
+  function createFeedback({ doc = document, win = window, toastNode }) {
+    if (!toastNode || !doc?.body || !win) throw new Error("Feedback: document, window and toast node are required");
+    let toastTimer;
+    let confirmationOpen = false;
+    const notify = (message, { durationMs = 3e3 } = {}) => {
+      if (typeof message !== "string" || !message.trim()) throw new Error("Feedback: non-empty message required");
+      if (!Number.isSafeInteger(durationMs) || durationMs < 0) throw new Error("Feedback: invalid duration");
+      toastNode.textContent = message;
+      toastNode.hidden = false;
+      if (toastTimer !== void 0) win.clearTimeout(toastTimer);
+      toastTimer = durationMs ? win.setTimeout(() => {
+        toastNode.hidden = true;
+        toastTimer = void 0;
+      }, durationMs) : void 0;
+    };
+    const confirmAction = ({ title: title2 = "\u78BA\u8A8D", message, acceptLabel = "\u7D9A\u3051\u308B", cancelLabel = "\u30AD\u30E3\u30F3\u30BB\u30EB", danger = false }) => {
+      if (confirmationOpen) return Promise.reject(new Error("Feedback: a confirmation is already open"));
+      if (typeof message !== "string" || !message.trim()) return Promise.reject(new Error("Feedback: confirmation message required"));
+      confirmationOpen = true;
+      return new Promise((resolve) => {
+        const previousFocus = doc.activeElement;
+        const panel = doc.createElement("div");
+        panel.className = "shared-confirm-backdrop";
+        panel.innerHTML = '<section class="shared-confirm-panel" role="dialog" aria-modal="true" aria-labelledby="shared-confirm-title" aria-describedby="shared-confirm-message"><h2 id="shared-confirm-title"></h2><p id="shared-confirm-message"></p><div class="shared-confirm-actions"><button type="button" data-confirm-cancel></button><button type="button" data-confirm-accept></button></div></section>';
+        panel.querySelector("#shared-confirm-title").textContent = title2;
+        panel.querySelector("#shared-confirm-message").textContent = message;
+        const cancel = panel.querySelector("[data-confirm-cancel]");
+        const accept = panel.querySelector("[data-confirm-accept]");
+        cancel.textContent = cancelLabel;
+        accept.textContent = acceptLabel;
+        if (danger) accept.classList.add("danger");
+        const hiddenPrior = [];
+        for (const element of doc.body.children) {
+          if (element !== panel) {
+            hiddenPrior.push([element, element.inert]);
+            element.inert = true;
+          }
+        }
+        function finish2(approved) {
+          doc.removeEventListener("keydown", onKey, true);
+          panel.remove();
+          for (const [node, wasInert] of hiddenPrior) node.inert = wasInert;
+          confirmationOpen = false;
+          if (previousFocus?.isConnected && !previousFocus.inert) previousFocus.focus();
+          resolve(approved);
+        }
+        function onKey(event) {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            finish2(false);
+            return;
+          }
+          if (event.key !== "Tab") return;
+          const first = cancel, last = accept;
+          if (event.shiftKey && doc.activeElement === first) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            last.focus();
+          } else if (!event.shiftKey && doc.activeElement === last) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            first.focus();
+          }
+        }
+        cancel.addEventListener("click", () => finish2(false));
+        accept.addEventListener("click", () => finish2(true));
+        panel.addEventListener("click", (event) => {
+          if (event.target === panel) finish2(false);
+        });
+        doc.body.appendChild(panel);
+        doc.addEventListener("keydown", onKey, true);
+        cancel.focus();
+      });
+    };
+    async function withBusy(button2, action) {
+      if (!button2 || typeof action !== "function") throw new TypeError("Feedback: button and action required");
+      if (button2.dataset.sharedBusy === "true") return false;
+      const wasDisabled = button2.disabled, priorBusy = button2.getAttribute("aria-busy");
+      button2.dataset.sharedBusy = "true";
+      button2.disabled = true;
+      button2.setAttribute("aria-busy", "true");
+      try {
+        return await action();
+      } finally {
+        delete button2.dataset.sharedBusy;
+        button2.disabled = wasDisabled;
+        if (priorBusy === null) button2.removeAttribute("aria-busy");
+        else button2.setAttribute("aria-busy", priorBusy);
+      }
+    }
+    return { notify, confirmAction, withBusy };
+  }
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\lib\layout.mjs
+  function createDeviceLayout({ root, bannerHeightPx = 50 }) {
+    if (!root?.classList || !root?.style) throw new TypeError("Layout: root HTML element required");
+    if (!Number.isSafeInteger(bannerHeightPx) || bannerHeightPx < 0 || bannerHeightPx > 200)
+      throw new RangeError("Layout: banner height must be 0\u2013200 px");
+    root.classList.add("app-viewport");
+    root.style.setProperty("--app-banner-height", bannerHeightPx + "px");
+    root.classList.add("native-ad-hidden");
+    root.classList.remove("native-ad-visible");
+    let visible = false;
+    return {
+      setBannerVisible(next) {
+        if (typeof next !== "boolean") throw new TypeError("Layout: boolean expected");
+        visible = next;
+        root.classList.toggle("native-ad-visible", visible);
+        root.classList.toggle("native-ad-hidden", !visible);
+      },
+      getBannerVisible() {
+        return visible;
+      },
+      setBannerHeight(height) {
+        if (!Number.isSafeInteger(height) || height < 0 || height > 200)
+          throw new RangeError("Layout: invalid banner height");
+        root.style.setProperty("--app-banner-height", height + "px");
+      }
+    };
+  }
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\lib\app-review.mjs
+  var DAY = 864e5;
+  var YEAR = 365 * DAY;
+  var RECENT_IDS = 64;
+  var MAX_ANNUAL_ATTEMPTS = 3;
+  var DEFAULT_POLICY = Object.freeze({
+    cooldownDays: 90,
+    minimumSuccesses: 3,
+    requireMultipleDays: true,
+    maxAttemptsPerYear: MAX_ANNUAL_ATTEMPTS
+  });
+  var schema = 1;
+  var validId = (value) => typeof value === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(value);
+  var validVersion = (value) => typeof value === "string" && /^\d+(?:\.\d+){0,2}$/.test(value);
+  var validTime = (value) => Number.isSafeInteger(value) && value >= 0 && value <= 864e13;
+  var dayPattern = /^\d{4}-\d{2}-\d{2}$/;
+  var activeKeys = /* @__PURE__ */ new Set();
+  function normalizePolicy(overrides) {
+    if (overrides === void 0) return DEFAULT_POLICY;
+    if (overrides === null || typeof overrides !== "object" || ![Object.prototype, null].includes(Object.getPrototypeOf(overrides))) {
+      throw new TypeError("Review policy must be a plain object");
+    }
+    const policy = { ...DEFAULT_POLICY };
+    for (const key of Reflect.ownKeys(overrides)) {
+      if (!Object.hasOwn(DEFAULT_POLICY, key)) throw new TypeError("Unknown review policy option");
+      policy[key] = overrides[key];
+    }
+    const { cooldownDays, minimumSuccesses, requireMultipleDays, maxAttemptsPerYear } = policy;
+    const inRange = (value, max) => Number.isInteger(value) && value >= 1 && value <= max;
+    if (!inRange(cooldownDays, 3650) || !inRange(minimumSuccesses, RECENT_IDS) || typeof requireMultipleDays !== "boolean" || !inRange(maxAttemptsPerYear, MAX_ANNUAL_ATTEMPTS)) {
+      throw new TypeError("Invalid review policy option");
+    }
+    return Object.freeze(policy);
+  }
+  function validDay(value) {
+    if (typeof value !== "string" || !dayPattern.test(value)) return false;
+    const date = new Date(value);
+    return Number.isFinite(date.getTime()) && date.toISOString().startsWith(value);
+  }
+  function readState(storage, key, time) {
+    if (!validTime(time)) throw new Error("Invalid review clock");
+    const raw = storage.getItem(key);
+    if (raw === null) {
+      return { schema, lastSeen: time, successes: 0, firstDay: null, multipleDays: false, ids: [], attempts: [] };
+    }
+    const state2 = JSON.parse(raw);
+    if (!state2 || state2.schema !== schema || !validTime(state2.lastSeen) || state2.lastSeen > time || !Number.isInteger(state2.successes) || state2.successes < 1 || state2.successes > 3 || !validDay(state2.firstDay) || typeof state2.multipleDays !== "boolean" || state2.successes === 1 && state2.multipleDays || !Array.isArray(state2.ids) || Math.min(state2.ids.length, 3) !== state2.successes || state2.ids.length > RECENT_IDS || !state2.ids.every(validId) || new Set(state2.ids).size !== state2.ids.length || !Array.isArray(state2.attempts)) {
+      throw new Error("Invalid review state or clock rollback");
+    }
+    const versions = /* @__PURE__ */ new Set();
+    for (const [index, attempt] of state2.attempts.entries()) {
+      if (!attempt || !validVersion(attempt.version) || versions.has(attempt.version) || !validTime(attempt.time) || attempt.time > state2.lastSeen || index > 0 && attempt.time - state2.attempts[index - 1].time < DAY || index >= MAX_ANNUAL_ATTEMPTS && attempt.time - state2.attempts[index - MAX_ANNUAL_ATTEMPTS].time < YEAR) {
+        throw new Error("Invalid review attempt history");
+      }
+      versions.add(attempt.version);
+    }
+    state2.lastSeen = time;
+    return state2;
+  }
+  function createReviewController({
+    storage,
+    namespace,
+    appVersion,
+    isSafe,
+    requestReview,
+    now = Date.now,
+    policy: overrides
+  }) {
+    if (!validId(namespace) || !validVersion(appVersion)) {
+      throw new TypeError("Review requires an app storage namespace and marketing version");
+    }
+    const policy = normalizePolicy(overrides);
+    const key = `${namespace}:app-review:v1`;
+    const save = (state2) => storage.setItem(key, JSON.stringify(state2));
+    let pendingId;
+    function recordSuccess(id) {
+      pendingId = void 0;
+      if (!validId(id)) return false;
+      try {
+        const time = now();
+        const state2 = readState(storage, key, time);
+        if (state2.ids.includes(id)) {
+          save(state2);
+          return false;
+        }
+        const date = new Date(time);
+        const localDay2 = [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((part, index) => String(part).padStart(index === 0 ? 4 : 2, "0")).join("-");
+        if (!dayPattern.test(localDay2)) return false;
+        state2.firstDay ??= localDay2;
+        state2.multipleDays ||= state2.firstDay !== localDay2;
+        state2.successes = Math.min(state2.successes + 1, 3);
+        state2.ids = [...state2.ids, id].slice(-RECENT_IDS);
+        save(state2);
+        pendingId = id;
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    async function requestAfterSuccess(id) {
+      if (pendingId === void 0 || id !== pendingId) return "skipped";
+      pendingId = void 0;
+      if (activeKeys.has(key)) return "skipped";
+      activeKeys.add(key);
+      try {
+        const time = now();
+        const state2 = readState(storage, key, time);
+        if (!state2.ids.includes(id)) return "skipped";
+        const { attempts } = state2;
+        const latest = attempts.at(-1);
+        const annualLimitAttempt = attempts.at(-policy.maxAttemptsPerYear);
+        if (state2.ids.length < policy.minimumSuccesses || policy.requireMultipleDays && !state2.multipleDays || attempts.some((attempt) => attempt.version === appVersion) || latest && time - latest.time < policy.cooldownDays * DAY || annualLimitAttempt && time - annualLimitAttempt.time < YEAR || isSafe() !== true) {
+          save(state2);
+          return "skipped";
+        }
+        attempts.push({ time, version: appVersion });
+        save(state2);
+        try {
+          const result2 = await requestReview();
+          if (result2 === "attempted") return result2;
+          if (result2 !== "deferred") return "unknown";
+          const current2 = readState(storage, key, now());
+          const reserved = current2.attempts.at(-1);
+          if (reserved?.time !== time || reserved.version !== appVersion) return "unknown";
+          current2.attempts.pop();
+          save(current2);
+          return "deferred";
+        } catch {
+          return "unknown";
+        }
+      } catch {
+        return "skipped";
+      } finally {
+        activeKeys.delete(key);
+      }
+    }
+    return { recordSuccess, requestAfterSuccess };
+  }
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\lib\ad-build-channel.mjs
+  var AD_BUILD_CHANNELS = Object.freeze(["development", "testflight", "appstore"]);
+  var GOOGLE_DEMO_IDS = Object.freeze({
+    appId: "ca-app-pub-3940256099942544~1458002511",
+    bannerId: "ca-app-pub-3940256099942544/2934735716",
+    interstitialId: "ca-app-pub-3940256099942544/4411468910",
+    appOpenId: "ca-app-pub-3940256099942544/5575463023",
+    rewardedId: "ca-app-pub-3940256099942544/1712485313"
+  });
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\lib\att-policy.mjs
+  function requiresAttBeforeUmp(ads) {
+    return ads.mode === "test" && ads.appId === GOOGLE_DEMO_IDS.appId;
+  }
+  function isSettledAttStatus(status) {
+    return ["authorized", "denied", "restricted"].includes(status);
+  }
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\lib\att-consent.mjs
+  var permit = () => true;
+  var noop = () => {
+  };
+  function createTrackingPort(sdk) {
+    let requesting;
+    async function trackingStatus() {
+      try {
+        const { status } = await sdk.trackingAuthorizationStatus();
+        return isSettledAttStatus(status) || status === "notDetermined" ? status : "unknown";
+      } catch {
+        return "unknown";
+      }
+    }
+    function requestTrackingIfNeeded(canPrompt = permit, onPrompt = noop, allowed = permit) {
+      if (requesting) return requesting;
+      requesting = (async () => {
+        try {
+          const status = await trackingStatus();
+          if (status !== "notDetermined" || !allowed() || !await canPrompt() || !allowed()) return status;
+          try {
+            await onPrompt(true);
+            if (!allowed()) return status;
+            await sdk.requestTrackingAuthorization();
+            return allowed() ? await trackingStatus() : "unknown";
+          } finally {
+            await onPrompt(false);
+          }
+        } catch {
+          return "unknown";
+        }
+      })().finally(() => {
+        requesting = void 0;
+      });
+      return requesting;
+    }
+    return { trackingStatus, requestTrackingIfNeeded };
+  }
+  async function requestNpa(ads, trackingStatus) {
+    if (ads.mode === "test") return true;
+    try {
+      return await trackingStatus() !== "authorized";
+    } catch {
+      return true;
+    }
+  }
+  async function authorizeAdConsent({
+    ads,
+    ports,
+    allowed = permit,
+    canPrompt = permit,
+    onPrompt = noop,
+    onPrivacyOptions = noop,
+    sdkReady = false,
+    previousNpa = true,
+    showPrivacyOptions = false
+  }) {
+    let tracking = "unknown";
+    const blocked = (status, retry = false) => ({ allowed: false, npa: true, retry, status, tracking });
+    if (ads.mode === "disabled") return blocked("disabled");
+    if (!allowed()) return blocked("blocked");
+    const mayPrompt = async () => allowed() && await canPrompt() && allowed();
+    const present = async (operation) => {
+      try {
+        await onPrompt(true);
+        if (!allowed()) return null;
+        return await operation();
+      } finally {
+        await onPrompt(false);
+      }
+    };
+    if (showPrivacyOptions) {
+      if (!await mayPrompt()) return blocked("prompt-deferred", true);
+      await present(() => ports.showPrivacyOptionsForm());
+      if (!allowed()) return blocked("blocked");
+    }
+    const readTracking = async () => {
+      try {
+        return await ports.requestTrackingIfNeeded(mayPrompt, onPrompt, allowed);
+      } catch {
+        return "unknown";
+      }
+    };
+    const attFirst = requiresAttBeforeUmp(ads);
+    if (attFirst) {
+      tracking = await readTracking();
+      if (!allowed()) return blocked("blocked");
+      if (!isSettledAttStatus(tracking)) return blocked("tracking-pending", true);
+    }
+    let consent;
+    try {
+      consent = await ports.requestConsentInfo();
+      if (!allowed()) return blocked("blocked");
+      if (consent.status === "REQUIRED" && consent.isConsentFormAvailable) {
+        if (!await mayPrompt()) return blocked("prompt-deferred", true);
+        consent = await present(() => ports.showConsentForm());
+        if (!allowed()) return blocked("blocked");
+      }
+    } catch {
+      return allowed() ? blocked("ump-failed", true) : blocked("blocked");
+    }
+    onPrivacyOptions(consent?.privacyOptionsRequirementStatus === "REQUIRED");
+    if (!allowed()) return blocked("blocked");
+    if (consent?.canRequestAds !== true) return blocked("ump-blocked");
+    const reuseTracking = ads.mode === "production" && sdkReady;
+    if (!attFirst && !reuseTracking) {
+      tracking = await readTracking();
+      if (!allowed()) return blocked("blocked");
+      if (!isSettledAttStatus(tracking)) return blocked("tracking-pending", true);
+    }
+    const npa = ads.mode === "test" || (reuseTracking ? previousNpa !== false : tracking !== "authorized");
+    return { allowed: true, npa, retry: false, status: "allowed", tracking };
+  }
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\services\native-ports.mjs
+  init_dist();
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\index.js
+  init_dist();
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\native-ads\native-ad-feed.js
+  init_dist();
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\native-ads\native-ad-template.enum.js
+  var NativeAdTemplate;
+  (function(NativeAdTemplate2) {
+    NativeAdTemplate2["Small"] = "small";
+    NativeAdTemplate2["Medium"] = "medium";
+  })(NativeAdTemplate || (NativeAdTemplate = {}));
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\native-ads\native-ad-feed.js
+  var bridge;
+  var configureNativeAdBridge = (adMobBridge) => {
+    bridge = adMobBridge;
+  };
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\definitions.js
+  var MaxAdContentRating;
+  (function(MaxAdContentRating2) {
+    MaxAdContentRating2["General"] = "General";
+    MaxAdContentRating2["ParentalGuidance"] = "ParentalGuidance";
+    MaxAdContentRating2["Teen"] = "Teen";
+    MaxAdContentRating2["MatureAudience"] = "MatureAudience";
+  })(MaxAdContentRating || (MaxAdContentRating = {}));
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\banner\banner-ad-plugin-events.enum.js
+  var BannerAdPluginEvents;
+  (function(BannerAdPluginEvents2) {
+    BannerAdPluginEvents2["SizeChanged"] = "bannerAdSizeChanged";
+    BannerAdPluginEvents2["Loaded"] = "bannerAdLoaded";
+    BannerAdPluginEvents2["FailedToLoad"] = "bannerAdFailedToLoad";
+    BannerAdPluginEvents2["Opened"] = "bannerAdOpened";
+    BannerAdPluginEvents2["Closed"] = "bannerAdClosed";
+    BannerAdPluginEvents2["AdImpression"] = "bannerAdImpression";
+    BannerAdPluginEvents2["AdPaid"] = "bannerAdPaid";
+  })(BannerAdPluginEvents || (BannerAdPluginEvents = {}));
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\banner\banner-ad-position.enum.js
+  var BannerAdPosition;
+  (function(BannerAdPosition2) {
+    BannerAdPosition2["TOP_CENTER"] = "TOP_CENTER";
+    BannerAdPosition2["CENTER"] = "CENTER";
+    BannerAdPosition2["BOTTOM_CENTER"] = "BOTTOM_CENTER";
+  })(BannerAdPosition || (BannerAdPosition = {}));
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\banner\banner-ad-size.enum.js
+  var BannerAdSize;
+  (function(BannerAdSize2) {
+    BannerAdSize2["BANNER"] = "BANNER";
+    BannerAdSize2["FULL_BANNER"] = "FULL_BANNER";
+    BannerAdSize2["LARGE_BANNER"] = "LARGE_BANNER";
+    BannerAdSize2["MEDIUM_RECTANGLE"] = "MEDIUM_RECTANGLE";
+    BannerAdSize2["LEADERBOARD"] = "LEADERBOARD";
+    BannerAdSize2["ADAPTIVE_BANNER"] = "ADAPTIVE_BANNER";
+    BannerAdSize2["SMART_BANNER"] = "SMART_BANNER";
+  })(BannerAdSize || (BannerAdSize = {}));
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\interstitial\interstitial-ad-plugin-events.enum.js
+  var InterstitialAdPluginEvents;
+  (function(InterstitialAdPluginEvents2) {
+    InterstitialAdPluginEvents2["Loaded"] = "interstitialAdLoaded";
+    InterstitialAdPluginEvents2["FailedToLoad"] = "interstitialAdFailedToLoad";
+    InterstitialAdPluginEvents2["Showed"] = "interstitialAdShowed";
+    InterstitialAdPluginEvents2["FailedToShow"] = "interstitialAdFailedToShow";
+    InterstitialAdPluginEvents2["Dismissed"] = "interstitialAdDismissed";
+    InterstitialAdPluginEvents2["AdImpression"] = "interstitialAdImpression";
+  })(InterstitialAdPluginEvents || (InterstitialAdPluginEvents = {}));
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\reward-interstitial\reward-interstitial-ad-plugin-events.enum.js
+  var RewardInterstitialAdPluginEvents;
+  (function(RewardInterstitialAdPluginEvents2) {
+    RewardInterstitialAdPluginEvents2["Loaded"] = "onRewardedInterstitialAdLoaded";
+    RewardInterstitialAdPluginEvents2["FailedToLoad"] = "onRewardedInterstitialAdFailedToLoad";
+    RewardInterstitialAdPluginEvents2["Showed"] = "onRewardedInterstitialAdShowed";
+    RewardInterstitialAdPluginEvents2["FailedToShow"] = "onRewardedInterstitialAdFailedToShow";
+    RewardInterstitialAdPluginEvents2["Dismissed"] = "onRewardedInterstitialAdDismissed";
+    RewardInterstitialAdPluginEvents2["Rewarded"] = "onRewardedInterstitialAdReward";
+    RewardInterstitialAdPluginEvents2["AdImpression"] = "onRewardedInterstitialAdImpression";
+  })(RewardInterstitialAdPluginEvents || (RewardInterstitialAdPluginEvents = {}));
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\reward\reward-ad-plugin-events.enum.js
+  var RewardAdPluginEvents;
+  (function(RewardAdPluginEvents2) {
+    RewardAdPluginEvents2["adClicked"] = "onRewardedVideoAdClicked";
+    RewardAdPluginEvents2["Loaded"] = "onRewardedVideoAdLoaded";
+    RewardAdPluginEvents2["FailedToLoad"] = "onRewardedVideoAdFailedToLoad";
+    RewardAdPluginEvents2["Showed"] = "onRewardedVideoAdShowed";
+    RewardAdPluginEvents2["FailedToShow"] = "onRewardedVideoAdFailedToShow";
+    RewardAdPluginEvents2["Dismissed"] = "onRewardedVideoAdDismissed";
+    RewardAdPluginEvents2["Rewarded"] = "onRewardedVideoAdReward";
+    RewardAdPluginEvents2["AdImpression"] = "onRewardedVideoAdImpression";
+  })(RewardAdPluginEvents || (RewardAdPluginEvents = {}));
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\consent\index.js
+  init_consent_status_enum();
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\consent\consent-debug-geography.enum.js
+  var AdmobConsentDebugGeography;
+  (function(AdmobConsentDebugGeography2) {
+    AdmobConsentDebugGeography2[AdmobConsentDebugGeography2["DISABLED"] = 0] = "DISABLED";
+    AdmobConsentDebugGeography2[AdmobConsentDebugGeography2["EEA"] = 1] = "EEA";
+    AdmobConsentDebugGeography2[AdmobConsentDebugGeography2["NOT_EEA"] = 2] = "NOT_EEA";
+    AdmobConsentDebugGeography2[AdmobConsentDebugGeography2["US"] = 3] = "US";
+    AdmobConsentDebugGeography2[AdmobConsentDebugGeography2["OTHER"] = 4] = "OTHER";
+  })(AdmobConsentDebugGeography || (AdmobConsentDebugGeography = {}));
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\shared\ad-mob-revenue-data.interface.js
+  var AdValuePrecision;
+  (function(AdValuePrecision2) {
+    AdValuePrecision2[AdValuePrecision2["Unknown"] = 0] = "Unknown";
+    AdValuePrecision2[AdValuePrecision2["Estimated"] = 1] = "Estimated";
+    AdValuePrecision2[AdValuePrecision2["PublisherProvided"] = 2] = "PublisherProvided";
+    AdValuePrecision2[AdValuePrecision2["Precise"] = 3] = "Precise";
+  })(AdValuePrecision || (AdValuePrecision = {}));
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\app-open\app-open-ad-plugin-events.enum.js
+  var AppOpenAdPluginEvents;
+  (function(AppOpenAdPluginEvents2) {
+    AppOpenAdPluginEvents2["Loaded"] = "appOpenAdLoaded";
+    AppOpenAdPluginEvents2["FailedToLoad"] = "appOpenAdFailedToLoad";
+    AppOpenAdPluginEvents2["Opened"] = "appOpenAdOpened";
+    AppOpenAdPluginEvents2["Closed"] = "appOpenAdClosed";
+    AppOpenAdPluginEvents2["FailedToShow"] = "appOpenAdFailedToShow";
+    AppOpenAdPluginEvents2["AdImpression"] = "appOpenAdImpression";
+  })(AppOpenAdPluginEvents || (AppOpenAdPluginEvents = {}));
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\native-ads\native-ad-plugin-events.enum.js
+  var NativeAdPluginEvents;
+  (function(NativeAdPluginEvents2) {
+    NativeAdPluginEvents2["Loaded"] = "nativeAdLoaded";
+    NativeAdPluginEvents2["FailedToLoad"] = "nativeAdFailedToLoad";
+    NativeAdPluginEvents2["Clicked"] = "nativeAdClicked";
+    NativeAdPluginEvents2["AdImpression"] = "nativeAdImpression";
+    NativeAdPluginEvents2["Opened"] = "nativeAdOpened";
+    NativeAdPluginEvents2["Closed"] = "nativeAdClosed";
+    NativeAdPluginEvents2["AdPaid"] = "nativeAdPaid";
+  })(NativeAdPluginEvents || (NativeAdPluginEvents = {}));
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\index.js
+  var nativeAdBridge = registerPlugin("AdMob", {
+    web: () => Promise.resolve().then(() => (init_web(), web_exports)).then((m) => new m.AdMobWeb())
+  });
+  var AdMob = nativeAdBridge;
+  configureNativeAdBridge(nativeAdBridge);
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\services\ad-presentation.mjs
+  function createAdPresenter({ sdk, interstitial, reward, timeoutMs = 18e4 }) {
+    let busy2 = false, uncertain = false;
+    async function present({ events, invoke, isReward = false, onEarned = () => {
+    }, onShown = () => {
+    }, canInvoke = () => true }) {
+      if (busy2 || uncertain) throw Error("AD_PRESENTATION_BUSY_OR_UNKNOWN");
+      busy2 = true;
+      let shown = false, earned = false, settled = false, timer, resolve, reject, grant = Promise.resolve();
+      const handles = [];
+      const outcome = new Promise((r, j) => {
+        resolve = r;
+        reject = j;
+      });
+      outcome.catch(() => {
+      });
+      const finish2 = (err, value) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        err ? reject(err) : resolve(value);
+      };
+      try {
+        handles.push(await sdk.addListener(events.Showed, () => {
+          if (settled || shown) return;
+          shown = true;
+          try {
+            onShown();
+          } catch {
+          }
+        }));
+        if (isReward) handles.push(await sdk.addListener(events.Rewarded, (value) => {
+          if (settled || earned || !Number.isFinite(Number(value?.amount)) || Number(value.amount) <= 0) return;
+          earned = true;
+          grant = Promise.resolve().then(() => onEarned(value));
+          grant.catch(() => {
+          });
+        }));
+        handles.push(await sdk.addListener(events.Dismissed, () => finish2(isReward || shown ? null : Error("AD_DISPLAY_UNVERIFIED"), isReward ? earned : shown)));
+        handles.push(await sdk.addListener(events.FailedToShow, () => finish2(Error("AD_FAILED_TO_SHOW"))));
+        if (!canInvoke()) return false;
+        timer = setTimeout(() => {
+          uncertain = true;
+          finish2(Error("AD_OUTCOME_UNKNOWN"));
+        }, timeoutMs);
+        Promise.resolve().then(invoke).catch((e) => finish2(e));
+        const result2 = await outcome;
+        if (isReward && earned) await grant;
+        return result2;
+      } finally {
+        clearTimeout(timer);
+        await Promise.allSettled(handles.map((h) => h.remove()));
+        busy2 = false;
+      }
+    }
+    return {
+      interstitial: (adId, onShown, canInvoke) => present({ events: interstitial, onShown, canInvoke, invoke: () => sdk.showInterstitial({ adId }) }),
+      reward: (adId, onEarned, canInvoke) => present({ events: reward, canInvoke, invoke: () => sdk.showRewardVideoAd({ adId }), isReward: true, onEarned })
+    };
+  }
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\services\native-ports.mjs
+  function createNativePorts() {
+    const native2 = Capacitor.getPlatform() === "ios";
+    let bannerObserver = null, bannerListeners = [];
+    let store3, appStore, paymentCancelled, purchaseInitialization, receiptsReady;
+    const presenter = createAdPresenter({ sdk: AdMob, interstitial: InterstitialAdPluginEvents, reward: RewardAdPluginEvents });
+    return {
+      native: native2,
+      ads: {
+        requestConsentInfo: () => AdMob.requestConsentInfo(),
+        showConsentForm: () => AdMob.showConsentForm(),
+        initialize: (config) => AdMob.initialize(config),
+        showBanner: (config) => AdMob.showBanner(config),
+        hideBanner: () => AdMob.hideBanner(),
+        async observeBanner(observer) {
+          bannerObserver = observer;
+          if (bannerListeners.length) return;
+          try {
+            bannerListeners.push(await AdMob.addListener(BannerAdPluginEvents.SizeChanged, (event) => bannerObserver?.(Number(event?.height) > 0)));
+            bannerListeners.push(await AdMob.addListener(BannerAdPluginEvents.FailedToLoad, () => bannerObserver?.(false)));
+          } catch (e) {
+            await Promise.allSettled(bannerListeners.map((h) => h.remove()));
+            bannerListeners = [];
+            throw e;
+          }
+        },
+        prepareInterstitial: (config) => AdMob.prepareInterstitial(config),
+        showInterstitial: (adId, onShown, canInvoke) => presenter.interstitial(adId, onShown, canInvoke),
+        prepareReward: (config) => AdMob.prepareRewardVideoAd(config),
+        presentReward: (adId, onEarned, canInvoke) => presenter.reward(adId, onEarned, canInvoke),
+        showPrivacyOptionsForm: () => AdMob.showPrivacyOptionsForm(),
+        ...createTrackingPort(AdMob)
+      },
+      purchase: {
+        async initialize(id, onOwned, onProductChanged = () => {
+        }) {
+          const retry = Boolean(purchaseInitialization);
+          purchaseInitialization ??= (async () => {
+            const purchase = await Promise.resolve().then(() => (init_dist2(), dist_exports));
+            store3 = purchase.store;
+            appStore = purchase.Platform.APPLE_APPSTORE;
+            paymentCancelled = purchase.ErrorCode.PAYMENT_CANCELLED;
+            store3.register([{ id, type: purchase.ProductType.NON_CONSUMABLE, platform: appStore }]);
+            store3.when().productUpdated((product) => {
+              if (product.id === id) onProductChanged(product.pricing?.price ?? null);
+            });
+            store3.when().approved(async (transaction) => {
+              if (!transaction.products?.some((product) => product.id === id)) return;
+              await onOwned();
+              try {
+                await transaction.finish();
+              } catch {
+                console.warn("StoreKit transaction could not be finished");
+              }
+            });
+            receiptsReady = new Promise((resolve) => {
+              store3.when().receiptsReady(() => {
+                resolve();
+                if (store3.owned(id)) void onOwned();
+              });
+            });
+            store3.when().receiptUpdated(() => {
+              if (store3.owned(id)) void onOwned();
+            });
+            return store3.initialize([appStore]);
+          })();
+          const errors = await purchaseInitialization;
+          if (retry && typeof store3.update === "function") await store3.update();
+          else if (errors?.length) throw Error("StoreKit initialization incomplete");
+          let timeout;
+          try {
+            await Promise.race([receiptsReady, new Promise((_, reject) => {
+              timeout = setTimeout(() => reject(new Error("StoreKit receipt readiness timed out")), 15e3);
+            })]);
+          } finally {
+            clearTimeout(timeout);
+          }
+        },
+        owned: (id) => Boolean(store3?.owned(id)),
+        displayPrice: (id) => store3?.get(id, appStore)?.pricing?.price ?? null,
+        canPurchase: (id) => {
+          const offer = store3?.get(id, appStore)?.getOffer?.();
+          return !!offer && store3.canPurchase(offer);
+        },
+        async order(id) {
+          const offer = store3.get(id, appStore)?.getOffer?.();
+          if (!offer) throw new Error("App Store Connect\u306E\u5546\u54C1\u3092\u53D6\u5F97\u3067\u304D\u307E\u305B\u3093");
+          const error = await store3.order(offer);
+          if (error?.code === paymentCancelled) return "cancelled";
+          if (error) throw new Error(error.message || String(error));
+        },
+        async restore() {
+          const error = await store3.restorePurchases();
+          if (error) throw new Error(error.message || String(error));
+        }
+      }
+    };
+  }
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\lib\storage.mjs
+  function createJsonStore({ store: store3, key, createInitial, validate }) {
+    if (!store3 || typeof store3.getItem !== "function" || typeof store3.setItem !== "function") throw new TypeError("Storage API required");
+    if (!key || typeof key !== "string") throw new TypeError("Unique storage key required");
+    if (typeof createInitial !== "function" || typeof validate !== "function") throw new TypeError("Store schema and initializer required");
+    const parse = (raw) => {
+      let value;
+      try {
+        value = JSON.parse(raw);
+      } catch {
+        throw new Error("Saved data is not valid JSON: " + key);
+      }
+      validate(value);
+      return value;
+    };
+    return {
+      read() {
+        const raw = store3.getItem(key);
+        return raw === null ? createInitial() : parse(raw);
+      },
+      write(value) {
+        validate(value);
+        const serialized = JSON.stringify(value);
+        store3.setItem(key, serialized);
+        return value;
+      },
+      importJson(raw) {
+        const value = parse(raw);
+        this.write(value);
+        return value;
+      },
+      exportJson() {
+        return JSON.stringify(this.read(), null, 2);
+      },
+      clear() {
+        store3.removeItem(key);
+      }
+    };
+  }
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\lib\ad-policy.mjs
+  function isAdBreakAllowed({ events, lastShown, now, minCompletedActions, cooldownMs }) {
+    if (![events, lastShown, now, minCompletedActions, cooldownMs].every(Number.isFinite)) throw new Error("Ad frequency values must be numeric");
+    if (![events, minCompletedActions, cooldownMs].every(Number.isSafeInteger) || events < 0 || minCompletedActions < 1 || cooldownMs < 0) throw new Error("Invalid ad frequency settings");
+    if (lastShown < 0 || now < lastShown) return false;
+    return events >= minCompletedActions && now - lastShown >= cooldownMs;
+  }
+  function createFrequencyTracker({ store: store3, key, now, minCompletedActions, cooldownMs }) {
+    if (typeof now !== "function") throw new Error("Clock required");
+    const initial = () => ({ version: 1, events: 0, lastShown: now() });
+    function validate(v) {
+      if (!v || v.version !== 1 || !Number.isSafeInteger(v.events) || v.events < 0 || v.events > 1e8 || !Number.isFinite(v.lastShown) || v.lastShown < 0) throw new Error("Invalid ad frequency state");
+    }
+    const model = createTrackerStore(store3, key, initial, validate);
+    return {
+      recordCommittedAction() {
+        const v = model.read();
+        const next = { ...v, events: Math.min(1e8, v.events + 1) };
+        model.write(next);
+        return next;
+      },
+      eligible() {
+        const v = model.read();
+        return isAdBreakAllowed({ ...v, now: now(), minCompletedActions, cooldownMs });
+      },
+      markShown() {
+        model.write({ version: 1, events: 0, lastShown: now() });
+      },
+      inspect: () => model.read()
+    };
+  }
+  function createTrackerStore(store3, key, createInitial, validate) {
+    return createJsonStore({ store: store3, key, createInitial, validate });
+  }
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\services\monetization.mjs
+  function createMonetization({ config, localStorage: localStorage2, ports, now = Date.now, onStatus = () => {
+  }, active = () => true, canPrompt = active, bannerAllowed = () => true, onPrompt = () => {
+  } }) {
+    const native2 = Boolean(ports.native);
+    const ads = config.ads;
+    const purchase = config.purchase;
+    const tracker = ads.interstitialId && Number.isSafeInteger(ads.minCompletedActions) && Number.isSafeInteger(ads.cooldownMs) ? createFrequencyTracker({
+      store: localStorage2,
+      key: config.storageNamespace + ".adFrequency.v1",
+      now,
+      minCompletedActions: ads.minCompletedActions,
+      cooldownMs: ads.cooldownMs
+    }) : null;
+    let owned2 = false, adsReady = false, prepared = false, presenting = false, purchaseReady = false, purchasePending = false, started = false;
+    let bannerTask = Promise.resolve(), bannerRequested = false, verifyingPurchase = false, purchaseFailed = false;
+    let lastPurchaseAttempt = -Infinity;
+    let npa = true, privacyOptionsRequired = false, sdkReady = false, initializing = null, consentFailure = false, loading = null, adGeneration = 0;
+    const report = (category, value) => onStatus(category, value);
+    const liveNpa = () => npa || (ports.ads.trackingStatus ? requestNpa(ads, () => ports.ads.trackingStatus()) : npa);
+    const hideAds = async () => {
+      prepared = false;
+      adGeneration++;
+      report("bannerVisible", false);
+      if (native2 && ads.bannerId) {
+        if (!bannerRequested) await ports.ads.hideBanner();
+        else await refreshBanner();
+      }
+      report("ads", "\u975E\u8868\u793A");
+    };
+    const unlock = async () => {
+      if (owned2) return;
+      owned2 = true;
+      purchasePending = false;
+      adsReady = false;
+      privacyOptionsRequired = false;
+      report("privacyOptions", false);
+      await hideAds();
+      report("purchase", "\u8CFC\u5165\u6E08\u307F\uFF08StoreKit\u78BA\u8A8D\u6E08\u307F\uFF09");
+    };
+    async function initPurchase() {
+      if (!native2 || !purchase.enabled) {
+        report("purchase", "\u672A\u8A2D\u5B9A");
+        return;
+      }
+      report("purchase", "App Store\u3092\u78BA\u8A8D\u4E2D");
+      try {
+        await ports.purchase.initialize(purchase.removeAdsProductId, async () => {
+          if (ports.purchase.owned(purchase.removeAdsProductId)) await unlock();
+        }, (price) => report("purchasePrice", price));
+        report("purchasePrice", ports.purchase.displayPrice?.(purchase.removeAdsProductId) ?? null);
+        purchaseReady = true;
+        if (ports.purchase.owned(purchase.removeAdsProductId)) await unlock();
+        else report("purchase", "\u8CFC\u5165\u53EF\u80FD");
+      } catch (err) {
+        report("purchase", "\u521D\u671F\u5316\u30A8\u30E9\u30FC: " + err.message);
+        throw err;
+      }
+    }
+    async function verifyPurchase() {
+      verifyingPurchase = true;
+      lastPurchaseAttempt = now();
+      try {
+        await initPurchase();
+        purchaseFailed = false;
+      } catch (err) {
+        purchaseFailed = true;
+        report("purchase", "\u8CFC\u5165\u72B6\u614B\u672A\u78BA\u5B9A");
+        report("ads", "\u8CFC\u5165\u5C65\u6B74\u306E\u78BA\u8A8D\u304C\u3067\u304D\u306A\u3044\u305F\u3081\u5E83\u544A\u3092\u505C\u6B62");
+        throw err;
+      } finally {
+        verifyingPurchase = false;
+      }
+    }
+    async function prepare() {
+      if (!ads.interstitialId || !adsReady || owned2 || prepared) return;
+      if (loading) {
+        await loading;
+        if (!adsReady || owned2 || prepared) return;
+      }
+      const generation = adGeneration;
+      loading = (async () => {
+        const requestUsesNpa = await liveNpa();
+        if (!adsReady || owned2 || generation !== adGeneration) return;
+        const loaded = await ports.ads.prepareInterstitial({ adId: ads.interstitialId, npa: requestUsesNpa });
+        if (loaded?.adUnitId !== ads.interstitialId) throw Error("Interstitial load ID mismatch");
+        prepared = adsReady && !owned2 && generation === adGeneration;
+      })().finally(() => {
+        loading = null;
+      });
+      await loading;
+    }
+    async function initAds({ refreshingPrivacy = false } = {}) {
+      if (!native2 || ads.mode === "disabled" || owned2) {
+        report("ads", owned2 ? "\u8CFC\u5165\u6E08\u307F\u30FB\u5E83\u544A\u306A\u3057" : native2 ? "\u5E83\u544A\u6A5F\u80FD\u30AA\u30D5" : "\u30D6\u30E9\u30A6\u30B6\u30D7\u30EC\u30D3\u30E5\u30FC\u30FB\u5E83\u544A\u306A\u3057");
+        return;
+      }
+      report("ads", "\u540C\u610F\u72B6\u614B\u3092\u78BA\u8A8D\u4E2D");
+      const consent = await authorizeAdConsent({
+        ads,
+        ports: ports.ads,
+        sdkReady,
+        previousNpa: npa,
+        showPrivacyOptions: refreshingPrivacy,
+        allowed: () => !owned2 && (!presenting || refreshingPrivacy),
+        canPrompt,
+        onPrompt,
+        onPrivacyOptions: (required) => {
+          privacyOptionsRequired = required;
+          report("privacyOptions", required);
+        }
+      });
+      if (owned2) return;
+      consentFailure = consent.retry;
+      if (!consent.allowed) {
+        adsReady = false;
+        prepared = false;
+        const message = {
+          "tracking-pending": "\u30C8\u30E9\u30C3\u30AD\u30F3\u30B0\u8A31\u53EF\u72B6\u614B\u304C\u672A\u78BA\u5B9A\u30FB\u5E83\u544A\u3092\u505C\u6B62",
+          "prompt-deferred": "\u5E83\u544A\u306E\u540C\u610F\u753B\u9762\u3092\u8868\u793A\u3067\u304D\u308B\u307E\u3067\u5E83\u544A\u3092\u505C\u6B62",
+          "ump-failed": "\u540C\u610F\u60C5\u5831\u306E\u53D6\u5F97\u306B\u5931\u6557\u30FB\u5E83\u544A\u3092\u505C\u6B62",
+          "ump-blocked": "\u5E83\u544A\u30EA\u30AF\u30A8\u30B9\u30C8\u4E0D\u53EF\u30FB\u540C\u610F\u8A2D\u5B9A\u3092\u78BA\u8A8D"
+        }[consent.status];
+        if (message) report("ads", message);
+        return;
+      }
+      npa = consent.npa;
+      if (!sdkReady) {
+        await ports.ads.initialize({ initializeForTesting: ads.mode === "test" });
+        sdkReady = true;
+      }
+      if (owned2) return hideAds();
+      if (ads.bannerId) await ports.ads.observeBanner?.((visible) => report("bannerVisible", Boolean(visible && adsReady && !owned2 && !presenting && bannerAllowed())));
+      if (owned2) return;
+      adsReady = true;
+      try {
+        await prepare();
+      } catch (e) {
+        report("ads", "\u5168\u753B\u9762\u5E83\u544A\u6E96\u5099\u5931\u6557: " + e.message);
+      }
+      if (owned2) return hideAds();
+      await refreshBanner();
+    }
+    function refreshBanner() {
+      bannerTask = bannerTask.catch(() => {
+      }).then(async () => {
+        if (!native2 || !ads.bannerId) return;
+        const allowed = () => adsReady && !owned2 && !purchasePending && !presenting && bannerAllowed();
+        if (!allowed()) {
+          if (bannerRequested) {
+            await ports.ads.hideBanner();
+            bannerRequested = false;
+          }
+          report("bannerVisible", false);
+          return;
+        }
+        if (bannerRequested) return;
+        try {
+          const requestUsesNpa = await liveNpa();
+          if (!allowed()) return;
+          bannerRequested = true;
+          report("bannerVisible", true);
+          await ports.ads.showBanner({ adId: ads.bannerId, adSize: "BANNER", position: "BOTTOM_CENTER", margin: 0, npa: requestUsesNpa });
+          if (!allowed()) {
+            await ports.ads.hideBanner();
+            bannerRequested = false;
+            report("bannerVisible", false);
+          }
+        } catch {
+          bannerRequested = false;
+          report("bannerVisible", false);
+        }
+      });
+      return bannerTask;
+    }
+    function startAds(options) {
+      if (initializing) return initializing;
+      initializing = initAds(options).finally(() => {
+        initializing = null;
+      });
+      return initializing;
+    }
+    async function displayInterstitial({ countFrequency = false, readyOnly = false, stillEligible = () => true, onShown } = {}) {
+      if (!native2 || !adsReady || owned2 || purchasePending || presenting || initializing || !active() || !ads.interstitialId) return false;
+      if (readyOnly && !prepared) return false;
+      presenting = true;
+      try {
+        await refreshBanner();
+        if (!prepared) {
+          await prepare();
+          if (!prepared) return false;
+        }
+        const canInvoke = () => !owned2 && adsReady && active() && stillEligible();
+        if (!canInvoke()) return false;
+        const shown = await ports.ads.showInterstitial(ads.interstitialId, onShown, canInvoke);
+        if (shown !== true) return false;
+        if (countFrequency && tracker) tracker.markShown();
+        report("ads", "interstitial displayed");
+        return true;
+      } catch (err) {
+        report("ads", "interstitial unavailable: " + err.message);
+        return false;
+      } finally {
+        prepared = false;
+        presenting = false;
+        void refreshBanner().catch(() => {
+        });
+        if (!owned2 && adsReady) {
+          void prepare().catch(() => {
+          });
+        }
+      }
+    }
+    return {
+      // The caller decides a natural break; the optional frequency helper is separate.
+      async showInterstitial(options) {
+        return displayInterstitial(options);
+      },
+      refreshBanner,
+      busy: () => presenting || verifyingPurchase || Boolean(initializing),
+      async retryConsent() {
+        if (!owned2 && !purchasePending && !presenting && !verifyingPurchase) {
+          if (purchaseFailed && (now() < lastPurchaseAttempt || now() - lastPurchaseAttempt >= 1e4)) {
+            await verifyPurchase();
+            await startAds();
+          } else if (consentFailure) await startAds();
+          else await prepare();
+        }
+      },
+      async initialize() {
+        if (started) throw new Error("Monetization initialized more than once");
+        started = true;
+        if (!native2) {
+          report("ads", "\u30D6\u30E9\u30A6\u30B6\u30D7\u30EC\u30D3\u30E5\u30FC\u30FB\u5E83\u544A\u306A\u3057");
+          report("purchase", "iOS\u5C02\u7528");
+          return;
+        }
+        await verifyPurchase();
+        try {
+          await startAds();
+        } catch (err) {
+          report("ads", "\u5E83\u544A\u521D\u671F\u5316\u5931\u6557: " + err.message);
+          throw err;
+        }
+      },
+      async recordCommittedAction() {
+        if (!tracker || !native2 || !adsReady || owned2 || presenting || initializing || !active()) return false;
+        try {
+          tracker.recordCommittedAction();
+          if (!tracker.eligible()) return false;
+        } catch (err) {
+          report("ads", "ad frequency unavailable: " + err.message);
+          return false;
+        }
+        return displayInterstitial({ countFrequency: true });
+      },
+      async reward(onEarned, stillEligible = () => true) {
+        if (!native2 || !adsReady || owned2 || purchasePending || presenting || initializing || !active() || !ads.rewardedId || typeof onEarned !== "function") return false;
+        presenting = true;
+        try {
+          await refreshBanner();
+          const requestUsesNpa = await liveNpa();
+          if (owned2 || !adsReady || !active()) return false;
+          const loaded = await ports.ads.prepareReward({ adId: ads.rewardedId, npa: requestUsesNpa });
+          if (loaded?.adUnitId !== ads.rewardedId) throw Error("Reward load ID mismatch");
+          const canInvoke = () => !owned2 && adsReady && active() && stillEligible();
+          if (!canInvoke()) return false;
+          return await ports.ads.presentReward(ads.rewardedId, onEarned, canInvoke) === true;
+        } finally {
+          presenting = false;
+          void refreshBanner().catch(() => {
+          });
+        }
+      },
+      async privacyOptions() {
+        if (!native2 || ads.mode === "disabled" || owned2 || purchasePending || presenting || initializing || !privacyOptionsRequired) throw new Error("\u5E83\u544A\u306E\u540C\u610F\u8A2D\u5B9A\u306F\u3053\u306E\u74B0\u5883\u3067\u306F\u5229\u7528\u3067\u304D\u307E\u305B\u3093");
+        presenting = true;
+        adsReady = false;
+        prepared = false;
+        try {
+          await hideAds();
+          if (!owned2) await startAds({ refreshingPrivacy: true });
+        } catch (e) {
+          consentFailure = true;
+          throw e;
+        } finally {
+          presenting = false;
+          void refreshBanner().catch(() => {
+          });
+        }
+      },
+      async buyRemoveAds() {
+        if (!purchase.enabled) throw new Error("\u30A2\u30D7\u30EA\u5185\u8AB2\u91D1\u306F\u672A\u8A2D\u5B9A\u3067\u3059");
+        if (!native2) throw new Error("\u8CFC\u5165\u306FiPhone\u30A2\u30D7\u30EA\u3067\u306E\u307F\u5229\u7528\u3067\u304D\u307E\u3059");
+        if (owned2) return;
+        if (!purchaseReady || purchasePending || presenting || initializing || ports.purchase.canPurchase?.(purchase.removeAdsProductId) === false) throw new Error("App Store\u8CFC\u5165\u6A5F\u80FD\u306F\u307E\u3060\u5229\u7528\u3067\u304D\u307E\u305B\u3093");
+        presenting = true;
+        try {
+          await refreshBanner();
+          if (await ports.purchase.order(purchase.removeAdsProductId) === "cancelled") return "cancelled";
+          if (ports.purchase.owned(purchase.removeAdsProductId)) await unlock();
+          else purchasePending = true;
+        } finally {
+          presenting = false;
+          void refreshBanner().catch(() => {
+          });
+        }
+      },
+      async restore() {
+        if (!purchase.enabled) throw new Error("\u30A2\u30D7\u30EA\u5185\u8AB2\u91D1\u306F\u672A\u8A2D\u5B9A\u3067\u3059");
+        if (!native2 || !purchaseReady) throw new Error("\u8CFC\u5165\u306E\u5FA9\u5143\u306FiPhone\u30A2\u30D7\u30EA\u3067\u306E\u307F\u5229\u7528\u3067\u304D\u307E\u3059");
+        if (presenting || initializing) throw Error("Purchase or ad operation in progress");
+        presenting = true;
+        try {
+          await refreshBanner();
+          await ports.purchase.restore();
+          if (ports.purchase.owned(purchase.removeAdsProductId)) await unlock();
+        } finally {
+          presenting = false;
+          void refreshBanner().catch(() => {
+          });
+        }
+      },
+      status: () => ({ native: native2, owned: owned2, adsReady: adsReady && !purchasePending, purchaseReady, purchasePending, privacyOptionsRequired, npa, consentFailure, price: ports.purchase.displayPrice?.(purchase.removeAdsProductId) ?? null, frequency: tracker?.inspect() ?? null })
+    };
+  }
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\p8\pack-lock.mjs
+  var packSha256 = "ffb150d84dfdb921d3a0970c0c84012b0f514811acec7f8ca0a8307c0f27f0a7";
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\p8\pack-loader.mjs
+  var difficulties = ["easy", "normal", "hard", "expert"];
+  var stageKey = (difficulty2, number) => difficulty2 + ":" + number;
+  function catalogFrom(pack) {
+    const puzzles = new Map(pack.puzzles.map((p) => [p.id, p]));
+    const stages = Object.fromEntries(difficulties.map((d) => [d, []]));
+    for (const stage of pack.stages) stages[stage.difficulty].push(stage);
+    const dailyByDifficulty = difficulties.map((d) => pack.daily.filter((id) => puzzles.get(id)?.difficulty === d));
+    return { puzzles, stages, daily: pack.daily, dailyByDifficulty };
+  }
+  async function loadPack(fetcher = fetch, crypto = globalThis.crypto, nativePack) {
+    if (!crypto?.subtle && nativePack) {
+      const { data, digest } = await nativePack();
+      if (digest !== packSha256) throw Error("Native pack integrity failure");
+      return catalogFrom(JSON.parse(data));
+    }
+    const response = await fetcher("./p8-pack-v1.json");
+    if (!response.ok) throw Error("Pack unavailable");
+    const bytes = await response.arrayBuffer();
+    const actual = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map((value) => value.toString(16).padStart(2, "0")).join("");
+    if (actual !== packSha256) throw Error("Pack integrity failure");
+    return catalogFrom(JSON.parse(new TextDecoder().decode(bytes)));
+  }
+  function nextStage(catalog2, state2, difficulty2) {
+    return catalog2.stages[difficulty2]?.find((stage) => !Object.hasOwn(
+      state2.best,
+      stageKey(difficulty2, stage.stageNumber)
+    ))?.stageNumber ?? null;
+  }
+  function isUnlocked(catalog2, state2, difficulty2, number) {
+    return Boolean(Number.isInteger(number) && catalog2.stages[difficulty2]?.[number - 1] && (Object.hasOwn(state2.best, stageKey(difficulty2, number)) || nextStage(catalog2, state2, difficulty2) === number));
+  }
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\p8\daily-schedule.mjs
+  var DAY2 = 864e5;
+  function localDay(date = /* @__PURE__ */ new Date()) {
+    return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n, i) => String(n).padStart(i ? 2 : 4, "0")).join("-");
+  }
+  function ordinal(key) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return NaN;
+    const date = /* @__PURE__ */ new Date(key + "T00:00:00Z");
+    if (!Number.isFinite(+date) || date.toISOString().slice(0, 10) !== key) return NaN;
+    return +date / DAY2;
+  }
+  function dayAt(day2) {
+    return new Date(day2 * DAY2).toISOString().slice(0, 10);
+  }
+  function dailyPuzzle(catalog2, key, today) {
+    const day2 = ordinal(key), age = ordinal(today) - day2;
+    if (!(age >= 0 && age <= 30)) return null;
+    const slot = (day2 % 4 + 4) % 4;
+    const pool = catalog2.dailyByDifficulty[slot];
+    const week = Math.floor(day2 / 4);
+    return catalog2.puzzles.get(pool[(week % pool.length + pool.length) % pool.length]);
+  }
+  function streaks(days, today) {
+    let best = 0, run = 0, last = -Infinity;
+    const now = ordinal(today);
+    let current2 = 0;
+    for (const day2 of [...new Set(days.map(ordinal))].filter(Number.isFinite).sort((a, b2) => a - b2)) {
+      run = day2 === last + 1 ? run + 1 : 1;
+      best = Math.max(best, run);
+      if (day2 === now || day2 === now - 1) current2 = run;
+      last = day2;
+    }
+    return { current: current2, best };
+  }
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\p8\puzzle-core.mjs
+  function totals(puzzle, states) {
+    const rows = Array(puzzle.size).fill(0), cols = rows.slice();
+    states.forEach((state2, i) => {
+      if (state2 !== 1) return;
+      rows[Math.floor(i / puzzle.size)] += puzzle.values[i];
+      cols[i % puzzle.size] += puzzle.values[i];
+    });
+    return { rows, cols };
+  }
+  function newSession(puzzle, mode2, gameId, now, keys = {}) {
+    return {
+      schemaVersion: 1,
+      gameId,
+      puzzleSnapshot: puzzle,
+      mode: mode2,
+      ...keys,
+      isReplay: keys.isReplay ?? false,
+      cellStates: Array(puzzle.size ** 2).fill(0),
+      undoStack: [],
+      activeMs: 0,
+      hintsUsed: 0,
+      status: "playing",
+      updatedAt: now
+    };
+  }
+  function changeCell(session, index, value, { toggle = true } = {}) {
+    if (session.status !== "playing" || !Number.isInteger(index) || index < 0 || index >= session.cellStates.length || ![-1, 1].includes(value)) return false;
+    const previous = session.cellStates[index];
+    if (previous === value && !toggle) return false;
+    session.undoStack.push([index, previous]);
+    if (session.undoStack.length > 200) session.undoStack.shift();
+    session.cellStates[index] = previous === value ? 0 : value;
+    return true;
+  }
+  function undo(session) {
+    if (session.status !== "playing") return;
+    const last = session.undoStack.pop();
+    if (last) session.cellStates[last[0]] = last[1];
+  }
+  function reset(session) {
+    if (session.status !== "playing") return;
+    session.cellStates.fill(0);
+    session.undoStack.length = 0;
+  }
+  function finish(session) {
+    if (session.status !== "playing") return false;
+    const p = session.puzzleSnapshot;
+    const { rows, cols } = totals(p, session.cellStates);
+    if (!rows.every((sum, r) => sum === p.rowTargets[r]) || !cols.every((sum, c) => sum === p.colTargets[c])) return false;
+    if (!session.cellStates.every((state2, i) => state2 === 1 === Boolean(p.solutionMask[Math.floor(i / p.size)] & 1 << i % p.size))) {
+      throw Error("Solution verification failure");
+    }
+    session.cellStates = session.cellStates.map((state2) => state2 || -1);
+    session.status = "cleared";
+    return true;
+  }
+  var tutorial = {
+    id: "tutorial",
+    packVersion: 1,
+    size: 3,
+    difficulty: "easy",
+    values: [2, 7, 3, 6, 4, 1, 4, 2, 5],
+    rowTargets: [5, 7, 6],
+    colTargets: [12, 2, 4],
+    solutionMask: [5, 5, 3],
+    logicGrade: 1
+  };
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\p8\game-store.mjs
+  var initialState = () => ({
+    schemaVersion: 1,
+    next: {},
+    replays: {},
+    daily: {},
+    lastNormal: null,
+    tutorial: null,
+    tutorialDone: false,
+    best: {},
+    clearedDaily: {},
+    streakDays: [],
+    medals: [],
+    settings: { language: "ja", theme: "system", sums: true, sound: true, haptics: true },
+    hints: {},
+    ad: { events: 0, baseline: null, lastShown: null, highWater: 0 },
+    serial: 0
+  });
+  function checksum(raw) {
+    let result2 = 2166136261;
+    for (let i = 0; i < raw.length; i++) result2 = Math.imul(result2 ^ raw.charCodeAt(i), 16777619);
+    return result2 >>> 0;
+  }
+  function encode2(state2) {
+    const raw = JSON.stringify(state2);
+    return JSON.stringify({ raw, checksum: checksum(raw) });
+  }
+  function decode2(value, catalog2) {
+    const envelope = JSON.parse(value);
+    if (typeof envelope?.raw !== "string" || checksum(envelope.raw) !== envelope.checksum) throw Error("Invalid checksum");
+    const s = JSON.parse(envelope.raw);
+    if (s.schemaVersion !== 1) throw Error("Unsupported save version");
+    for (const key of ["next", "replays", "daily", "best", "clearedDaily", "settings", "hints", "ad"]) {
+      if (!s[key] || Object.getPrototypeOf(s[key]) !== Object.prototype) throw Error("Invalid save structure");
+    }
+    if (!Number.isSafeInteger(s.serial) || !Array.isArray(s.medals) || !Array.isArray(s.streakDays)) throw Error("Invalid save history");
+    if (!["ja", "en"].includes(s.settings.language) || !["system", "light", "dark"].includes(s.settings.theme)) throw Error("Invalid settings");
+    const validRecord = (r) => r && Number.isSafeInteger(r.activeMs) && r.activeMs >= 0 && typeof r.usedHints === "boolean";
+    const nextAllowed = Object.fromEntries(difficulties.map((d) => [
+      d,
+      catalog2.stages[d].find((stage) => !Object.hasOwn(s.best, stageKey(d, stage.stageNumber)))?.stageNumber ?? Infinity
+    ]));
+    for (const [key, record] of Object.entries(s.best)) {
+      const [d, number] = key.split(":"), n = Number(number);
+      if (!validRecord(record) || key !== stageKey(d, n) || !catalog2.stages[d]?.[n - 1] || n >= nextAllowed[d]) throw Error("Invalid saved clear record");
+    }
+    for (const [key, record] of Object.entries(s.clearedDaily)) {
+      if (!Number.isFinite(ordinal(key)) || !validRecord(record)) throw Error("Invalid daily clear record");
+    }
+    if (!s.streakDays.every((key) => Object.hasOwn(s.clearedDaily, key)) || !Object.entries(s.hints).every(([key, value2]) => Number.isFinite(ordinal(key)) && value2 && [0, 1].includes(value2.reward) && Number.isInteger(value2.used) && value2.used >= 0 && value2.used <= 3 + value2.reward)) throw Error("Invalid daily history");
+    function validateSession(session, p, mode2) {
+      if (!session || !p || JSON.stringify(session.puzzleSnapshot) !== JSON.stringify(p) || session.schemaVersion !== 1 || session.mode !== mode2 || session.status !== "playing" || !/^g\d+$/.test(session.gameId) || !Number.isSafeInteger(session.activeMs) || session.activeMs < 0 || !Number.isSafeInteger(session.hintsUsed) || session.hintsUsed < 0 || !Array.isArray(session.cellStates) || session.cellStates.length !== p.size ** 2 || !session.cellStates.every((x) => [-1, 0, 1].includes(x)) || !Array.isArray(session.undoStack) || session.undoStack.length > 200 || !session.undoStack.every((x) => Array.isArray(x) && x.length === 2 && Number.isInteger(x[0]) && x[0] >= 0 && x[0] < p.size ** 2 && [-1, 0, 1].includes(x[1]))) throw Error("Invalid saved session");
+    }
+    for (const [bucket, replay] of [["next", false], ["replays", true]]) {
+      for (const [d, session] of Object.entries(s[bucket])) {
+        const n = Number(session?.stageKey?.split(":")[1]);
+        if (session?.stageKey !== stageKey(d, n) || !isUnlocked(catalog2, s, d, n) || session.isReplay !== replay || Object.hasOwn(s.best, session.stageKey) !== replay) throw Error("Invalid stage progression");
+        validateSession(session, catalog2.puzzles.get(catalog2.stages[d][n - 1].puzzleId), "normal");
+      }
+    }
+    for (const [key, session] of Object.entries(s.daily)) {
+      if (session?.dayKey !== key) throw Error("Invalid daily session");
+      validateSession(session, dailyPuzzle(catalog2, key, key), "daily");
+    }
+    if (s.tutorial) validateSession(s.tutorial, tutorial, "tutorial");
+    if (s.lastNormal && (!["next", "replays"].includes(s.lastNormal.bucket) || !normalSession(s, s.lastNormal))) throw Error("Invalid resume reference");
+    return s;
+  }
+  function openStore(storage, key, catalog2) {
+    let raw = storage.getItem(key), warning;
+    let state2;
+    const backup = storage.getItem(key + ".backup");
+    try {
+      state2 = raw !== null ? decode2(raw, catalog2) : backup !== null ? decode2(backup, catalog2) : initialState();
+      if (raw === null && backup !== null) {
+        raw = backup;
+        warning = "recovered";
+      }
+    } catch {
+      try {
+        state2 = decode2(backup, catalog2);
+        raw = backup;
+        warning = "recovered";
+      } catch {
+        warning = "corrupt";
+      }
+    }
+    function persist(next) {
+      const encoded = encode2(next);
+      const attempt = () => {
+        if (raw !== null) storage.setItem(key + ".backup", raw);
+        storage.setItem(key, encoded);
+      };
+      try {
+        attempt();
+      } catch {
+        attempt();
+      }
+      raw = encoded;
+      state2 = next;
+    }
+    return {
+      warning,
+      read: () => state2,
+      resetCorrupt() {
+        if (warning !== "corrupt" || state2) return;
+        persist(initialState());
+      },
+      commit(fn) {
+        if (!state2) throw Error("Save locked");
+        const next = JSON.parse(JSON.stringify(state2));
+        const result2 = fn(next);
+        persist(next);
+        return result2;
+      }
+    };
+  }
+  var normalSession = (s, ref2) => ref2 && s[ref2.bucket]?.[ref2.difficulty];
+  function findSession(s, ref2) {
+    if (ref2?.bucket === "tutorial") return s.tutorial;
+    if (ref2?.bucket === "daily") return s.daily[ref2.key];
+    return normalSession(s, ref2);
+  }
+  function beginStage(catalog2, s, d, n, now, replaceReplay = false) {
+    if (!isUnlocked(catalog2, s, d, n)) return null;
+    const key = stageKey(d, n), isReplay = Object.hasOwn(s.best, key);
+    const bucket = isReplay ? "replays" : "next";
+    const previous = s[bucket][d];
+    if (previous && previous.stageKey !== key && !replaceReplay) return null;
+    if (previous?.stageKey !== key) s[bucket][d] = newSession(
+      catalog2.puzzles.get(catalog2.stages[d][n - 1].puzzleId),
+      "normal",
+      "g" + ++s.serial,
+      now,
+      { stageKey: key, isReplay }
+    );
+    return s.lastNormal = { bucket, difficulty: d };
+  }
+  function beginDaily(catalog2, s, key, today, now) {
+    const puzzle = dailyPuzzle(catalog2, key, today);
+    if (!puzzle) return null;
+    for (const saved of Object.keys(s.daily)) if (ordinal(today) - ordinal(saved) > 30) delete s.daily[saved];
+    s.daily[key] ??= newSession(puzzle, "daily", "g" + ++s.serial, now, { dayKey: key, isReplay: Object.hasOwn(s.clearedDaily, key) });
+    return { bucket: "daily", key };
+  }
+  function beginTutorial(s, now) {
+    s.tutorial ??= newSession(tutorial, "tutorial", "g" + ++s.serial, now);
+    return { bucket: "tutorial" };
+  }
+  function initialClears(s) {
+    return Object.keys(s.best).length + Object.keys(s.clearedDaily).length;
+  }
+  function recordClear(catalog2, s, ref2, today, now) {
+    const play = findSession(s, ref2);
+    if (!play || !finish(play)) return null;
+    const result2 = { play, first: false, best: false, medals: [] };
+    if (ref2.bucket === "tutorial") {
+      s.tutorialDone = true;
+      s.tutorial = null;
+      return result2;
+    }
+    const record = { activeMs: play.activeMs, usedHints: play.hintsUsed > 0 };
+    if (ref2.bucket === "daily") {
+      result2.first = !Object.hasOwn(s.clearedDaily, ref2.key);
+      if (result2.first) {
+        s.clearedDaily[ref2.key] = record;
+        if (ref2.key === today) s.streakDays.push(ref2.key);
+      }
+      delete s.daily[ref2.key];
+    } else {
+      const old = s.best[play.stageKey];
+      result2.first = !old;
+      if (!old || old.activeMs > record.activeMs) {
+        result2.best = true;
+        s.best[play.stageKey] = record;
+      }
+      delete s[ref2.bucket][ref2.difficulty];
+      if (s.lastNormal?.bucket === ref2.bucket && s.lastNormal.difficulty === ref2.difficulty) {
+        const fallback = Object.entries({ ...s.next, ...s.replays }).flatMap(([d]) => ["next", "replays"].filter((bucket) => s[bucket][d]).map((bucket) => ({ bucket, difficulty: d })));
+        s.lastNormal = fallback.sort((a, b2) => findSession(s, b2).updatedAt - findSession(s, a).updatedAt)[0] ?? null;
+      }
+    }
+    if (result2.first) {
+      const count = initialClears(s);
+      for (const milestone of [1, 10, 50, 100]) if (count === milestone) result2.medals.push(String(milestone));
+      for (const d of difficulties) {
+        if (catalog2.stages[d].length && catalog2.stages[d].every((stage) => Object.hasOwn(s.best, stageKey(d, stage.stageNumber))) && !s.medals.includes(d)) result2.medals.push(d);
+      }
+      s.medals.push(...result2.medals);
+      if (count === 3) s.ad.baseline = Math.max(s.ad.highWater, now);
+      if (count > 3) s.ad.events++;
+      s.ad.highWater = Math.max(s.ad.highWater, now);
+    }
+    return result2;
+  }
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\p8\ad-policy.mjs
+  var adEligible = (state2, now) => state2.ad.events >= 3 && state2.ad.baseline !== null && now >= state2.ad.highWater && now - (state2.ad.lastShown ?? state2.ad.baseline) >= 3e5;
+  function markAdShown(state2, now) {
+    const time = Math.max(now, state2.ad.highWater);
+    state2.ad.events = 0;
+    state2.ad.lastShown = time;
+    state2.ad.highWater = time;
+  }
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\p8\logic-hint.mjs
+  function makeLines({ size, values, rowTargets, colTargets }) {
+    return [...rowTargets, ...colTargets].map((target, line) => {
+      const cells = Array.from({ length: size }, (_, i) => line < size ? size * line + i : size * i + line - size);
+      const candidates = [];
+      function enumerate(at, remaining, mask) {
+        if (remaining < 0) return;
+        if (at === size) {
+          if (remaining === 0) candidates.push(mask);
+          return;
+        }
+        enumerate(at + 1, remaining, mask);
+        enumerate(at + 1, remaining - values[cells[at]], mask | 1 << at);
+      }
+      enumerate(0, target, 0);
+      return { cells, candidates, target };
+    });
+  }
+  function solveLogic(puzzle, initial = Array(puzzle.size ** 2).fill(0), { first = false } = {}) {
+    const lines = makeLines(puzzle);
+    const trace = [];
+    const states = initial.slice();
+    const initialCandidates = lines.reduce((sum, line) => sum + line.candidates.length, 0);
+    function propagate(board, record) {
+      let previous = lines.map((line) => line.candidates.length);
+      for (let depth2 = 1; ; depth2++) {
+        const pending = /* @__PURE__ */ new Map();
+        for (const [line, { cells, candidates, target }] of lines.entries()) {
+          const matches = candidates.filter((mask) => cells.every((cell, bit) => !board[cell] || board[cell] === 1 === Boolean(mask & 1 << bit)));
+          if (!matches.length) return { line, before: previous[line], after: 0 };
+          const remaining = target - cells.reduce((sum, cell) => sum + (board[cell] === 1 ? puzzle.values[cell] : 0), 0);
+          cells.forEach((cell, bit) => {
+            if (board[cell]) return;
+            const keep = Boolean(matches[0] & 1 << bit);
+            if (!matches.every((mask) => Boolean(mask & 1 << bit) === keep)) return;
+            const value = keep ? 1 : -1;
+            const step = {
+              cell,
+              value,
+              line,
+              depth: depth2,
+              before: previous[line],
+              after: matches.length,
+              rule: !keep && puzzle.values[cell] > remaining ? "overflow" : matches.length < candidates.length ? "propagation" : "common"
+            };
+            if (!pending.has(cell)) pending.set(cell, step);
+            else if (pending.get(cell).value !== value) pending.set(cell, { ...step, conflict: true });
+          });
+          previous[line] = matches.length;
+        }
+        const conflict = [...pending.values()].find((step) => step.conflict);
+        if (conflict) return { ...conflict, after: 0 };
+        if (!pending.size) return null;
+        for (const step of pending.values()) {
+          board[step.cell] = step.value;
+          if (record) {
+            trace.push(step);
+            if (first) return null;
+          }
+        }
+      }
+    }
+    let contradiction = propagate(states, true);
+    while (!contradiction && (!first || !trace.length) && puzzle.size === 8) {
+      let forced;
+      for (const [cell, value] of states.entries()) {
+        if (value) continue;
+        for (const assumed of [1, -1]) {
+          const trial = states.slice();
+          trial[cell] = assumed;
+          const evidence = propagate(trial, false);
+          if (evidence) {
+            forced = { ...evidence, cell, value: -assumed, rule: "contradiction" };
+            break;
+          }
+        }
+        if (forced) break;
+      }
+      if (!forced) break;
+      trace.push(forced);
+      states[forced.cell] = forced.value;
+      if (first) break;
+      contradiction = propagate(states, true);
+    }
+    const depth = Math.max(0, ...trace.map((step) => step.depth || 1));
+    const logicScore = Number(trace.some((step) => step.rule === "contradiction")) * 1e6 + depth * 1e4 + initialCandidates;
+    return { states, trace, contradiction, depth, logicScore, complete: !contradiction && states.every(Boolean) };
+  }
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\p8\solver.mjs
+  function solveUnique({ size, values, rowTargets, colTargets }, states = [], limit = 2e4) {
+    const full = (1 << size) - 1;
+    let nodes = 0;
+    const solutions = [];
+    const domains = [...rowTargets, ...colTargets].map((target, line) => {
+      const indices = Array.from({ length: size }, (_, i) => line < size ? line * size + i : i * size + line - size);
+      const candidates = [];
+      for (let mask = 0; mask <= full; mask++) {
+        let sum = 0;
+        let valid = true;
+        for (let i = 0; i < size; i++) {
+          const selected = Boolean(mask & 1 << i);
+          const state2 = states[indices[i]];
+          if (state2 === 1 && !selected || state2 === -1 && selected) {
+            valid = false;
+            break;
+          }
+          if (selected) sum += values[indices[i]];
+        }
+        if (valid && sum === target) candidates.push(mask);
+      }
+      return candidates;
+    });
+    function search(lines) {
+      if (++nodes > limit) return;
+      let changed;
+      do {
+        changed = false;
+        if (lines.some((line) => line.length === 0)) return;
+        for (let line = 0; line < 2 * size; line++) {
+          let all = full;
+          let any = 0;
+          for (const mask of lines[line]) {
+            all &= mask;
+            any |= mask;
+          }
+          const acrossBit = 1 << line % size;
+          for (let i = 0; i < size; i++) {
+            const bit = 1 << i;
+            if (!(all & bit) && any & bit) continue;
+            const across = line < size ? size + i : i;
+            const filtered = lines[across].filter((mask) => Boolean(mask & acrossBit) === Boolean(all & bit));
+            if (filtered.length === 0) return;
+            if (filtered.length !== lines[across].length) {
+              lines[across] = filtered;
+              changed = true;
+            }
+          }
+        }
+      } while (changed);
+      let branch = -1;
+      for (let i = 0; i < lines.length; i++) {
+        if (lines[i].length > 1 && (branch < 0 || lines[i].length < lines[branch].length)) branch = i;
+      }
+      if (branch < 0) {
+        solutions.push(lines.slice(0, size).map(([mask]) => mask));
+        return;
+      }
+      for (const mask of lines[branch]) {
+        const next = lines.slice();
+        next[branch] = [mask];
+        search(next);
+        if (nodes > limit || solutions.length === 2) return;
+      }
+    }
+    search(domains);
+    return {
+      status: nodes > limit ? "limit" : ["none", "unique", "multiple"][solutions.length],
+      solution: solutions[0],
+      nodes
+    };
+  }
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\p8\hints.mjs
+  var ledger = (state2, day2) => state2.hints[day2] ??= { used: 0, reward: 0 };
+  function availableHints(state2, day2, owned2) {
+    const entry = state2.hints[day2] ?? { used: 0, reward: 0 };
+    return owned2 ? Infinity : Math.max(0, 3 + entry.reward - entry.used);
+  }
+  function grantReward(state2, day2) {
+    const entry = ledger(state2, day2);
+    if (entry.reward || availableHints(state2, day2, false) !== 0) return false;
+    entry.reward = 1;
+    return true;
+  }
+  function canReward(state2, day2) {
+    return availableHints(state2, day2, false) === 0 && !state2.hints[day2]?.reward;
+  }
+  function inspectHint(play) {
+    const p = play.puzzleSnapshot;
+    const checked = solveUnique(p, play.cellStates);
+    const logic = solveLogic(p, play.cellStates, { first: checked.status === "unique" });
+    if (checked.status === "none") return { status: "contradiction", line: logic.contradiction?.line };
+    if (checked.status !== "unique" || !logic.trace.length) return { status: "unavailable" };
+    return { status: "ready", step: logic.trace[0], signature: play.cellStates.join(","), gameId: play.gameId };
+  }
+  function applyHint(state2, play, hint2, day2, owned2) {
+    if (hint2.status !== "ready" || hint2.gameId !== play.gameId || hint2.signature !== play.cellStates.join(",") || play.mode !== "tutorial" && !availableHints(state2, day2, owned2)) return false;
+    if (!changeCell(play, hint2.step.cell, hint2.step.value, { toggle: false })) return false;
+    if (!owned2 && play.mode !== "tutorial") ledger(state2, day2).used++;
+    play.hintsUsed++;
+    return true;
+  }
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\p8\i18n.mjs
+  var labels = {
+    easy: ["\u304B\u3093\u305F\u3093", "Easy"],
+    normal: ["\u3075\u3064\u3046", "Normal"],
+    hard: ["\u3080\u305A\u304B\u3057\u3044", "Hard"],
+    expert: ["\u30A8\u30AD\u30B9\u30D1\u30FC\u30C8", "Expert"],
+    home: ["\u30DB\u30FC\u30E0", "Home"],
+    difficulty: ["\u96E3\u6613\u5EA6\u3092\u9078\u3076", "Choose a difficulty"],
+    stages: ["\u30B9\u30C6\u30FC\u30B8\u3092\u9078\u3076", "Choose a stage"],
+    daily: ["\u4ECA\u65E5\u306E\u30C1\u30E3\u30EC\u30F3\u30B8", "Daily challenge"],
+    calendar: ["\u30C7\u30A4\u30EA\u30FC\u30AB\u30EC\u30F3\u30C0\u30FC", "Daily calendar"],
+    records: ["\u8A18\u9332", "Records"],
+    settings: ["\u8A2D\u5B9A", "Settings"],
+    resume: ["\u7D9A\u304D\u304B\u3089\u904A\u3076", "Resume"],
+    back: ["\u623B\u308B", "Back"],
+    tutorial: ["\u904A\u3073\u65B9", "How to play"],
+    skip: ["\u30B9\u30AD\u30C3\u30D7", "Skip"],
+    keep: ["\u6B8B\u3059", "Keep"],
+    cross: ["\u6D88\u3059", "Cross out"],
+    empty: ["\u672A\u9078\u629E", "Undecided"],
+    undo: ["\u623B\u3059", "Undo"],
+    hint: ["\u30D2\u30F3\u30C8", "Hint"],
+    reset: ["\u3084\u308A\u76F4\u3059", "Restart"],
+    cancel: ["\u30AD\u30E3\u30F3\u30BB\u30EB", "Cancel"],
+    apply: ["\u9069\u7528", "Apply"],
+    close: ["\u9589\u3058\u308B", "Close"],
+    next: ["\u6B21\u306E\u30B9\u30C6\u30FC\u30B8", "Next stage"],
+    clear: ["\u30AF\u30EA\u30A2\uFF01", "Puzzle solved!"],
+    complete: ["\u5168\u30B9\u30C6\u30FC\u30B8\u9054\u6210", "All stages complete"],
+    first: ["\u521D\u56DE\u30AF\u30EA\u30A2", "First clear"],
+    replay: ["\u518D\u6311\u6226", "Replay"],
+    best: ["\u81EA\u5DF1\u30D9\u30B9\u30C8", "Personal best"],
+    noHint: ["\u30D2\u30F3\u30C8\u306A\u3057", "No hints"],
+    usedHint: ["\u30D2\u30F3\u30C8\u4F7F\u7528", "Hints used"],
+    today: ["\u4ECA\u65E5", "Today"],
+    locked: ["\u672A\u89E3\u653E", "Locked"],
+    ongoing: ["\u30D7\u30EC\u30A4\u4E2D", "In progress"],
+    cleared: ["\u30AF\u30EA\u30A2\u6E08\u307F", "Cleared"],
+    available: ["\u6311\u6226\u3067\u304D\u308B", "Available"],
+    prev: ["\u524D\u306E\u7BC4\u56F2", "Previous range"],
+    more: ["\u6B21\u306E\u7BC4\u56F2", "Next range"],
+    sums: ["\u73FE\u5728\u306E\u5408\u8A08\u3092\u8868\u793A", "Show current sums"],
+    sound: ["\u52B9\u679C\u97F3", "Sound"],
+    haptics: ["\u632F\u52D5", "Haptics"],
+    theme: ["\u5916\u89B3", "Appearance"],
+    system: ["\u30B7\u30B9\u30C6\u30E0", "System"],
+    light: ["\u30E9\u30A4\u30C8", "Light"],
+    dark: ["\u30C0\u30FC\u30AF", "Dark"],
+    language: ["\u8A00\u8A9E", "Language"],
+    remove: ["\u5E83\u544A\u3092\u524A\u9664", "Remove ads"],
+    restore: ["\u8CFC\u5165\u3092\u5FA9\u5143", "Restore purchases"],
+    privacy: ["\u30D7\u30E9\u30A4\u30D0\u30B7\u30FC", "Privacy"],
+    support: ["\u30B5\u30DD\u30FC\u30C8", "Support"],
+    choices: ["\u5E83\u544A\u306E\u540C\u610F\u8A2D\u5B9A", "Ad privacy choices"],
+    reward: ["\u52D5\u753B\u3067\u30D2\u30F3\u30C8\u30921\u56DE\u8FFD\u52A0", "Watch a video for one extra hint"],
+    unavailable: ["\u73FE\u5728\u5229\u7528\u3067\u304D\u307E\u305B\u3093\u3002", "Currently unavailable."],
+    saveFailed: ["\u4FDD\u5B58\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u7A7A\u304D\u5BB9\u91CF\u3092\u78BA\u8A8D\u3057\u3066\u3001\u3082\u3046\u4E00\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002", "Could not save. Check available storage and try again."],
+    recovered: ["\u524D\u56DE\u306E\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u304B\u3089\u5FA9\u5143\u3057\u307E\u3057\u305F\u3002", "Progress recovered from the previous backup."],
+    corrupt: ["\u4FDD\u5B58\u30C7\u30FC\u30BF\u3068\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3002\u521D\u671F\u5316\u3059\u308B\u307E\u3067\u9032\u884C\u3067\u304D\u307E\u305B\u3093\u3002", "The save and backup could not be read. Resetting is required to play."],
+    resetSave: ["\u4FDD\u5B58\u30C7\u30FC\u30BF\u3092\u521D\u671F\u5316", "Reset saved data"]
+  };
+  var translate = (lang2, key) => labels[key]?.[lang2 === "en" ? 1 : 0] ?? key;
+
+  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\main.mjs
+  var app = document.querySelector("#app");
+  var dialog = document.querySelector("#hint-dialog");
+  var announce = document.querySelector("#sum-announcement");
+  var layout = createDeviceLayout({ root: document.documentElement });
+  var feedback = createFeedback({ toastNode: document.querySelector("#toast") });
+  var native = createNativePorts();
+  var reviewPort = registerPlugin("AppReview");
+  var catalog;
+  var store2;
+  var screen = "home";
+  var ref;
+  var result;
+  var difficulty = "easy";
+  var stagePage = 0;
+  var mode = 1;
+  var zoom = false;
+  var hint;
+  var busy = false;
+  var consentPrompt = false;
+  var monetizationStarted = false;
+  var privacyRequested = false;
+  var ticks = null;
+  var reviewId;
+  var audio;
+  var shownAt;
+  var tutorialReturn = "difficulty";
+  var state = () => store2?.read();
+  var current = () => findSession(state(), ref);
+  var lang = () => state()?.settings.language ?? "ja";
+  var t = (key) => translate(lang(), key);
+  var text = (ja, en) => lang() === "en" ? en : ja;
+  var esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  var button = (label, action, { value = "", className = "", attrs = "" } = {}) => '<button type="button" data-action="' + action + '" data-value="' + esc(value) + '" class="' + className + '" ' + attrs + ">" + label + "</button>";
+  var b = (key, action = key, opts) => button(t(key), action, opts);
+  var primary = { className: "primary" };
+  var title = (name, back = "home") => "<header>" + button(
+    "\u2039 <span>" + t("back") + "</span>",
+    back,
+    { className: "bare" }
+  ) + '<h1 tabindex="-1">' + name + "</h1></header>";
+  var counts = (d) => catalog.stages[d].filter((s) => Object.hasOwn(state().best, stageKey(d, s.stageNumber))).length;
+  var progressPercent = (count, total) => total ? Number((count / total * 100).toFixed(1)) : 0;
+  var day = () => localDay();
+  var owned = () => monetization.status().owned;
+  var pauseClock = () => {
+    ticks = null;
+  };
+  function resumeClock() {
+    if (screen === "play" && !document.hidden && !dialog.open && !busy && ticks === null) ticks = performance.now();
+  }
+  function accrue(play) {
+    if (ticks !== null) play.activeMs += Math.max(0, Math.round(performance.now() - ticks));
+    play.updatedAt = Date.now();
+  }
+  function flushClock() {
+    if (ticks === null || !current()) return;
+    try {
+      store2.commit((s) => accrue(findSession(s, ref)));
+      ticks = null;
+    } catch {
+      feedback.notify(t("saveFailed"));
+      ticks = null;
+    }
+  }
+  var monetization = createMonetization({
+    config: app_config_default,
+    localStorage,
+    ports: native,
+    active: () => !document.hidden,
+    canPrompt: () => !dialog.open && !document.hidden && (privacyRequested || (screen === "home" || screen === "difficulty") && !busy),
+    bannerAllowed: () => Boolean(state()?.tutorialDone && !document.hidden && !consentPrompt && !busy && !dialog.open && !(screen === "play" && current()?.mode === "tutorial")),
+    onPrompt: (value) => {
+      consentPrompt = value;
+      if (value) reviewId = void 0;
+      void monetization.refreshBanner().catch(() => {
+      });
+    },
+    onStatus: (key, value) => {
+      if (key === "bannerVisible") layout.setBannerVisible(value === true);
+      if (screen === "settings" && !busy && ["purchase", "purchasePrice", "privacyOptions"].includes(key)) render();
+    }
+  });
+  var review = createReviewController({
+    storage: localStorage,
+    namespace: app_config_default.storageNamespace,
+    appVersion: app_config_default.ios.version,
+    policy: { minimumSuccesses: 10 },
+    isSafe: () => native.native && ad_build_manifest_default.channel === "appstore" && screen === "home" && !document.hidden && !busy && !consentPrompt && !dialog.open && !monetization.busy(),
+    requestReview: async () => (await reviewPort.requestReview()).status
+  });
+  function enableMonetization() {
+    if (!state()?.tutorialDone || !["home", "difficulty"].includes(screen)) return;
+    const operation = monetizationStarted ? monetization.retryConsent() : monetization.initialize();
+    monetizationStarted = true;
+    void operation.catch(() => {
+    });
+  }
+  function goto(next) {
+    const previous = screen;
+    if (next !== screen) document.querySelector("#toast").hidden = true;
+    if (screen === "play") flushClock();
+    if (next !== "home") reviewId = void 0;
+    screen = next;
+    render(previous !== next);
+    resumeClock();
+    void monetization.refreshBanner().catch(() => {
+    });
+    if (next === "home") {
+      enableMonetization();
+      if (reviewId) {
+        const id = reviewId;
+        reviewId = void 0;
+        if (previous === "clear") setTimeout(() => {
+          void review.requestAfterSuccess(id);
+        }, 0);
+      }
+    }
+  }
+  function renderHome() {
+    const last = findSession(state(), state().lastNormal);
+    const total = Object.keys(state().best).length;
+    const daily = state().clearedDaily[day()];
+    const streak = streaks(state().streakDays, day()).current;
+    const resume = last ? button(t("resume") + " \xB7 " + t(last.puzzleSnapshot.difficulty) + " " + last.stageKey.split(":")[1], "resume", primary) : "";
+    return '<section class="hero"><div class="mark" aria-hidden="true"><span>2</span><span>3</span><span>+</span><span>5</span></div><h1 tabindex="-1">' + text("\u6570\u5B57\u30D1\u30BA\u30EB<br>\u5408\u8A08\u3074\u3063\u305F\u308A", "Number Puzzle<br>Exact Sum") + "</h1><p>" + text("\u884C\u3068\u5217\u306E\u5408\u8A08\u3092\u3001\u76EE\u6A19\u3074\u3063\u305F\u308A\u306B\u3002", "Match the target sum in every row and column.") + '</p></section><nav class="stack">' + (!state().tutorialDone ? b("tutorial", "tutorial", primary) : "") + resume + b("stages", "difficulty", resume ? {} : primary) + b("daily") + '<div class="row equal">' + b("records") + b("settings") + '</div></nav><p class="muted guide">' + text("\u901A\u5E38", "Stages") + " " + total + " / " + difficulties.reduce((n, d) => n + catalog.stages[d].length, 0) + "\u3000\xB7\u3000" + t("today") + " " + (daily ? "\u2713" : "\u25CB") + "\u3000\xB7\u3000" + text(streak + "\u65E5\u9023\u7D9A", streak + " day streak") + "</p>";
+  }
+  function renderDifficulty() {
+    const sizes = ["3\xD73 \u2013 4\xD74", "5\xD75", "6\xD76 \u2013 7\xD77", "8\xD78"];
+    const descriptions = [
+      text("\u306F\u3058\u3081\u3066\u306E\u65B9\u306B\u304A\u3059\u3059\u3081", "Recommended for beginners"),
+      text("\u884C\u3068\u5217\u3092\u7D44\u307F\u5408\u308F\u305B\u308B", "Combine clues across rows and columns"),
+      text("\u5019\u88DC\u3092\u4F55\u6BB5\u968E\u3082\u7D5E\u308B", "Work through several rounds of deductions"),
+      text("\u6DF1\u3044\u63A8\u8AD6\u306B\u6311\u6226", "Take on deeper deductions")
+    ];
+    return title(t("difficulty")) + '<div class="stack">' + difficulties.map((d, i) => {
+      const n = nextStage(catalog, state(), d), count = counts(d), total = catalog.stages[d].length;
+      return button('<span class="row"><strong>' + t(d) + "</strong><span>" + sizes[i] + "</span></span><small>" + descriptions[i] + '</small><span class="row"><span>' + count + " / " + total + " \xB7 " + progressPercent(count, total) + "%</span><span>" + (n ? text("\u6B21\u306F " + n, "Next " + n) : t("complete")) + '</span></span><span class="difficulty-progress" aria-hidden="true"><span style="width:' + progressPercent(count, total) + '%"></span></span>', "list", { value: d, className: "card" });
+    }).join("") + "</div>";
+  }
+  function openList(d, number) {
+    difficulty = d;
+    stagePage = Math.floor(((number ?? nextStage(catalog, state(), d) ?? catalog.stages[d].length) - 1) / 50);
+    goto("stages");
+  }
+  function renderStages() {
+    const d = difficulty, n = nextStage(catalog, state(), d), total = catalog.stages[d].length;
+    const offset = stagePage * 50, stages = catalog.stages[d].slice(offset, offset + 50);
+    const clearedCount = stages.filter((s) => Object.hasOwn(state().best, stageKey(d, s.stageNumber))).length;
+    const count = counts(d);
+    return title(t(d), "difficulty") + "<p>" + count + " / " + total + " \xB7 " + progressPercent(count, total) + '%</p><progress max="' + total + '" value="' + count + '" aria-label="' + t("cleared") + '"></progress>' + (n ? button(
+      state().next[d] ? t("resume") + " \xB7 " + n : text("\u30B9\u30C6\u30FC\u30B8" + n + "\u306B\u6311\u6226", "Play stage " + n),
+      "stage",
+      { className: "primary stage-cta", value: n }
+    ) : "<p>" + t("complete") + "</p>") + '<div class="range row">' + b("prev", "page", { value: -1, attrs: stagePage ? "" : "disabled" }) + "<span>" + (offset + 1) + "\u2013" + (offset + stages.length) + " \xB7 " + clearedCount + "/" + stages.length + "</span>" + b("more", "page", { value: 1, attrs: offset + 50 < total ? "" : "disabled" }) + '</div><div class="stages">' + stages.map(({ stageNumber: k }) => {
+      const cleared = Object.hasOwn(state().best, stageKey(d, k)), progress = [state().next[d], state().replays[d]].some((x) => x?.stageKey === stageKey(d, k));
+      const status = progress ? "ongoing" : cleared ? "cleared" : k === n ? "available" : "locked";
+      return button(
+        k + '<small aria-hidden="true">' + { ongoing: "\u25D0", cleared: "\u2713", available: "\u25B6", locked: "\u{1F512}" }[status] + "</small>",
+        "stage",
+        { value: k, className: "stage", attrs: 'data-state="' + (status === "ongoing" ? "available" : status) + '" aria-label="' + k + " " + t(status) + '"' }
+      );
+    }).join("") + "</div>";
+  }
+  function guide(play) {
+    const states = play.cellStates;
+    if (states[1] !== -1) return text("\u6700\u521D\u306E\u884C\u306E\u76EE\u6A19\u306F5\u3002\xD7 \u6D88\u3059\u3092\u9078\u3073\u30017\u3092\u30BF\u30C3\u30D7\u3057\u307E\u3057\u3087\u3046\u3002", "The first row must total 5. Select Cross out and tap 7.");
+    if (states[0] !== 1 || states[2] !== 1) return text("\u25CB \u6B8B\u3059\u3092\u9078\u3093\u30672\u30683\u3092\u30BF\u30C3\u30D7\u3002\u73FE\u5728\u306E\u5408\u8A08\u304C5\u306B\u306A\u308A\u307E\u3059\u3002", "Select Keep and tap 2 and 3. The current sum becomes 5.");
+    return text(
+      "\u5217\u3082\u540C\u3058\u3088\u3046\u306B\u76EE\u6A19\u306B\u5408\u308F\u305B\u307E\u3059\u3002\u300C\u623B\u3059\u300D\u3067\u76F4\u524D\u306E\u64CD\u4F5C\u3092\u53D6\u308A\u6D88\u305B\u307E\u3059\u3002\u3059\u3079\u3066\u306E\u5408\u8A08\u304C\u5408\u3048\u3070\u30AF\u30EA\u30A2\u3067\u3059\u3002",
+      "Match the column targets too. Undo reverses your last move. Match every sum to win."
+    );
+  }
+  function renderPlay() {
+    const play = current(), p = play.puzzleSnapshot, n = p.size;
+    const { rows, cols } = totals(p, play.cellStates);
+    const settings = state().settings;
+    const sums = settings.sums || play.mode === "tutorial";
+    const selected = hint?.step;
+    const goal = (target, sum, line) => {
+      const name2 = line < n ? text("\u884C", "Row") : text("\u5217", "Column");
+      return '<span class="goal ' + (selected?.line === line ? "hint-cell" : "") + '" data-match="' + (sums ? sum === target ? "yes" : sum > target ? "over" : "no" : "hidden") + '" aria-label="' + name2 + " " + (line % n + 1) + " \xB7 " + text("\u76EE\u6A19", "Target") + " " + target + (sums ? " \xB7 " + text("\u73FE\u5728", "Current") + " " + sum + (sum === target ? " \xB7 " + text("\u4E00\u81F4", "Matched") : sum > target ? " \xB7 " + text("\u8D85\u904E", "Over target") : "") : "") + '"><strong>' + target + "</strong>" + (sums ? "<small>" + sum + "</small>" : "") + "</span>";
+    };
+    const cell = (i) => {
+      const row = Math.floor(i / n), col = i % n, v = p.values[i], status = play.cellStates[i];
+      const label = text("\u884C" + (row + 1) + " \u5217" + (col + 1), "Row " + (row + 1) + ", column " + (col + 1)) + ", " + v + ", " + t(status === 1 ? "keep" : status === -1 ? "cross" : "empty") + ", " + text(
+        "\u884C\u76EE\u6A19 " + p.rowTargets[row] + " \u5217\u76EE\u6A19 " + p.colTargets[col],
+        "row target " + p.rowTargets[row] + ", column target " + p.colTargets[col]
+      );
+      return button("<span>" + v + "</span>", "cell", {
+        value: i,
+        className: "tile" + (selected?.cell === i ? " hint-cell" : ""),
+        attrs: 'data-state="' + status + '" aria-label="' + label + '"'
+      });
+    };
+    const content = ['<span class="goal corner" aria-hidden="true">\u03A3</span>', ...cols.map((sum, c) => goal(p.colTargets[c], sum, n + c))];
+    for (let r = 0; r < n; r++) {
+      content.push(goal(p.rowTargets[r], rows[r], r));
+      for (let c = 0; c < n; c++) content.push(cell(r * n + c));
+    }
+    const name = play.mode === "daily" ? play.dayKey : play.mode === "tutorial" ? t("tutorial") : t(p.difficulty) + " \xB7 " + text("\u30B9\u30C6\u30FC\u30B8 ", "Stage ") + play.stageKey.split(":")[1];
+    const prior = state().best[play.stageKey];
+    const personal = prior ? '<p class="muted">' + t("best") + " " + duration(prior.activeMs) + " \xB7 " + t(prior.usedHints ? "usedHint" : "noHint") + "</p>" : "";
+    return title(name, "leave") + personal + (play.mode === "tutorial" ? '<p class="guide">' + guide(play) + "</p>" : "") + '<div class="board-window"><div class="board ' + (zoom ? "zoom" : "") + '" style="--columns:' + (n + 1) + '">' + content.join("") + '</div></div><div class="stack play-tools"><div class="row equal">' + button("\u25CB " + t("keep"), "mode", { value: 1, attrs: 'aria-pressed="' + (mode === 1) + '"' }) + button("\xD7 " + t("cross"), "mode", { value: -1, attrs: 'aria-pressed="' + (mode === -1) + '"' }) + '</div><div class="row equal">' + b("undo", "undo", { attrs: play.undoStack.length ? "" : "disabled" }) + b("hint") + b("reset") + '</div><div class="row">' + (n >= 6 ? button(
+      zoom ? text("\u76E4\u9762\u3092\u7E2E\u5C0F", "Fit board") : text("\u76E4\u9762\u3092\u62E1\u5927", "Enlarge board"),
+      "zoom",
+      { attrs: 'aria-pressed="' + zoom + '"' }
+    ) : "") + (play.mode === "tutorial" ? b("skip") : "") + "</div></div>";
+  }
+  var duration = (ms) => Math.floor(ms / 6e4) + ":" + String(Math.floor(ms / 1e3) % 60).padStart(2, "0");
+  function renderClear() {
+    const { play, first, best, medals } = result;
+    const normal = play.mode === "normal", d = play.puzzleSnapshot.difficulty, n = Number(play.stageKey?.split(":")[1]);
+    const next = normal && isUnlocked(catalog, state(), d, n + 1);
+    const total = normal ? catalog.stages[d].length : 0;
+    const completed = normal && n === total && nextStage(catalog, state(), d) === null;
+    return title(t("clear"), "home") + '<section class="card"><div class="clear-icon" aria-hidden="true">\u2713</div><h2>' + (normal ? t(d) + " \xB7 " + text("\u30B9\u30C6\u30FC\u30B8 ", "Stage ") + n : play.dayKey ?? t("tutorial")) + "</h2><p>" + duration(play.activeMs) + "\u3000\xB7\u3000" + t(play.hintsUsed ? "usedHint" : "noHint") + "</p>" + (play.mode !== "tutorial" ? "<p>" + t(first ? "first" : "replay") + (best ? "\u3000\xB7\u3000" + t("best") : "") + "</p>" : "") + (normal ? "<p>" + counts(d) + " / " + total + (first && next ? "\u3000\xB7\u3000" + text("\u30B9\u30C6\u30FC\u30B8" + (n + 1) + "\u89E3\u653E", "Stage " + (n + 1) + " unlocked") : "") + "</p>" : "") + (completed ? "<p>" + t("complete") + "</p>" : "") + (medals.length ? "<p>" + text("\u65B0\u3057\u3044\u30E1\u30C0\u30EB", "New medals") + " \xB7 " + medals.map((m) => t(m)).join(" / ") + "</p>" : "") + '</section><nav class="stack play-tools">' + (next ? b("next", "next", primary) : "") + (normal ? b("stages", "clear-list") + (completed ? b("difficulty") + b("daily") : "") : play.mode === "daily" ? b("calendar", "daily") + b("stages", "difficulty") : b("difficulty", "tutorial-return", primary)) + b("home") + "</nav>";
+  }
+  function renderDaily() {
+    const today = ordinal(day()), first = today - 30, visibleStart = first - ((first + 4) % 7 + 7) % 7;
+    const dates = Array.from({ length: Math.ceil((today - visibleStart + 1) / 7) * 7 }, (_, i) => visibleStart + i);
+    const weekdays = text("\u65E5 \u6708 \u706B \u6C34 \u6728 \u91D1 \u571F", "Sun Mon Tue Wed Thu Fri Sat").split(" ");
+    return title(t("calendar")) + "<p>" + text("\u4ECA\u65E5\u304B\u308930\u65E5\u524D\u307E\u3067\u306E\u554F\u984C\u3092\u904A\u3079\u307E\u3059\u3002", "Play today\u2019s puzzle and the previous 30 days.") + '</p><p class="muted">' + dayAt(first) + " \u2013 " + day() + '</p><div class="daily-grid">' + weekdays.map((x) => '<small aria-hidden="true">' + x + "</small>").join("") + dates.map((n) => {
+      if (n < first) return "<span></span>";
+      const key = dayAt(n), status = n > today ? "locked" : state().clearedDaily[key] ? "cleared" : state().daily[key] ? "ongoing" : "available";
+      return button(key.slice(5).replace("-", "/") + '<small aria-hidden="true">' + (n === today ? t("today") : { locked: "\u{1F512}", cleared: "\u2713", ongoing: "\u25D0", available: "\u25CB" }[status]) + "</small>", "day", {
+        value: key,
+        attrs: (n === today ? "data-today " : "") + (n > today ? "disabled " : "") + 'aria-label="' + key + " " + t(status) + '"'
+      });
+    }).join("") + "</div>";
+  }
+  function renderRecords() {
+    const streak = streaks(state().streakDays, day());
+    return title(t("records")) + '<div class="stack"><section class="card"><h2>' + text("\u901A\u5E38\u30B9\u30C6\u30FC\u30B8", "Stages") + "</h2>" + difficulties.map((d) => {
+      const count = counts(d), total = catalog.stages[d].length;
+      return '<p class="row"><span>' + t(d) + "</span><strong>" + count + " / " + total + " \xB7 " + progressPercent(count, total) + "%</strong></p>";
+    }).join("") + "<p>" + text("\u5408\u8A08", "Total") + " " + Object.keys(state().best).length + '</p></section><section class="card"><h2>' + t("calendar") + "</h2><p>" + text("\u9023\u7D9A", "Current streak") + " " + streak.current + "\u3000\xB7\u3000" + text("\u6700\u9AD8", "Best streak") + " " + streak.best + "</p><p>" + text("\u30C7\u30A4\u30EA\u30FC\u9054\u6210", "Daily clears") + " " + Object.keys(state().clearedDaily).length + "</p>" + b("calendar", "daily") + '</section><section class="card"><h2>' + text("\u30E1\u30C0\u30EB", "Medals") + "</h2><p>" + (state().medals.map((m) => difficulties.includes(m) ? t(m) + " \u2713" : text(m + "\u56DE\u30AF\u30EA\u30A2", m + " clears")).join(" \xB7 ") || text("\u6700\u521D\u306E\u30AF\u30EA\u30A2\u3067\u7372\u5F97\u3067\u304D\u307E\u3059\u3002", "Earn your first medal by solving a puzzle.")) + "</p></section></div>";
+  }
+  function renderSettings() {
+    const settings = state().settings, m = monetization.status();
+    const checkbox = (k) => '<label class="row">' + t(k) + '<input data-setting="' + k + '" type="checkbox" ' + (settings[k] ? "checked" : "") + "></label>";
+    const select = (k, options) => '<label class="row">' + t(k) + '<select data-setting="' + k + '">' + options.map(([value, label]) => '<option value="' + value + '" ' + (settings[k] === value ? "selected" : "") + ">" + label + "</option>").join("") + "</select></label>";
+    return title(t("settings")) + '<div class="stack"><section class="card stack"><h2>' + t("remove") + "</h2><p>" + text("\u8CB7\u3044\u5207\u308A\u3067\u5E83\u544A\u3092\u975E\u8868\u793A\u306B\u3057\u3001\u7406\u7531\u4ED8\u304D\u30D2\u30F3\u30C8\u3092\u7121\u5236\u9650\u306B\u4F7F\u3048\u307E\u3059\u3002", "A one-time purchase removes ads and unlocks unlimited explained hints.") + "</p>" + (m.owned ? "<p>" + text("\u8CFC\u5165\u6E08\u307F", "Purchased") + "</p>" : button(
+      t("remove") + (m.price ? " \xB7 " + esc(m.price) : ""),
+      "buy",
+      { className: "primary", attrs: m.purchaseReady && m.price && !m.purchasePending ? "" : "disabled" }
+    )) + (m.purchasePending ? "<p>" + text("\u8CFC\u5165\u72B6\u6CC1\u3092\u78BA\u8A8D\u4E2D\u3067\u3059\u3002", "Purchase status is pending.") + "</p>" : "") + b("restore", "restore", { attrs: m.purchaseReady ? "" : "disabled" }) + (m.privacyOptionsRequired ? b("choices") : "") + '</section><section class="card">' + checkbox("sound") + checkbox("haptics") + checkbox("sums") + select("theme", ["system", "light", "dark"].map((k) => [k, t(k)])) + select("language", [["ja", "\u65E5\u672C\u8A9E"], ["en", "English"]]) + '</section><section class="card stack">' + b("tutorial") + '<div class="row equal">' + b("support") + b("privacy") + "</div><small>" + text("\u30D0\u30FC\u30B8\u30E7\u30F3", "Version") + " " + app_config_default.ios.version + "</small></section></div>";
+  }
+  function renderSupport() {
+    return title(t("support"), "settings") + '<section class="card stack"><p>' + text(
+      "\u9014\u4E2D\u306E\u76E4\u9762\u306F\u81EA\u52D5\u3067\u4FDD\u5B58\u3055\u308C\u307E\u3059\u3002\u30DB\u30FC\u30E0\u306E\u300C\u7D9A\u304D\u304B\u3089\u904A\u3076\u300D\u304B\u3001\u5404\u96E3\u6613\u5EA6\u306E\u30B9\u30C6\u30FC\u30B8\u4E00\u89A7\u304B\u3089\u518D\u958B\u3067\u304D\u307E\u3059\u3002",
+      "Unfinished puzzles save automatically. Resume from Home or the stage list for that difficulty."
+    ) + "</p><p>" + text(
+      "\u7AEF\u672B\u3092\u5909\u66F4\u3057\u305F\u5834\u5408\u306F\u3001\u8A2D\u5B9A\u306E\u300C\u8CFC\u5165\u3092\u5FA9\u5143\u300D\u3067\u5E83\u544A\u524A\u9664\u3092\u518D\u78BA\u8A8D\u3067\u304D\u307E\u3059\u3002\u30D7\u30EC\u30A4\u8A18\u9332\u306F\u7AEF\u672B\u5185\u306B\u4FDD\u5B58\u3055\u308C\u307E\u3059\u3002",
+      "On a new device, Restore purchases checks your ad removal purchase. Game progress is stored on the device."
+    ) + '</p><a class="link" id="support-link" href="' + esc(app_config_default.supportUrl) + '">' + text("\u30B5\u30DD\u30FC\u30C8\u30B5\u30A4\u30C8", "Support website") + "</a></section>";
+  }
+  function renderPrivacy() {
+    return title(t("privacy"), "settings") + '<section class="card stack"><p>' + text(
+      "\u30B9\u30C6\u30FC\u30B8\u306E\u9032\u884C\u3001\u30D7\u30EC\u30A4\u8A18\u9332\u3001\u30D2\u30F3\u30C8\u306E\u4F7F\u7528\u72B6\u6CC1\u3068\u8A2D\u5B9A\u306F\u7AEF\u672B\u5185\u306B\u4FDD\u5B58\u3055\u308C\u307E\u3059\u3002\u30A2\u30AB\u30A6\u30F3\u30C8\u306F\u4E0D\u8981\u3067\u3059\u3002",
+      "Stage progress, play records, hint use, and settings are stored on this device. No account is required."
+    ) + "</p><p>" + text(
+      "\u5E83\u544A\u3092\u5229\u7528\u3067\u304D\u308B\u5834\u5408\u3001Google AdMob SDK \u306F\u5E83\u544A\u914D\u4FE1\u3001\u6E2C\u5B9A\u3001\u4E0D\u6B63\u9632\u6B62\u306E\u305F\u3081\u306B\u60C5\u5831\u3092\u51E6\u7406\u3059\u308B\u3053\u3068\u304C\u3042\u308A\u307E\u3059\u3002\u540C\u610F\u8A2D\u5B9A\u306F\u5BFE\u8C61\u5730\u57DF\u3067\u5229\u7528\u3067\u304D\u307E\u3059\u3002",
+      "When ads are available, the Google AdMob SDK may process information to deliver and measure ads and prevent fraud. Consent options are available in applicable regions."
+    ) + "</p><p>" + text("\u8CFC\u5165\u30FB\u5FA9\u5143\u306F Apple \u306E StoreKit \u304C\u51E6\u7406\u3057\u307E\u3059\u3002", "Apple StoreKit processes purchases and restores.") + '</p><a class="link" id="privacy-link" href="' + esc(app_config_default.privacyPolicyUrl) + '">' + text("\u30D7\u30E9\u30A4\u30D0\u30B7\u30FC\u30DD\u30EA\u30B7\u30FC", "Privacy policy") + "</a></section>";
+  }
+  var screens = {
+    home: renderHome,
+    difficulty: renderDifficulty,
+    stages: renderStages,
+    play: renderPlay,
+    clear: renderClear,
+    daily: renderDaily,
+    records: renderRecords,
+    settings: renderSettings,
+    support: renderSupport,
+    privacy: renderPrivacy
+  };
+  function render(moveFocus = false) {
+    if (!state()) return;
+    const active = document.activeElement?.dataset;
+    const viewport = app.querySelector(".board-window");
+    const scroll = viewport?.scrollLeft ?? 0;
+    document.documentElement.lang = lang();
+    document.documentElement.dataset.theme = state().settings.theme;
+    document.title = text("\u6570\u5B57\u30D1\u30BA\u30EB - \u5408\u8A08\u3074\u3063\u305F\u308A", "Number Puzzle - Exact Sum");
+    app.dataset.screen = screen;
+    app.innerHTML = screens[screen]();
+    app.removeAttribute("aria-busy");
+    if (moveFocus) {
+      window.scrollTo(0, 0);
+      app.querySelector("h1")?.focus({ preventScroll: true });
+    } else if (active?.action && !dialog.open) {
+      [...app.querySelectorAll("[data-action]")].find((el) => el.dataset.action === active.action && el.dataset.value === active.value)?.focus({ preventScroll: true });
+    }
+    const newViewport = app.querySelector(".board-window");
+    if (newViewport) newViewport.scrollLeft = scroll;
+  }
+  function showHint() {
+    flushClock();
+    reviewId = void 0;
+    const play = current();
+    const remaining = availableHints(state(), day(), owned());
+    try {
+      hint = inspectHint(play);
+    } catch {
+      hint = { status: "unavailable" };
+    }
+    const step = hint.step;
+    let reason = t("unavailable");
+    if (hint.status === "contradiction") {
+      reason = text(
+        "\u4ECA\u306E\u9078\u629E\u306E\u307E\u307E\u3067\u306F\u5408\u8A08\u3092\u3059\u3079\u3066\u5408\u308F\u305B\u3089\u308C\u307E\u305B\u3093\u3002\u623B\u3059\u304B\u3001\u3084\u308A\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
+        "These choices cannot match all targets. Undo a move or restart."
+      );
+      if (Number.isInteger(hint.line)) reason += " " + lineName(hint.line, play.puzzleSnapshot.size);
+    } else if (step) {
+      const n = play.puzzleSnapshot.size, r = Math.floor(step.cell / n) + 1, c = step.cell % n + 1;
+      const reasons = {
+        overflow: text("\u3053\u306E\u6570\u5B57\u3092\u6B8B\u3059\u3068\u76EE\u6A19\u3092\u8D85\u3048\u307E\u3059\u3002", "Keeping this number would exceed the target."),
+        common: text("\u76EE\u6A19\u3092\u6E80\u305F\u3059\u3059\u3079\u3066\u306E\u5019\u88DC\u3067\u540C\u3058\u7D50\u679C\u306B\u306A\u308A\u307E\u3059\u3002", "Every combination that matches this target makes the same choice."),
+        propagation: text(
+          "\u884C\u30FB\u5217\u3067\u78BA\u5B9A\u3057\u305F\u9078\u629E\u3067\u5019\u88DC\u3092\u7D5E\u308B\u3068\u3001\u3053\u306E\u30BB\u30EB\u304C\u6C7A\u307E\u308A\u307E\u3059\u3002",
+          "The choices already fixed in rows and columns narrow the combinations and force this cell."
+        ),
+        contradiction: text(
+          "\u9006\u306E\u9078\u629E\u3092\u4EEE\u5B9A\u3059\u308B\u3068\u3001\u3053\u306E\u884C\u307E\u305F\u306F\u5217\u306B\u5019\u88DC\u304C\u6B8B\u308A\u307E\u305B\u3093\u3002",
+          "Assuming the opposite leaves this row or column with no candidates."
+        )
+      };
+      reason = lineName(step.line, n) + " \xB7 " + reasons[step.rule] + " " + text("\u884C" + r + " \u5217" + c, "Row " + r + ", column " + c) + " \u2192 " + t(step.value === 1 ? "keep" : "cross");
+    }
+    const canApply = hint.status === "ready" && (remaining > 0 || play.mode === "tutorial");
+    if (!canApply) hint.step = void 0;
+    dialog.innerHTML = '<h2 id="hint-title">' + t("hint") + "</h2><p>" + (canApply || hint.status === "contradiction" || remaining > 0 ? reason : text("\u4ECA\u65E5\u306E\u7121\u6599\u30D2\u30F3\u30C8\u3092\u4F7F\u3044\u5207\u308A\u307E\u3057\u305F\u3002", "You\u2019ve used today\u2019s free hints.")) + "</p>" + (play.mode === "tutorial" ? "" : '<p class="muted">' + (owned() ? text("\u7121\u5236\u9650", "Unlimited") : text("\u6B8B\u308A " + remaining, remaining + " remaining")) + "</p>") + '<div class="row">' + b("close", "close-hint") + (canApply ? b("apply", "apply-hint", primary) : "") + (play.mode !== "tutorial" && !owned() && canReward(state(), day()) ? b(
+      "reward",
+      "reward",
+      { attrs: monetization.status().adsReady ? "" : "disabled" }
+    ) : "") + "</div>" + (play.mode !== "tutorial" && !owned() && canReward(state(), day()) && !monetization.status().adsReady ? '<p class="muted">' + t("unavailable") + "</p>" : "");
+    dialog.setAttribute("aria-labelledby", "hint-title");
+    render();
+    if (!dialog.open) dialog.showModal();
+    void monetization.refreshBanner().catch(() => {
+    });
+  }
+  function lineName(line, n) {
+    return (line < n ? text("\u884C ", "Row ") : text("\u5217 ", "Column ")) + (line % n + 1);
+  }
+  dialog.addEventListener("close", () => {
+    hint = void 0;
+    if (screen === "play") {
+      render();
+      app.querySelector('[data-action="hint"]')?.focus({ preventScroll: true });
+    }
+    resumeClock();
+    void monetization.refreshBanner().catch(() => {
+    });
+  });
+  function playRef(nextRef) {
+    if (!nextRef) return;
+    pauseClock();
+    ref = nextRef;
+    mode = 1;
+    zoom = false;
+    hint = void 0;
+    goto("play");
+  }
+  async function selectStage(d, n) {
+    if (!isUnlocked(catalog, state(), d, n)) {
+      feedback.notify(text("\u524D\u306E\u30B9\u30C6\u30FC\u30B8\u3092\u30AF\u30EA\u30A2\u3059\u308B\u3068\u89E3\u653E\u3055\u308C\u307E\u3059\u3002", "Clear the previous stage to unlock this one."));
+      return;
+    }
+    const existing = state().replays[d];
+    const replacing = Boolean(existing && Object.hasOwn(state().best, stageKey(d, n)) && existing.stageKey !== stageKey(d, n));
+    if (replacing && !await confirm(
+      text("\u5225\u306E\u518D\u6311\u6226\u306B\u5207\u308A\u66FF\u3048\u307E\u3059\u304B\uFF1F", "Switch replay?"),
+      text("\u4E2D\u65AD\u4E2D\u306E\u518D\u6311\u6226\u306E\u76E4\u9762\u306F\u5931\u308F\u308C\u307E\u3059\u3002", "The unfinished replay will be discarded."),
+      t("replay")
+    )) return;
+    playRef(store2.commit((s) => beginStage(catalog, s, d, n, Date.now(), replacing)));
+  }
+  var confirm = (title2, message, acceptLabel) => feedback.confirmAction({ title: title2, message, acceptLabel, cancelLabel: t("cancel") });
+  function clearFeedback() {
+    const settings = state().settings;
+    if (native.native) {
+      if (settings.haptics || settings.sound) {
+        void reviewPort.successFeedback({ haptics: settings.haptics, sound: settings.sound }).catch(() => {
+        });
+      }
+      return;
+    }
+    if (settings.haptics) navigator.vibrate?.(30);
+    if (settings.sound && audio?.state === "running") {
+      const wave = audio.createOscillator(), gain = audio.createGain();
+      wave.type = "sine";
+      wave.frequency.value = 523;
+      gain.gain.setValueAtTime(0.055, audio.currentTime);
+      gain.gain.exponentialRampToValueAtTime(1e-3, audio.currentTime + 0.18);
+      wave.connect(gain).connect(audio.destination);
+      wave.start();
+      wave.stop(audio.currentTime + 0.19);
+    }
+  }
+  function persistAdDisplay() {
+    if (shownAt === void 0) return;
+    try {
+      store2.commit((s) => markAdShown(s, shownAt));
+      shownAt = void 0;
+    } catch {
+      feedback.notify(t("saveFailed"));
+    }
+  }
+  async function mutatePlay(change) {
+    const committed = store2.commit((s) => {
+      const play = findSession(s, ref);
+      accrue(play);
+      if (change(s, play) === false) return { stale: true };
+      return { clear: recordClear(catalog, s, ref, day(), Date.now()) };
+    });
+    pauseClock();
+    if (committed.stale) {
+      showHint();
+      return;
+    }
+    if (dialog.open) dialog.close();
+    hint = void 0;
+    if (!committed.clear) {
+      render();
+      const play = current();
+      if (state().settings.sums) {
+        const { rows, cols } = totals(play.puzzleSnapshot, play.cellStates);
+        const p = play.puzzleSnapshot;
+        const over = rows.filter((v, i) => v > p.rowTargets[i]).length + cols.filter((v, i) => v > p.colTargets[i]).length;
+        announce.textContent = text("\u4E00\u81F4\u3057\u305F\u884C\u3068\u5217 ", "Matched rows and columns ") + (rows.filter((v, i) => v === p.rowTargets[i]).length + cols.filter((v, i) => v === p.colTargets[i]).length) + " / " + p.size * 2 + (over ? " \xB7 " + text("\u76EE\u6A19\u3092\u8D85\u3048\u305F\u884C\u3068\u5217 ", "Rows and columns above target ") + over : "");
+      }
+      return;
+    }
+    result = committed.clear;
+    goto("clear");
+    clearFeedback();
+    if (!result.first) return;
+    const id = result.play.gameId;
+    const recorded = review.recordSuccess(id);
+    persistAdDisplay();
+    if (shownAt === void 0 && monetization.status().adsReady && adEligible(state(), Date.now())) {
+      const opportunity = performance.now() + 700;
+      void monetization.showInterstitial({
+        readyOnly: true,
+        stillEligible: () => screen === "clear" && result.play.gameId === id && performance.now() <= opportunity,
+        onShown: () => {
+          shownAt = Date.now();
+          persistAdDisplay();
+        }
+      });
+      return;
+    }
+    if (recorded && initialClears(state()) >= 10 && !monetization.busy()) reviewId = id;
+  }
+  var actions = {
+    home: () => goto("home"),
+    difficulty: () => goto("difficulty"),
+    daily: () => goto("daily"),
+    records: () => goto("records"),
+    settings: () => goto("settings"),
+    support: () => goto("support"),
+    privacy: () => goto("privacy"),
+    list: (value) => openList(value),
+    page: (value) => {
+      stagePage += Number(value);
+      render(true);
+    },
+    stage: (value) => selectStage(difficulty, Number(value)),
+    resume: () => playRef(state().lastNormal),
+    day: (value) => playRef(store2.commit((s) => beginDaily(catalog, s, value, day(), Date.now()))),
+    tutorial: () => {
+      tutorialReturn = state().tutorialDone ? "settings" : "difficulty";
+      playRef(store2.commit((s) => beginTutorial(s, Date.now())));
+    },
+    "tutorial-return": () => goto(tutorialReturn),
+    skip: () => {
+      store2.commit((s) => {
+        s.tutorialDone = true;
+        s.tutorial = null;
+      });
+      pauseClock();
+      goto(tutorialReturn);
+    },
+    leave: () => {
+      const p = current();
+      if (p.mode === "daily") goto("daily");
+      else if (p.mode === "tutorial") goto(state().tutorialDone ? tutorialReturn : "home");
+      else openList(p.puzzleSnapshot.difficulty, Number(p.stageKey.split(":")[1]));
+    },
+    "clear-list": () => openList(result.play.puzzleSnapshot.difficulty),
+    next: () => selectStage(result.play.puzzleSnapshot.difficulty, Number(result.play.stageKey.split(":")[1]) + 1),
+    mode: (value) => {
+      mode = Number(value);
+      render();
+    },
+    zoom: () => {
+      zoom = !zoom;
+      render();
+    },
+    cell: (value) => {
+      if (!native.native && state().settings.sound) {
+        try {
+          const Audio = window.AudioContext ?? window.webkitAudioContext;
+          if (Audio) {
+            audio ??= new Audio();
+            void audio.resume().catch(() => {
+            });
+          }
+        } catch {
+        }
+      }
+      return mutatePlay((s, p) => changeCell(p, Number(value), mode));
+    },
+    undo: () => mutatePlay((s, p) => undo(p)),
+    reset: async () => {
+      flushClock();
+      if (await confirm(t("reset"), text("\u76E4\u9762\u306E\u9078\u629E\u3092\u3059\u3079\u3066\u6D88\u3057\u307E\u3059\u3002", "Clear all choices on this board?"), t("reset"))) {
+        await mutatePlay((s, p) => reset(p));
+      }
+    },
+    hint: showHint,
+    "close-hint": () => dialog.close(),
+    "apply-hint": () => mutatePlay((s, p) => applyHint(s, p, hint, day(), owned())),
+    reward: async () => {
+      const requestedDay = day();
+      const id = current().gameId;
+      if (owned() || !canReward(state(), requestedDay)) return;
+      const earned = await monetization.reward(
+        () => store2.commit((s) => grantReward(s, requestedDay)),
+        () => dialog.open && current()?.gameId === id && requestedDay === day()
+      );
+      if (!earned) feedback.notify(t("unavailable"));
+      if (dialog.open) showHint();
+    },
+    buy: async () => {
+      const outcome = await monetization.buyRemoveAds();
+      render();
+      if (outcome === "cancelled") feedback.notify(text("\u8CFC\u5165\u3092\u53D6\u308A\u6D88\u3057\u307E\u3057\u305F\u3002", "Purchase cancelled."));
+      else if (!owned()) feedback.notify(text("\u8CFC\u5165\u72B6\u6CC1\u3092\u78BA\u8A8D\u4E2D\u3067\u3059\u3002", "Purchase status is pending."));
+    },
+    restore: async () => {
+      await monetization.restore();
+      render();
+      feedback.notify(owned() ? text("\u8CFC\u5165\u3092\u5FA9\u5143\u3057\u307E\u3057\u305F\u3002", "Purchase restored.") : text("\u5FA9\u5143\u3067\u304D\u308B\u8CFC\u5165\u304C\u3042\u308A\u307E\u305B\u3093\u3002", "No purchase available to restore."));
+    },
+    choices: async () => {
+      privacyRequested = true;
+      try {
+        await monetization.privacyOptions();
+      } finally {
+        privacyRequested = false;
+        render();
+      }
+    }
+  };
+  async function click(event) {
+    const control = event.target.closest("[data-action]");
+    if (!control || busy || !actions[control.dataset.action]) return;
+    const action = control.dataset.action;
+    const fast = ["cell", "mode", "undo", "zoom", "apply-hint"].includes(action);
+    if (!fast && screen === "play" && action !== "hint") flushClock();
+    busy = true;
+    try {
+      await actions[action](control.dataset.value);
+    } catch {
+      feedback.notify(["buy", "restore", "choices", "reward"].includes(action) ? t("unavailable") : t("saveFailed"));
+    } finally {
+      busy = false;
+      resumeClock();
+      void monetization.refreshBanner().catch(() => {
+      });
+      enableMonetization();
+    }
+  }
+  app.addEventListener("click", click);
+  dialog.addEventListener("click", click);
+  app.addEventListener("change", (event) => {
+    const el = event.target, key = el.dataset.setting;
+    if (!key) return;
+    try {
+      store2.commit((s) => {
+        s.settings[key] = el.type === "checkbox" ? el.checked : el.value;
+      });
+    } catch {
+      feedback.notify(t("saveFailed"));
+    }
+    render();
+    app.querySelector('[data-setting="' + key + '"]')?.focus({ preventScroll: true });
+  });
+  document.addEventListener("visibilitychange", () => {
+    persistAdDisplay();
+    if (document.hidden) {
+      reviewId = void 0;
+      flushClock();
+    } else {
+      resumeClock();
+      enableMonetization();
+    }
+    void monetization.refreshBanner().catch(() => {
+    });
+  });
+  window.addEventListener("pagehide", flushClock);
+  async function start() {
+    catalog = await loadPack(fetch, globalThis.crypto, native.native ? () => reviewPort.verifyPack() : void 0);
+    store2 = openStore(localStorage, app_config_default.storageNamespace + ".game.v1", catalog);
+    if (store2.warning === "corrupt") {
+      app.innerHTML = "<p>" + t("corrupt") + "</p>" + b("resetSave", "reset-save", primary);
+      app.querySelector("button").onclick = async () => {
+        if (!await confirm(t("resetSave"), t("corrupt"), t("resetSave"))) return;
+        try {
+          store2.resetCorrupt();
+          launch();
+        } catch {
+          feedback.notify(t("saveFailed"));
+        }
+      };
+      return;
+    }
+    launch();
+  }
+  function launch() {
+    if (store2.warning === "recovered") feedback.notify(t("recovered"));
+    if (!state().tutorialDone) playRef(store2.commit((s) => beginTutorial(s, Date.now())));
+    else {
+      goto("home");
+      enableMonetization();
+    }
+  }
+  void start().catch(() => {
+    app.removeAttribute("aria-busy");
+    app.textContent = "\u554F\u984C\u30C7\u30FC\u30BF\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F\u3002 / Unable to load puzzle data.";
+  });
+})();
+/*! Bundled license information:
+
+@capacitor/core/dist/index.js:
+  (*! Capacitor: https://capacitorjs.com/ - MIT License *)
+*/
