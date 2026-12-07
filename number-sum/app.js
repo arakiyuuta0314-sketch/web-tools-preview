@@ -10842,8 +10842,9 @@ Enter "E" to fail with an error.Anything else to cancel.`);
   var privacyRequested = false;
   var ticks = null;
   var reviewId;
-  var audio;
   var shownAt;
+  var activeAudio;
+  var soundPlayers = /* @__PURE__ */ new Map();
   var linePulse = [];
   var playOrigin = "home";
   var tutorialReturn = "intro";
@@ -11315,26 +11316,46 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     else goto("difficulty");
   }
   var confirm = (title2, message, acceptLabel) => feedback.confirmAction({ title: title2, message, acceptLabel, cancelLabel: t("cancel") });
-  function clearFeedback() {
+  function playFeedback(kind) {
     const settings = state().settings;
+    const achievement = ["match", "multi", "clear", "medal"].includes(kind);
+    const haptics = achievement && settings.haptics;
+    const sound = settings.sound;
+    if (!sound && !haptics) return;
     if (native.native) {
-      if (settings.haptics || settings.sound) {
-        void reviewPort.successFeedback({ haptics: settings.haptics, sound: settings.sound }).catch(() => {
-        });
-      }
+      void reviewPort.successFeedback({ kind, haptics, sound }).catch(() => {
+      });
       return;
     }
-    if (settings.haptics) navigator.vibrate?.(30);
-    if (settings.sound && audio?.state === "running") {
-      const wave = audio.createOscillator(), gain = audio.createGain();
-      wave.type = "sine";
-      wave.frequency.value = 523;
-      gain.gain.setValueAtTime(0.055, audio.currentTime);
-      gain.gain.exponentialRampToValueAtTime(1e-3, audio.currentTime + 0.18);
-      wave.connect(gain).connect(audio.destination);
-      wave.start();
-      wave.stop(audio.currentTime + 0.19);
+    if (haptics) {
+      try {
+        navigator.vibrate?.(kind === "multi" ? [14, 35, 14] : kind === "medal" || kind === "clear" ? 30 : 12);
+      } catch {
+      }
     }
+    if (sound) {
+      try {
+        const Audio = window.Audio;
+        if (!Audio) return;
+        let player = soundPlayers.get(kind);
+        if (!player) {
+          player = new Audio("./p8-" + kind + ".wav");
+          player.preload = "auto";
+          soundPlayers.set(kind, player);
+        }
+        if (activeAudio) {
+          activeAudio.pause();
+          activeAudio.currentTime = 0;
+        }
+        activeAudio = player;
+        void Promise.resolve(player.play()).catch(() => {
+        });
+      } catch {
+      }
+    }
+  }
+  function clearFeedback(medals = []) {
+    playFeedback(medals.length ? "medal" : "clear");
   }
   function persistAdDisplay() {
     if (shownAt === void 0) return;
@@ -11350,10 +11371,13 @@ Enter "E" to fail with an error.Anything else to cancel.`);
       const play = findSession(s, ref);
       accrue(play);
       const before = matchedLines(play.puzzleSnapshot, play.cellStates);
+      const oldStates = celebrate ? play.cellStates.slice() : null;
       if (change(s, play) === false) return { stale: true };
       const newLines = celebrate ? matchedLines(play.puzzleSnapshot, play.cellStates).filter((i) => !before.includes(i)) : [];
+      const changed = oldStates ? play.cellStates.findIndex((v, i) => v !== oldStates[i]) : -1;
+      const cue = changed >= 0 ? play.cellStates[changed] === 1 ? "keep" : play.cellStates[changed] === -1 ? "cross" : null : null;
       const clear = recordClear(catalog, s, ref, day(), Date.now());
-      return { clear, newLines, nextRef: clear?.play.mode === "tutorial" ? afterTutorial(s) : null };
+      return { clear, newLines, cue, nextRef: clear?.play.mode === "tutorial" ? afterTutorial(s) : null };
     });
     pauseClock();
     if (committed.stale) {
@@ -11367,6 +11391,9 @@ Enter "E" to fail with an error.Anything else to cancel.`);
       render();
       linePulse = [];
       const play = current();
+      const visibleMatches = state().settings.sums || play.mode === "tutorial";
+      if (visibleMatches && committed.newLines.length) playFeedback(committed.newLines.length > 1 ? "multi" : "match");
+      else if (committed.cue) playFeedback(committed.cue);
       if (state().settings.sums) {
         const { rows, cols } = totals(play.puzzleSnapshot, play.cellStates);
         const p = play.puzzleSnapshot;
@@ -11382,7 +11409,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     }
     result = committed.clear;
     goto("clear");
-    clearFeedback();
+    clearFeedback(result.medals);
     if (!result.first) return;
     const id = result.play.gameId;
     const recorded = review.recordSuccess(id);
@@ -11460,20 +11487,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
       zoom = !zoom;
       render();
     },
-    cell: (value) => {
-      if (!native.native && state().settings.sound) {
-        try {
-          const Audio = window.AudioContext ?? window.webkitAudioContext;
-          if (Audio) {
-            audio ??= new Audio();
-            void audio.resume().catch(() => {
-            });
-          }
-        } catch {
-        }
-      }
-      return mutatePlay((s, p) => changeCell(p, Number(value), mode), true);
-    },
+    cell: (value) => mutatePlay((s, p) => changeCell(p, Number(value), mode), true),
     undo: () => mutatePlay((s, p) => undo(p)),
     reset: async () => {
       flushClock();
@@ -11544,6 +11558,10 @@ Enter "E" to fail with an error.Anything else to cancel.`);
       store2.commit((s) => {
         s.settings[key] = el.type === "checkbox" ? el.checked : el.value;
       });
+      if (key === "sound" && !el.checked && activeAudio) {
+        activeAudio.pause();
+        activeAudio.currentTime = 0;
+      }
     } catch {
       feedback.notify(t("saveFailed"));
     }
