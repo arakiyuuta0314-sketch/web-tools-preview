@@ -10355,6 +10355,45 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     logicGrade: 1
   };
 
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\p8\training-rank.mjs
+  var stageRewards = Object.freeze({ easy: 10, normal: 20, hard: 35, expert: 50 });
+  var todayReward = 100;
+  var pastReward = 50;
+  var rankTitles = Object.freeze([
+    [1, "\u6570\u5B57\u306E\u305F\u307E\u3054", "Number beginner"],
+    [5, "\u6570\u5B57\u306E\u898B\u7FD2\u3044", "Number apprentice"],
+    [10, "\u8A08\u7B97\u540D\u4EBA", "Calculation ace"],
+    [20, "\u6570\u5B57\u306E\u9054\u4EBA", "Number expert"],
+    [35, "\u8AD6\u7406\u30DE\u30B9\u30BF\u30FC", "Logic master"],
+    [50, "\u6570\u5B57\u306E\u5929\u624D", "Number genius"],
+    [75, "\u8133\u30C8\u30EC\u306E\u8CE2\u8005", "Puzzle sage"],
+    [100, "\u6570\u5B57\u306E\u795E", "Number legend"]
+  ]);
+  function stageXp(d, usedHints) {
+    const base = stageRewards[d] ?? 0;
+    return usedHints ? base : Math.floor(base * 1.5);
+  }
+  function recordedStageXp(key, record) {
+    return record.rankXp ?? stageXp(key.split(":")[0], record.usedHints);
+  }
+  function totalRankXp(state2) {
+    const currentDays = new Set(state2.streakDays);
+    return Object.entries(state2.best).reduce((n, [key, r]) => n + recordedStageXp(key, r), 0) + Object.keys(state2.clearedDaily).reduce((n, key) => n + (currentDays.has(key) ? todayReward : pastReward), 0);
+  }
+  function rankForXp(total) {
+    const xp = Math.max(0, Math.floor(total));
+    let level = 1, progress = xp, needed = 50;
+    while (progress >= needed) {
+      progress -= needed;
+      level++;
+      needed = 50 + 10 * (level - 1);
+    }
+    const title2 = rankTitles.reduce((last, r) => r[0] <= level ? r : last, rankTitles[0]);
+    const nextTitle = rankTitles.find((r) => r[0] > level) ?? null;
+    return { xp, level, progress, needed, title: title2, nextTitle, percent: 100 * progress / needed };
+  }
+  var trainingRank = (state2) => rankForXp(totalRankXp(state2));
+
   // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\p8\game-store.mjs
   var initialState = () => ({
     schemaVersion: 1,
@@ -10399,7 +10438,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     ]));
     for (const [key, record] of Object.entries(s.best)) {
       const [d, number] = key.split(":"), n = Number(number);
-      if (!validRecord(record) || key !== stageKey(d, n) || !catalog2.stages[d]?.[n - 1] || n >= nextAllowed[d]) throw Error("Invalid saved clear record");
+      if (!validRecord(record) || key !== stageKey(d, n) || !catalog2.stages[d]?.[n - 1] || n >= nextAllowed[d] || record.rankXp !== void 0 && ![stageXp(d, true), stageXp(d, false)].includes(record.rankXp)) throw Error("Invalid saved clear record");
     }
     for (const [key, record] of Object.entries(s.clearedDaily)) {
       if (!Number.isFinite(ordinal(key)) || !validRecord(record)) throw Error("Invalid daily clear record");
@@ -10511,7 +10550,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
   function recordClear(catalog2, s, ref2, today, now) {
     const play = findSession(s, ref2);
     if (!play || !finish(play)) return null;
-    const result2 = { play, first: false, best: false, medals: [] };
+    const result2 = { play, first: false, best: false, medals: [], xp: 0 };
     if (ref2.bucket === "tutorial") {
       s.tutorialDone = true;
       s.tutorial = null;
@@ -10522,12 +10561,15 @@ Enter "E" to fail with an error.Anything else to cancel.`);
       result2.first = !Object.hasOwn(s.clearedDaily, ref2.key);
       if (result2.first) {
         s.clearedDaily[ref2.key] = record;
+        result2.xp = ref2.key === today ? todayReward : pastReward;
         if (ref2.key === today) s.streakDays.push(ref2.key);
       }
       delete s.daily[ref2.key];
     } else {
       const old = s.best[play.stageKey];
       result2.first = !old;
+      record.rankXp = old ? recordedStageXp(play.stageKey, old) : stageXp(ref2.difficulty, record.usedHints);
+      if (result2.first) result2.xp = record.rankXp;
       if (!old || old.activeMs > record.activeMs) {
         result2.best = true;
         s.best[play.stageKey] = record;
@@ -10957,6 +10999,12 @@ Enter "E" to fail with an error.Anything else to cancel.`);
       }
     }
   }
+  function rankCard(rank, earned = null) {
+    const prior = earned === null ? null : rankForXp(rank.xp - earned);
+    const promoted = prior && rank.level > prior.level;
+    const titleChanged = prior && rank.title[0] > prior.title[0];
+    return '<section class="rank-card' + (promoted ? " rank-promoted" : "") + '" data-rank-level="' + rank.level + '" data-rank-xp="' + rank.xp + '"><div class="rank-head"><div class="rank-emblem rank-tier-' + rank.title[0] + '" aria-hidden="true">' + icon(rank.level >= 50 ? "trophy" : rank.level >= 10 ? "stages" : "check") + '</div><div class="rank-name"><small>' + text("\u8133\u30C8\u30EC\u30E9\u30F3\u30AF", "Puzzle rank") + "</small><strong>Lv. " + rank.level + "\u3000" + esc(text(rank.title[1], rank.title[2])) + "</strong></div>" + (earned !== null ? '<span class="rank-earned">' + (earned ? "+" + earned + " XP" : text("\u518D\u6311\u6226", "Replay")) + "</span>" : "") + "</div>" + (promoted ? '<div class="rank-up">' + text("\u30EC\u30D9\u30EB\u30A2\u30C3\u30D7\uFF01", "Level up!") + (titleChanged ? " \xB7 " + text("\u65B0\u3057\u3044\u79F0\u53F7\u7372\u5F97\uFF01", "New title unlocked!") : "") + "</div>" : "") + '<div class="rank-progress"><progress aria-label="' + text("\u6B21\u306E\u30EC\u30D9\u30EB\u3078\u306E\u7D4C\u9A13\u5024", "XP to next level") + '" max="' + rank.needed + '" value="' + rank.progress + '"></progress><small>' + rank.progress + " / " + rank.needed + ' XP</small></div><div class="rank-foot"><small>' + text("\u6B21\u306ELv.\u307E\u3067 ", "Next level in ") + (rank.needed - rank.progress) + " XP</small>" + (rank.nextTitle ? "<small>" + text("\u6B21\u306E\u79F0\u53F7 ", "Next title ") + "Lv. " + rank.nextTitle[0] + "</small>" : "<small>" + text("\u6700\u9AD8\u79F0\u53F7\u9054\u6210", "Top title earned") + "</small>") + "</div></section>";
+  }
   function renderHome() {
     const last = findSession(state(), state().lastNormal);
     const target = homeStage(), d = last?.puzzleSnapshot.difficulty ?? target?.d;
@@ -10964,7 +11012,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     const total = Object.keys(state().best).length, daily = Boolean(state().clearedDaily[day()]);
     const streak = streaks(state().streakDays, day()).current;
     const stageLabel = state().tutorialDone && n ? t(d) + " \xB7 " + text("\u30B9\u30C6\u30FC\u30B8 ", "Stage ") + n : text("\u3059\u3079\u3066\u306E\u884C\u3068\u5217\u3092\u3074\u3063\u305F\u308A\u306B", "Match every row and column");
-    return '<section class="hero"><div class="brand-art" aria-hidden="true"><div class="mark"><span>2</span><span class="brand-goal">5</span><span class="brand-cross">7</span><span class="brand-kept">3</span></div><i class="brand-spark one">+</i><i class="brand-spark two">\u2726</i><i class="brand-spark three">\u25CB</i></div><h1 tabindex="-1"><small>' + text("\u6570\u5B57\u30D1\u30BA\u30EB", "NUMBER PUZZLE") + "</small>" + text("\u5408\u8A08\u3074\u3063\u305F\u308A", "Exact Sum") + "</h1><p>" + text("\u6570\u5B57\u3092\u9078\u3093\u3067\u3001\u5408\u8A08\u3092\u305D\u308D\u3048\u3088\u3046\u3002", "Choose the numbers. Match the sums.") + '</p></section><div class="home-start">' + button("<span>" + icon("play") + "<strong>" + (last && state().tutorialDone ? text("\u7D9A\u304D\u304B\u3089", "Resume") : text("\u306F\u3058\u3081\u308B", "Start")) + "</strong><small>" + stageLabel + "</small></span>" + icon("forward"), "start", { className: "primary start-hero" }) + '</div><div class="home-shortcuts">' + button('<span class="feature-icon">' + icon("stages") + '</span><span class="feature-copy"><strong>' + t("difficulty") + "</strong><small>" + total + " / 2,000 " + text("\u30AF\u30EA\u30A2", "cleared") + "</small></span>" + icon("forward"), "difficulty", { className: "feature-card" }) + button('<span class="feature-icon daily-symbol">' + icon("daily") + '</span><span class="feature-copy"><strong>' + t("daily") + "</strong><small>" + (daily ? text("\u30AF\u30EA\u30A2\u6E08\u307F \xB7 \u518D\u6311\u6226", "Completed / Replay") : state().daily[day()] ? text("\u4ECA\u65E5\u306E\u7D9A\u304D\u3092\u904A\u3076", "Resume today?s puzzle") : text("\u4ECA\u65E5\u306E\u554F\u984C\u306B\u6311\u6226", "Try today\u2019s puzzle")) + "</small></span>" + icon("forward"), "today-challenge", { className: "feature-card" }) + '</div><div class="home-streak">' + icon("flame") + "<span>" + text("\u9023\u7D9A\u9054\u6210", "Daily streak") + " <strong>" + streak + "</strong> " + text("\u65E5", "days") + "</span></div>";
+    return '<section class="hero"><div class="brand-art" aria-hidden="true"><div class="mark"><span>2</span><span class="brand-goal">5</span><span class="brand-cross">7</span><span class="brand-kept">3</span></div><i class="brand-spark one">+</i><i class="brand-spark two">\u2726</i><i class="brand-spark three">\u25CB</i></div><h1 tabindex="-1"><small>' + text("\u6570\u5B57\u30D1\u30BA\u30EB", "NUMBER PUZZLE") + "</small>" + text("\u5408\u8A08\u3074\u3063\u305F\u308A", "Exact Sum") + "</h1><p>" + text("\u6570\u5B57\u3092\u9078\u3093\u3067\u3001\u5408\u8A08\u3092\u305D\u308D\u3048\u3088\u3046\u3002", "Choose the numbers. Match the sums.") + "</p></section>" + rankCard(trainingRank(state())) + '<div class="home-start">' + button("<span>" + icon("play") + "<strong>" + (last && state().tutorialDone ? text("\u7D9A\u304D\u304B\u3089", "Resume") : text("\u306F\u3058\u3081\u308B", "Start")) + "</strong><small>" + stageLabel + "</small></span>" + icon("forward"), "start", { className: "primary start-hero" }) + '</div><div class="home-shortcuts">' + button('<span class="feature-icon">' + icon("stages") + '</span><span class="feature-copy"><strong>' + t("difficulty") + "</strong><small>" + total + " / 2,000 " + text("\u30AF\u30EA\u30A2", "cleared") + "</small></span>" + icon("forward"), "difficulty", { className: "feature-card" }) + button('<span class="feature-icon daily-symbol">' + icon("daily") + '</span><span class="feature-copy"><strong>' + t("daily") + "</strong><small>" + (daily ? text("\u30AF\u30EA\u30A2\u6E08\u307F \xB7 \u518D\u6311\u6226", "Completed / Replay") : state().daily[day()] ? text("\u4ECA\u65E5\u306E\u7D9A\u304D\u3092\u904A\u3076 +100 XP", "Resume +100 XP") : text("\u7279\u5225\u5831\u916C +100 XP", "Special reward +100 XP")) + "</small></span>" + icon("forward"), "today-challenge", { className: "feature-card" }) + '</div><div class="home-streak">' + icon("flame") + "<span>" + text("\u9023\u7D9A\u9054\u6210", "Daily streak") + " <strong>" + streak + "</strong> " + text("\u65E5", "days") + "</span></div>";
   }
   function homeStage() {
     const saved = state().lastDifficulty;
@@ -11077,7 +11125,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
   }
   var duration = (ms) => Math.floor(ms / 6e4) + ":" + String(Math.floor(ms / 1e3) % 60).padStart(2, "0");
   function renderClear() {
-    const { play, first, best, medals } = result;
+    const { play, first, best, medals, xp = 0 } = result;
     const normal = play.mode === "normal", d = play.puzzleSnapshot.difficulty, n = Number(play.stageKey?.split(":")[1]);
     const next = normal && isUnlocked(catalog, state(), d, n + 1);
     const total = normal ? catalog.stages[d].length : 0;
@@ -11086,7 +11134,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     const done = normal ? counts(d) : Object.keys(state().clearedDaily).length;
     const streak = streaks(state().streakDays, day()).current;
     const confetti = Array.from({ length: 18 }, (_, i) => '<i style="--i:' + i + ";--x:" + i * 47 % 98 + "%;--y:" + i * 29 % 100 + "%;--r:" + i * 67 % 180 + 'deg"></i>').join("");
-    return '<section class="victory"><div class="celebration" aria-hidden="true"><div class="confetti">' + confetti + '</div><div class="clear-icon">' + icon("trophy") + '</div></div><h1 tabindex="-1">' + t("clear") + "</h1><h2>" + (normal ? t(d) + " \xB7 " + text("\u30B9\u30C6\u30FC\u30B8 ", "Stage ") + n : play.dayKey ?? t("tutorial")) + '</h2><div class="clear-stats"><div><small>' + text("\u30BF\u30A4\u30E0", "Time") + "</small><strong>" + duration(play.activeMs) + "</strong></div>" + (record ? "<div><small>" + t("best") + "</small><strong>" + duration(record.activeMs) + "</strong></div>" : "") + '</div><div class="clear-awards"><span class="award ' + (!play.hintsUsed ? "gold-award" : "") + '">' + icon(!play.hintsUsed ? "trophy" : "check") + (play.hintsUsed ? text("\u30AF\u30EA\u30A2\u9054\u6210\uFF01", "Puzzle solved!") : text("\u30CE\u30FC\u30D2\u30F3\u30C8\u30AF\u30EA\u30A2\uFF01", "No-hint clear!")) + "</span>" + (best && !first ? '<span class="award gold-award">' + icon("trophy") + text("\u81EA\u5DF1\u30D9\u30B9\u30C8\u66F4\u65B0\uFF01", "New personal best!") + "</span>" : "") + '<span class="award">' + (first ? text("\u521D\u56DE\u30AF\u30EA\u30A2", "First clear") : text("\u518D\u6311\u6226\u30AF\u30EA\u30A2", "Replay cleared")) + "</span></div>" + (normal ? '<div class="clear-progress"><div><strong>' + t(d) + " " + text("\u306E\u9054\u6210\u72B6\u6CC1", "progress") + "</strong><strong>" + done + " / " + total + '</strong></div><progress max="' + total + '" value="' + done + '"></progress><small>' + progressPercent(done, total) + "% \xB7 " + text("\u901A\u5E38\u30B9\u30C6\u30FC\u30B8\u5408\u8A08 ", "Total stages ") + Object.keys(state().best).length + "</small></div>" : '<div class="clear-progress daily-result"><div><strong>' + text("\u30C7\u30A4\u30EA\u30FC\u9054\u6210", "Daily clears") + "</strong><strong>" + done + text("\u554F", " puzzles") + "</strong></div><small>" + icon("flame") + text("\u9023\u7D9A\u9054\u6210 ", "Daily streak ") + streak + text("\u65E5", " days") + "</small></div>") + (normal && first && next ? '<p class="unlock">' + text("\u30B9\u30C6\u30FC\u30B8" + (n + 1) + "\u89E3\u653E", "Stage " + (n + 1) + " unlocked") + "</p>" : "") + (completed ? "<p>" + t("complete") + "</p>" : "") + (medals.length ? "<p>" + text("\u65B0\u3057\u3044\u30E1\u30C0\u30EB", "New medals") + " \xB7 " + medals.map((m) => difficulties.includes(m) ? t(m) : text(m + "\u56DE\u30AF\u30EA\u30A2", m + " clears")).join(" / ") + "</p>" : "") + '</section><div class="flow-actions">' + (normal ? next ? nextButton(t("next"), "next") : nextButton(t("difficulty"), "difficulty") : nextButton(t("home"), "home")) + '<div class="row equal">' + (normal ? b("stages", "clear-list") + b("home") : b("calendar", "daily")) + "</div></div>";
+    return '<section class="victory"><div class="celebration" aria-hidden="true"><div class="confetti">' + confetti + '</div><div class="clear-icon">' + icon("trophy") + '</div></div><h1 tabindex="-1">' + t("clear") + "</h1><h2>" + (normal ? t(d) + " \xB7 " + text("\u30B9\u30C6\u30FC\u30B8 ", "Stage ") + n : play.dayKey ?? t("tutorial")) + "</h2>" + rankCard(trainingRank(state()), xp) + '<div class="clear-stats"><div><small>' + text("\u30BF\u30A4\u30E0", "Time") + "</small><strong>" + duration(play.activeMs) + "</strong></div>" + (record ? "<div><small>" + t("best") + "</small><strong>" + duration(record.activeMs) + "</strong></div>" : "") + '</div><div class="clear-awards"><span class="award ' + (!play.hintsUsed ? "gold-award" : "") + '">' + icon(!play.hintsUsed ? "trophy" : "check") + (play.hintsUsed ? text("\u30AF\u30EA\u30A2\u9054\u6210\uFF01", "Puzzle solved!") : text("\u30CE\u30FC\u30D2\u30F3\u30C8\u30AF\u30EA\u30A2\uFF01", "No-hint clear!")) + "</span>" + (best && !first ? '<span class="award gold-award">' + icon("trophy") + text("\u81EA\u5DF1\u30D9\u30B9\u30C8\u66F4\u65B0\uFF01", "New personal best!") + "</span>" : "") + '<span class="award">' + (first ? text("\u521D\u56DE\u30AF\u30EA\u30A2", "First clear") : text("\u518D\u6311\u6226\u30AF\u30EA\u30A2", "Replay cleared")) + "</span></div>" + (normal ? '<div class="clear-progress"><div><strong>' + t(d) + " " + text("\u306E\u9054\u6210\u72B6\u6CC1", "progress") + "</strong><strong>" + done + " / " + total + '</strong></div><progress max="' + total + '" value="' + done + '"></progress><small>' + progressPercent(done, total) + "% \xB7 " + text("\u901A\u5E38\u30B9\u30C6\u30FC\u30B8\u5408\u8A08 ", "Total stages ") + Object.keys(state().best).length + "</small></div>" : '<div class="clear-progress daily-result"><div><strong>' + text("\u30C7\u30A4\u30EA\u30FC\u9054\u6210", "Daily clears") + "</strong><strong>" + done + text("\u554F", " puzzles") + "</strong></div><small>" + icon("flame") + text("\u9023\u7D9A\u9054\u6210 ", "Daily streak ") + streak + text("\u65E5", " days") + "</small></div>") + (normal && first && next ? '<p class="unlock">' + text("\u30B9\u30C6\u30FC\u30B8" + (n + 1) + "\u89E3\u653E", "Stage " + (n + 1) + " unlocked") + "</p>" : "") + (completed ? "<p>" + t("complete") + "</p>" : "") + (medals.length ? "<p>" + text("\u65B0\u3057\u3044\u30E1\u30C0\u30EB", "New medals") + " \xB7 " + medals.map((m) => difficulties.includes(m) ? t(m) : text(m + "\u56DE\u30AF\u30EA\u30A2", m + " clears")).join(" / ") + "</p>" : "") + '</section><div class="flow-actions">' + (normal ? next ? nextButton(t("next"), "next") : nextButton(t("difficulty"), "difficulty") : nextButton(t("home"), "home")) + '<div class="row equal">' + (normal ? b("stages", "clear-list") + b("home") : b("calendar", "daily")) + "</div></div>";
   }
   function selectDaily(key, origin) {
     const today = day();
@@ -11104,7 +11152,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     const dates = Array.from({ length: Math.ceil((today - visibleStart + 1) / 7) * 7 }, (_, i) => visibleStart + i);
     const weekdays = text("\u65E5 \u6708 \u706B \u6C34 \u6728 \u91D1 \u571F", "Sun Mon Tue Wed Thu Fri Sat").split(" ");
     const todayLabel = state().daily[day()] ? text("\u4ECA\u65E5\u306E\u7D9A\u304D\u3092\u904A\u3076", "Resume today\u2019s puzzle") : state().clearedDaily[day()] ? text("\u4ECA\u65E5\u306E\u554F\u984C\u306B\u518D\u6311\u6226", "Replay today\u2019s puzzle") : text("\u4ECA\u65E5\u306E\u554F\u984C\u3092\u904A\u3076", "Play today\u2019s puzzle");
-    return title(t("calendar")) + '<section class="daily-feature card">' + icon("daily") + "<h2>" + day() + '</h2><p class="daily-sub">' + icon("flame") + text("\u9023\u7D9A\u9054\u6210 ", "Streak ") + streaks(state().streakDays, day()).current + text("\u65E5", " days") + "</p>" + nextButton(todayLabel, "day", { value: day(), className: "primary" }) + "</section><p>" + text("\u4ECA\u65E5\u304B\u308930\u65E5\u524D\u307E\u3067\u306E\u554F\u984C\u3092\u904A\u3079\u307E\u3059\u3002", "Play today\u2019s puzzle and the previous 30 days.") + '</p><p class="muted">' + dayAt(first) + " \u2013 " + day() + '</p><div class="daily-grid">' + weekdays.map((x) => '<small aria-hidden="true">' + x + "</small>").join("") + dates.map((n) => {
+    return title(t("calendar")) + '<section class="daily-feature card">' + icon("daily") + "<h2>" + day() + '</h2><p class="daily-reward">' + (state().clearedDaily[day()] ? text("\u4ECA\u65E5\u306E\u5831\u916C\u7372\u5F97\u6E08\u307F", "Today\u2019s reward earned") : text("\u4ECA\u65E5\u306E\u521D\u56DE\u30AF\u30EA\u30A2 +100 XP", "First clear today +100 XP")) + '</p><p class="daily-sub">' + icon("flame") + text("\u9023\u7D9A\u9054\u6210 ", "Streak ") + streaks(state().streakDays, day()).current + text("\u65E5", " days") + "</p>" + nextButton(todayLabel, "day", { value: day(), className: "primary" }) + "</section><p>" + text("\u4ECA\u65E5\u304B\u308930\u65E5\u524D\u307E\u3067\u306E\u554F\u984C\u3092\u904A\u3079\u307E\u3059\u3002", "Play today\u2019s puzzle and the previous 30 days.") + '</p><p class="muted">' + dayAt(first) + " \u2013 " + day() + '</p><div class="daily-grid">' + weekdays.map((x) => '<small aria-hidden="true">' + x + "</small>").join("") + dates.map((n) => {
       if (n < first) return "<span></span>";
       const key = dayAt(n), status = n > today ? "locked" : state().clearedDaily[key] ? "cleared" : state().daily[key] ? "ongoing" : "available";
       return button(key.slice(5).replace("-", "/") + '<small aria-hidden="true">' + (n === today ? t("today") : { locked: "\u{1F512}", cleared: "\u2713", ongoing: "\u25D0", available: "\u25CB" }[status]) + "</small>", "day", {
@@ -11115,7 +11163,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
   }
   function renderRecords() {
     const streak = streaks(state().streakDays, day());
-    return title(t("records")) + '<div class="stack"><section class="card"><h2>' + text("\u901A\u5E38\u30B9\u30C6\u30FC\u30B8", "Stages") + "</h2>" + difficulties.map((d) => {
+    return title(t("records")) + '<div class="stack">' + rankCard(trainingRank(state())) + '<section class="card rank-guide"><h2>' + text("\u79F0\u53F7\u4E00\u89A7", "Rank titles") + "</h2>" + rankTitles.map((r) => '<p class="row"><span>' + esc(text(r[1], r[2])) + "</span><strong>Lv. " + r[0] + (trainingRank(state()).level >= r[0] ? " \u2713" : "") + "</strong></p>").join("") + "<small>" + text("\u8133\u30C8\u30EC\u30E9\u30F3\u30AF\u306F\u30B2\u30FC\u30E0\u5185\u306E\u6210\u9577\u6307\u6A19\u3067\u3059\u3002\u5B9F\u969B\u306E\u8133\u5E74\u9F62\u3084\u5B66\u529B\u3092\u6E2C\u5B9A\u3059\u308B\u3082\u306E\u3067\u306F\u3042\u308A\u307E\u305B\u3093\u3002", "Puzzle rank tracks in-game progress, not brain age or academic ability.") + '</small></section><section class="card"><h2>' + text("\u901A\u5E38\u30B9\u30C6\u30FC\u30B8", "Stages") + "</h2>" + difficulties.map((d) => {
       const count = counts(d), total = catalog.stages[d].length;
       return '<p class="row"><span>' + t(d) + "</span><strong>" + count + " / " + total + " \xB7 " + progressPercent(count, total) + "%</strong></p>";
     }).join("") + "<p>" + text("\u5408\u8A08", "Total") + " " + Object.keys(state().best).length + '</p></section><section class="card"><h2>' + t("calendar") + "</h2><p>" + text("\u9023\u7D9A", "Current streak") + " " + streak.current + "\u3000\xB7\u3000" + text("\u6700\u9AD8", "Best streak") + " " + streak.best + "</p><p>" + text("\u30C7\u30A4\u30EA\u30FC\u9054\u6210", "Daily clears") + " " + Object.keys(state().clearedDaily).length + "</p>" + b("calendar", "daily") + '</section><section class="card"><h2>' + text("\u30E1\u30C0\u30EB", "Medals") + "</h2><p>" + (state().medals.map((m) => difficulties.includes(m) ? t(m) + " \u2713" : text(m + "\u56DE\u30AF\u30EA\u30A2", m + " clears")).join(" \xB7 ") || text("\u6700\u521D\u306E\u30AF\u30EA\u30A2\u3067\u7372\u5F97\u3067\u304D\u307E\u3059\u3002", "Earn your first medal by solving a puzzle.")) + "</p></section></div>";
@@ -11420,7 +11468,8 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     }
     result = committed.clear;
     goto("clear");
-    clearFeedback(result.medals);
+    const rank = trainingRank(state());
+    clearFeedback(rank.title[0] > rankForXp(rank.xp - (result.xp ?? 0)).title[0] ? ["rank"] : result.medals);
     if (!result.first) return;
     const id = result.play.gameId;
     const recorded = review.recordSuccess(id);
