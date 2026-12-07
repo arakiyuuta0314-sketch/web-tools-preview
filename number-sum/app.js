@@ -10867,7 +10867,11 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     undo: '<path d="m8 4-5 5 5 5M3 9h11a6 6 0 0 1 0 12"/>',
     hint: '<path d="M9 18h6m-5 3h4M8 14a6 6 0 1 1 8 0l-1 2H9z"/>',
     reset: '<path d="M21 4v6h-6m6 0a9 9 0 1 0 0 5"/>',
-    check: '<path d="m5 12 4 4L19 6"/>'
+    check: '<path d="m5 12 4 4L19 6"/>',
+    lock: '<rect x="6" y="11" width="12" height="10" rx="2"/><path d="M9 11V7a3 3 0 0 1 6 0v4"/>',
+    trophy: '<path d="M7 3h10v8a5 5 0 0 1-10 0zM7 5H3v3a5 5 0 0 0 4 5m10-8h4v3a5 5 0 0 1-4 5M12 16v5m-5 0h10"/>',
+    flame: '<path d="M12 2c2 6-3 7-1 11 2 1 4-2 5-4 5 6 4 12-3 13-7 1-11-5-8-11 1-2 3-4 3-7 2 1 3 3 4 5"/>',
+    play: '<path d="m9 5 11 7-11 7z"/>'
   };
   var icon = (id) => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + iconPaths[id] + "</svg>";
   var iconButton = (id, action, label) => button(icon(id), action, { className: "icon-button", attrs: 'aria-label="' + label + '"' });
@@ -10955,7 +10959,10 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     const last = findSession(state(), state().lastNormal);
     const target = homeStage(), d = last?.puzzleSnapshot.difficulty ?? target?.d;
     const n = last?.stageKey.split(":")[1] ?? target?.n;
-    return '<section class="hero"><div class="mark" aria-hidden="true"><span>2</span><span>3</span><span>+</span><span>5</span></div><h1 tabindex="-1"><small>' + text("\u6570\u5B57\u30D1\u30BA\u30EB", "Number Puzzle") + "</small>" + text("\u5408\u8A08\u3074\u3063\u305F\u308A", "Exact Sum") + "</h1><p>" + text("\u884C\u3068\u5217\u306E\u5408\u8A08\u3092\u3001\u76EE\u6A19\u3074\u3063\u305F\u308A\u306B\u3002", "Match the target sum in every row and column.") + '</p><div class="home-start">' + nextButton(last && state().tutorialDone ? text("\u7D9A\u304D\u304B\u3089", "Resume") : text("\u306F\u3058\u3081\u308B", "Start"), "start") + (state().tutorialDone && n ? '<p class="start-detail">' + t(d) + " \xB7 " + text("\u30B9\u30C6\u30FC\u30B8 ", "Stage ") + n + "</p>" : "") + '</div></section><div class="home-shortcuts">' + button(icon("stages") + "<span>" + t("difficulty") + "</span>", "difficulty") + button(icon("daily") + "<span>" + t("daily") + "</span>", "daily") + "</div>";
+    const total = Object.keys(state().best).length, daily = Boolean(state().clearedDaily[day()]);
+    const streak = streaks(state().streakDays, day()).current;
+    const stageLabel = state().tutorialDone && n ? t(d) + " \xB7 " + text("\u30B9\u30C6\u30FC\u30B8 ", "Stage ") + n : text("\u3059\u3079\u3066\u306E\u884C\u3068\u5217\u3092\u3074\u3063\u305F\u308A\u306B", "Match every row and column");
+    return '<section class="hero"><div class="brand-art" aria-hidden="true"><div class="mark"><span>2</span><span class="brand-goal">5</span><span class="brand-cross">7</span><span class="brand-kept">3</span></div><i class="brand-spark one">+</i><i class="brand-spark two">\u2726</i><i class="brand-spark three">\u25CB</i></div><h1 tabindex="-1"><small>' + text("\u6570\u5B57\u30D1\u30BA\u30EB", "NUMBER PUZZLE") + "</small>" + text("\u5408\u8A08\u3074\u3063\u305F\u308A", "Exact Sum") + "</h1><p>" + text("\u6570\u5B57\u3092\u9078\u3093\u3067\u3001\u5408\u8A08\u3092\u305D\u308D\u3048\u3088\u3046\u3002", "Choose the numbers. Match the sums.") + '</p></section><div class="home-start">' + button("<span>" + icon("play") + "<strong>" + (last && state().tutorialDone ? text("\u7D9A\u304D\u304B\u3089", "Resume") : text("\u306F\u3058\u3081\u308B", "Start")) + "</strong><small>" + stageLabel + "</small></span>" + icon("forward"), "start", { className: "primary start-hero" }) + '</div><div class="home-shortcuts">' + button('<span class="feature-icon">' + icon("stages") + '</span><span class="feature-copy"><strong>' + t("difficulty") + "</strong><small>" + total + " / 2,000 " + text("\u30AF\u30EA\u30A2", "cleared") + "</small></span>" + icon("forward"), "difficulty", { className: "feature-card" }) + button('<span class="feature-icon daily-symbol">' + icon("daily") + '</span><span class="feature-copy"><strong>' + t("daily") + "</strong><small>" + (daily ? text("\u4ECA\u65E5\u306E\u554F\u984C\u30AF\u30EA\u30A2\u6E08\u307F", "Today completed") : text("\u4ECA\u65E5\u306E\u554F\u984C\u306B\u6311\u6226", "Try today\u2019s puzzle")) + "</small></span>" + icon("forward"), "daily", { className: "feature-card" }) + '</div><div class="home-streak">' + icon("flame") + "<span>" + text("\u9023\u7D9A\u9054\u6210", "Daily streak") + " <strong>" + streak + "</strong> " + text("\u65E5", "days") + "</span></div>";
   }
   function homeStage() {
     const saved = state().lastDifficulty;
@@ -10977,7 +10984,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     ];
     return title(t("difficulty")) + '<div class="stack">' + difficulties.map((d, i) => {
       const n = nextStage(catalog, state(), d), count = counts(d), total = catalog.stages[d].length;
-      return '<section class="card difficulty-card"><h2>' + t(d) + " <small>" + sizes[i] + "</small></h2><p>" + descriptions[i] + '</p><div class="progress-label">' + count + " / " + total + '</div><progress max="' + total + '" value="' + count + '" aria-label="' + t("cleared") + '"></progress><div class="difficulty-actions">' + (n ? nextButton(
+      return '<section class="card difficulty-card" data-level="' + d + '"><div class="difficulty-head"><span class="level-icon">' + icon("stages") + "</span><div><h2>" + t(d) + " <small>" + sizes[i] + "</small></h2><p>" + descriptions[i] + '</p></div></div><div class="progress-label">' + count + " / " + total + '</div><progress max="' + total + '" value="' + count + '" aria-label="' + t("cleared") + '"></progress><div class="difficulty-actions">' + (n ? nextButton(
         (state().next[d] ? t("resume") : text("\u30B9\u30C6\u30FC\u30B8", "Stage")) + " " + n,
         "play-difficulty",
         { value: d, className: "primary", attrs: 'aria-label="' + t(d) + " \xB7 " + (state().next[d] ? t("resume") : text("\u30B9\u30C6\u30FC\u30B8", "Stage")) + " " + n + '"' }
@@ -11002,7 +11009,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
       const cleared = Object.hasOwn(state().best, stageKey(d, k)), progress = [state().next[d], state().replays[d]].some((x) => x?.stageKey === stageKey(d, k));
       const status = progress ? "ongoing" : cleared ? "cleared" : k === n ? "available" : "locked";
       return button(
-        k + '<small aria-hidden="true">' + { ongoing: "\u25D0", cleared: "\u2713", available: "\u25B6", locked: "\u{1F512}" }[status] + "</small>",
+        "<strong>" + k + '</strong><small aria-hidden="true">' + icon({ ongoing: "play", cleared: "check", available: "play", locked: "lock" }[status]) + "</small>",
         "stage",
         { value: k, className: "stage", attrs: 'data-state="' + (status === "ongoing" ? "available" : status) + '" aria-label="' + k + " " + t(status) + '"' }
       );
@@ -11035,7 +11042,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
       );
       return button("<span>" + v + "</span>", "cell", {
         value: i,
-        className: "tile" + (selected?.cell === i ? " hint-cell" : ""),
+        className: "tile" + (row === 0 ? " top-edge" : "") + (col === 0 ? " left-edge" : "") + (row === n - 1 ? " bottom-edge" : "") + (col === n - 1 ? " right-edge" : "") + (selected?.cell === i ? " hint-cell" : ""),
         attrs: 'data-state="' + status + '" aria-label="' + label + '"'
       });
     };
@@ -11067,19 +11074,20 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     const total = normal ? catalog.stages[d].length : 0;
     const completed = normal && n === total && nextStage(catalog, state(), d) === null;
     const record = normal ? state().best[play.stageKey] : state().clearedDaily[play.dayKey];
-    return '<section class="victory"><div class="clear-icon" aria-hidden="true">' + icon("check") + '</div><h1 tabindex="-1">' + t("clear") + "</h1><h2>" + (normal ? t(d) + " \xB7 " + text("\u30B9\u30C6\u30FC\u30B8 ", "Stage ") + n : play.dayKey ?? t("tutorial")) + '</h2><div class="clear-stats"><div><small>' + text("\u30BF\u30A4\u30E0", "Time") + "</small><strong>" + duration(play.activeMs) + "</strong></div>" + (record ? "<div><small>" + t("best") + "</small><strong>" + duration(record.activeMs) + "</strong></div>" : "") + '</div><p class="muted">' + t(first ? "first" : "replay") + " \xB7 " + t(play.hintsUsed ? "usedHint" : "noHint") + (best ? " \xB7 " + t("best") : "") + "</p>" + (normal && first && next ? '<p class="unlock">' + text("\u30B9\u30C6\u30FC\u30B8" + (n + 1) + "\u89E3\u653E", "Stage " + (n + 1) + " unlocked") + "</p>" : "") + (completed ? "<p>" + t("complete") + "</p>" : "") + (medals.length ? "<p>" + text("\u65B0\u3057\u3044\u30E1\u30C0\u30EB", "New medals") + " \xB7 " + medals.map((m) => difficulties.includes(m) ? t(m) : text(m + "\u56DE\u30AF\u30EA\u30A2", m + " clears")).join(" / ") + "</p>" : "") + '</section><div class="flow-actions">' + (normal ? next ? nextButton(t("next"), "next") : nextButton(t("difficulty"), "difficulty") : nextButton(t("home"), "home")) + '<div class="row equal">' + (normal ? b("stages", "clear-list") + b("home") : b("calendar", "daily")) + "</div></div>";
+    const confetti = Array.from({ length: 18 }, (_, i) => '<i style="--i:' + i + ";--x:" + i * 47 % 98 + "%;--y:" + i * 29 % 100 + "%;--r:" + i * 67 % 180 + 'deg"></i>').join("");
+    return '<section class="victory"><div class="celebration" aria-hidden="true"><div class="confetti">' + confetti + '</div><div class="clear-icon">' + icon("trophy") + '</div></div><h1 tabindex="-1">' + t("clear") + "</h1><h2>" + (normal ? t(d) + " \xB7 " + text("\u30B9\u30C6\u30FC\u30B8 ", "Stage ") + n : play.dayKey ?? t("tutorial")) + '</h2><div class="clear-stats"><div><small>' + text("\u30BF\u30A4\u30E0", "Time") + "</small><strong>" + duration(play.activeMs) + "</strong></div>" + (record ? "<div><small>" + t("best") + "</small><strong>" + duration(record.activeMs) + "</strong></div>" : "") + '</div><p class="muted">' + t(first ? "first" : "replay") + " \xB7 " + t(play.hintsUsed ? "usedHint" : "noHint") + (best ? " \xB7 " + t("best") : "") + "</p>" + (normal && first && next ? '<p class="unlock">' + text("\u30B9\u30C6\u30FC\u30B8" + (n + 1) + "\u89E3\u653E", "Stage " + (n + 1) + " unlocked") + "</p>" : "") + (completed ? "<p>" + t("complete") + "</p>" : "") + (medals.length ? "<p>" + text("\u65B0\u3057\u3044\u30E1\u30C0\u30EB", "New medals") + " \xB7 " + medals.map((m) => difficulties.includes(m) ? t(m) : text(m + "\u56DE\u30AF\u30EA\u30A2", m + " clears")).join(" / ") + "</p>" : "") + '</section><div class="flow-actions">' + (normal ? next ? nextButton(t("next"), "next") : nextButton(t("difficulty"), "difficulty") : nextButton(t("home"), "home")) + '<div class="row equal">' + (normal ? b("stages", "clear-list") + b("home") : b("calendar", "daily")) + "</div></div>";
   }
   function renderDaily() {
     const today = ordinal(day()), first = today - 30, visibleStart = first - ((first + 4) % 7 + 7) % 7;
     const dates = Array.from({ length: Math.ceil((today - visibleStart + 1) / 7) * 7 }, (_, i) => visibleStart + i);
     const weekdays = text("\u65E5 \u6708 \u706B \u6C34 \u6728 \u91D1 \u571F", "Sun Mon Tue Wed Thu Fri Sat").split(" ");
     const todayLabel = state().daily[day()] ? text("\u4ECA\u65E5\u306E\u7D9A\u304D\u3092\u904A\u3076", "Resume today\u2019s puzzle") : state().clearedDaily[day()] ? text("\u4ECA\u65E5\u306E\u554F\u984C\u306B\u518D\u6311\u6226", "Replay today\u2019s puzzle") : text("\u4ECA\u65E5\u306E\u554F\u984C\u3092\u904A\u3076", "Play today\u2019s puzzle");
-    return title(t("calendar")) + '<section class="daily-feature card">' + icon("daily") + "<h2>" + day() + "</h2>" + nextButton(todayLabel, "day", { value: day(), className: "primary" }) + "</section><p>" + text("\u4ECA\u65E5\u304B\u308930\u65E5\u524D\u307E\u3067\u306E\u554F\u984C\u3092\u904A\u3079\u307E\u3059\u3002", "Play today\u2019s puzzle and the previous 30 days.") + '</p><p class="muted">' + dayAt(first) + " \u2013 " + day() + '</p><div class="daily-grid">' + weekdays.map((x) => '<small aria-hidden="true">' + x + "</small>").join("") + dates.map((n) => {
+    return title(t("calendar")) + '<section class="daily-feature card">' + icon("daily") + "<h2>" + day() + '</h2><p class="daily-sub">' + icon("flame") + text("\u9023\u7D9A\u9054\u6210 ", "Streak ") + streaks(state().streakDays, day()).current + text("\u65E5", " days") + "</p>" + nextButton(todayLabel, "day", { value: day(), className: "primary" }) + "</section><p>" + text("\u4ECA\u65E5\u304B\u308930\u65E5\u524D\u307E\u3067\u306E\u554F\u984C\u3092\u904A\u3079\u307E\u3059\u3002", "Play today\u2019s puzzle and the previous 30 days.") + '</p><p class="muted">' + dayAt(first) + " \u2013 " + day() + '</p><div class="daily-grid">' + weekdays.map((x) => '<small aria-hidden="true">' + x + "</small>").join("") + dates.map((n) => {
       if (n < first) return "<span></span>";
       const key = dayAt(n), status = n > today ? "locked" : state().clearedDaily[key] ? "cleared" : state().daily[key] ? "ongoing" : "available";
       return button(key.slice(5).replace("-", "/") + '<small aria-hidden="true">' + (n === today ? t("today") : { locked: "\u{1F512}", cleared: "\u2713", ongoing: "\u25D0", available: "\u25CB" }[status]) + "</small>", "day", {
         value: key,
-        attrs: (n === today ? "data-today " : "") + (n > today ? "disabled " : "") + 'aria-label="' + key + " " + t(status) + '"'
+        attrs: 'data-day-status="' + status + '" ' + (n === today ? "data-today " : "") + (n > today ? "disabled " : "") + 'aria-label="' + key + " " + t(status) + '"'
       });
     }).join("") + "</div>";
   }
