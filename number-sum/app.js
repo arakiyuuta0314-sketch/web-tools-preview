@@ -14,10 +14,10 @@
       __defProp(target, name, { get: all[name], enumerable: true });
   };
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor\core\dist\index.js
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\node_modules\@capacitor\core\dist\index.js
   var ExceptionCode, CapacitorException, getPlatformId, createCapacitor, initCapacitorGlobal, Capacitor, registerPlugin, WebPlugin, encode, decode, CapacitorCookiesPluginWeb, CapacitorCookies, readBlobAsBase64, normalizeHttpHeaders, buildUrlParams, buildRequestInit, CapacitorHttpPluginWeb, CapacitorHttp, SystemBarsStyle, SystemBarType, SystemBarsPluginWeb, SystemBars;
   var init_dist = __esm({
-    "p8:C:\\Users\\User\\AppData\\Local\\Temp\\P8-final-qa-a5387e6\\node_modules\\@capacitor\\core\\dist\\index.js"() {
+    "p8:C:\\Users\\User\\source\\repos\\number-sum-puzzle-ios\\node_modules\\@capacitor\\core\\dist\\index.js"() {
       (function(ExceptionCode2) {
         ExceptionCode2["Unimplemented"] = "UNIMPLEMENTED";
         ExceptionCode2["Unavailable"] = "UNAVAILABLE";
@@ -525,10 +525,10 @@
     }
   });
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\consent\consent-status.enum.js
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\node_modules\@capacitor-community\admob\dist\esm\consent\consent-status.enum.js
   var AdmobConsentStatus;
   var init_consent_status_enum = __esm({
-    "p8:C:\\Users\\User\\AppData\\Local\\Temp\\P8-final-qa-a5387e6\\node_modules\\@capacitor-community\\admob\\dist\\esm\\consent\\consent-status.enum.js"() {
+    "p8:C:\\Users\\User\\source\\repos\\number-sum-puzzle-ios\\node_modules\\@capacitor-community\\admob\\dist\\esm\\consent\\consent-status.enum.js"() {
       (function(AdmobConsentStatus2) {
         AdmobConsentStatus2["NOT_REQUIRED"] = "NOT_REQUIRED";
         AdmobConsentStatus2["OBTAINED"] = "OBTAINED";
@@ -538,10 +538,10 @@
     }
   });
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\consent\privacy-options-requirement-status.enum.js
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\node_modules\@capacitor-community\admob\dist\esm\consent\privacy-options-requirement-status.enum.js
   var PrivacyOptionsRequirementStatus;
   var init_privacy_options_requirement_status_enum = __esm({
-    "p8:C:\\Users\\User\\AppData\\Local\\Temp\\P8-final-qa-a5387e6\\node_modules\\@capacitor-community\\admob\\dist\\esm\\consent\\privacy-options-requirement-status.enum.js"() {
+    "p8:C:\\Users\\User\\source\\repos\\number-sum-puzzle-ios\\node_modules\\@capacitor-community\\admob\\dist\\esm\\consent\\privacy-options-requirement-status.enum.js"() {
       (function(PrivacyOptionsRequirementStatus2) {
         PrivacyOptionsRequirementStatus2["NOT_REQUIRED"] = "NOT_REQUIRED";
         PrivacyOptionsRequirementStatus2["REQUIRED"] = "REQUIRED";
@@ -550,14 +550,14 @@
     }
   });
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\web.js
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\node_modules\@capacitor-community\admob\dist\esm\web.js
   var web_exports = {};
   __export(web_exports, {
     AdMobWeb: () => AdMobWeb
   });
   var AdMobWeb;
   var init_web = __esm({
-    "p8:C:\\Users\\User\\AppData\\Local\\Temp\\P8-final-qa-a5387e6\\node_modules\\@capacitor-community\\admob\\dist\\esm\\web.js"() {
+    "p8:C:\\Users\\User\\source\\repos\\number-sum-puzzle-ios\\node_modules\\@capacitor-community\\admob\\dist\\esm\\web.js"() {
       init_dist();
       init_consent_status_enum();
       init_privacy_options_requirement_status_enum();
@@ -685,7 +685,7 @@
     }
   });
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\capacitor-plugin-cdv-purchase\dist\index.js
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\node_modules\capacitor-plugin-cdv-purchase\dist\index.js
   var dist_exports = {};
   __export(dist_exports, {
     CdvPurchase: () => CdvPurchase,
@@ -713,7 +713,7 @@
   }
   var PurchasePlugin, __awaiter, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, CdvPurchase, store, Store, ProductType, Platform, LogLevel, ErrorCode, Logger, Iaptic;
   var init_dist2 = __esm({
-    "p8:C:\\Users\\User\\AppData\\Local\\Temp\\P8-final-qa-a5387e6\\node_modules\\capacitor-plugin-cdv-purchase\\dist\\index.js"() {
+    "p8:C:\\Users\\User\\source\\repos\\number-sum-puzzle-ios\\node_modules\\capacitor-plugin-cdv-purchase\\dist\\index.js"() {
       init_dist();
       if (typeof window !== "undefined") {
         window.CdvPurchaseCapacitor = { installed: true };
@@ -9065,10 +9065,10 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     }
   });
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\main.mjs
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\main.mjs
   init_dist();
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\generated\app-config.mjs
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\generated\app-config.mjs
   var app_config_default = {
     "schemaVersion": 1,
     "appId": "com.kantan.numbersumpuzzle.p8",
@@ -9097,7 +9097,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     "storeName": "\u6570\u5B57\u30D1\u30BA\u30EB - \u5408\u8A08\u3074\u3063\u305F\u308A"
   };
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\generated\ad-build-manifest.json
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\generated\ad-build-manifest.json
   var ad_build_manifest_default = {
     schemaVersion: 1,
     channel: "testflight",
@@ -9108,7 +9108,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     adMobAppId: "ca-app-pub-3940256099942544~1458002511"
   };
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\lib\feedback.mjs
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\lib\feedback.mjs
   function createFeedback({ doc = document, win = window, toastNode }) {
     if (!toastNode || !doc?.body || !win) throw new Error("Feedback: document, window and toast node are required");
     let toastTimer;
@@ -9203,7 +9203,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     return { notify, confirmAction, withBusy };
   }
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\lib\layout.mjs
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\lib\layout.mjs
   function createDeviceLayout({ root, bannerHeightPx = 50 }) {
     if (!root?.classList || !root?.style) throw new TypeError("Layout: root HTML element required");
     if (!Number.isSafeInteger(bannerHeightPx) || bannerHeightPx < 0 || bannerHeightPx > 200)
@@ -9231,7 +9231,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     };
   }
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\lib\app-review.mjs
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\lib\app-review.mjs
   var DAY = 864e5;
   var YEAR = 365 * DAY;
   var RECENT_IDS = 64;
@@ -9370,7 +9370,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     return { recordSuccess, requestAfterSuccess };
   }
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\lib\ad-build-channel.mjs
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\lib\ad-build-channel.mjs
   var AD_BUILD_CHANNELS = Object.freeze(["development", "testflight", "appstore"]);
   var GOOGLE_DEMO_IDS = Object.freeze({
     appId: "ca-app-pub-3940256099942544~1458002511",
@@ -9380,7 +9380,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     rewardedId: "ca-app-pub-3940256099942544/1712485313"
   });
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\lib\att-policy.mjs
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\lib\att-policy.mjs
   function requiresAttBeforeUmp(ads) {
     return ads.mode === "test" && ads.appId === GOOGLE_DEMO_IDS.appId;
   }
@@ -9388,7 +9388,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     return ["authorized", "denied", "restricted"].includes(status);
   }
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\lib\att-consent.mjs
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\lib\att-consent.mjs
   var permit = () => true;
   var noop = () => {
   };
@@ -9502,29 +9502,29 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     return { allowed: true, npa, retry: false, status: "allowed", tracking };
   }
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\services\native-ports.mjs
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\services\native-ports.mjs
   init_dist();
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\index.js
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\node_modules\@capacitor-community\admob\dist\esm\index.js
   init_dist();
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\native-ads\native-ad-feed.js
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\node_modules\@capacitor-community\admob\dist\esm\native-ads\native-ad-feed.js
   init_dist();
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\native-ads\native-ad-template.enum.js
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\node_modules\@capacitor-community\admob\dist\esm\native-ads\native-ad-template.enum.js
   var NativeAdTemplate;
   (function(NativeAdTemplate2) {
     NativeAdTemplate2["Small"] = "small";
     NativeAdTemplate2["Medium"] = "medium";
   })(NativeAdTemplate || (NativeAdTemplate = {}));
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\native-ads\native-ad-feed.js
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\node_modules\@capacitor-community\admob\dist\esm\native-ads\native-ad-feed.js
   var bridge;
   var configureNativeAdBridge = (adMobBridge) => {
     bridge = adMobBridge;
   };
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\definitions.js
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\node_modules\@capacitor-community\admob\dist\esm\definitions.js
   var MaxAdContentRating;
   (function(MaxAdContentRating2) {
     MaxAdContentRating2["General"] = "General";
@@ -9533,7 +9533,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     MaxAdContentRating2["MatureAudience"] = "MatureAudience";
   })(MaxAdContentRating || (MaxAdContentRating = {}));
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\banner\banner-ad-plugin-events.enum.js
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\node_modules\@capacitor-community\admob\dist\esm\banner\banner-ad-plugin-events.enum.js
   var BannerAdPluginEvents;
   (function(BannerAdPluginEvents2) {
     BannerAdPluginEvents2["SizeChanged"] = "bannerAdSizeChanged";
@@ -9545,7 +9545,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     BannerAdPluginEvents2["AdPaid"] = "bannerAdPaid";
   })(BannerAdPluginEvents || (BannerAdPluginEvents = {}));
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\banner\banner-ad-position.enum.js
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\node_modules\@capacitor-community\admob\dist\esm\banner\banner-ad-position.enum.js
   var BannerAdPosition;
   (function(BannerAdPosition2) {
     BannerAdPosition2["TOP_CENTER"] = "TOP_CENTER";
@@ -9553,7 +9553,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     BannerAdPosition2["BOTTOM_CENTER"] = "BOTTOM_CENTER";
   })(BannerAdPosition || (BannerAdPosition = {}));
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\banner\banner-ad-size.enum.js
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\node_modules\@capacitor-community\admob\dist\esm\banner\banner-ad-size.enum.js
   var BannerAdSize;
   (function(BannerAdSize2) {
     BannerAdSize2["BANNER"] = "BANNER";
@@ -9565,7 +9565,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     BannerAdSize2["SMART_BANNER"] = "SMART_BANNER";
   })(BannerAdSize || (BannerAdSize = {}));
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\interstitial\interstitial-ad-plugin-events.enum.js
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\node_modules\@capacitor-community\admob\dist\esm\interstitial\interstitial-ad-plugin-events.enum.js
   var InterstitialAdPluginEvents;
   (function(InterstitialAdPluginEvents2) {
     InterstitialAdPluginEvents2["Loaded"] = "interstitialAdLoaded";
@@ -9576,7 +9576,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     InterstitialAdPluginEvents2["AdImpression"] = "interstitialAdImpression";
   })(InterstitialAdPluginEvents || (InterstitialAdPluginEvents = {}));
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\reward-interstitial\reward-interstitial-ad-plugin-events.enum.js
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\node_modules\@capacitor-community\admob\dist\esm\reward-interstitial\reward-interstitial-ad-plugin-events.enum.js
   var RewardInterstitialAdPluginEvents;
   (function(RewardInterstitialAdPluginEvents2) {
     RewardInterstitialAdPluginEvents2["Loaded"] = "onRewardedInterstitialAdLoaded";
@@ -9588,7 +9588,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     RewardInterstitialAdPluginEvents2["AdImpression"] = "onRewardedInterstitialAdImpression";
   })(RewardInterstitialAdPluginEvents || (RewardInterstitialAdPluginEvents = {}));
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\reward\reward-ad-plugin-events.enum.js
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\node_modules\@capacitor-community\admob\dist\esm\reward\reward-ad-plugin-events.enum.js
   var RewardAdPluginEvents;
   (function(RewardAdPluginEvents2) {
     RewardAdPluginEvents2["adClicked"] = "onRewardedVideoAdClicked";
@@ -9601,10 +9601,10 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     RewardAdPluginEvents2["AdImpression"] = "onRewardedVideoAdImpression";
   })(RewardAdPluginEvents || (RewardAdPluginEvents = {}));
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\consent\index.js
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\node_modules\@capacitor-community\admob\dist\esm\consent\index.js
   init_consent_status_enum();
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\consent\consent-debug-geography.enum.js
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\node_modules\@capacitor-community\admob\dist\esm\consent\consent-debug-geography.enum.js
   var AdmobConsentDebugGeography;
   (function(AdmobConsentDebugGeography2) {
     AdmobConsentDebugGeography2[AdmobConsentDebugGeography2["DISABLED"] = 0] = "DISABLED";
@@ -9614,7 +9614,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     AdmobConsentDebugGeography2[AdmobConsentDebugGeography2["OTHER"] = 4] = "OTHER";
   })(AdmobConsentDebugGeography || (AdmobConsentDebugGeography = {}));
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\shared\ad-mob-revenue-data.interface.js
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\node_modules\@capacitor-community\admob\dist\esm\shared\ad-mob-revenue-data.interface.js
   var AdValuePrecision;
   (function(AdValuePrecision2) {
     AdValuePrecision2[AdValuePrecision2["Unknown"] = 0] = "Unknown";
@@ -9623,7 +9623,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     AdValuePrecision2[AdValuePrecision2["Precise"] = 3] = "Precise";
   })(AdValuePrecision || (AdValuePrecision = {}));
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\app-open\app-open-ad-plugin-events.enum.js
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\node_modules\@capacitor-community\admob\dist\esm\app-open\app-open-ad-plugin-events.enum.js
   var AppOpenAdPluginEvents;
   (function(AppOpenAdPluginEvents2) {
     AppOpenAdPluginEvents2["Loaded"] = "appOpenAdLoaded";
@@ -9634,7 +9634,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     AppOpenAdPluginEvents2["AdImpression"] = "appOpenAdImpression";
   })(AppOpenAdPluginEvents || (AppOpenAdPluginEvents = {}));
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\native-ads\native-ad-plugin-events.enum.js
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\node_modules\@capacitor-community\admob\dist\esm\native-ads\native-ad-plugin-events.enum.js
   var NativeAdPluginEvents;
   (function(NativeAdPluginEvents2) {
     NativeAdPluginEvents2["Loaded"] = "nativeAdLoaded";
@@ -9646,14 +9646,14 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     NativeAdPluginEvents2["AdPaid"] = "nativeAdPaid";
   })(NativeAdPluginEvents || (NativeAdPluginEvents = {}));
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\node_modules\@capacitor-community\admob\dist\esm\index.js
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\node_modules\@capacitor-community\admob\dist\esm\index.js
   var nativeAdBridge = registerPlugin("AdMob", {
     web: () => Promise.resolve().then(() => (init_web(), web_exports)).then((m) => new m.AdMobWeb())
   });
   var AdMob = nativeAdBridge;
   configureNativeAdBridge(nativeAdBridge);
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\services\ad-presentation.mjs
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\services\ad-presentation.mjs
   function createAdPresenter({ sdk, interstitial, reward, timeoutMs = 18e4 }) {
     let busy2 = false, uncertain = false;
     async function present({ events, invoke, isReward = false, onEarned = () => {
@@ -9714,7 +9714,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     };
   }
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\services\native-ports.mjs
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\services\native-ports.mjs
   function createNativePorts() {
     const native2 = Capacitor.getPlatform() === "ios";
     let bannerObserver = null, bannerListeners = [];
@@ -9813,7 +9813,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     };
   }
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\lib\storage.mjs
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\lib\storage.mjs
   function createJsonStore({ store: store3, key, createInitial, validate }) {
     if (!store3 || typeof store3.getItem !== "function" || typeof store3.setItem !== "function") throw new TypeError("Storage API required");
     if (!key || typeof key !== "string") throw new TypeError("Unique storage key required");
@@ -9853,7 +9853,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     };
   }
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\lib\ad-policy.mjs
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\lib\ad-policy.mjs
   function isAdBreakAllowed({ events, lastShown, now, minCompletedActions, cooldownMs }) {
     if (![events, lastShown, now, minCompletedActions, cooldownMs].every(Number.isFinite)) throw new Error("Ad frequency values must be numeric");
     if (![events, minCompletedActions, cooldownMs].every(Number.isSafeInteger) || events < 0 || minCompletedActions < 1 || cooldownMs < 0) throw new Error("Invalid ad frequency settings");
@@ -9888,7 +9888,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     return createJsonStore({ store: store3, key, createInitial, validate });
   }
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\services\monetization.mjs
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\services\monetization.mjs
   function createMonetization({ config, localStorage: localStorage2, ports, now = Date.now, onStatus = () => {
   }, active = () => true, canPrompt = active, bannerAllowed = () => true, onPrompt = () => {
   } }) {
@@ -10215,10 +10215,10 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     };
   }
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\p8\pack-lock.mjs
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\p8\pack-lock.mjs
   var packSha256 = "ffb150d84dfdb921d3a0970c0c84012b0f514811acec7f8ca0a8307c0f27f0a7";
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\p8\pack-loader.mjs
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\p8\pack-loader.mjs
   var difficulties = ["easy", "normal", "hard", "expert"];
   var stageKey = (difficulty2, number) => difficulty2 + ":" + number;
   function catalogFrom(pack) {
@@ -10251,7 +10251,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     return Boolean(Number.isInteger(number) && catalog2.stages[difficulty2]?.[number - 1] && (Object.hasOwn(state2.best, stageKey(difficulty2, number)) || nextStage(catalog2, state2, difficulty2) === number));
   }
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\p8\daily-schedule.mjs
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\p8\daily-schedule.mjs
   var DAY2 = 864e5;
   function localDay(date = /* @__PURE__ */ new Date()) {
     return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((n, i) => String(n).padStart(i ? 2 : 4, "0")).join("-");
@@ -10286,7 +10286,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     return { current: current2, best };
   }
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\p8\puzzle-core.mjs
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\p8\puzzle-core.mjs
   function totals(puzzle, states) {
     const rows = Array(puzzle.size).fill(0), cols = rows.slice();
     states.forEach((state2, i) => {
@@ -10355,7 +10355,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     logicGrade: 1
   };
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\p8\game-store.mjs
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\p8\game-store.mjs
   var initialState = () => ({
     schemaVersion: 1,
     next: {},
@@ -10491,6 +10491,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
       now,
       { stageKey: key, isReplay }
     );
+    s.lastDifficulty = d;
     return s.lastNormal = { bucket, difficulty: d };
   }
   function beginDaily(catalog2, s, key, today, now) {
@@ -10551,7 +10552,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     return result2;
   }
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\p8\ad-policy.mjs
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\p8\ad-policy.mjs
   var adEligible = (state2, now) => state2.ad.events >= 3 && state2.ad.baseline !== null && now >= state2.ad.highWater && now - (state2.ad.lastShown ?? state2.ad.baseline) >= 3e5;
   function markAdShown(state2, now) {
     const time = Math.max(now, state2.ad.highWater);
@@ -10560,7 +10561,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     state2.ad.highWater = time;
   }
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\p8\logic-hint.mjs
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\p8\logic-hint.mjs
   function makeLines({ size, values, rowTargets, colTargets }) {
     return [...rowTargets, ...colTargets].map((target, line) => {
       const cells = Array.from({ length: size }, (_, i) => line < size ? size * line + i : size * i + line - size);
@@ -10649,7 +10650,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     return { states, trace, contradiction, depth, logicScore, complete: !contradiction && states.every(Boolean) };
   }
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\p8\solver.mjs
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\p8\solver.mjs
   function solveUnique({ size, values, rowTargets, colTargets }, states = [], limit = 2e4) {
     const full = (1 << size) - 1;
     let nodes = 0;
@@ -10723,7 +10724,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     };
   }
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\p8\hints.mjs
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\p8\hints.mjs
   var ledger = (state2, day2) => state2.hints[day2] ??= { used: 0, reward: 0 };
   function availableHints(state2, day2, owned2) {
     const entry = state2.hints[day2] ?? { used: 0, reward: 0 };
@@ -10754,7 +10755,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     return true;
   }
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\p8\i18n.mjs
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\p8\i18n.mjs
   var labels = {
     easy: ["\u304B\u3093\u305F\u3093", "Easy"],
     normal: ["\u3075\u3064\u3046", "Normal"],
@@ -10817,7 +10818,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
   };
   var translate = (lang2, key) => labels[key]?.[lang2 === "en" ? 1 : 0] ?? key;
 
-  // p8:C:\Users\User\AppData\Local\Temp\P8-final-qa-a5387e6\src\main.mjs
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\main.mjs
   var app = document.querySelector("#app");
   var dialog = document.querySelector("#hint-dialog");
   var announce = document.querySelector("#sum-announcement");
@@ -10843,7 +10844,9 @@ Enter "E" to fail with an error.Anything else to cancel.`);
   var reviewId;
   var audio;
   var shownAt;
-  var tutorialReturn = "difficulty";
+  var playOrigin = "home";
+  var tutorialReturn = "intro";
+  var settingsOrigin = "home";
   var state = () => store2?.read();
   var current = () => findSession(state(), ref);
   var lang = () => state()?.settings.language ?? "ja";
@@ -10853,11 +10856,23 @@ Enter "E" to fail with an error.Anything else to cancel.`);
   var button = (label, action, { value = "", className = "", attrs = "" } = {}) => '<button type="button" data-action="' + action + '" data-value="' + esc(value) + '" class="' + className + '" ' + attrs + ">" + label + "</button>";
   var b = (key, action = key, opts) => button(t(key), action, opts);
   var primary = { className: "primary" };
-  var title = (name, back = "home") => "<header>" + button(
-    "\u2039 <span>" + t("back") + "</span>",
-    back,
-    { className: "bare" }
-  ) + '<h1 tabindex="-1">' + name + "</h1></header>";
+  var iconPaths = {
+    home: '<path d="M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z"/>',
+    stages: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    daily: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v5m10-5v5M3 11h18m-12 5h6"/>',
+    records: '<path d="M4 20h16M7 16v-5m5 5V4m5 12V8"/>',
+    settings: '<path d="m9 3-.7 2.6-2.5 1L3 6l-1 3 2.1 2v2L2 15l1 3 2.8-.6 2.5 1L9 21h6l.7-2.6 2.5-1 2.8.6 1-3-2.1-2v-2L22 9l-1-3-2.8.6-2.5-1L15 3z"/><circle cx="12" cy="12" r="3"/>',
+    back: '<path d="m14 5-7 7 7 7"/>',
+    forward: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
+    undo: '<path d="m8 4-5 5 5 5M3 9h11a6 6 0 0 1 0 12"/>',
+    hint: '<path d="M9 18h6m-5 3h4M8 14a6 6 0 1 1 8 0l-1 2H9z"/>',
+    reset: '<path d="M21 4v6h-6m6 0a9 9 0 1 0 0 5"/>',
+    check: '<path d="m5 12 4 4L19 6"/>'
+  };
+  var icon = (id) => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + iconPaths[id] + "</svg>";
+  var iconButton = (id, action, label) => button(icon(id), action, { className: "icon-button", attrs: 'aria-label="' + label + '"' });
+  var title = (name, back) => '<header class="screen-header">' + (back ? iconButton("back", back, t("back")) : "") + '<h1 tabindex="-1">' + name + "</h1></header>";
+  var nextButton = (label, action, options = primary) => button(label + icon("forward"), action, options);
   var counts = (d) => catalog.stages[d].filter((s) => Object.hasOwn(state().best, stageKey(d, s.stageNumber))).length;
   var progressPercent = (count, total) => total ? Number((count / total * 100).toFixed(1)) : 0;
   var day = () => localDay();
@@ -10915,13 +10930,13 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     void operation.catch(() => {
     });
   }
-  function goto(next) {
+  function goto(next, moveFocus = false) {
     const previous = screen;
     if (next !== screen) document.querySelector("#toast").hidden = true;
     if (screen === "play") flushClock();
     if (next !== "home") reviewId = void 0;
     screen = next;
-    render(previous !== next);
+    render(moveFocus || previous !== next);
     resumeClock();
     void monetization.refreshBanner().catch(() => {
     });
@@ -10938,11 +10953,19 @@ Enter "E" to fail with an error.Anything else to cancel.`);
   }
   function renderHome() {
     const last = findSession(state(), state().lastNormal);
-    const total = Object.keys(state().best).length;
-    const daily = state().clearedDaily[day()];
-    const streak = streaks(state().streakDays, day()).current;
-    const resume = last ? button(t("resume") + " \xB7 " + t(last.puzzleSnapshot.difficulty) + " " + last.stageKey.split(":")[1], "resume", primary) : "";
-    return '<section class="hero"><div class="mark" aria-hidden="true"><span>2</span><span>3</span><span>+</span><span>5</span></div><h1 tabindex="-1">' + text("\u6570\u5B57\u30D1\u30BA\u30EB<br>\u5408\u8A08\u3074\u3063\u305F\u308A", "Number Puzzle<br>Exact Sum") + "</h1><p>" + text("\u884C\u3068\u5217\u306E\u5408\u8A08\u3092\u3001\u76EE\u6A19\u3074\u3063\u305F\u308A\u306B\u3002", "Match the target sum in every row and column.") + '</p></section><nav class="stack">' + (!state().tutorialDone ? b("tutorial", "tutorial", primary) : "") + resume + b("stages", "difficulty", resume ? {} : primary) + b("daily") + '<div class="row equal">' + b("records") + b("settings") + '</div></nav><p class="muted guide">' + text("\u901A\u5E38", "Stages") + " " + total + " / " + difficulties.reduce((n, d) => n + catalog.stages[d].length, 0) + "\u3000\xB7\u3000" + t("today") + " " + (daily ? "\u2713" : "\u25CB") + "\u3000\xB7\u3000" + text(streak + "\u65E5\u9023\u7D9A", streak + " day streak") + "</p>";
+    const target = homeStage(), d = last?.puzzleSnapshot.difficulty ?? target?.d;
+    const n = last?.stageKey.split(":")[1] ?? target?.n;
+    return '<section class="hero"><div class="mark" aria-hidden="true"><span>2</span><span>3</span><span>+</span><span>5</span></div><h1 tabindex="-1"><small>' + text("\u6570\u5B57\u30D1\u30BA\u30EB", "Number Puzzle") + "</small>" + text("\u5408\u8A08\u3074\u3063\u305F\u308A", "Exact Sum") + "</h1><p>" + text("\u884C\u3068\u5217\u306E\u5408\u8A08\u3092\u3001\u76EE\u6A19\u3074\u3063\u305F\u308A\u306B\u3002", "Match the target sum in every row and column.") + '</p><div class="home-start">' + nextButton(last && state().tutorialDone ? text("\u7D9A\u304D\u304B\u3089", "Resume") : text("\u306F\u3058\u3081\u308B", "Start"), "start") + (state().tutorialDone && n ? '<p class="start-detail">' + t(d) + " \xB7 " + text("\u30B9\u30C6\u30FC\u30B8 ", "Stage ") + n + "</p>" : "") + '</div></section><div class="home-shortcuts">' + button(icon("stages") + "<span>" + t("difficulty") + "</span>", "difficulty") + button(icon("daily") + "<span>" + t("daily") + "</span>", "daily") + "</div>";
+  }
+  function homeStage() {
+    const saved = state().lastDifficulty;
+    const recent = Object.keys(state().best).at(-1)?.split(":")[0];
+    const d = difficulties.includes(saved) ? saved : recent ?? "easy";
+    const n = nextStage(catalog, state(), d);
+    return n ? { d, n } : null;
+  }
+  function renderIntro() {
+    return title(t("tutorial"), "home") + '<section class="intro card"><div class="example" aria-hidden="true"><span>2</span><s>7</s><span>3</span><strong>= 5</strong></div><h2>' + text("\u6B8B\u3059\u6570\u5B57\u3067\u3001\u5408\u8A08\u3092\u5408\u308F\u305B\u3088\u3046", "Keep numbers to match the targets") + "</h2><ol><li>" + text("\u25CB\u300C\u6B8B\u3059\u300D\u304B \xD7\u300C\u6D88\u3059\u300D\u3092\u9078\u3073\u3001\u30DE\u30B9\u3092\u30BF\u30C3\u30D7\u3002", "Choose Keep or Cross out, then tap a tile.") + "</li><li>" + text("\u6B8B\u3057\u305F\u6570\u5B57\u306E\u5408\u8A08\u3092\u3001\u5DE6\u306E\u884C\u76EE\u6A19\u3068\u4E0A\u306E\u5217\u76EE\u6A19\u306B\u5408\u308F\u305B\u307E\u3059\u3002", "Match the sum of kept numbers to the row target on the left and the column target above.") + '</li></ol></section><div class="flow-actions">' + nextButton(text("\u7DF4\u7FD2\u3059\u308B", "Try the tutorial"), "practice") + b("skip") + "</div>";
   }
   function renderDifficulty() {
     const sizes = ["3\xD73 \u2013 4\xD74", "5\xD75", "6\xD76 \u2013 7\xD77", "8\xD78"];
@@ -10954,7 +10977,11 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     ];
     return title(t("difficulty")) + '<div class="stack">' + difficulties.map((d, i) => {
       const n = nextStage(catalog, state(), d), count = counts(d), total = catalog.stages[d].length;
-      return button('<span class="row"><strong>' + t(d) + "</strong><span>" + sizes[i] + "</span></span><small>" + descriptions[i] + '</small><span class="row"><span>' + count + " / " + total + " \xB7 " + progressPercent(count, total) + "%</span><span>" + (n ? text("\u6B21\u306F " + n, "Next " + n) : t("complete")) + '</span></span><span class="difficulty-progress" aria-hidden="true"><span style="width:' + progressPercent(count, total) + '%"></span></span>', "list", { value: d, className: "card" });
+      return '<section class="card difficulty-card"><h2>' + t(d) + " <small>" + sizes[i] + "</small></h2><p>" + descriptions[i] + '</p><div class="progress-label">' + count + " / " + total + '</div><progress max="' + total + '" value="' + count + '" aria-label="' + t("cleared") + '"></progress><div class="difficulty-actions">' + (n ? nextButton(
+        (state().next[d] ? t("resume") : text("\u30B9\u30C6\u30FC\u30B8", "Stage")) + " " + n,
+        "play-difficulty",
+        { value: d, className: "primary", attrs: 'aria-label="' + t(d) + " \xB7 " + (state().next[d] ? t("resume") : text("\u30B9\u30C6\u30FC\u30B8", "Stage")) + " " + n + '"' }
+      ) : "<span>" + t("complete") + "</span>") + button(text("\u4E00\u89A7", "Stage list"), "list", { value: d, attrs: 'aria-label="' + t(d) + " \xB7 " + text("\u30B9\u30C6\u30FC\u30B8\u4E00\u89A7", "Stage list") + '"' }) + "</div></section>";
     }).join("") + "</div>";
   }
   function openList(d, number) {
@@ -11020,11 +11047,17 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     const name = play.mode === "daily" ? play.dayKey : play.mode === "tutorial" ? t("tutorial") : t(p.difficulty) + " \xB7 " + text("\u30B9\u30C6\u30FC\u30B8 ", "Stage ") + play.stageKey.split(":")[1];
     const prior = state().best[play.stageKey];
     const personal = prior ? '<p class="muted">' + t("best") + " " + duration(prior.activeMs) + " \xB7 " + t(prior.usedHints ? "usedHint" : "noHint") + "</p>" : "";
-    return title(name, "leave") + personal + (play.mode === "tutorial" ? '<p class="guide">' + guide(play) + "</p>" : "") + '<div class="board-window"><div class="board ' + (zoom ? "zoom" : "") + '" style="--columns:' + (n + 1) + '">' + content.join("") + '</div></div><div class="stack play-tools"><div class="row equal">' + button("\u25CB " + t("keep"), "mode", { value: 1, attrs: 'aria-pressed="' + (mode === 1) + '"' }) + button("\xD7 " + t("cross"), "mode", { value: -1, attrs: 'aria-pressed="' + (mode === -1) + '"' }) + '</div><div class="row equal">' + b("undo", "undo", { attrs: play.undoStack.length ? "" : "disabled" }) + b("hint") + b("reset") + '</div><div class="row">' + (n >= 6 ? button(
+    const remaining = availableHints(state(), day(), owned());
+    const tutorial2 = play.mode === "tutorial";
+    return title(name, "leave") + '<div class="play-meta">' + personal + (tutorial2 ? "" : '<span class="hint-count">' + icon("hint") + t("hint") + " \xB7 " + (owned() ? text("\u7121\u5236\u9650", "Unlimited") : text("\u6B8B\u308A " + remaining, remaining + " left")) + "</span>") + '</div><section class="play-field">' + (tutorial2 ? '<p class="guide" role="status">' + guide(play) + "</p>" : "") + (sums ? '<div class="board-key"><strong>' + text("\u76EE\u6A19", "Target") + "</strong><small>" + text("\u73FE\u5728\u306E\u5408\u8A08", "Current sum") + "</small></div>" : "") + '<div class="board-window"><div class="board ' + (zoom ? "zoom" : "") + '" style="--columns:' + (n + 1) + '">' + content.join("") + '</div></div></section><div class="stack play-tools"><div class="segments">' + button("\u25CB " + t("keep"), "mode", { value: 1, attrs: 'aria-pressed="' + (mode === 1) + '"' }) + button("\xD7 " + t("cross"), "mode", { value: -1, attrs: 'aria-pressed="' + (mode === -1) + '"' }) + '</div><div class="tool-row">' + ["undo", "hint", "reset"].map((key) => button(
+      icon(key) + t(key),
+      key,
+      { attrs: key === "undo" && !play.undoStack.length ? "disabled" : "" }
+    )).join("") + "</div>" + (n >= 6 ? button(
       zoom ? text("\u76E4\u9762\u3092\u7E2E\u5C0F", "Fit board") : text("\u76E4\u9762\u3092\u62E1\u5927", "Enlarge board"),
       "zoom",
       { attrs: 'aria-pressed="' + zoom + '"' }
-    ) : "") + (play.mode === "tutorial" ? b("skip") : "") + "</div></div>";
+    ) : "") + (tutorial2 ? b("skip") : "") + "</div>";
   }
   var duration = (ms) => Math.floor(ms / 6e4) + ":" + String(Math.floor(ms / 1e3) % 60).padStart(2, "0");
   function renderClear() {
@@ -11033,13 +11066,15 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     const next = normal && isUnlocked(catalog, state(), d, n + 1);
     const total = normal ? catalog.stages[d].length : 0;
     const completed = normal && n === total && nextStage(catalog, state(), d) === null;
-    return title(t("clear"), "home") + '<section class="card"><div class="clear-icon" aria-hidden="true">\u2713</div><h2>' + (normal ? t(d) + " \xB7 " + text("\u30B9\u30C6\u30FC\u30B8 ", "Stage ") + n : play.dayKey ?? t("tutorial")) + "</h2><p>" + duration(play.activeMs) + "\u3000\xB7\u3000" + t(play.hintsUsed ? "usedHint" : "noHint") + "</p>" + (play.mode !== "tutorial" ? "<p>" + t(first ? "first" : "replay") + (best ? "\u3000\xB7\u3000" + t("best") : "") + "</p>" : "") + (normal ? "<p>" + counts(d) + " / " + total + (first && next ? "\u3000\xB7\u3000" + text("\u30B9\u30C6\u30FC\u30B8" + (n + 1) + "\u89E3\u653E", "Stage " + (n + 1) + " unlocked") : "") + "</p>" : "") + (completed ? "<p>" + t("complete") + "</p>" : "") + (medals.length ? "<p>" + text("\u65B0\u3057\u3044\u30E1\u30C0\u30EB", "New medals") + " \xB7 " + medals.map((m) => t(m)).join(" / ") + "</p>" : "") + '</section><nav class="stack play-tools">' + (next ? b("next", "next", primary) : "") + (normal ? b("stages", "clear-list") + (completed ? b("difficulty") + b("daily") : "") : play.mode === "daily" ? b("calendar", "daily") + b("stages", "difficulty") : b("difficulty", "tutorial-return", primary)) + b("home") + "</nav>";
+    const record = normal ? state().best[play.stageKey] : state().clearedDaily[play.dayKey];
+    return '<section class="victory"><div class="clear-icon" aria-hidden="true">' + icon("check") + '</div><h1 tabindex="-1">' + t("clear") + "</h1><h2>" + (normal ? t(d) + " \xB7 " + text("\u30B9\u30C6\u30FC\u30B8 ", "Stage ") + n : play.dayKey ?? t("tutorial")) + '</h2><div class="clear-stats"><div><small>' + text("\u30BF\u30A4\u30E0", "Time") + "</small><strong>" + duration(play.activeMs) + "</strong></div>" + (record ? "<div><small>" + t("best") + "</small><strong>" + duration(record.activeMs) + "</strong></div>" : "") + '</div><p class="muted">' + t(first ? "first" : "replay") + " \xB7 " + t(play.hintsUsed ? "usedHint" : "noHint") + (best ? " \xB7 " + t("best") : "") + "</p>" + (normal && first && next ? '<p class="unlock">' + text("\u30B9\u30C6\u30FC\u30B8" + (n + 1) + "\u89E3\u653E", "Stage " + (n + 1) + " unlocked") + "</p>" : "") + (completed ? "<p>" + t("complete") + "</p>" : "") + (medals.length ? "<p>" + text("\u65B0\u3057\u3044\u30E1\u30C0\u30EB", "New medals") + " \xB7 " + medals.map((m) => difficulties.includes(m) ? t(m) : text(m + "\u56DE\u30AF\u30EA\u30A2", m + " clears")).join(" / ") + "</p>" : "") + '</section><div class="flow-actions">' + (normal ? next ? nextButton(t("next"), "next") : nextButton(t("difficulty"), "difficulty") : nextButton(t("home"), "home")) + '<div class="row equal">' + (normal ? b("stages", "clear-list") + b("home") : b("calendar", "daily")) + "</div></div>";
   }
   function renderDaily() {
     const today = ordinal(day()), first = today - 30, visibleStart = first - ((first + 4) % 7 + 7) % 7;
     const dates = Array.from({ length: Math.ceil((today - visibleStart + 1) / 7) * 7 }, (_, i) => visibleStart + i);
     const weekdays = text("\u65E5 \u6708 \u706B \u6C34 \u6728 \u91D1 \u571F", "Sun Mon Tue Wed Thu Fri Sat").split(" ");
-    return title(t("calendar")) + "<p>" + text("\u4ECA\u65E5\u304B\u308930\u65E5\u524D\u307E\u3067\u306E\u554F\u984C\u3092\u904A\u3079\u307E\u3059\u3002", "Play today\u2019s puzzle and the previous 30 days.") + '</p><p class="muted">' + dayAt(first) + " \u2013 " + day() + '</p><div class="daily-grid">' + weekdays.map((x) => '<small aria-hidden="true">' + x + "</small>").join("") + dates.map((n) => {
+    const todayLabel = state().daily[day()] ? text("\u4ECA\u65E5\u306E\u7D9A\u304D\u3092\u904A\u3076", "Resume today\u2019s puzzle") : state().clearedDaily[day()] ? text("\u4ECA\u65E5\u306E\u554F\u984C\u306B\u518D\u6311\u6226", "Replay today\u2019s puzzle") : text("\u4ECA\u65E5\u306E\u554F\u984C\u3092\u904A\u3076", "Play today\u2019s puzzle");
+    return title(t("calendar")) + '<section class="daily-feature card">' + icon("daily") + "<h2>" + day() + "</h2>" + nextButton(todayLabel, "day", { value: day(), className: "primary" }) + "</section><p>" + text("\u4ECA\u65E5\u304B\u308930\u65E5\u524D\u307E\u3067\u306E\u554F\u984C\u3092\u904A\u3079\u307E\u3059\u3002", "Play today\u2019s puzzle and the previous 30 days.") + '</p><p class="muted">' + dayAt(first) + " \u2013 " + day() + '</p><div class="daily-grid">' + weekdays.map((x) => '<small aria-hidden="true">' + x + "</small>").join("") + dates.map((n) => {
       if (n < first) return "<span></span>";
       const key = dayAt(n), status = n > today ? "locked" : state().clearedDaily[key] ? "cleared" : state().daily[key] ? "ongoing" : "available";
       return button(key.slice(5).replace("-", "/") + '<small aria-hidden="true">' + (n === today ? t("today") : { locked: "\u{1F512}", cleared: "\u2713", ongoing: "\u25D0", available: "\u25CB" }[status]) + "</small>", "day", {
@@ -11059,20 +11094,17 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     const settings = state().settings, m = monetization.status();
     const checkbox = (k) => '<label class="row">' + t(k) + '<input data-setting="' + k + '" type="checkbox" ' + (settings[k] ? "checked" : "") + "></label>";
     const select = (k, options) => '<label class="row">' + t(k) + '<select data-setting="' + k + '">' + options.map(([value, label]) => '<option value="' + value + '" ' + (settings[k] === value ? "selected" : "") + ">" + label + "</option>").join("") + "</select></label>";
-    return title(t("settings")) + '<div class="stack"><section class="card stack"><h2>' + t("remove") + "</h2><p>" + text("\u8CB7\u3044\u5207\u308A\u3067\u5E83\u544A\u3092\u975E\u8868\u793A\u306B\u3057\u3001\u7406\u7531\u4ED8\u304D\u30D2\u30F3\u30C8\u3092\u7121\u5236\u9650\u306B\u4F7F\u3048\u307E\u3059\u3002", "A one-time purchase removes ads and unlocks unlimited explained hints.") + "</p>" + (m.owned ? "<p>" + text("\u8CFC\u5165\u6E08\u307F", "Purchased") + "</p>" : button(
+    return title(t("settings"), "settings-back") + '<div class="stack">' + (native.native ? '<section class="card stack"><h2>' + t("remove") + "</h2><p>" + text("\u8CB7\u3044\u5207\u308A\u3067\u5E83\u544A\u3092\u975E\u8868\u793A\u306B\u3057\u3001\u7406\u7531\u4ED8\u304D\u30D2\u30F3\u30C8\u3092\u7121\u5236\u9650\u306B\u4F7F\u3048\u307E\u3059\u3002", "A one-time purchase removes ads and unlocks unlimited explained hints.") + "</p>" + (m.owned ? "<p>" + text("\u8CFC\u5165\u6E08\u307F", "Purchased") + "</p>" : button(
       t("remove") + (m.price ? " \xB7 " + esc(m.price) : ""),
       "buy",
       { className: "primary", attrs: m.purchaseReady && m.price && !m.purchasePending ? "" : "disabled" }
-    )) + (m.purchasePending ? "<p>" + text("\u8CFC\u5165\u72B6\u6CC1\u3092\u78BA\u8A8D\u4E2D\u3067\u3059\u3002", "Purchase status is pending.") + "</p>" : "") + b("restore", "restore", { attrs: m.purchaseReady ? "" : "disabled" }) + (m.privacyOptionsRequired ? b("choices") : "") + '</section><section class="card">' + checkbox("sound") + checkbox("haptics") + checkbox("sums") + select("theme", ["system", "light", "dark"].map((k) => [k, t(k)])) + select("language", [["ja", "\u65E5\u672C\u8A9E"], ["en", "English"]]) + '</section><section class="card stack">' + b("tutorial") + '<div class="row equal">' + b("support") + b("privacy") + "</div><small>" + text("\u30D0\u30FC\u30B8\u30E7\u30F3", "Version") + " " + app_config_default.ios.version + "</small></section></div>";
+    )) + (m.purchasePending ? "<p>" + text("\u8CFC\u5165\u72B6\u6CC1\u3092\u78BA\u8A8D\u4E2D\u3067\u3059\u3002", "Purchase status is pending.") + "</p>" : "") + b("restore", "restore", { attrs: m.purchaseReady ? "" : "disabled" }) + (m.privacyOptionsRequired ? b("choices") : "") + "</section>" : "") + '<section class="card">' + checkbox("sound") + checkbox("haptics") + checkbox("sums") + select("theme", ["system", "light", "dark"].map((k) => [k, t(k)])) + select("language", [["ja", "\u65E5\u672C\u8A9E"], ["en", "English"]]) + '</section><section class="card stack">' + b("tutorial") + '<div class="row equal">' + b("support") + b("privacy") + "</div><small>" + text("\u30D0\u30FC\u30B8\u30E7\u30F3", "Version") + " " + app_config_default.ios.version + "</small></section></div>";
   }
   function renderSupport() {
     return title(t("support"), "settings") + '<section class="card stack"><p>' + text(
       "\u9014\u4E2D\u306E\u76E4\u9762\u306F\u81EA\u52D5\u3067\u4FDD\u5B58\u3055\u308C\u307E\u3059\u3002\u30DB\u30FC\u30E0\u306E\u300C\u7D9A\u304D\u304B\u3089\u904A\u3076\u300D\u304B\u3001\u5404\u96E3\u6613\u5EA6\u306E\u30B9\u30C6\u30FC\u30B8\u4E00\u89A7\u304B\u3089\u518D\u958B\u3067\u304D\u307E\u3059\u3002",
       "Unfinished puzzles save automatically. Resume from Home or the stage list for that difficulty."
-    ) + "</p><p>" + text(
-      "\u7AEF\u672B\u3092\u5909\u66F4\u3057\u305F\u5834\u5408\u306F\u3001\u8A2D\u5B9A\u306E\u300C\u8CFC\u5165\u3092\u5FA9\u5143\u300D\u3067\u5E83\u544A\u524A\u9664\u3092\u518D\u78BA\u8A8D\u3067\u304D\u307E\u3059\u3002\u30D7\u30EC\u30A4\u8A18\u9332\u306F\u7AEF\u672B\u5185\u306B\u4FDD\u5B58\u3055\u308C\u307E\u3059\u3002",
-      "On a new device, Restore purchases checks your ad removal purchase. Game progress is stored on the device."
-    ) + '</p><a class="link" id="support-link" href="' + esc(app_config_default.supportUrl) + '">' + text("\u30B5\u30DD\u30FC\u30C8\u30B5\u30A4\u30C8", "Support website") + "</a></section>";
+    ) + "</p><p>" + (native.native ? text("\u7AEF\u672B\u3092\u5909\u66F4\u3057\u305F\u5834\u5408\u306F\u3001\u8A2D\u5B9A\u306E\u300C\u8CFC\u5165\u3092\u5FA9\u5143\u300D\u3067\u5E83\u544A\u524A\u9664\u3092\u518D\u78BA\u8A8D\u3067\u304D\u307E\u3059\u3002", "On a new device, Restore purchases checks your ad removal purchase.") + " " : "") + text("\u30D7\u30EC\u30A4\u8A18\u9332\u306F\u7AEF\u672B\u5185\u306B\u4FDD\u5B58\u3055\u308C\u307E\u3059\u3002", "Game progress is stored on the device.") + '</p><a class="link" id="support-link" href="' + esc(app_config_default.supportUrl) + '">' + text("\u30B5\u30DD\u30FC\u30C8\u30B5\u30A4\u30C8", "Support website") + "</a></section>";
   }
   function renderPrivacy() {
     return title(t("privacy"), "settings") + '<section class="card stack"><p>' + text(
@@ -11085,6 +11117,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
   }
   var screens = {
     home: renderHome,
+    intro: renderIntro,
     difficulty: renderDifficulty,
     stages: renderStages,
     play: renderPlay,
@@ -11095,16 +11128,25 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     support: renderSupport,
     privacy: renderPrivacy
   };
+  var tabs = { home: "home", difficulty: "stages", stages: "stages", daily: "daily", records: "records" };
+  function renderTabs() {
+    return '<nav class="tab-bar" aria-label="' + text("\u30E1\u30A4\u30F3\u30CA\u30D3\u30B2\u30FC\u30B7\u30E7\u30F3", "Main navigation") + '">' + [
+      ["home", "home", t("home")],
+      ["stages", "difficulty", text("\u30B9\u30C6\u30FC\u30B8", "Stages")],
+      ["daily", "daily", text("\u30C7\u30A4\u30EA\u30FC", "Daily")],
+      ["records", "records", t("records")]
+    ].map(([id, action, label]) => button(icon(id) + label, action, { attrs: tabs[screen] === id ? 'aria-current="page"' : "" })).join("") + "</nav>";
+  }
   function render(moveFocus = false) {
     if (!state()) return;
     const active = document.activeElement?.dataset;
     const viewport = app.querySelector(".board-window");
-    const scroll = viewport?.scrollLeft ?? 0;
+    const scroll = moveFocus ? 0 : viewport?.scrollLeft ?? 0;
     document.documentElement.lang = lang();
     document.documentElement.dataset.theme = state().settings.theme;
     document.title = text("\u6570\u5B57\u30D1\u30BA\u30EB - \u5408\u8A08\u3074\u3063\u305F\u308A", "Number Puzzle - Exact Sum");
     app.dataset.screen = screen;
-    app.innerHTML = screens[screen]();
+    app.innerHTML = (tabs[screen] ? '<div class="app-toolbar">' + iconButton("settings", "open-settings", t("settings")) + "</div>" : "") + screens[screen]() + (tabs[screen] ? renderTabs() : "");
     app.removeAttribute("aria-busy");
     if (moveFocus) {
       window.scrollTo(0, 0);
@@ -11151,11 +11193,11 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     }
     const canApply = hint.status === "ready" && (remaining > 0 || play.mode === "tutorial");
     if (!canApply) hint.step = void 0;
-    dialog.innerHTML = '<h2 id="hint-title">' + t("hint") + "</h2><p>" + (canApply || hint.status === "contradiction" || remaining > 0 ? reason : text("\u4ECA\u65E5\u306E\u7121\u6599\u30D2\u30F3\u30C8\u3092\u4F7F\u3044\u5207\u308A\u307E\u3057\u305F\u3002", "You\u2019ve used today\u2019s free hints.")) + "</p>" + (play.mode === "tutorial" ? "" : '<p class="muted">' + (owned() ? text("\u7121\u5236\u9650", "Unlimited") : text("\u6B8B\u308A " + remaining, remaining + " remaining")) + "</p>") + '<div class="row">' + b("close", "close-hint") + (canApply ? b("apply", "apply-hint", primary) : "") + (play.mode !== "tutorial" && !owned() && canReward(state(), day()) ? b(
+    dialog.innerHTML = '<h2 id="hint-title">' + t("hint") + "</h2><p>" + (canApply || hint.status === "contradiction" || remaining > 0 ? reason : text("\u4ECA\u65E5\u306E\u7121\u6599\u30D2\u30F3\u30C8\u3092\u4F7F\u3044\u5207\u308A\u307E\u3057\u305F\u3002", "You\u2019ve used today\u2019s free hints.")) + "</p>" + (play.mode === "tutorial" ? "" : '<p class="muted">' + (owned() ? text("\u7121\u5236\u9650", "Unlimited") : text("\u6B8B\u308A " + remaining, remaining + " remaining")) + "</p>") + '<div class="row">' + b("close", "close-hint") + (canApply ? b("apply", "apply-hint", primary) : "") + (native.native && play.mode !== "tutorial" && !owned() && canReward(state(), day()) ? b(
       "reward",
       "reward",
       { attrs: monetization.status().adsReady ? "" : "disabled" }
-    ) : "") + "</div>" + (play.mode !== "tutorial" && !owned() && canReward(state(), day()) && !monetization.status().adsReady ? '<p class="muted">' + t("unavailable") + "</p>" : "");
+    ) : "") + "</div>" + (native.native && play.mode !== "tutorial" && !owned() && canReward(state(), day()) && !monetization.status().adsReady ? '<p class="muted">' + t("unavailable") + "</p>" : "");
     dialog.setAttribute("aria-labelledby", "hint-title");
     render();
     if (!dialog.open) dialog.showModal();
@@ -11175,16 +11217,18 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     void monetization.refreshBanner().catch(() => {
     });
   });
-  function playRef(nextRef) {
+  function playRef(nextRef, origin = playOrigin) {
     if (!nextRef) return;
     pauseClock();
     ref = nextRef;
+    playOrigin = origin;
     mode = 1;
     zoom = false;
     hint = void 0;
-    goto("play");
+    announce.textContent = "";
+    goto("play", true);
   }
-  async function selectStage(d, n) {
+  async function selectStage(d, n, origin) {
     if (!isUnlocked(catalog, state(), d, n)) {
       feedback.notify(text("\u524D\u306E\u30B9\u30C6\u30FC\u30B8\u3092\u30AF\u30EA\u30A2\u3059\u308B\u3068\u89E3\u653E\u3055\u308C\u307E\u3059\u3002", "Clear the previous stage to unlock this one."));
       return;
@@ -11196,7 +11240,24 @@ Enter "E" to fail with an error.Anything else to cancel.`);
       text("\u4E2D\u65AD\u4E2D\u306E\u518D\u6311\u6226\u306E\u76E4\u9762\u306F\u5931\u308F\u308C\u307E\u3059\u3002", "The unfinished replay will be discarded."),
       t("replay")
     )) return;
-    playRef(store2.commit((s) => beginStage(catalog, s, d, n, Date.now(), replacing)));
+    playRef(store2.commit((s) => {
+      const next = beginStage(catalog, s, d, n, Date.now(), replacing);
+      if (next && !s.tutorialDone) {
+        s.tutorialDone = true;
+        s.tutorial = null;
+      }
+      return next;
+    }), origin);
+  }
+  function afterTutorial(s) {
+    if (tutorialReturn === "settings") return null;
+    return beginStage(catalog, s, "easy", 1, Date.now()) ?? beginStage(catalog, s, "easy", nextStage(catalog, s, "easy"), Date.now());
+  }
+  function finishTutorial(nextRef) {
+    pauseClock();
+    if (tutorialReturn === "settings") goto("settings");
+    else if (nextRef) playRef(nextRef, "home");
+    else goto("difficulty");
   }
   var confirm = (title2, message, acceptLabel) => feedback.confirmAction({ title: title2, message, acceptLabel, cancelLabel: t("cancel") });
   function clearFeedback() {
@@ -11234,7 +11295,8 @@ Enter "E" to fail with an error.Anything else to cancel.`);
       const play = findSession(s, ref);
       accrue(play);
       if (change(s, play) === false) return { stale: true };
-      return { clear: recordClear(catalog, s, ref, day(), Date.now()) };
+      const clear = recordClear(catalog, s, ref, day(), Date.now());
+      return { clear, nextRef: clear?.play.mode === "tutorial" ? afterTutorial(s) : null };
     });
     pauseClock();
     if (committed.stale) {
@@ -11252,6 +11314,11 @@ Enter "E" to fail with an error.Anything else to cancel.`);
         const over = rows.filter((v, i) => v > p.rowTargets[i]).length + cols.filter((v, i) => v > p.colTargets[i]).length;
         announce.textContent = text("\u4E00\u81F4\u3057\u305F\u884C\u3068\u5217 ", "Matched rows and columns ") + (rows.filter((v, i) => v === p.rowTargets[i]).length + cols.filter((v, i) => v === p.colTargets[i]).length) + " / " + p.size * 2 + (over ? " \xB7 " + text("\u76EE\u6A19\u3092\u8D85\u3048\u305F\u884C\u3068\u5217 ", "Rows and columns above target ") + over : "");
       }
+      return;
+    }
+    if (committed.clear.play.mode === "tutorial") {
+      clearFeedback();
+      finishTutorial(committed.nextRef);
       return;
     }
     result = committed.clear;
@@ -11283,33 +11350,47 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     settings: () => goto("settings"),
     support: () => goto("support"),
     privacy: () => goto("privacy"),
+    "open-settings": () => {
+      settingsOrigin = screen;
+      goto("settings");
+    },
+    "settings-back": () => goto(settingsOrigin),
     list: (value) => openList(value),
     page: (value) => {
       stagePage += Number(value);
       render(true);
     },
-    stage: (value) => selectStage(difficulty, Number(value)),
-    resume: () => playRef(state().lastNormal),
-    day: (value) => playRef(store2.commit((s) => beginDaily(catalog, s, value, day(), Date.now()))),
-    tutorial: () => {
-      tutorialReturn = state().tutorialDone ? "settings" : "difficulty";
-      playRef(store2.commit((s) => beginTutorial(s, Date.now())));
+    stage: (value) => selectStage(difficulty, Number(value), "stages"),
+    "play-difficulty": (d) => selectStage(d, nextStage(catalog, state(), d), "difficulty"),
+    start: () => {
+      if (!state().tutorialDone) {
+        tutorialReturn = "intro";
+        goto("intro");
+        return;
+      }
+      if (state().lastNormal) return playRef(state().lastNormal, "home");
+      const target = homeStage();
+      return target ? selectStage(target.d, target.n, "home") : goto("difficulty");
     },
-    "tutorial-return": () => goto(tutorialReturn),
-    skip: () => {
-      store2.commit((s) => {
+    day: (value) => playRef(store2.commit((s) => {
+      const next = beginDaily(catalog, s, value, day(), Date.now());
+      if (next && !s.tutorialDone) {
         s.tutorialDone = true;
         s.tutorial = null;
-      });
-      pauseClock();
-      goto(tutorialReturn);
+      }
+      return next;
+    }), "daily"),
+    practice: () => playRef(store2.commit((s) => beginTutorial(s, Date.now())), tutorialReturn),
+    tutorial: () => {
+      tutorialReturn = "settings";
+      return actions.practice();
     },
-    leave: () => {
-      const p = current();
-      if (p.mode === "daily") goto("daily");
-      else if (p.mode === "tutorial") goto(state().tutorialDone ? tutorialReturn : "home");
-      else openList(p.puzzleSnapshot.difficulty, Number(p.stageKey.split(":")[1]));
-    },
+    skip: () => finishTutorial(store2.commit((s) => {
+      s.tutorialDone = true;
+      s.tutorial = null;
+      return afterTutorial(s);
+    })),
+    leave: () => goto(playOrigin),
     "clear-list": () => openList(result.play.puzzleSnapshot.difficulty),
     next: () => selectStage(result.play.puzzleSnapshot.difficulty, Number(result.play.stageKey.split(":")[1]) + 1),
     mode: (value) => {
@@ -11442,12 +11523,8 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     launch();
   }
   function launch() {
+    goto("home");
     if (store2.warning === "recovered") feedback.notify(t("recovered"));
-    if (!state().tutorialDone) playRef(store2.commit((s) => beginTutorial(s, Date.now())));
-    else {
-      goto("home");
-      enableMonetization();
-    }
   }
   void start().catch(() => {
     app.removeAttribute("aria-busy");
