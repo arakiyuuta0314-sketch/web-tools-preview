@@ -10844,6 +10844,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
   var reviewId;
   var audio;
   var shownAt;
+  var linePulse = [];
   var playOrigin = "home";
   var tutorialReturn = "intro";
   var settingsOrigin = "home";
@@ -11024,15 +11025,22 @@ Enter "E" to fail with an error.Anything else to cancel.`);
       "Match the column targets too. Undo reverses your last move. Match every sum to win."
     );
   }
+  function matchedLines(p, states) {
+    const { rows, cols } = totals(p, states);
+    return [...rows, ...cols].flatMap((v, i) => v === (i < p.size ? p.rowTargets[i] : p.colTargets[i - p.size]) ? [i] : []);
+  }
   function renderPlay() {
     const play = current(), p = play.puzzleSnapshot, n = p.size;
     const { rows, cols } = totals(p, play.cellStates);
     const settings = state().settings;
     const sums = settings.sums || play.mode === "tutorial";
     const selected = hint?.step;
+    const matched = matchedLines(p, play.cellStates);
+    const pulse = sums ? linePulse : [];
+    const inLine = (i, line) => Number.isInteger(line) && (line < n ? Math.floor(i / n) === line : i % n === line - n);
     const goal = (target, sum, line) => {
       const name2 = line < n ? text("\u884C", "Row") : text("\u5217", "Column");
-      return '<span class="goal ' + (selected?.line === line ? "hint-cell" : "") + '" data-match="' + (sums ? sum === target ? "yes" : sum > target ? "over" : "no" : "hidden") + '" aria-label="' + name2 + " " + (line % n + 1) + " \xB7 " + text("\u76EE\u6A19", "Target") + " " + target + (sums ? " \xB7 " + text("\u73FE\u5728", "Current") + " " + sum + (sum === target ? " \xB7 " + text("\u4E00\u81F4", "Matched") : sum > target ? " \xB7 " + text("\u8D85\u904E", "Over target") : "") : "") + '"><strong>' + target + "</strong>" + (sums ? "<small>" + sum + "</small>" : "") + "</span>";
+      return '<span class="goal ' + (selected?.line === line ? "hint-cell " : "") + (pulse.includes(line) ? "line-pulse" : "") + '" data-match="' + (sums ? sum === target ? "yes" : sum > target ? "over" : "no" : "hidden") + '" aria-label="' + name2 + " " + (line % n + 1) + " \xB7 " + text("\u76EE\u6A19", "Target") + " " + target + (sums ? " \xB7 " + text("\u73FE\u5728", "Current") + " " + sum + (sum === target ? " \xB7 " + text("\u4E00\u81F4", "Matched") : sum > target ? " \xB7 " + text("\u8D85\u904E", "Over target") : "") : "") + '"><strong>' + target + "</strong>" + (sums ? "<small>" + sum + "</small>" : "") + "</span>";
     };
     const cell = (i) => {
       const row = Math.floor(i / n), col = i % n, v = p.values[i], status = play.cellStates[i];
@@ -11042,7 +11050,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
       );
       return button("<span>" + v + "</span>", "cell", {
         value: i,
-        className: "tile" + (row === 0 ? " top-edge" : "") + (col === 0 ? " left-edge" : "") + (row === n - 1 ? " bottom-edge" : "") + (col === n - 1 ? " right-edge" : "") + (selected?.cell === i ? " hint-cell" : ""),
+        className: "tile" + (row === 0 ? " top-edge" : "") + (col === 0 ? " left-edge" : "") + (row === n - 1 ? " bottom-edge" : "") + (col === n - 1 ? " right-edge" : "") + (selected?.cell === i ? " hint-cell hint-" + (selected.value === 1 ? "keep" : "cross") : "") + (inLine(i, selected?.line) ? " hint-line" : "") + (pulse.some((line) => inLine(i, line)) ? " line-pulse" : ""),
         attrs: 'data-state="' + status + '" aria-label="' + label + '"'
       });
     };
@@ -11056,7 +11064,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     const personal = prior ? '<p class="muted">' + t("best") + " " + duration(prior.activeMs) + " \xB7 " + t(prior.usedHints ? "usedHint" : "noHint") + "</p>" : "";
     const remaining = availableHints(state(), day(), owned());
     const tutorial2 = play.mode === "tutorial";
-    return title(name, "leave") + '<div class="play-meta">' + personal + (tutorial2 ? "" : '<span class="hint-count">' + icon("hint") + t("hint") + " \xB7 " + (owned() ? text("\u7121\u5236\u9650", "Unlimited") : text("\u6B8B\u308A " + remaining, remaining + " left")) + "</span>") + '</div><section class="play-field">' + (tutorial2 ? '<p class="guide" role="status">' + guide(play) + "</p>" : "") + (sums ? '<div class="board-key"><strong>' + text("\u76EE\u6A19", "Target") + "</strong><small>" + text("\u73FE\u5728\u306E\u5408\u8A08", "Current sum") + "</small></div>" : "") + '<div class="board-window"><div class="board ' + (zoom ? "zoom" : "") + '" style="--columns:' + (n + 1) + '">' + content.join("") + '</div></div></section><div class="stack play-tools"><div class="segments">' + button("\u25CB " + t("keep"), "mode", { value: 1, attrs: 'aria-pressed="' + (mode === 1) + '"' }) + button("\xD7 " + t("cross"), "mode", { value: -1, attrs: 'aria-pressed="' + (mode === -1) + '"' }) + '</div><div class="tool-row">' + ["undo", "hint", "reset"].map((key) => button(
+    return title(name, "leave") + '<div class="play-meta">' + personal + (tutorial2 ? "" : '<span class="hint-count">' + icon("hint") + t("hint") + " \xB7 " + (owned() ? text("\u7121\u5236\u9650", "Unlimited") : text("\u6B8B\u308A " + remaining, remaining + " left")) + "</span>") + '</div><section class="play-field">' + (tutorial2 ? '<p class="guide" role="status">' + guide(play) + "</p>" : "") + (sums ? '<div class="line-progress"><div><strong>' + icon("check") + matched.length + " / " + 2 * n + "</strong><span>" + text("\u884C\u30FB\u5217\u306E\u5408\u8A08\u304C\u4E00\u81F4", "Row & column sums matched") + '</span></div><div class="line-meter" aria-hidden="true">' + Array.from({ length: 2 * n }, (_, i) => '<i class="' + (matched.includes(i) ? "done" : "") + " " + (pulse.includes(i) ? "line-pulse" : "") + '"></i>').join("") + '</div><small class="line-caption">' + (pulse.length ? pulse.length > 1 ? text("\u30CA\u30A4\u30B9\uFF01 " + pulse.length + "\u30E9\u30A4\u30F3\u4E00\u81F4\uFF01", "Nice! " + pulse.length + " lines matched!") : text("\u3074\u3063\u305F\u308A\uFF01", "Perfect match!") : matched.length === 2 * n - 1 ? text("\u3042\u30681\u30E9\u30A4\u30F3\uFF01", "One line to go!") : text("\u5408\u8A08\u3092\u76EE\u6A19\u306B\u5408\u308F\u305B\u3088\u3046", "Match each target sum")) + "</small></div>" : "") + (sums ? '<div class="board-key"><strong>' + text("\u76EE\u6A19", "Target") + "</strong><small>" + text("\u73FE\u5728\u306E\u5408\u8A08", "Current sum") + "</small></div>" : "") + '<div class="board-window"><div class="board ' + (zoom ? "zoom" : "") + '" style="--columns:' + (n + 1) + '">' + content.join("") + '</div></div></section><div class="stack play-tools"><div class="segments">' + button("\u25CB " + t("keep"), "mode", { value: 1, attrs: 'aria-pressed="' + (mode === 1) + '"' }) + button("\xD7 " + t("cross"), "mode", { value: -1, attrs: 'aria-pressed="' + (mode === -1) + '"' }) + '</div><div class="tool-row">' + ["undo", "hint", "reset"].map((key) => button(
       icon(key) + t(key),
       key,
       { attrs: key === "undo" && !play.undoStack.length ? "disabled" : "" }
@@ -11074,8 +11082,10 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     const total = normal ? catalog.stages[d].length : 0;
     const completed = normal && n === total && nextStage(catalog, state(), d) === null;
     const record = normal ? state().best[play.stageKey] : state().clearedDaily[play.dayKey];
+    const done = normal ? counts(d) : Object.keys(state().clearedDaily).length;
+    const streak = streaks(state().streakDays, day()).current;
     const confetti = Array.from({ length: 18 }, (_, i) => '<i style="--i:' + i + ";--x:" + i * 47 % 98 + "%;--y:" + i * 29 % 100 + "%;--r:" + i * 67 % 180 + 'deg"></i>').join("");
-    return '<section class="victory"><div class="celebration" aria-hidden="true"><div class="confetti">' + confetti + '</div><div class="clear-icon">' + icon("trophy") + '</div></div><h1 tabindex="-1">' + t("clear") + "</h1><h2>" + (normal ? t(d) + " \xB7 " + text("\u30B9\u30C6\u30FC\u30B8 ", "Stage ") + n : play.dayKey ?? t("tutorial")) + '</h2><div class="clear-stats"><div><small>' + text("\u30BF\u30A4\u30E0", "Time") + "</small><strong>" + duration(play.activeMs) + "</strong></div>" + (record ? "<div><small>" + t("best") + "</small><strong>" + duration(record.activeMs) + "</strong></div>" : "") + '</div><p class="muted">' + t(first ? "first" : "replay") + " \xB7 " + t(play.hintsUsed ? "usedHint" : "noHint") + (best ? " \xB7 " + t("best") : "") + "</p>" + (normal && first && next ? '<p class="unlock">' + text("\u30B9\u30C6\u30FC\u30B8" + (n + 1) + "\u89E3\u653E", "Stage " + (n + 1) + " unlocked") + "</p>" : "") + (completed ? "<p>" + t("complete") + "</p>" : "") + (medals.length ? "<p>" + text("\u65B0\u3057\u3044\u30E1\u30C0\u30EB", "New medals") + " \xB7 " + medals.map((m) => difficulties.includes(m) ? t(m) : text(m + "\u56DE\u30AF\u30EA\u30A2", m + " clears")).join(" / ") + "</p>" : "") + '</section><div class="flow-actions">' + (normal ? next ? nextButton(t("next"), "next") : nextButton(t("difficulty"), "difficulty") : nextButton(t("home"), "home")) + '<div class="row equal">' + (normal ? b("stages", "clear-list") + b("home") : b("calendar", "daily")) + "</div></div>";
+    return '<section class="victory"><div class="celebration" aria-hidden="true"><div class="confetti">' + confetti + '</div><div class="clear-icon">' + icon("trophy") + '</div></div><h1 tabindex="-1">' + t("clear") + "</h1><h2>" + (normal ? t(d) + " \xB7 " + text("\u30B9\u30C6\u30FC\u30B8 ", "Stage ") + n : play.dayKey ?? t("tutorial")) + '</h2><div class="clear-stats"><div><small>' + text("\u30BF\u30A4\u30E0", "Time") + "</small><strong>" + duration(play.activeMs) + "</strong></div>" + (record ? "<div><small>" + t("best") + "</small><strong>" + duration(record.activeMs) + "</strong></div>" : "") + '</div><div class="clear-awards"><span class="award ' + (!play.hintsUsed ? "gold-award" : "") + '">' + icon(!play.hintsUsed ? "trophy" : "check") + (play.hintsUsed ? text("\u30AF\u30EA\u30A2\u9054\u6210\uFF01", "Puzzle solved!") : text("\u30CE\u30FC\u30D2\u30F3\u30C8\u30AF\u30EA\u30A2\uFF01", "No-hint clear!")) + "</span>" + (best && !first ? '<span class="award gold-award">' + icon("trophy") + text("\u81EA\u5DF1\u30D9\u30B9\u30C8\u66F4\u65B0\uFF01", "New personal best!") + "</span>" : "") + '<span class="award">' + (first ? text("\u521D\u56DE\u30AF\u30EA\u30A2", "First clear") : text("\u518D\u6311\u6226\u30AF\u30EA\u30A2", "Replay cleared")) + "</span></div>" + (normal ? '<div class="clear-progress"><div><strong>' + t(d) + " " + text("\u306E\u9054\u6210\u72B6\u6CC1", "progress") + "</strong><strong>" + done + " / " + total + '</strong></div><progress max="' + total + '" value="' + done + '"></progress><small>' + progressPercent(done, total) + "% \xB7 " + text("\u901A\u5E38\u30B9\u30C6\u30FC\u30B8\u5408\u8A08 ", "Total stages ") + Object.keys(state().best).length + "</small></div>" : '<div class="clear-progress daily-result"><div><strong>' + text("\u30C7\u30A4\u30EA\u30FC\u9054\u6210", "Daily clears") + "</strong><strong>" + done + text("\u554F", " puzzles") + "</strong></div><small>" + icon("flame") + text("\u9023\u7D9A\u9054\u6210 ", "Daily streak ") + streak + text("\u65E5", " days") + "</small></div>") + (normal && first && next ? '<p class="unlock">' + text("\u30B9\u30C6\u30FC\u30B8" + (n + 1) + "\u89E3\u653E", "Stage " + (n + 1) + " unlocked") + "</p>" : "") + (completed ? "<p>" + t("complete") + "</p>" : "") + (medals.length ? "<p>" + text("\u65B0\u3057\u3044\u30E1\u30C0\u30EB", "New medals") + " \xB7 " + medals.map((m) => difficulties.includes(m) ? t(m) : text(m + "\u56DE\u30AF\u30EA\u30A2", m + " clears")).join(" / ") + "</p>" : "") + '</section><div class="flow-actions">' + (normal ? next ? nextButton(t("next"), "next") : nextButton(t("difficulty"), "difficulty") : nextButton(t("home"), "home")) + '<div class="row equal">' + (normal ? b("stages", "clear-list") + b("home") : b("calendar", "daily")) + "</div></div>";
   }
   function renderDaily() {
     const today = ordinal(day()), first = today - 30, visibleStart = first - ((first + 4) % 7 + 7) % 7;
@@ -11165,50 +11175,84 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     const newViewport = app.querySelector(".board-window");
     if (newViewport) newViewport.scrollLeft = scroll;
   }
+  function hintDetails(play, step) {
+    const p = play.puzzleSnapshot, n = p.size, r = Math.floor(step.cell / n), c = step.cell % n;
+    const { rows, cols } = totals(p, play.cellStates);
+    const line = step.line, target = line < n ? p.rowTargets[line] : p.colTargets[line - n];
+    const sum = line < n ? rows[line] : cols[line - n], digit = p.values[step.cell];
+    const keep = step.value === 1, verb = keep ? text("\u6B8B\u3059", "Keep") : text("\u6D88\u3059", "Cross out");
+    const type = {
+      overflow: text("\u76EE\u6A19\u3092\u8D85\u3048\u308B\u6570\u5B57", "Over the target"),
+      common: text("\u7D44\u307F\u5408\u308F\u305B\u3067\u78BA\u5B9A", "Forced combination"),
+      propagation: text("\u78BA\u5B9A\u3057\u305F\u6570\u5B57\u304B\u3089\u63A8\u7406", "Narrowed combinations"),
+      contradiction: text("\u9006\u306E\u9078\u629E\u3067\u306F\u89E3\u3051\u306A\u3044", "Opposite choice is impossible")
+    }[step.rule] ?? t("hint");
+    const why = {
+      overflow: text(
+        lineName(line, n) + "\u306E\u76EE\u6A19\u306F " + target + "\u3002\u3053\u306E " + digit + " \u3092\u6B8B\u3059\u3068 " + (sum + digit) + " \u306B\u306A\u308A\u3001\u76EE\u6A19\u3092\u8D85\u3048\u307E\u3059\u3002",
+        lineName(line, n) + " needs " + target + ". Keeping " + digit + " would make " + (sum + digit) + ", above the target."
+      ),
+      common: text(
+        lineName(line, n) + "\u306E\u5408\u8A08\u3092 " + target + " \u306B\u3059\u308B\u7D44\u307F\u5408\u308F\u305B\u3092\u6BD4\u3079\u308B\u3068\u3001\u3053\u306E\u6570\u5B57\u306F\u5FC5\u305A" + verb + "\u3053\u3068\u306B\u306A\u308A\u307E\u3059\u3002",
+        "In every combination that makes " + target + " in " + lineName(line, n) + ", you must " + verb.toLowerCase() + " this number."
+      ),
+      propagation: text(
+        "\u4ECA\u306E\u9078\u629E\u3092\u3082\u3068\u306B" + lineName(line, n) + "\u306E\u5019\u88DC\u3092\u7D5E\u308B\u3068\u3001\u3053\u306E\u6570\u5B57\u306F\u5FC5\u305A" + verb + "\u3053\u3068\u306B\u306A\u308A\u307E\u3059\u3002",
+        "With the choices already made, every remaining combination in " + lineName(line, n) + " forces you to " + verb.toLowerCase() + " this number."
+      ),
+      contradiction: text(
+        "\u3053\u306E\u6570\u5B57\u3092" + (keep ? "\u6D88\u3059" : "\u6B8B\u3059") + "\u3068\u4EEE\u5B9A\u3057\u3066\u884C\u30FB\u5217\u3092\u7D5E\u308B\u3068\u3001" + lineName(line, n) + "\u3067\u76EE\u6A19\u306B\u5408\u3046\u7D44\u307F\u5408\u308F\u305B\u304C\u306A\u304F\u306A\u308A\u307E\u3059\u3002",
+        "If you " + (keep ? "cross out" : "keep") + " this number instead, deductions leave " + lineName(line, n) + " with no possible combination."
+      )
+    }[step.rule];
+    let example = "";
+    if (step.rule !== "overflow" && step.rule !== "contradiction" && step.after === 1) {
+      const cells = Array.from({ length: n }, (_, i) => line < n ? line * n + i : i * n + line - n);
+      for (let mask = 0; mask < 1 << n; mask++) {
+        if (!cells.every((i, k) => !play.cellStates[i] || play.cellStates[i] === 1 === Boolean(mask & 1 << k))) continue;
+        const kept = cells.filter((i, k) => mask & 1 << k);
+        if (kept.reduce((a, i) => a + p.values[i], 0) === target) {
+          example = kept.map((i) => p.values[i]).join(" + ") + " = " + target;
+          break;
+        }
+      }
+    }
+    const equation = step.rule === "overflow" ? '<div class="hint-equation"><span>' + sum + " + " + digit + " = <strong>" + (sum + digit) + '</strong></span><span class="hint-compare">&gt; ' + target + " <small>" + text("\u76EE\u6A19", "Target") + "</small></span></div>" : step.rule !== "contradiction" ? '<div class="hint-equation"><span>' + (example ? "<strong>" + example + "</strong>" : text("\u76EE\u6A19", "Target") + " <strong>" + target + "</strong>") + "</span><span>" + text("\u5019\u88DC", "Possible combinations") + " <strong>" + step.after + "</strong></span></div>" : "";
+    return '<div class="hint-type">' + type + '</div><div class="hint-subject"><div class="hint-number ' + (keep ? "keep" : "cross") + '">' + digit + "</div><div><small>" + text(r + 1 + "\u884C\u76EE\u30FB" + (c + 1) + "\u5217\u76EE", "Row " + (r + 1) + " \xB7 Column " + (c + 1)) + "</small><strong>" + (keep ? "\u25CB " : "\xD7 ") + verb + "</strong></div></div>" + equation + '<p class="hint-why">' + why + "</p>";
+  }
+  function sizeHintPanel() {
+    if (dialog.open) document.documentElement.style.setProperty("--hint-panel-height", (dialog.offsetHeight || 240) + "px");
+  }
+  window.addEventListener("resize", sizeHintPanel);
   function showHint() {
     flushClock();
     reviewId = void 0;
-    const play = current();
-    const remaining = availableHints(state(), day(), owned());
+    const play = current(), remaining = availableHints(state(), day(), owned());
     try {
       hint = inspectHint(play);
     } catch {
       hint = { status: "unavailable" };
     }
-    const step = hint.step;
-    let reason = t("unavailable");
-    if (hint.status === "contradiction") {
-      reason = text(
-        "\u4ECA\u306E\u9078\u629E\u306E\u307E\u307E\u3067\u306F\u5408\u8A08\u3092\u3059\u3079\u3066\u5408\u308F\u305B\u3089\u308C\u307E\u305B\u3093\u3002\u623B\u3059\u304B\u3001\u3084\u308A\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002",
-        "These choices cannot match all targets. Undo a move or restart."
-      );
-      if (Number.isInteger(hint.line)) reason += " " + lineName(hint.line, play.puzzleSnapshot.size);
-    } else if (step) {
-      const n = play.puzzleSnapshot.size, r = Math.floor(step.cell / n) + 1, c = step.cell % n + 1;
-      const reasons = {
-        overflow: text("\u3053\u306E\u6570\u5B57\u3092\u6B8B\u3059\u3068\u76EE\u6A19\u3092\u8D85\u3048\u307E\u3059\u3002", "Keeping this number would exceed the target."),
-        common: text("\u76EE\u6A19\u3092\u6E80\u305F\u3059\u3059\u3079\u3066\u306E\u5019\u88DC\u3067\u540C\u3058\u7D50\u679C\u306B\u306A\u308A\u307E\u3059\u3002", "Every combination that matches this target makes the same choice."),
-        propagation: text(
-          "\u884C\u30FB\u5217\u3067\u78BA\u5B9A\u3057\u305F\u9078\u629E\u3067\u5019\u88DC\u3092\u7D5E\u308B\u3068\u3001\u3053\u306E\u30BB\u30EB\u304C\u6C7A\u307E\u308A\u307E\u3059\u3002",
-          "The choices already fixed in rows and columns narrow the combinations and force this cell."
-        ),
-        contradiction: text(
-          "\u9006\u306E\u9078\u629E\u3092\u4EEE\u5B9A\u3059\u308B\u3068\u3001\u3053\u306E\u884C\u307E\u305F\u306F\u5217\u306B\u5019\u88DC\u304C\u6B8B\u308A\u307E\u305B\u3093\u3002",
-          "Assuming the opposite leaves this row or column with no candidates."
-        )
-      };
-      reason = lineName(step.line, n) + " \xB7 " + reasons[step.rule] + " " + text("\u884C" + r + " \u5217" + c, "Row " + r + ", column " + c) + " \u2192 " + t(step.value === 1 ? "keep" : "cross");
-    }
     const canApply = hint.status === "ready" && (remaining > 0 || play.mode === "tutorial");
+    const step = canApply ? hint.step : void 0;
     if (!canApply) hint.step = void 0;
-    dialog.innerHTML = '<h2 id="hint-title">' + t("hint") + "</h2><p>" + (canApply || hint.status === "contradiction" || remaining > 0 ? reason : text("\u4ECA\u65E5\u306E\u7121\u6599\u30D2\u30F3\u30C8\u3092\u4F7F\u3044\u5207\u308A\u307E\u3057\u305F\u3002", "You\u2019ve used today\u2019s free hints.")) + "</p>" + (play.mode === "tutorial" ? "" : '<p class="muted">' + (owned() ? text("\u7121\u5236\u9650", "Unlimited") : text("\u6B8B\u308A " + remaining, remaining + " remaining")) + "</p>") + '<div class="row">' + b("close", "close-hint") + (canApply ? b("apply", "apply-hint", primary) : "") + (native.native && play.mode !== "tutorial" && !owned() && canReward(state(), day()) ? b(
+    let details;
+    if (step) details = hintDetails(play, step);
+    else if (hint.status === "contradiction") {
+      details = '<p class="hint-why">' + text(
+        "\u4ECA\u306E\u9078\u629E\u3067\u306F\u3059\u3079\u3066\u306E\u76EE\u6A19\u306B\u5408\u3044\u307E\u305B\u3093\u3002\u623B\u3059\u304B\u3001\u3084\u308A\u76F4\u3057\u3066\u307F\u307E\u3057\u3087\u3046\u3002",
+        "These choices cannot match all targets. Try undoing a move or restarting."
+      ) + (Number.isInteger(hint.line) ? " " + lineName(hint.line, play.puzzleSnapshot.size) : "") + "</p>";
+    } else details = '<p class="hint-why">' + (remaining === 0 ? text("\u4ECA\u65E5\u306E\u7121\u6599\u30D2\u30F3\u30C8\u3092\u4F7F\u3044\u5207\u308A\u307E\u3057\u305F\u3002", "You\u2019ve used today\u2019s free hints.") : t("unavailable")) + "</p>";
+    dialog.innerHTML = '<header class="hint-head"><h2 id="hint-title">' + icon("hint") + t("hint") + "</h2>" + (play.mode === "tutorial" ? "" : "<small>" + (owned() ? text("\u7121\u5236\u9650", "Unlimited") : text("\u6B8B\u308A " + remaining, remaining + " left")) + "</small>") + "</header>" + details + '<div class="hint-actions">' + button(canApply ? text("\u81EA\u5206\u3067\u3084\u308B", "I\u2019ll do it myself") : t("close"), "close-hint") + (canApply ? button(step.value === 1 ? text("\u3053\u306E\u30DE\u30B9\u3092\u6B8B\u3059", "Keep this number") : text("\u3053\u306E\u30DE\u30B9\u3092\u6D88\u3059", "Cross out this number"), "apply-hint", primary) : "") + "</div>" + (native.native && play.mode !== "tutorial" && !owned() && canReward(state(), day()) ? b(
       "reward",
       "reward",
-      { attrs: monetization.status().adsReady ? "" : "disabled" }
-    ) : "") + "</div>" + (native.native && play.mode !== "tutorial" && !owned() && canReward(state(), day()) && !monetization.status().adsReady ? '<p class="muted">' + t("unavailable") + "</p>" : "");
+      { className: "reward-hint", attrs: monetization.status().adsReady ? "" : "disabled" }
+    ) : "") + (native.native && play.mode !== "tutorial" && !owned() && canReward(state(), day()) && !monetization.status().adsReady ? '<p class="muted">' + t("unavailable") + "</p>" : "");
     dialog.setAttribute("aria-labelledby", "hint-title");
     render();
     if (!dialog.open) dialog.showModal();
+    sizeHintPanel();
     void monetization.refreshBanner().catch(() => {
     });
   }
@@ -11216,8 +11260,10 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     return (line < n ? text("\u884C ", "Row ") : text("\u5217 ", "Column ")) + (line % n + 1);
   }
   dialog.addEventListener("close", () => {
+    const hadHint = hint !== void 0;
     hint = void 0;
-    if (screen === "play") {
+    document.documentElement.style.setProperty("--hint-panel-height", "0px");
+    if (screen === "play" && hadHint) {
       render();
       app.querySelector('[data-action="hint"]')?.focus({ preventScroll: true });
     }
@@ -11232,6 +11278,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     playOrigin = origin;
     mode = 1;
     zoom = false;
+    linePulse = [];
     hint = void 0;
     announce.textContent = "";
     goto("play", true);
@@ -11298,13 +11345,15 @@ Enter "E" to fail with an error.Anything else to cancel.`);
       feedback.notify(t("saveFailed"));
     }
   }
-  async function mutatePlay(change) {
+  async function mutatePlay(change, celebrate = false) {
     const committed = store2.commit((s) => {
       const play = findSession(s, ref);
       accrue(play);
+      const before = matchedLines(play.puzzleSnapshot, play.cellStates);
       if (change(s, play) === false) return { stale: true };
+      const newLines = celebrate ? matchedLines(play.puzzleSnapshot, play.cellStates).filter((i) => !before.includes(i)) : [];
       const clear = recordClear(catalog, s, ref, day(), Date.now());
-      return { clear, nextRef: clear?.play.mode === "tutorial" ? afterTutorial(s) : null };
+      return { clear, newLines, nextRef: clear?.play.mode === "tutorial" ? afterTutorial(s) : null };
     });
     pauseClock();
     if (committed.stale) {
@@ -11314,7 +11363,9 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     if (dialog.open) dialog.close();
     hint = void 0;
     if (!committed.clear) {
+      linePulse = committed.newLines;
       render();
+      linePulse = [];
       const play = current();
       if (state().settings.sums) {
         const { rows, cols } = totals(play.puzzleSnapshot, play.cellStates);
@@ -11421,7 +11472,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
         } catch {
         }
       }
-      return mutatePlay((s, p) => changeCell(p, Number(value), mode));
+      return mutatePlay((s, p) => changeCell(p, Number(value), mode), true);
     },
     undo: () => mutatePlay((s, p) => undo(p)),
     reset: async () => {
@@ -11432,7 +11483,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     },
     hint: showHint,
     "close-hint": () => dialog.close(),
-    "apply-hint": () => mutatePlay((s, p) => applyHint(s, p, hint, day(), owned())),
+    "apply-hint": () => mutatePlay((s, p) => applyHint(s, p, hint, day(), owned()), true),
     reward: async () => {
       const requestedDay = day();
       const id = current().gameId;
