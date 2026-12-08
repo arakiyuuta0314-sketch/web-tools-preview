@@ -2,3 +2,6 @@ hoshikuzu/** -text
 number-sum/** -text
 
 number-match/** -text
+
+# APP-015 exact tested Web output
+line-connect/* -text

@@ -110,6 +110,18 @@
       "url": "./number-match/",
       "version": "Web試遊版 · 579a590",
       "cta": "ゲームを開く"
+    },
+    {
+      "id": "line-connect",
+      "name": "線つなぎパズル",
+      "subtitle": "同じ色をつなぎ、全マスを埋めよう",
+      "emoji": "🌈",
+      "stage": "Webプレビュー",
+      "kind": "game",
+      "description": "4難易度・検証済み44問、デイリーチャレンジとテーマを楽しめるWeb試遊版。",
+      "url": "./line-connect/",
+      "version": "Web試遊版 · 31da66c",
+      "cta": "ゲームを開く"
     }
   ]
 }
