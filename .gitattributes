@@ -5,3 +5,6 @@ number-match/** -text
 
 # APP-015 exact tested Web output
 line-connect/* -text
+
+# APP-015 v2 exact tested Web output
+line-connect-v2/* -text
