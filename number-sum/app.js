@@ -10393,6 +10393,12 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     return { xp, level, progress, needed, title: title2, nextTitle, percent: 100 * progress / needed };
   }
   var trainingRank = (state2) => rankForXp(totalRankXp(state2));
+  function celebrationKind(result2, rank) {
+    const prior = rankForXp(rank.xp - (result2.xp ?? 0));
+    if (rank.title[0] > prior.title[0]) return "medal";
+    if (rank.level > prior.level) return "levelup";
+    return result2.play.hintsUsed === 0 ? "perfect" : "clear";
+  }
 
   // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\p8\game-store.mjs
   var initialState = () => ({
@@ -10980,6 +10986,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
   }
   function goto(next, moveFocus = false) {
     const previous = screen;
+    if (previous === "clear" && next !== "clear") stopClearSound();
     if (next !== screen) document.querySelector("#toast").hidden = true;
     if (screen === "play") flushClock();
     if (next !== "home") reviewId = void 0;
@@ -11002,8 +11009,9 @@ Enter "E" to fail with an error.Anything else to cancel.`);
   function rankCard(rank, earned = null) {
     const prior = earned === null ? null : rankForXp(rank.xp - earned);
     const promoted = prior && rank.level > prior.level;
+    const animate = earned > 0;
     const titleChanged = prior && rank.title[0] > prior.title[0];
-    return '<section class="rank-card' + (promoted ? " rank-promoted" : "") + '" data-rank-level="' + rank.level + '" data-rank-xp="' + rank.xp + '"><div class="rank-head"><div class="rank-emblem rank-tier-' + rank.title[0] + '" aria-hidden="true">' + icon(rank.level >= 50 ? "trophy" : rank.level >= 10 ? "stages" : "check") + '</div><div class="rank-name"><small>' + text("\u8133\u30C8\u30EC\u30E9\u30F3\u30AF", "Puzzle rank") + "</small><strong>Lv. " + rank.level + "\u3000" + esc(text(rank.title[1], rank.title[2])) + "</strong></div>" + (earned !== null ? '<span class="rank-earned">' + (earned ? "+" + earned + " XP" : text("\u518D\u6311\u6226", "Replay")) + "</span>" : "") + "</div>" + (promoted ? '<div class="rank-up">' + text("\u30EC\u30D9\u30EB\u30A2\u30C3\u30D7\uFF01", "Level up!") + (titleChanged ? " \xB7 " + text("\u65B0\u3057\u3044\u79F0\u53F7\u7372\u5F97\uFF01", "New title unlocked!") : "") + "</div>" : "") + '<div class="rank-progress"><progress aria-label="' + text("\u6B21\u306E\u30EC\u30D9\u30EB\u3078\u306E\u7D4C\u9A13\u5024", "XP to next level") + '" max="' + rank.needed + '" value="' + rank.progress + '"></progress><small>' + rank.progress + " / " + rank.needed + ' XP</small></div><div class="rank-foot"><small>' + text("\u6B21\u306ELv.\u307E\u3067 ", "Next level in ") + (rank.needed - rank.progress) + " XP</small>" + (rank.nextTitle ? "<small>" + text("\u6B21\u306E\u79F0\u53F7 ", "Next title ") + "Lv. " + rank.nextTitle[0] + "</small>" : "<small>" + text("\u6700\u9AD8\u79F0\u53F7\u9054\u6210", "Top title earned") + "</small>") + "</div></section>";
+    return '<section class="rank-card' + (promoted ? " rank-promoted" : "") + '" data-rank-level="' + rank.level + '" data-rank-xp="' + rank.xp + '"><div class="rank-head"><div class="rank-emblem rank-tier-' + rank.title[0] + '" aria-hidden="true">' + icon(rank.level >= 50 ? "trophy" : rank.level >= 10 ? "stages" : "check") + '</div><div class="rank-name"><small>' + text("\u8133\u30C8\u30EC\u30E9\u30F3\u30AF", "Puzzle rank") + "</small><strong>Lv. " + rank.level + "\u3000" + esc(text(rank.title[1], rank.title[2])) + "</strong></div>" + (earned !== null ? '<span class="rank-earned">' + (earned ? "+" + earned + " XP" : text("\u518D\u6311\u6226", "Replay")) + "</span>" : "") + "</div>" + (promoted ? '<div class="rank-up">' + text("\u30EC\u30D9\u30EB\u30A2\u30C3\u30D7\uFF01", "Level up!") + (titleChanged ? " \xB7 " + text("\u65B0\u3057\u3044\u79F0\u53F7\u7372\u5F97\uFF01", "New title unlocked!") : "") + "</div>" : "") + '<div class="rank-progress"><div class="rank-track" style="--rank-from:' + (animate ? prior.percent / 100 : rank.percent / 100) + ";--rank-to:" + rank.percent / 100 + '"><span aria-hidden="true" class="rank-fill' + (animate ? promoted ? " rank-roll" : " rank-grow" : "") + '"></span><progress aria-label="' + text("\u6B21\u306E\u30EC\u30D9\u30EB\u3078\u306E\u7D4C\u9A13\u5024", "XP to next level") + '" max="' + rank.needed + '" value="' + rank.progress + '"></progress></div><small>' + rank.progress + " / " + rank.needed + ' XP</small></div><div class="rank-foot"><small>' + text("\u6B21\u306ELv.\u307E\u3067 ", "Next level in ") + (rank.needed - rank.progress) + " XP</small>" + (rank.nextTitle ? "<small>" + text("\u6B21\u306E\u79F0\u53F7 ", "Next title ") + "Lv. " + rank.nextTitle[0] + "</small>" : "<small>" + text("\u6700\u9AD8\u79F0\u53F7\u9054\u6210", "Top title earned") + "</small>") + "</div></section>";
   }
   function renderHome() {
     const last = findSession(state(), state().lastNormal);
@@ -11133,8 +11141,15 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     const record = normal ? state().best[play.stageKey] : state().clearedDaily[play.dayKey];
     const done = normal ? counts(d) : Object.keys(state().clearedDaily).length;
     const streak = streaks(state().streakDays, day()).current;
-    const confetti = Array.from({ length: 18 }, (_, i) => '<i style="--i:' + i + ";--x:" + i * 47 % 98 + "%;--y:" + i * 29 % 100 + "%;--r:" + i * 67 % 180 + 'deg"></i>').join("");
-    return '<section class="victory"><div class="celebration" aria-hidden="true"><div class="confetti">' + confetti + '</div><div class="clear-icon">' + icon("trophy") + '</div></div><h1 tabindex="-1">' + t("clear") + "</h1><h2>" + (normal ? t(d) + " \xB7 " + text("\u30B9\u30C6\u30FC\u30B8 ", "Stage ") + n : play.dayKey ?? t("tutorial")) + "</h2>" + rankCard(trainingRank(state()), xp) + '<div class="clear-stats"><div><small>' + text("\u30BF\u30A4\u30E0", "Time") + "</small><strong>" + duration(play.activeMs) + "</strong></div>" + (record ? "<div><small>" + t("best") + "</small><strong>" + duration(record.activeMs) + "</strong></div>" : "") + '</div><div class="clear-awards"><span class="award ' + (!play.hintsUsed ? "gold-award" : "") + '">' + icon(!play.hintsUsed ? "trophy" : "check") + (play.hintsUsed ? text("\u30AF\u30EA\u30A2\u9054\u6210\uFF01", "Puzzle solved!") : text("\u30CE\u30FC\u30D2\u30F3\u30C8\u30AF\u30EA\u30A2\uFF01", "No-hint clear!")) + "</span>" + (best && !first ? '<span class="award gold-award">' + icon("trophy") + text("\u81EA\u5DF1\u30D9\u30B9\u30C8\u66F4\u65B0\uFF01", "New personal best!") + "</span>" : "") + '<span class="award">' + (first ? text("\u521D\u56DE\u30AF\u30EA\u30A2", "First clear") : text("\u518D\u6311\u6226\u30AF\u30EA\u30A2", "Replay cleared")) + "</span></div>" + (normal ? '<div class="clear-progress"><div><strong>' + t(d) + " " + text("\u306E\u9054\u6210\u72B6\u6CC1", "progress") + "</strong><strong>" + done + " / " + total + '</strong></div><progress max="' + total + '" value="' + done + '"></progress><small>' + progressPercent(done, total) + "% \xB7 " + text("\u901A\u5E38\u30B9\u30C6\u30FC\u30B8\u5408\u8A08 ", "Total stages ") + Object.keys(state().best).length + "</small></div>" : '<div class="clear-progress daily-result"><div><strong>' + text("\u30C7\u30A4\u30EA\u30FC\u9054\u6210", "Daily clears") + "</strong><strong>" + done + text("\u554F", " puzzles") + "</strong></div><small>" + icon("flame") + text("\u9023\u7D9A\u9054\u6210 ", "Daily streak ") + streak + text("\u65E5", " days") + "</small></div>") + (normal && first && next ? '<p class="unlock">' + text("\u30B9\u30C6\u30FC\u30B8" + (n + 1) + "\u89E3\u653E", "Stage " + (n + 1) + " unlocked") + "</p>" : "") + (completed ? "<p>" + t("complete") + "</p>" : "") + (medals.length ? "<p>" + text("\u65B0\u3057\u3044\u30E1\u30C0\u30EB", "New medals") + " \xB7 " + medals.map((m) => difficulties.includes(m) ? t(m) : text(m + "\u56DE\u30AF\u30EA\u30A2", m + " clears")).join(" / ") + "</p>" : "") + '</section><div class="flow-actions">' + (normal ? next ? nextButton(t("next"), "next") : nextButton(t("difficulty"), "difficulty") : nextButton(t("home"), "home")) + '<div class="row equal">' + (normal ? b("stages", "clear-list") + b("home") : b("calendar", "daily")) + "</div></div>";
+    const rank = trainingRank(state()), kind = celebrationKind(result, rank);
+    const quantity = { clear: 24, perfect: 36, levelup: 48, medal: 60 }[kind];
+    const confetti = Array.from({ length: quantity }, (_, i) => {
+      const angle = i * 2.399963, distance = 65 + i * 37 % 110;
+      return '<i style="--i:' + i + ";--delay:" + i % 8 * 0.025 + "s;--dx:" + Math.round(Math.cos(angle) * distance) + "px;--dy:" + Math.round(Math.sin(angle) * distance * 0.65) + "px;--r:" + i * 67 % 360 + 'deg"></i>';
+    }).join("");
+    const titleEarned = kind === "medal";
+    const heading = titleEarned ? text("\u65B0\u3057\u3044\u79F0\u53F7\u7372\u5F97\uFF01", "New title unlocked!") : kind === "levelup" ? text("\u30EC\u30D9\u30EB\u30A2\u30C3\u30D7\uFF01", "Level up!") : t("clear");
+    return '<section class="victory" data-celebration="' + kind + '"><div class="celebration" aria-hidden="true"><div class="victory-rays"></div><div class="victory-ring"></div><div class="confetti">' + confetti + '</div><div class="clear-icon">' + icon("trophy") + '</div></div><h1 tabindex="-1">' + heading + "</h1>" + (titleEarned ? '<p class="new-title">' + esc(text(rank.title[1], rank.title[2])) + "</p>" : kind === "levelup" ? '<p class="new-title">Lv. ' + rankForXp(rank.xp - xp).level + " \u2192 Lv. " + rank.level + "</p>" : "") + "<h2>" + (normal ? t(d) + " \xB7 " + text("\u30B9\u30C6\u30FC\u30B8 ", "Stage ") + n : play.dayKey ?? t("tutorial")) + "</h2>" + rankCard(rank, xp) + '<div class="clear-stats"><div><small>' + text("\u30BF\u30A4\u30E0", "Time") + "</small><strong>" + duration(play.activeMs) + "</strong></div>" + (record ? "<div><small>" + t("best") + "</small><strong>" + duration(record.activeMs) + "</strong></div>" : "") + '</div><div class="clear-awards"><span class="award ' + (!play.hintsUsed ? "gold-award" : "") + '">' + icon(!play.hintsUsed ? "trophy" : "check") + (play.hintsUsed ? text("\u30AF\u30EA\u30A2\u9054\u6210\uFF01", "Puzzle solved!") : text("\u30CE\u30FC\u30D2\u30F3\u30C8\u30AF\u30EA\u30A2\uFF01", "No-hint clear!")) + "</span>" + (best && !first ? '<span class="award gold-award">' + icon("trophy") + text("\u81EA\u5DF1\u30D9\u30B9\u30C8\u66F4\u65B0\uFF01", "New personal best!") + "</span>" : "") + '<span class="award">' + (first ? text("\u521D\u56DE\u30AF\u30EA\u30A2", "First clear") : text("\u518D\u6311\u6226\u30AF\u30EA\u30A2", "Replay cleared")) + "</span></div>" + (normal ? '<div class="clear-progress"><div><strong>' + t(d) + " " + text("\u306E\u9054\u6210\u72B6\u6CC1", "progress") + "</strong><strong>" + done + " / " + total + '</strong></div><progress max="' + total + '" value="' + done + '"></progress><small>' + progressPercent(done, total) + "% \xB7 " + text("\u901A\u5E38\u30B9\u30C6\u30FC\u30B8\u5408\u8A08 ", "Total stages ") + Object.keys(state().best).length + "</small></div>" : '<div class="clear-progress daily-result"><div><strong>' + text("\u30C7\u30A4\u30EA\u30FC\u9054\u6210", "Daily clears") + "</strong><strong>" + done + text("\u554F", " puzzles") + "</strong></div><small>" + icon("flame") + text("\u9023\u7D9A\u9054\u6210 ", "Daily streak ") + streak + text("\u65E5", " days") + "</small></div>") + (normal && first && next ? '<p class="unlock">' + text("\u30B9\u30C6\u30FC\u30B8" + (n + 1) + "\u89E3\u653E", "Stage " + (n + 1) + " unlocked") + "</p>" : "") + (completed ? "<p>" + t("complete") + "</p>" : "") + (medals.length ? "<p>" + text("\u65B0\u3057\u3044\u30E1\u30C0\u30EB", "New medals") + " \xB7 " + medals.map((m) => difficulties.includes(m) ? t(m) : text(m + "\u56DE\u30AF\u30EA\u30A2", m + " clears")).join(" / ") + "</p>" : "") + '</section><div class="flow-actions">' + (normal ? next ? nextButton(t("next"), "next") : nextButton(t("difficulty"), "difficulty") : nextButton(t("home"), "home")) + '<div class="row equal">' + (normal ? b("stages", "clear-list") + b("home") : b("calendar", "daily")) + "</div></div>";
   }
   function selectDaily(key, origin) {
     const today = day();
@@ -11170,8 +11185,8 @@ Enter "E" to fail with an error.Anything else to cancel.`);
   }
   function renderSettings() {
     const settings = state().settings, m = monetization.status();
-    const checkbox = (k) => '<label class="row">' + t(k) + '<input data-setting="' + k + '" type="checkbox" ' + (settings[k] ? "checked" : "") + "></label>";
-    const select = (k, options) => '<label class="row">' + t(k) + '<select data-setting="' + k + '">' + options.map(([value, label]) => '<option value="' + value + '" ' + (settings[k] === value ? "selected" : "") + ">" + label + "</option>").join("") + "</select></label>";
+    const checkbox = (k) => '<label class="row setting-row"><span>' + t(k) + '</span><span class="setting-switch"><input data-setting="' + k + '" type="checkbox" role="switch" ' + (settings[k] ? "checked" : "") + '><span class="switch-track" aria-hidden="true"></span></span></label>';
+    const select = (k, options) => '<label class="row setting-row"><span>' + t(k) + '</span><select data-setting="' + k + '">' + options.map(([value, label]) => '<option value="' + value + '" ' + (settings[k] === value ? "selected" : "") + ">" + label + "</option>").join("") + "</select></label>";
     return title(t("settings"), "settings-back") + '<div class="stack">' + (native.native ? '<section class="card stack"><h2>' + t("remove") + "</h2><p>" + text("\u8CB7\u3044\u5207\u308A\u3067\u5E83\u544A\u3092\u975E\u8868\u793A\u306B\u3057\u3001\u7406\u7531\u4ED8\u304D\u30D2\u30F3\u30C8\u3092\u7121\u5236\u9650\u306B\u4F7F\u3048\u307E\u3059\u3002", "A one-time purchase removes ads and unlocks unlimited explained hints.") + "</p>" + (m.owned ? "<p>" + text("\u8CFC\u5165\u6E08\u307F", "Purchased") + "</p>" : button(
       t("remove") + (m.price ? " \xB7 " + esc(m.price) : ""),
       "buy",
@@ -11377,7 +11392,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
   var confirm = (title2, message, acceptLabel) => feedback.confirmAction({ title: title2, message, acceptLabel, cancelLabel: t("cancel") });
   function playFeedback(kind) {
     const settings = state().settings;
-    const achievement = ["match", "multi", "clear", "medal"].includes(kind);
+    const achievement = ["match", "multi", "clear", "perfect", "levelup", "medal"].includes(kind);
     const haptics = achievement && settings.haptics;
     const sound = settings.sound;
     if (!sound && !haptics) return;
@@ -11388,7 +11403,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     }
     if (haptics) {
       try {
-        navigator.vibrate?.(kind === "multi" ? [14, 35, 14] : kind === "medal" || kind === "clear" ? 30 : 12);
+        navigator.vibrate?.(kind === "multi" ? [14, 35, 14] : kind === "medal" || kind === "levelup" ? [25, 45, 35] : kind === "clear" || kind === "perfect" ? 30 : 12);
       } catch {
       }
     }
@@ -11413,8 +11428,22 @@ Enter "E" to fail with an error.Anything else to cancel.`);
       }
     }
   }
-  function clearFeedback(medals = []) {
-    playFeedback(medals.length ? "medal" : "clear");
+  function clearFeedback(kind = "clear") {
+    playFeedback(kind);
+  }
+  function stopClearSound() {
+    if (native.native) {
+      void reviewPort.successFeedback({ kind: "stop", sound: false, haptics: false }).catch(() => {
+      });
+      return;
+    }
+    if (activeAudio) {
+      try {
+        activeAudio.pause();
+        activeAudio.currentTime = 0;
+      } catch {
+      }
+    }
   }
   function persistAdDisplay() {
     if (shownAt === void 0) return;
@@ -11469,7 +11498,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     result = committed.clear;
     goto("clear");
     const rank = trainingRank(state());
-    clearFeedback(rank.title[0] > rankForXp(rank.xp - (result.xp ?? 0)).title[0] ? ["rank"] : result.medals);
+    clearFeedback(celebrationKind(result, rank));
     if (!result.first) return;
     const id = result.play.gameId;
     const recorded = review.recordSuccess(id);
