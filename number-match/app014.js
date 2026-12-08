@@ -1,0 +1,1402 @@
+(() => {
+  // app014-source:C:\Users\User\source\repos\number-match-puzzle-ios\src\lib\feedback.mjs
+  function createFeedback({ doc = document, win = window, toastNode }) {
+    if (!toastNode || !doc?.body || !win) throw new Error("Feedback: document, window and toast node are required");
+    let toastTimer;
+    let confirmationOpen = false;
+    const notify = (message2, { durationMs = 3e3 } = {}) => {
+      if (typeof message2 !== "string" || !message2.trim()) throw new Error("Feedback: non-empty message required");
+      if (!Number.isSafeInteger(durationMs) || durationMs < 0) throw new Error("Feedback: invalid duration");
+      toastNode.textContent = message2;
+      toastNode.hidden = false;
+      if (toastTimer !== void 0) win.clearTimeout(toastTimer);
+      toastTimer = durationMs ? win.setTimeout(() => {
+        toastNode.hidden = true;
+        toastTimer = void 0;
+      }, durationMs) : void 0;
+    };
+    const confirmAction = ({ title = "\u78BA\u8A8D", message: message2, acceptLabel = "\u7D9A\u3051\u308B", cancelLabel = "\u30AD\u30E3\u30F3\u30BB\u30EB", danger = false }) => {
+      if (confirmationOpen) return Promise.reject(new Error("Feedback: a confirmation is already open"));
+      if (typeof message2 !== "string" || !message2.trim()) return Promise.reject(new Error("Feedback: confirmation message required"));
+      confirmationOpen = true;
+      return new Promise((resolve) => {
+        const previousFocus = doc.activeElement;
+        const panel = doc.createElement("div");
+        panel.className = "shared-confirm-backdrop";
+        panel.innerHTML = '<section class="shared-confirm-panel" role="dialog" aria-modal="true" aria-labelledby="shared-confirm-title" aria-describedby="shared-confirm-message"><h2 id="shared-confirm-title"></h2><p id="shared-confirm-message"></p><div class="shared-confirm-actions"><button type="button" data-confirm-cancel></button><button type="button" data-confirm-accept></button></div></section>';
+        panel.querySelector("#shared-confirm-title").textContent = title;
+        panel.querySelector("#shared-confirm-message").textContent = message2;
+        const cancel = panel.querySelector("[data-confirm-cancel]");
+        const accept = panel.querySelector("[data-confirm-accept]");
+        cancel.textContent = cancelLabel;
+        accept.textContent = acceptLabel;
+        if (danger) accept.classList.add("danger");
+        const hiddenPrior = [];
+        for (const element of doc.body.children) {
+          if (element !== panel) {
+            hiddenPrior.push([element, element.inert]);
+            element.inert = true;
+          }
+        }
+        function finish2(approved) {
+          doc.removeEventListener("keydown", onKey, true);
+          panel.remove();
+          for (const [node, wasInert] of hiddenPrior) node.inert = wasInert;
+          confirmationOpen = false;
+          if (previousFocus?.isConnected && !previousFocus.inert) previousFocus.focus();
+          resolve(approved);
+        }
+        function onKey(event) {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            finish2(false);
+            return;
+          }
+          if (event.key !== "Tab") return;
+          const first = cancel, last = accept;
+          if (event.shiftKey && doc.activeElement === first) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            last.focus();
+          } else if (!event.shiftKey && doc.activeElement === last) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            first.focus();
+          }
+        }
+        cancel.addEventListener("click", () => finish2(false));
+        accept.addEventListener("click", () => finish2(true));
+        panel.addEventListener("click", (event) => {
+          if (event.target === panel) finish2(false);
+        });
+        doc.body.appendChild(panel);
+        doc.addEventListener("keydown", onKey, true);
+        cancel.focus();
+      });
+    };
+    async function withBusy(button2, action2) {
+      if (!button2 || typeof action2 !== "function") throw new TypeError("Feedback: button and action required");
+      if (button2.dataset.sharedBusy === "true") return false;
+      const wasDisabled = button2.disabled, priorBusy = button2.getAttribute("aria-busy");
+      button2.dataset.sharedBusy = "true";
+      button2.disabled = true;
+      button2.setAttribute("aria-busy", "true");
+      try {
+        return await action2();
+      } finally {
+        delete button2.dataset.sharedBusy;
+        button2.disabled = wasDisabled;
+        if (priorBusy === null) button2.removeAttribute("aria-busy");
+        else button2.setAttribute("aria-busy", priorBusy);
+      }
+    }
+    return { notify, confirmAction, withBusy };
+  }
+
+  // app014-source:C:\Users\User\source\repos\number-match-puzzle-ios\src\app014\catalog.mjs
+  var PACK_VERSION = 1;
+  var STAGES = 2e3;
+  var ROWS = [4, 6, 8, 8];
+  var STAGE_XP = [10, 20, 30, 50];
+  var EPOCH = "2026-12-08";
+  var DAY_MS = 864e5;
+  var stageKey = (tier2, ordinal) => `stage-${tier2 + 1}-${String(ordinal).padStart(4, "0")}`;
+  var dayNumber = (key) => Date.parse(key + "T00:00:00Z") / DAY_MS;
+  var dayFromNumber = (day) => new Date(day * DAY_MS).toISOString().slice(0, 10);
+  function localDay(date = /* @__PURE__ */ new Date()) {
+    return [String(date.getFullYear()).padStart(4, "0"), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
+  }
+  function validDay(key) {
+    return typeof key === "string" && /^\d{4}-\d{2}-\d{2}$/.test(key) && Number.isFinite(dayNumber(key)) && dayFromNumber(dayNumber(key)) === key;
+  }
+  function dailyStage(key) {
+    const day = dayNumber(key) - dayNumber(EPOCH);
+    const index = (day * 3571 + 1037) % 8e3;
+    return [Math.floor(index / STAGES), index % STAGES + 1];
+  }
+  function puzzle(pack2, tier2, ordinal) {
+    const [digits, encoded] = pack2.tiers[tier2][ordinal - 1];
+    const proof = [];
+    for (let i = 0; i < encoded.length; i += 2) {
+      proof.push([encoded.charCodeAt(i) - 65, encoded.charCodeAt(i + 1) - 65]);
+    }
+    return { board: Array.from(digits, Number), proof, id: stageKey(tier2, ordinal) };
+  }
+
+  // app014-source:C:\Users\User\source\repos\number-match-puzzle-ios\src\app014\rules.mjs
+  function route(board, cols, a, b) {
+    if (!Number.isInteger(a) || !Number.isInteger(b) || a === b || !(board[a] >= 1 && board[a] <= 9) || !(board[b] >= 1 && board[b] <= 9)) return null;
+    if (board[a] !== board[b] && board[a] + board[b] !== 10) return null;
+    if (a > b) [a, b] = [b, a];
+    const dy = Math.floor(b / cols) - Math.floor(a / cols);
+    const dx = b % cols - a % cols;
+    const step = dy === 0 ? 1 : dx === 0 || Math.abs(dx) === dy ? cols + Math.sign(dx) : 0;
+    if (step && open(board, a, b, step)) return dy === 0 ? "row" : dx === 0 ? "column" : "diagonal";
+    return open(board, a, b, 1) ? "reading" : null;
+  }
+  function open(board, a, b, step) {
+    for (let i = a + step; i < b; i += step) if (board[i]) return false;
+    return true;
+  }
+  function moves(board, cols, firstOnly = false) {
+    const pairs = [];
+    const directions = [[0, 1], [1, -1], [1, 0], [1, 1]];
+    let previous = -1;
+    for (let i = 0; i < board.length; i++) {
+      const value = board[i];
+      if (!value) continue;
+      if (previous >= 0 && Math.floor(i / cols) !== Math.floor(previous / cols) && (board[previous] === value || board[previous] + value === 10) && !route(board, cols, previous, i)?.match(/^(column|diagonal)$/)) {
+        pairs.push([previous, i]);
+        if (firstOnly) return pairs;
+      }
+      previous = i;
+      for (const [dy, dx] of directions) {
+        let col = i % cols + dx;
+        for (let j = i + dy * cols + dx; col >= 0 && col < cols && j < board.length; j += dy * cols + dx, col += dx) {
+          if (!board[j]) continue;
+          if (board[j] === value || board[j] + value === 10) {
+            pairs.push([i, j]);
+            if (firstOnly) return pairs;
+          }
+          break;
+        }
+      }
+    }
+    return pairs;
+  }
+
+  // app014-source:C:\Users\User\source\repos\number-match-puzzle-ios\src\app014\game.mjs
+  function newSession({ key, mode, board, tier: tier2, ordinal, id = key }) {
+    return {
+      key,
+      id,
+      mode,
+      tier: tier2,
+      ordinal,
+      board: board.slice(),
+      cols: mode === "classic" ? 9 : 6,
+      adds: mode === "classic" ? 5 : 0,
+      score: 0,
+      history: [],
+      activeMs: 0,
+      hints: 0,
+      undos: 0,
+      pairs: 0
+    };
+  }
+  function classicBoard(random = Math.random) {
+    const board = Array.from({ length: 36 }, () => 1 + Math.floor(random() * 9));
+    if (!moves(board, 9, true).length) board[1] = board[0];
+    return board;
+  }
+  function erase(session2, a, b) {
+    const { board, cols, mode } = session2;
+    const path = route(board, cols, a, b);
+    if (!path) return null;
+    const entry = { a, b, x: board[a], y: board[b], rows: [], length: board.length, score: session2.score };
+    board[a] = board[b] = 0;
+    if (mode === "classic") {
+      for (let start2 = Math.floor((board.length - 1) / cols) * cols; start2 >= 0; start2 -= cols) {
+        if (board.slice(start2, start2 + cols).some(Boolean)) continue;
+        entry.rows.unshift(start2);
+        board.splice(start2, cols);
+      }
+      session2.score += 10 + entry.rows.length * 30 + (board.length ? 0 : 500);
+    }
+    session2.history.push(entry);
+    session2.pairs++;
+    return path;
+  }
+  function append(session2) {
+    if (session2.mode !== "classic" || session2.adds <= 0) return false;
+    const remaining = session2.board.filter(Boolean);
+    if (!remaining.length) return false;
+    session2.history.push({ length: session2.board.length });
+    session2.board.push(...remaining);
+    session2.adds--;
+    return true;
+  }
+  function undo(session2) {
+    const entry = session2.history.pop();
+    if (!entry) return false;
+    if (entry.a === void 0) {
+      session2.board.length = entry.length;
+      session2.adds++;
+    } else {
+      for (const start2 of entry.rows) {
+        session2.board.splice(start2, 0, ...Array(Math.min(session2.cols, entry.length - start2)).fill(0));
+      }
+      session2.board[entry.a] = entry.x;
+      session2.board[entry.b] = entry.y;
+      session2.score = entry.score;
+      session2.pairs--;
+    }
+    session2.undos++;
+    return true;
+  }
+  function finish(state2, session2, cleared, today, awardToday = today) {
+    const { key, mode, id, tier: tier2, activeMs, hints, undos, pairs, score } = session2;
+    const recordKey = mode === "classic" ? id : key;
+    const first = !Object.hasOwn(state2.events, recordKey);
+    const xp = first ? mode === "classic" ? cleared ? 30 : pairs >= 10 ? 10 : 0 : mode === "daily" ? 30 : STAGE_XP[tier2] : 0;
+    if (first) {
+      state2.events[recordKey] = {
+        xp,
+        pairs,
+        mode,
+        cleared,
+        ...mode === "daily" ? { onDay: key === today && today === awardToday } : {}
+      };
+    }
+    if (mode === "classic") {
+      state2.classic.best = Math.max(state2.classic.best, score);
+      state2.classic.clears += Number(first && cleared);
+      state2.classic.finished += Number(first);
+    } else if (!state2.best[key] || activeMs < state2.best[key].activeMs) {
+      state2.best[key] = { activeMs, hints, undos };
+    }
+    delete state2.sessions[key];
+    if (state2.last === key) {
+      state2.last = Object.values(state2.sessions).sort((a, b) => b.touched - a.touched)[0]?.key ?? null;
+    }
+    return { xp, first, cleared, session: session2 };
+  }
+  function rankFor(xp) {
+    const n = Math.floor((Math.sqrt(8100 + 40 * xp) - 90) / 20);
+    const level = n + 1;
+    const index = [10, 20, 40, 70, 100].filter((boundary) => level >= boundary).length;
+    return { level, index, progress: xp - (10 * n * n + 90 * n), target: 100 + 20 * n, xp };
+  }
+  function streaks(events, today) {
+    const days = Object.entries(events).filter(([, record]) => record.onDay).map(([key]) => dayNumber(key)).sort((a, b) => a - b);
+    let best = 0, run = 0, previous = -Infinity, current = 0;
+    for (const day of days) {
+      run = day === previous + 1 ? run + 1 : 1;
+      best = Math.max(best, run);
+      if (dayFromNumber(day) === today) current = run;
+      previous = day;
+    }
+    return { current, best };
+  }
+
+  // app014-source:C:\Users\User\source\repos\number-match-puzzle-ios\src\lib\migration.mjs
+  function createVersionedStore({ store, key, currentVersion, validators, migrations = {}, createInitial }) {
+    if (!store || !["getItem", "setItem", "removeItem"].every((x) => typeof store[x] === "function"))
+      throw new TypeError("Migration: Storage API required");
+    if (typeof key !== "string" || !/^[A-Za-z0-9_.-]{3,160}$/.test(key))
+      throw new Error("Migration: valid namespaced storage key required");
+    if (!Number.isSafeInteger(currentVersion) || currentVersion < 1) throw new Error("Migration: invalid current version");
+    if (!validators || typeof validators !== "object" || typeof validators[currentVersion] !== "function" || typeof createInitial !== "function") throw new Error("Migration: validators and initializer required");
+    const check = (state2, version) => {
+      if (!state2 || typeof state2 !== "object" || Array.isArray(state2) || state2.version !== version)
+        throw new Error("Migration: expected version " + version);
+      if (typeof validators[version] !== "function") throw new Error("Migration: missing validator for v" + version);
+      validators[version](state2);
+    };
+    const parse = (raw) => {
+      let state2;
+      try {
+        state2 = JSON.parse(raw);
+      } catch {
+        throw new Error("Migration: malformed stored JSON: " + key);
+      }
+      if (!Number.isSafeInteger(state2?.version) || state2.version < 1) throw new Error("Migration: missing/invalid version");
+      return state2;
+    };
+    function evaluate(raw) {
+      let state2 = parse(raw);
+      if (state2.version > currentVersion) throw new Error("Migration: future version " + state2.version + " is not supported");
+      const originalVersion = state2.version;
+      check(state2, originalVersion);
+      while (state2.version < currentVersion) {
+        const from = state2.version, step = migrations[from];
+        if (typeof step !== "function") throw new Error("Migration: no explicit migration from v" + from);
+        let output = step(structuredClone(state2));
+        if (output?.version !== from + 1) throw new Error("Migration: step " + from + " must produce v" + (from + 1));
+        check(output, from + 1);
+        state2 = output;
+      }
+      return { state: state2, originalVersion, changed: originalVersion !== currentVersion };
+    }
+    function migrateAndCommit(raw) {
+      const result2 = evaluate(raw);
+      if (!result2.changed) return result2.state;
+      const backupKey = key + ".before-v" + result2.originalVersion + "-to-v" + currentVersion;
+      const existingBackup = store.getItem(backupKey);
+      if (existingBackup !== null && existingBackup !== raw)
+        throw new Error("Migration: existing rollback backup differs, refusing overwrite");
+      if (existingBackup === null) store.setItem(backupKey, raw);
+      store.setItem(key, JSON.stringify(result2.state));
+      return result2.state;
+    }
+    return {
+      read() {
+        const raw = store.getItem(key);
+        if (raw === null) {
+          const initial = createInitial();
+          check(initial, currentVersion);
+          return initial;
+        }
+        return migrateAndCommit(raw);
+      },
+      previewMigration() {
+        const raw = store.getItem(key);
+        if (raw === null) {
+          const initial = createInitial();
+          check(initial, currentVersion);
+          return { from: null, to: currentVersion, changed: false, state: initial };
+        }
+        const result2 = evaluate(raw);
+        return { from: result2.originalVersion, to: currentVersion, changed: result2.changed, state: result2.state };
+      },
+      write(state2) {
+        check(state2, currentVersion);
+        store.setItem(key, JSON.stringify(state2));
+        return state2;
+      },
+      importJson(raw) {
+        const state2 = parse(raw);
+        check(state2, currentVersion);
+        this.write(state2);
+        return state2;
+      },
+      exportJson() {
+        return JSON.stringify(this.read(), null, 2);
+      },
+      clear() {
+        store.removeItem(key);
+      },
+      backupKeyFor(version) {
+        return key + ".before-v" + version + "-to-v" + currentVersion;
+      }
+    };
+  }
+
+  // app014-source:C:\Users\User\source\repos\number-match-puzzle-ios\src\app014\store.mjs
+  var STORE_KEY = "app014.web.snapshot";
+  var count = (value, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(value) && value >= 0 && value <= max;
+  var object = (value) => value && typeof value === "object" && !Array.isArray(value);
+  var require2 = (condition) => {
+    if (!condition) throw Error("Invalid APP-014 snapshot");
+  };
+  var stageId = /^stage-([1-4])-(\d{4})$/;
+  var classicId = /^classic-[\w-]{8,80}$/;
+  var isStage = (key) => stageId.test(key) && Number(key.slice(-4)) >= 1 && Number(key.slice(-4)) <= STAGES;
+  var isDaily = (key) => validDay(key) && key >= EPOCH;
+  function initialState() {
+    return {
+      version: 1,
+      packVersion: 1,
+      sessions: {},
+      last: null,
+      events: {},
+      best: {},
+      classic: { best: 0, clears: 0, finished: 0 },
+      settings: { lang: "ja", theme: "dark", sound: true, vibration: true },
+      hints: { day: EPOCH, used: 0 },
+      tutorial: { step: 0, done: false },
+      latestDay: EPOCH
+    };
+  }
+  function validateSession(key, session2) {
+    require2(object(session2) && session2.key === key);
+    const { mode, board, cols, adds, history, tier: tier2, ordinal, id } = session2;
+    const classic = mode === "classic";
+    require2(classic ? key === "classic" && classicId.test(id) : mode === "daily" ? isDaily(key) && id === key : mode === "stage" && isStage(key) && count(tier2, 3) && count(ordinal, STAGES) && key === stageKey(tier2, ordinal) && id === key);
+    require2(cols === (classic ? 9 : 6) && count(adds, classic ? 5 : 0));
+    require2(Array.isArray(board) && board.length > 0 && board.length <= 1152 && board.some(Boolean) && board.every((value) => count(value, 9)));
+    require2(classic || count(tier2, 3) && count(ordinal, STAGES) && ordinal > 0 && board.length === ROWS[tier2] * cols);
+    if (mode === "daily") require2(dailyStage(key).every((value, index) => value === [tier2, ordinal][index]));
+    require2(Array.isArray(history) && history.length <= 581);
+    let appendCount = 0;
+    for (const entry of history) {
+      require2(object(entry) && count(entry.length, 1152) && entry.length > 0);
+      if (entry.a === void 0) {
+        require2(classic);
+        appendCount++;
+        continue;
+      }
+      require2(count(entry.a, entry.length - 1) && count(entry.b, entry.length - 1) && entry.a !== entry.b && count(entry.x, 9) && entry.x > 0 && count(entry.y, 9) && entry.y > 0 && (entry.x === entry.y || entry.x + entry.y === 10) && count(entry.score) && Array.isArray(entry.rows) && entry.rows.length <= (classic ? 2 : 0) && entry.rows.every((start2, i) => count(start2, entry.length - 1) && start2 % cols === 0 && (!i || start2 > entry.rows[i - 1])));
+    }
+    require2(history.length - appendCount === session2.pairs && (!classic || appendCount + adds === 5));
+    require2(["score", "pairs", "undos", "hints", "touched"].every((field) => count(session2[field])) && Number.isFinite(session2.activeMs) && session2.activeMs >= 0);
+    const replay = { ...session2, board: board.slice(), history: history.slice() };
+    while (replay.history.length) {
+      const entry = replay.history.at(-1);
+      const after = replay.board.length;
+      if (entry.a === void 0) {
+        const original = replay.board.slice(0, entry.length);
+        const added = original.filter(Boolean);
+        require2(after === entry.length + added.length && added.every((value, i) => replay.board[entry.length + i] === value));
+      } else {
+        const removed = entry.rows.reduce((total, start2) => total + Math.min(cols, entry.length - start2), 0);
+        require2(after === entry.length - removed);
+        require2(classic ? replay.score === entry.score + 10 + entry.rows.length * 30 : replay.score === 0 && entry.score === 0);
+      }
+      undo(replay);
+      if (entry.a !== void 0) require2(route(replay.board, cols, entry.a, entry.b));
+    }
+    require2(replay.board.length === (classic ? 36 : ROWS[tier2] * cols) && replay.board.every(Boolean) && replay.score === 0);
+  }
+  function validate(state2) {
+    require2(state2.packVersion === 1 && object(state2.sessions) && object(state2.events) && object(state2.best));
+    for (const [key, session2] of Object.entries(state2.sessions)) validateSession(key, session2);
+    require2(state2.last === null || Object.hasOwn(state2.sessions, state2.last));
+    for (const [key, event] of Object.entries(state2.events)) {
+      require2(object(event) && count(event.xp, 50) && count(event.pairs, 576) && typeof event.cleared === "boolean");
+      require2(event.mode === "stage" ? isStage(key) && event.cleared : event.mode === "daily" ? isDaily(key) && event.cleared && typeof event.onDay === "boolean" : event.mode === "classic" && classicId.test(key));
+    }
+    for (const [key, record] of Object.entries(state2.best)) {
+      require2((isStage(key) || isDaily(key)) && Object.hasOwn(state2.events, key) && object(record) && Number.isFinite(record.activeMs) && record.activeMs >= 0 && count(record.hints) && count(record.undos));
+    }
+    require2(object(state2.classic) && ["best", "clears", "finished"].every((key) => count(state2.classic[key])) && state2.classic.clears <= state2.classic.finished);
+    require2(object(state2.settings) && ["ja", "en"].includes(state2.settings.lang) && ["light", "dark", "system"].includes(state2.settings.theme) && ["sound", "vibration"].every((key) => typeof state2.settings[key] === "boolean"));
+    require2(object(state2.hints) && isDaily(state2.hints.day) && count(state2.hints.used, 3) && isDaily(state2.latestDay) && state2.latestDay >= state2.hints.day);
+    require2(object(state2.tutorial) && count(state2.tutorial.step, 5) && typeof state2.tutorial.done === "boolean");
+    require2(state2.tutorial.cleared === void 0 || Array.isArray(state2.tutorial.cleared) && [0, 2].includes(state2.tutorial.cleared.length) && new Set(state2.tutorial.cleared).size === state2.tutorial.cleared.length && state2.tutorial.cleared.every((index) => count(index, 17)));
+  }
+  function checksum(value) {
+    let hash = 2166136261;
+    for (let i = 0; i < value.length; i++) hash = Math.imul(hash ^ value.charCodeAt(i), 16777619);
+    return hash >>> 0;
+  }
+  function openStore(storage) {
+    const backupKey = STORE_KEY + ".backup";
+    let good = null, expected = storage.getItem(STORE_KEY), candidate = expected;
+    const port = {
+      getItem() {
+        if (candidate === null) return null;
+        const { body, hash } = JSON.parse(candidate);
+        require2(typeof body === "string" && checksum(body) === hash);
+        return body;
+      },
+      setItem(key, body) {
+        if (key !== STORE_KEY) {
+          storage.setItem(key, body);
+          return;
+        }
+        if (storage.getItem(STORE_KEY) !== expected) throw Error("Save changed in another tab");
+        const raw = JSON.stringify({ body, hash: checksum(body) });
+        if (good !== null && good === expected && good !== raw) storage.setItem(backupKey, good);
+        storage.setItem(STORE_KEY, raw);
+        good = expected = candidate = raw;
+      },
+      removeItem(key) {
+        storage.removeItem(key);
+      }
+    };
+    const versioned = createVersionedStore({
+      store: port,
+      key: STORE_KEY,
+      currentVersion: 1,
+      validators: { 1: validate },
+      createInitial: initialState
+    });
+    let state2, status = "ok";
+    try {
+      if (candidate === null && storage.getItem(backupKey) !== null) throw Error("Main missing");
+      state2 = versioned.read();
+      good = candidate;
+    } catch {
+      candidate = storage.getItem(backupKey);
+      status = "recovered";
+      try {
+        require2(candidate !== null);
+        state2 = versioned.read();
+        good = candidate;
+      } catch {
+        status = "blocked";
+        state2 = initialState();
+      }
+    }
+    return {
+      state: state2,
+      status,
+      save() {
+        require2(status !== "blocked");
+        versioned.write(state2);
+      },
+      reset() {
+        const fresh = initialState();
+        versioned.write(fresh);
+        storage.removeItem(backupKey);
+        Object.assign(state2, fresh);
+        status = "ok";
+      }
+    };
+  }
+
+  // app014-source:C:\Users\User\source\repos\number-match-puzzle-ios\src\app014\strings.mjs
+  var strings = {
+    title: ["\u6570\u5B57\u5408\u308F\u305B", "Number Match"],
+    subtitle: ["\u540C\u3058\u6570\u5B57\u3001\u8DB3\u3057\u306610\u3002", "Find a pair or make ten."],
+    settings: ["\u8A2D\u5B9A", "Settings"],
+    play: ["\u904A\u3076", "Play"],
+    resume: ["\u7D9A\u304D\u304B\u3089", "Continue"],
+    stages: ["\u30B9\u30C6\u30FC\u30B8\u9078\u629E", "Stages"],
+    classic: ["\u30AF\u30E9\u30B7\u30C3\u30AF", "Classic"],
+    daily: ["\u30C7\u30A4\u30EA\u30FC", "Daily"],
+    records: ["\u79F0\u53F7\u30FB\u8A18\u9332", "Ranks & records"],
+    tutorial: ["\u904A\u3073\u65B9", "How to play"],
+    stage: ["\u30B9\u30C6\u30FC\u30B8", "Stage"],
+    back: ["\u623B\u308B", "Back"],
+    home: ["\u30DB\u30FC\u30E0", "Home"],
+    easy: ["\u304B\u3093\u305F\u3093", "Easy"],
+    normal: ["\u3075\u3064\u3046", "Normal"],
+    hard: ["\u3080\u305A\u304B\u3057\u3044", "Hard"],
+    expert: ["\u30A8\u30AD\u30B9\u30D1\u30FC\u30C8", "Expert"],
+    progress: ["\u30AF\u30EA\u30A2", "cleared"],
+    today: ["\u4ECA\u65E5\u306E\u554F\u984C", "Today\u2019s puzzle"],
+    calendar: ["\u30AB\u30EC\u30F3\u30C0\u30FC", "Calendar"],
+    rank: ["\u30E9\u30F3\u30AF", "Rank"],
+    next: ["\u6B21\u3078", "Next"],
+    previous: ["\u524D\u3078", "Previous"],
+    nextStage: ["\u6B21\u306E\u30B9\u30C6\u30FC\u30B8", "Next stage"],
+    allClear: ["\u3053\u306E\u96E3\u6613\u5EA6\u3092\u5168\u5236\u8987\uFF01", "Every stage in this level cleared!"],
+    remaining: ["\u6B8B\u308A", "Remaining"],
+    undo: ["\u623B\u3059", "Undo"],
+    hint: ["\u30D2\u30F3\u30C8", "Hint"],
+    retry: ["\u3084\u308A\u76F4\u3059", "Restart"],
+    add: ["\u6570\u5B57\u3092\u8FFD\u52A0", "Add numbers"],
+    score: ["\u30B9\u30B3\u30A2", "Score"],
+    match: ["\u30DA\u30A2\u6210\u7ACB\uFF01", "Nice match!"],
+    halfway: ["\u3042\u3068\u534A\u5206\uFF01", "Halfway there!"],
+    lastTwo: ["\u6B8B\u308A2\u679A\uFF01", "Two tiles left!"],
+    miss: ["\u3053\u306E2\u679A\u306F\u3064\u306A\u304C\u308A\u307E\u305B\u3093", "These tiles cannot connect"],
+    noMoves: ["\u6D88\u305B\u308B\u30DA\u30A2\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u623B\u3059\u304B\u3001\u3084\u308A\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002", "No moves left. Undo or restart."],
+    addMoves: ["\u6D88\u305B\u308B\u30DA\u30A2\u304C\u3042\u308A\u307E\u305B\u3093\u3002\u6570\u5B57\u3092\u8FFD\u52A0\u3067\u304D\u307E\u3059\u3002", "No moves left. You can add numbers."],
+    exhausted: ["\u4ECA\u65E5\u306E\u7121\u6599\u30D2\u30F3\u30C8\u3092\u4F7F\u3044\u5207\u308A\u307E\u3057\u305F\u3002", "No more free hints today."],
+    thinking: ["\u89E3\u3051\u308B\u624B\u9806\u3092\u63A2\u7D22\u4E2D\u2026", "Looking for a solution\u2026"],
+    dead: ["\u3053\u306E\u76E4\u9762\u304B\u3089\u306F\u5168\u6D88\u3057\u3067\u304D\u307E\u305B\u3093\u3002\u623B\u3059\u304B\u3001\u3084\u308A\u76F4\u3057\u3066\u304F\u3060\u3055\u3044\u3002", "This board has no solution. Undo or restart."],
+    limit: ["\u5168\u6D88\u3057\u306F\u672A\u5224\u5B9A\u3067\u3059\u3002", "A full clear is unconfirmed."],
+    hintError: ["\u63A2\u7D22\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u3082\u3046\u4E00\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002", "Search failed. Please try again."],
+    solved: ["\u5168\u6D88\u3057\u306B\u3064\u306A\u304C\u308B\u624B\u3067\u3059\u3002", "This move can lead to a clear."],
+    same: ["\u540C\u3058\u6570\u5B57", "equal values"],
+    sum: ["\u5408\u8A0810", "sum of 10"],
+    row: ["\u6A2A\u306E\u76F4\u7DDA", "horizontal line"],
+    column: ["\u7E26\u306E\u76F4\u7DDA", "vertical line"],
+    diagonal: ["\u659C\u3081\u306E\u76F4\u7DDA", "diagonal line"],
+    reading: ["\u8AAD\u307F\u9806\u3067\u9593\u304C\u7A7A\u767D", "no tiles between them in reading order"],
+    clear: ["\u5168\u6D88\u3057\u30AF\u30EA\u30A2\uFF01", "Board cleared!"],
+    gameOver: ["\u30B2\u30FC\u30E0\u7D42\u4E86", "Game over"],
+    unlocked: ["\u6B21\u306E\u30B9\u30C6\u30FC\u30B8\u304C\u89E3\u653E\u3055\u308C\u307E\u3057\u305F", "Next stage unlocked"],
+    newClassic: ["\u65B0\u3057\u304F\u904A\u3076", "New game"],
+    best: ["\u6700\u77ED\u8A18\u9332", "Best time"],
+    pairs: ["\u7D2F\u8A08\u6D88\u53BB\u30DA\u30A2", "Total pairs cleared"],
+    highScore: ["\u30AF\u30E9\u30B7\u30C3\u30AF\u6700\u9AD8\u70B9", "Classic high score"],
+    classicClears: ["\u30AF\u30E9\u30B7\u30C3\u30AF\u5168\u6D88\u3057", "Classic clears"],
+    classicFinished: ["\u30AF\u30E9\u30B7\u30C3\u30AF\u7D42\u4E86\u6570", "Classic games finished"],
+    monthly: ["\u4ECA\u6708\u306E\u9054\u6210", "Clears this month"],
+    monthClears: ["\u6708\u9593\u9054\u6210", "Monthly clears"],
+    streak: ["\u5F53\u65E5\u306E\u9023\u7D9A\u9054\u6210", "Current on-day streak"],
+    bestStreak: ["\u6700\u9AD8\u9023\u7D9A", "Best streak"],
+    sound: ["\u52B9\u679C\u97F3", "Sound effects"],
+    vibration: ["\u632F\u52D5", "Vibration"],
+    appearance: ["\u5916\u89B3", "Appearance"],
+    language: ["\u8A00\u8A9E", "Language"],
+    system: ["\u30B7\u30B9\u30C6\u30E0", "System"],
+    light: ["\u30E9\u30A4\u30C8", "Light"],
+    dark: ["\u30C0\u30FC\u30AF", "Dark"],
+    trial: ["Web\u8A66\u904A\u7248\u3067\u306F\u5E83\u544A\u3068\u8CFC\u5165\u306F\u7121\u52B9\u3067\u3059\u3002", "Ads and purchases are disabled in the web trial."],
+    privacy: ["\u30D7\u30EC\u30A4\u8A18\u9332\u3068\u8A2D\u5B9A\u306F\u3053\u306E\u30D6\u30E9\u30A6\u30B6\u306B\u4FDD\u5B58\u3055\u308C\u307E\u3059\u3002", "Game progress and settings are saved in this browser."],
+    cancel: ["\u30AD\u30E3\u30F3\u30BB\u30EB", "Cancel"],
+    restartQuestion: ["\u3053\u306E\u76E4\u9762\u306E\u9032\u884C\u3092\u30EA\u30BB\u30C3\u30C8\u3057\u307E\u3059\u304B\uFF1F", "Restart this board?"],
+    skip: ["\u30B9\u30AD\u30C3\u30D7", "Skip"],
+    learn: ["\u30C1\u30E5\u30FC\u30C8\u30EA\u30A2\u30EB\u3092\u59CB\u3081\u308B", "Start tutorial"],
+    continueLearn: ["\u30C1\u30E5\u30FC\u30C8\u30EA\u30A2\u30EB\u306E\u7D9A\u304D", "Continue tutorial"],
+    lesson0: ["\u540C\u3058\u6570\u5B57\u306E4\u30684\u3092\u30BF\u30C3\u30D7\u3002", "Tap the two matching 4s."],
+    lesson1: ["\u8DB3\u3057\u306610\u306B\u306A\u308B2\u30688\u3092\u30BF\u30C3\u30D7\u3002", "Tap 2 and 8 to make ten."],
+    lesson2: ["\u7E26\u306E\u30DA\u30A2\u3092\u6D88\u3059\u3068\u3001\u659C\u3081\u306E\u30DA\u30A2\u3082\u6D88\u305B\u307E\u3059\u3002", "Clear the vertical pair, then the diagonal pair."],
+    lesson3: ["\u9593\u304C\u7A7A\u306A\u3089\u3001\u96E2\u308C\u305F3\u30687\u3082\u3064\u306A\u304C\u308A\u307E\u3059\u3002", "Connect 3 and 7 across the empty tiles."],
+    lesson4: ["\u884C\u672B\u306E1\u3068\u3001\u6B21\u306E\u884C\u982D\u306E9\u3092\u3064\u306A\u3052\u307E\u3057\u3087\u3046\u3002", "Connect 1 at the end of the row to 9 at the start of the next."],
+    lesson5: ["\u3059\u3079\u3066\u306E\u6570\u5B57\u3092\u6D88\u3057\u3066\u3001\u5168\u6D88\u3057\u306B\u6311\u6226\uFF01", "Clear every number to finish!"],
+    tutorialDone: ["\u30C1\u30E5\u30FC\u30C8\u30EA\u30A2\u30EB\u5B8C\u4E86\uFF01", "Tutorial complete!"],
+    recovered: ["\u524D\u56DE\u306E\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u304B\u3089\u5FA9\u5143\u3057\u307E\u3057\u305F\u3002", "Progress recovered from the previous backup."],
+    saveError: ["\u4FDD\u5B58\u3067\u304D\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u3082\u3046\u4E00\u5EA6\u304A\u8A66\u3057\u304F\u3060\u3055\u3044\u3002\u5225\u30BF\u30D6\u3067\u958B\u3044\u3066\u3044\u308B\u5834\u5408\u306F\u3001\u518D\u8AAD\u307F\u8FBC\u307F\u3057\u3066\u304F\u3060\u3055\u3044\u3002", "Could not save. Try again. If another tab is open, reload this page."],
+    retrySave: ["\u4FDD\u5B58\u3092\u518D\u8A66\u884C", "Retry save"],
+    blocked: ["\u4FDD\u5B58\u30C7\u30FC\u30BF\u3068\u30D0\u30C3\u30AF\u30A2\u30C3\u30D7\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3002\u521D\u671F\u5316\u3059\u308B\u3068\u8A18\u9332\u304C\u6D88\u3048\u307E\u3059\u3002", "The save and backup could not be read. Resetting erases your progress."],
+    reset: ["\u30C7\u30FC\u30BF\u3092\u521D\u671F\u5316", "Reset data"],
+    loadError: ["\u554F\u984C\u96C6\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u518D\u8AAD\u307F\u8FBC\u307F\u3057\u3066\u304F\u3060\u3055\u3044\u3002", "Could not load the puzzle pack. Reload to retry."],
+    scrollBoard: ["\u76E4\u9762\u3092\u4E0A\u4E0B\u306B\u30B9\u30AF\u30ED\u30FC\u30EB\u3067\u304D\u307E\u3059", "Scroll the board to see more tiles"],
+    locked: ["\u672A\u89E3\u653E", "Locked"],
+    cleared: ["\u9054\u6210\u6E08\u307F", "Cleared"],
+    future: ["\u672A\u6765", "Future"],
+    rankUp: ["\u30E9\u30F3\u30AF\u30A2\u30C3\u30D7\uFF01", "Rank up!"],
+    rank0: ["\u6570\u5B57\u306E\u898B\u7FD2\u3044", "Number Novice"],
+    rank1: ["\u30DA\u30A2\u30CF\u30F3\u30BF\u30FC", "Pair Hunter"],
+    rank2: ["\u6570\u5B57\u306E\u9054\u4EBA", "Number Adept"],
+    rank3: ["\u30DE\u30C3\u30C1\u30DE\u30B9\u30BF\u30FC", "Match Master"],
+    rank4: ["\u6570\u5B57\u306E\u8CE2\u8005", "Number Sage"],
+    rank5: ["\u30CA\u30F3\u30D0\u30FC\u30EC\u30B8\u30A7\u30F3\u30C9", "Number Legend"],
+    board: ["\u6570\u5B57\u306E\u76E4\u9762", "Number board"],
+    empty: ["\u7A7A\u767D", "empty"],
+    help: ["\u540C\u3058\u6570\u5B57\u304B\u5408\u8A0810\u306E\u30DA\u30A2\u3092\u9078\u307C\u3046", "Choose equal numbers or a pair that makes ten"]
+  };
+  var tiers = ["easy", "normal", "hard", "expert"];
+  var translate = (lang, key) => strings[key][lang === "en" ? 1 : 0];
+  function cellLabel(lang, row, col, value) {
+    return lang === "ja" ? `${row}\u884C ${col}\u5217\u3001${value}` : `Row ${row}, column ${col}, ${value}`;
+  }
+
+  // app014-source:C:\Users\User\source\repos\number-match-puzzle-ios\src\app014\effects.mjs
+  var audio;
+  function chime(settings2, clear = false, streak = 0) {
+    if (settings2.vibration) navigator.vibrate?.(clear ? [16, 24, 20] : 10);
+    if (!settings2.sound || !globalThis.AudioContext || !navigator.audioSession) return;
+    try {
+      navigator.audioSession.type = "ambient";
+      if (navigator.audioSession.type !== "ambient") return;
+      audio ??= new AudioContext();
+      const context = audio;
+      void context.resume().then(() => {
+        if (!settings2.sound || navigator.audioSession.type !== "ambient") return;
+        const base = [523, 587, 659, 784][streak % 4];
+        const melody = clear ? [523, 659, 784, 1047] : [base, base * 1.5];
+        for (const [index, frequency] of melody.entries()) {
+          const start2 = context.currentTime + index * 0.075;
+          const tone = context.createOscillator();
+          const gain = context.createGain();
+          tone.type = "sine";
+          tone.frequency.value = frequency;
+          gain.gain.setValueAtTime(1e-3, start2);
+          gain.gain.exponentialRampToValueAtTime(0.045, start2 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(1e-3, start2 + 0.16);
+          tone.connect(gain).connect(context.destination);
+          tone.start(start2);
+          tone.stop(start2 + 0.17);
+        }
+      }).catch(() => {
+      });
+    } catch {
+    }
+  }
+
+  // app014-source:C:\Users\User\source\repos\number-match-puzzle-ios\src\app014\main.mjs
+  var root = document.querySelector("#app");
+  var feedback = createFeedback({ toastNode: document.querySelector("#toast") });
+  var lessons = [
+    [[0, 4], [1, 4]],
+    [[2, 2], [3, 8]],
+    [[1, 2], [7, 8], [6, 3], [13, 7]],
+    [[0, 3], [4, 7]],
+    [[5, 1], [6, 9]],
+    [[0, 6], [1, 6], [2, 3], [8, 7]]
+  ];
+  var pack;
+  var repository;
+  var state;
+  var screen = "home";
+  var tier = 0;
+  var page = 0;
+  var session;
+  var result;
+  var selected = -1;
+  var highlighted;
+  var work;
+  var sequence = 0;
+  var combo = 0;
+  var clock = null;
+  var message = "";
+  var failedSave = false;
+  var modal = false;
+  var month = localDay().slice(0, 7);
+  var t = (key) => translate(state?.settings.lang, key);
+  var completed = (key) => Object.hasOwn(state.events, key);
+  var dateLabel = (key) => new Intl.DateTimeFormat(state.settings.lang === "ja" ? "ja-JP" : "en", {
+    dateStyle: "long",
+    timeZone: "UTC"
+  }).format(/* @__PURE__ */ new Date(key + "T00:00:00Z"));
+  var maxStage = (level) => {
+    let number = 1;
+    while (number < STAGES && completed(stageKey(level, number))) number++;
+    return number;
+  };
+  var xpRank = () => rankFor(Object.values(state.events).reduce((sum, event) => sum + event.xp, 0));
+  var button = (action2, content, options = "") => `<button type="button" data-action="${action2}" ${options}>${content}</button>`;
+  var heading = (name) => `<header class="top">${button("home", "\u2039", `class="icon" aria-label="${t("home")}"`)}<h1 tabindex="-1">${name}</h1><span></span></header>`;
+  var meter = (value, max, text) => `<progress max="${max}" value="${value}" aria-label="${text}"></progress>`;
+  var show = (text) => {
+    message = text;
+    const status = root.querySelector("#game-message");
+    if (status) status.textContent = text;
+  };
+  function save() {
+    try {
+      repository.save();
+      failedSave = false;
+    } catch {
+      failedSave = true;
+      feedback.notify(t("saveError"), { durationMs: 0 });
+    }
+    const retry = document.querySelector("#retry-save");
+    retry.hidden = !failedSave;
+    retry.textContent = t("retrySave");
+  }
+  function tick(pause = false) {
+    if (clock === null) return;
+    if (screen === "game" && session) session.activeMs += performance.now() - clock;
+    clock = pause ? null : performance.now();
+  }
+  function observeDay() {
+    const today = localDay();
+    if (today > state.latestDay) state.latestDay = today;
+    if (state.hints.day < state.latestDay) state.hints = { day: state.latestDay, used: 0 };
+    return today;
+  }
+  function stopHint() {
+    sequence++;
+    if (work) {
+      work.worker.terminate();
+      clearTimeout(work.timer);
+      work = null;
+    }
+    highlighted = null;
+  }
+  function go(name) {
+    tick(true);
+    stopHint();
+    selected = -1;
+    message = "";
+    combo = 0;
+    if (!failedSave) document.querySelector("#toast").hidden = true;
+    screen = name;
+    render();
+    window.scrollTo(0, 0);
+    root.querySelector("h1")?.focus({ preventScroll: true });
+    if (name === "game" && !document.hidden) clock = performance.now();
+  }
+  function rankCard() {
+    const rank = xpRank();
+    return `<section class="rank-card">
+    <span class="medal" aria-hidden="true">\u2726</span>
+    <div><strong>${t("rank")} ${rank.level}</strong><span class="rank-name">${t("rank" + rank.index)}</span>
+    ${meter(rank.progress, rank.target, "XP")}</div>
+    <small>${rank.progress} / ${rank.target} XP</small>
+  </section>`;
+  }
+  function gameTitle(game2) {
+    if (game2.mode === "classic") return t("classic");
+    if (game2.mode === "daily") return dateLabel(game2.key);
+    return `${t(tiers[game2.tier])} \xB7 ${t("stage")} ${game2.ordinal}`;
+  }
+  function home() {
+    const recent = state.sessions[state.last];
+    const hasToday = completed(localDay());
+    return `<header class="home-top"><span class="brand-dot" aria-hidden="true">\u2726</span>
+      ${button("settings", "\u2699", `class="icon" aria-label="${t("settings")}"`)}</header>
+    ${rankCard()}
+    <section class="hero">
+      <div class="logo" aria-hidden="true"><b>3</b><i></i><b>7</b><span>\u2726</span><em>\u2727</em></div>
+      <h1 tabindex="-1">${t("title")}</h1><p>${t("subtitle")}</p>
+    </section>
+    <div class="home-actions">
+      ${button("continue", `<span class="card-icon" aria-hidden="true">\u25B6</span><span><strong>${t(recent ? "resume" : "play")}</strong><small>${recent ? gameTitle(recent) : t("easy") + " \xB7 " + t("stage") + " 1"}</small></span><span aria-hidden="true">\u203A</span>`, 'class="feature primary"')}
+      ${button("stages", `<span class="card-icon" aria-hidden="true">\u25A6</span><span><strong>${t("stages")}</strong><small>8,000</small></span><span aria-hidden="true">\u203A</span>`, 'class="feature"')}
+      <div class="duo">
+        ${button("classic", `<span aria-hidden="true">\u25A4</span><strong>${t("classic")}</strong>`, 'class="mini classic"')}
+        ${button("calendar", `<span aria-hidden="true">${hasToday ? "\u2713" : "\u25C8"}</span><strong>${t("daily")}</strong>`, 'class="mini daily"')}
+      </div>
+      ${button("records", `<span aria-hidden="true">\u265B</span> ${t("records")}`, 'class="text-button"')}
+    </div>`;
+  }
+  function stages() {
+    const unlocked = maxStage(tier);
+    const start2 = page * 24 + 1;
+    const end = Math.min(start2 + 23, STAGES);
+    const cleared = completed(stageKey(tier, STAGES)) ? STAGES : unlocked - 1;
+    return `${heading(t("stages"))}<div class="tier-grid" aria-label="${t("stages")}">
+    ${tiers.map((key, i) => button("tier:" + i, t(key), `class="tier tier-${i}" aria-pressed="${i === tier}"`)).join("")}
+    </div><section class="panel progress-panel">
+      <div><b>${t(tiers[tier])}</b><span>${cleared.toLocaleString()} / 2,000 ${t("progress")}</span></div>
+      ${meter(cleared, STAGES, t("progress"))}
+      ${cleared === STAGES ? `<p>${t("allClear")}</p>` : button("stage:" + unlocked, `${t("stage")} ${unlocked} \u203A`, 'class="primary"')}
+    </section>
+    <div class="pager">${button("page:-1", "\u2039", `aria-label="${t("previous")}" ${page === 0 ? "disabled" : ""}`)}
+      <b>${start2}\u2013${end}</b>${button("page:1", "\u203A", `aria-label="${t("next")}" ${end === STAGES ? "disabled" : ""}`)}</div>
+    <div class="stage-grid">${Array.from({ length: end - start2 + 1 }, (_, i) => {
+      const n = i + start2, done = completed(stageKey(tier, n)), locked = n > unlocked;
+      return button(
+        "stage:" + n,
+        `${n}<small aria-hidden="true">${done ? "\u2713" : locked ? "\xB7" : "\u25B6"}</small>`,
+        `class="${n === unlocked && !done ? "current" : ""}" aria-label="${t("stage")} ${n}${done ? " \xB7 " + t("cleared") : locked ? " \xB7 " + t("locked") : ""}" ${locked ? "disabled" : ""}`
+      );
+    }).join("")}</div>`;
+  }
+  function calendar() {
+    const [year, m] = month.split("-").map(Number);
+    const weekday = new Date(Date.UTC(year, m - 1, 1)).getUTCDay();
+    const days = new Date(Date.UTC(year, m, 0)).getUTCDate();
+    const today = localDay();
+    const wins = Object.keys(state.events).filter((key) => key.startsWith(month + "-")).length;
+    const { current, best } = streaks(state.events, today);
+    const labels = state.settings.lang === "ja" ? ["\u65E5", "\u6708", "\u706B", "\u6C34", "\u6728", "\u91D1", "\u571F"] : ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+    const monthText = new Intl.DateTimeFormat(state.settings.lang === "ja" ? "ja-JP" : "en", {
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC"
+    }).format(/* @__PURE__ */ new Date(month + "-01T00:00:00Z"));
+    return `${heading(t("daily"))}<section class="panel daily-panel">
+    <div class="badge" aria-hidden="true">${wins ? "\u2726" : "\u25C7"}</div>
+    <b>${t("monthClears")} \xB7 ${wins} / ${days}</b>
+    ${meter(wins, days, t("monthClears"))}
+    <small>${t("streak")} ${current} \xB7 ${t("bestStreak")} ${best}</small>
+    ${button("day:" + today, t("today") + (completed(today) ? " \u2713" : " \u203A"), `class="primary" ${today < EPOCH ? "disabled" : ""}`)}
+    </section><div class="pager">
+    ${button("month:-1", "\u2039", `aria-label="${t("previous")}" ${month <= EPOCH.slice(0, 7) ? "disabled" : ""}`)}
+    <b>${monthText}</b>
+    ${button("month:1", "\u203A", `aria-label="${t("next")}" ${month >= today.slice(0, 7) ? "disabled" : ""}`)}
+    </div><div class="calendar-grid">
+    ${labels.map((label) => `<span class="weekday">${label}</span>`).join("")}${"<span></span>".repeat(weekday)}
+    ${Array.from({ length: days }, (_, i) => {
+      const key = month + "-" + String(i + 1).padStart(2, "0");
+      const win = completed(key), locked = key < EPOCH || key > today;
+      return button(
+        "day:" + key,
+        `${i + 1}${win ? '<small aria-hidden="true">\u2713</small>' : ""}`,
+        `class="${win ? "won" : ""}" ${key === today ? 'aria-current="date"' : ""} aria-label="${dateLabel(key)}${win ? " \xB7 " + t("cleared") : key > today ? " \xB7 " + t("future") : ""}" ${locked ? "disabled" : ""}`
+      );
+    }).join("")}</div>`;
+  }
+  function settings() {
+    const s = state.settings;
+    return `${heading(t("settings"))}<section class="panel settings">
+    <label>${t("language")}<select name="lang"><option value="ja" ${s.lang === "ja" ? "selected" : ""}>\u65E5\u672C\u8A9E</option><option value="en" ${s.lang === "en" ? "selected" : ""}>English</option></select></label>
+    <label>${t("appearance")}<select name="theme">${["system", "light", "dark"].map((key) => `<option value="${key}" ${s.theme === key ? "selected" : ""}>${t(key)}</option>`).join("")}</select></label>
+    ${["sound", "vibration"].map((key) => `<label>${t(key)}<input type="checkbox" name="${key}" ${s[key] ? "checked" : ""}></label>`).join("")}
+    ${button("learn", t(state.tutorial.step && !state.tutorial.done ? "continueLearn" : "tutorial") + " \u203A")}
+    </section><section class="panel note"><p>${t("trial")}</p><p>${t("privacy")}</p><small>APP-014 \xB7 0.1.0</small></section>`;
+  }
+  function records() {
+    const events = Object.values(state.events);
+    return `${heading(t("records"))}${rankCard()}<dl class="panel stat-list">
+    ${[
+      [t("pairs"), events.reduce((sum, e) => sum + e.pairs, 0)],
+      [t("highScore"), state.classic.best],
+      [t("classicClears"), state.classic.clears],
+      [t("classicFinished"), state.classic.finished],
+      [t("monthly"), Object.keys(state.events).filter((key) => key.startsWith(localDay().slice(0, 7) + "-")).length],
+      ...tiers.map((key, level) => [t(key), `${completed(stageKey(level, STAGES)) ? STAGES : maxStage(level) - 1} / 2,000`])
+    ].map(([key, val]) => `<div><dt>${key}</dt><dd>${val}</dd></div>`).join("")}</dl>
+    ${button("calendar", t("calendar") + " \u203A", 'class="wide"')}
+    <section class="panel best-records"><h2>${t("best")}</h2>
+    ${[...tiers.map(t), t("daily")].map((label, level) => {
+      const fastest = Object.entries(state.best).filter(([key]) => level < 4 ? key.startsWith(`stage-${level + 1}-`) : !key.startsWith("stage-")).sort((a, b) => a[1].activeMs - b[1].activeMs)[0];
+      return `<div><b>${label}</b><span>${fastest ? `${Math.round(fastest[1].activeMs / 1e3)} s
+        <small>\xB7 ${t("hint")} ${fastest[1].hints} \xB7 ${t("undo")} ${fastest[1].undos}</small>` : "\u2014"}</span></div>`;
+    }).join("")}</section>`;
+  }
+  function boardMarkup(board, cols) {
+    const hinted = highlighted?.pair ?? [];
+    const first = selected >= 0 ? selected : board.findIndex(Boolean);
+    return `<div class="board-frame" style="--cols:${cols}"><div class="board" role="group" aria-label="${t("board")}" tabindex="-1">
+    ${Array.from({ length: Math.ceil(board.length / cols) * cols }, (_, i) => {
+      const value = board[i];
+      if (!value) return '<span class="empty-cell" aria-hidden="true"></span>';
+      return `<button type="button" class="tile${hinted.includes(i) ? " hinted" : ""}" data-cell="${i}"
+        tabindex="${i === first ? 0 : -1}" aria-pressed="${selected === i}"
+        aria-label="${cellLabel(state.settings.lang, Math.floor(i / cols) + 1, i % cols + 1, value)}">${value}</button>`;
+    }).join("")}</div></div>`;
+  }
+  function game() {
+    const { board, cols, mode, adds, score, history } = session;
+    const remaining = board.filter(Boolean).length;
+    const base = mode === "classic" ? 36 : board.length;
+    const stuck = !moves(board, cols, true).length;
+    const prompt = message || (stuck ? t(mode === "classic" && adds ? "addMoves" : "noMoves") : t("help"));
+    return `${heading(gameTitle(session))}
+    <section class="game-meter panel">
+      <b>${t("remaining")} <strong>${remaining}</strong></b>
+      ${mode === "classic" ? `<b>${t("score")} <strong>${score}</strong></b>` : meter(base - remaining, base, t("progress"))}
+    </section>
+    ${boardMarkup(board, cols)}
+    <small id="scroll-note" hidden>${t("scrollBoard")}</small>
+    <p id="game-message" class="game-message" role="status">${prompt}</p>
+    <div class="controls">
+      ${button("undo", `<span aria-hidden="true">\u21B6</span>${t("undo")}`, history.length ? "" : "disabled")}
+      ${button("hint", `<span aria-hidden="true">\u2727</span>${t("hint")} <small>${3 - state.hints.used}</small>`, work ? 'aria-busy="true"' : "")}
+      ${button("restart", `<span aria-hidden="true">\u27F3</span>${t("retry")}`)}
+    </div>
+    ${mode === "classic" ? button("add", `${t("add")} \xB7 ${adds} / 5`, `class="primary wide" ${adds ? "" : "disabled"}`) : ""}`;
+  }
+  function tutorial() {
+    return `${heading(t("tutorial"))}<section class="panel lesson">
+    <b>${state.tutorial.step + 1} / 6</b>${meter(state.tutorial.step, 6, t("tutorial"))}
+    <p>${t("lesson" + state.tutorial.step)}</p></section>
+    ${boardMarkup(session.board, 6)}<p id="game-message" class="game-message" role="status">${message}</p>
+    ${button("skip", t("skip"), 'class="wide"')}`;
+  }
+  function resultView() {
+    const { session: played, xp, first, cleared, levelUp } = result;
+    const { mode, key, ordinal, tier: level, score, activeMs } = played;
+    const after = mode === "stage" && ordinal < STAGES;
+    const best = state.best[key];
+    return `${heading(gameTitle(played))}<section class="panel result-panel">
+    <div class="trophy" aria-hidden="true">${cleared ? "\u{1F3C6}" : "\u25C6"}</div>
+    <h2>${t(cleared ? "clear" : "gameOver")}</h2>
+    <div class="stars" aria-hidden="true">${cleared ? "\u2726 \u2726 \u2726" : ""}</div>
+    <strong class="reward">+${xp} XP</strong>
+    ${levelUp ? `<b>${t("rankUp")}</b>` : ""}
+    ${mode === "classic" ? `<p>${t("score")} ${score} \xB7 ${t("highScore")} ${state.classic.best}</p>` : `<p>${Math.round(activeMs / 1e3)} s \xB7 ${t("best")} ${Math.round(best.activeMs / 1e3)} s</p>
+      <small>${t("hint")} ${played.hints} \xB7 ${t("undo")} ${played.undos}</small>`}
+    ${mode === "stage" && (first || !after) ? `<p>${t(after ? "unlocked" : "allClear")}</p>` : ""}
+    </section>${rankCard()}<div class="result-actions">
+    ${after ? button(`next:${level}:${ordinal + 1}`, t("nextStage") + " \u203A", 'class="primary wide"') : ""}
+    ${mode === "stage" ? button("stages", t("stages"), 'class="wide"') : ""}
+    ${mode === "daily" ? button("calendar", t("calendar"), 'class="primary wide"') : ""}
+    ${mode === "classic" ? button("classic", t("newClassic"), 'class="primary wide"') : ""}
+    ${button("home", t("home"), 'class="wide"')}</div>`;
+  }
+  var views = { home, stages, calendar, settings, records, game, tutorial, result: resultView };
+  function render({ focusCell, focusAction } = {}) {
+    const oldBoard = root.querySelector(".board-frame");
+    const scroll = oldBoard?.scrollTop ?? 0;
+    document.documentElement.lang = state.settings.lang;
+    document.documentElement.dataset.theme = state.settings.theme;
+    document.title = t("title");
+    root.dataset.screen = screen;
+    root.innerHTML = repository.status === "blocked" ? `${heading(t("title"))}<p role="alert">${t("blocked")}</p>${button("reset", t("reset"), 'class="wide"')}` : views[screen]();
+    const frame = root.querySelector(".board-frame");
+    if (frame) {
+      if (focusCell !== void 0 || focusAction) frame.scrollTop = scroll;
+      const note = root.querySelector("#scroll-note");
+      if (note) note.hidden = frame.scrollHeight <= frame.clientHeight + 1;
+    }
+    if (highlighted) drawPath(highlighted, true);
+    if (focusCell !== void 0) {
+      const target = root.querySelector(`[data-cell="${focusCell}"]`) ?? root.querySelector('[data-cell][tabindex="0"]') ?? root.querySelector("h1");
+      if (target?.matches(".tile")) setRoving(target);
+      target?.focus({ preventScroll: true });
+    }
+    if (focusAction) root.querySelector(`[data-action="${focusAction}"]`)?.focus({ preventScroll: true });
+  }
+  function start(mode, key, level, ordinal, reset = false) {
+    if (mode === "daily" && (key < EPOCH || key > localDay())) return;
+    if (state.sessions[key] && !reset) session = state.sessions[key];
+    else {
+      const board = mode === "classic" ? classicBoard() : puzzle(pack, level, ordinal).board;
+      const id = mode === "classic" ? "classic-" + (globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2) + Date.now()) : key;
+      const old = state.sessions[key];
+      session = newSession({ key, mode, board, tier: level, ordinal, id });
+      if (reset && old) {
+        session.activeMs = old.activeMs;
+        session.hints = old.hints;
+        session.undos = old.undos;
+      }
+      state.sessions[key] = session;
+    }
+    touch();
+    observeDay();
+    save();
+    go("game");
+  }
+  function touch() {
+    session.touched = Math.max(Date.now(), ...Object.values(state.sessions).map((item) => (item.touched ?? 0) + 1));
+    state.last = session.key;
+  }
+  function stage(level, ordinal) {
+    if (ordinal >= 1 && ordinal <= maxStage(level)) start("stage", stageKey(level, ordinal), level, ordinal);
+  }
+  function initLesson() {
+    const board = Array(18).fill(0);
+    for (const [i, value] of lessons[state.tutorial.step]) board[i] = value;
+    if (state.tutorial.cleared) for (const i of state.tutorial.cleared) board[i] = 0;
+    session = newSession({ key: "tutorial", mode: "tutorial", board });
+    go("tutorial");
+  }
+  function completeGame(cleared) {
+    tick(true);
+    const today = observeDay(), before = xpRank().level;
+    result = finish(state, session, cleared, today, state.latestDay);
+    result.levelUp = xpRank().level > before;
+    save();
+    go("result");
+    if (cleared) {
+      chime(state.settings, true);
+      celebrate();
+    }
+  }
+  function stopIfClassicEnded() {
+    if (session.mode === "classic" && !session.adds && !moves(session.board, session.cols, true).length) {
+      completeGame(false);
+      return true;
+    }
+    return false;
+  }
+  function handleCell(index) {
+    if (!session.board[index] || modal) return;
+    stopHint();
+    message = "";
+    const previous = selected;
+    if (previous < 0 || previous === index) {
+      selected = previous === index ? -1 : index;
+      render({ focusCell: index });
+      return;
+    }
+    const path = route(session.board, session.cols, previous, index);
+    if (!path) {
+      combo = 0;
+      selected = index;
+      render({ focusCell: index });
+      show(t("miss"));
+      root.querySelector(`[data-cell="${index}"]`)?.classList.add("shake");
+      return;
+    }
+    const geometry = points([previous, index], path);
+    erase(session, previous, index);
+    selected = -1;
+    combo++;
+    const remaining = session.board.filter(Boolean).length;
+    if (screen === "tutorial") {
+      if (!remaining) {
+        state.tutorial.cleared = [];
+        if (state.tutorial.step === lessons.length - 1) {
+          state.tutorial.done = true;
+          save();
+          go("home");
+          feedback.notify(t("tutorialDone"));
+          celebrate();
+          return;
+        }
+        state.tutorial.step++;
+        save();
+        initLesson();
+        return;
+      }
+      (state.tutorial.cleared ??= []).push(previous, index);
+    } else {
+      tick();
+      if (!remaining) return completeGame(true);
+      if (stopIfClassicEnded()) return;
+    }
+    save();
+    const stuck = !moves(session.board, session.cols, true).length;
+    message = t(stuck ? session.adds ? "addMoves" : "noMoves" : remaining === 2 ? "lastTwo" : remaining === session.board.length / 2 ? "halfway" : "match");
+    render({ focusCell: index });
+    show(message);
+    drawPath({ geometry }, false);
+    chime(state.settings, false, combo);
+  }
+  function hint() {
+    if (work) {
+      stopHint();
+      show(t("help"));
+      render({ focusAction: "hint" });
+      return;
+    }
+    stopHint();
+    observeDay();
+    if (state.hints.used >= 3) {
+      show(t("exhausted"));
+      return;
+    }
+    const generation = sequence, target = session;
+    const { board, cols, tier: level, ordinal, mode } = session;
+    const proof = mode === "classic" ? [] : puzzle(pack, level, ordinal).proof;
+    show(t("thinking"));
+    const launchDay = state.hints.day;
+    let worker;
+    const receive = (response) => {
+      if (generation !== sequence || session !== target || screen !== "game") return;
+      stopHint();
+      observeDay();
+      const { status, pair } = response;
+      message = "";
+      if (launchDay !== state.hints.day) {
+        render({ focusAction: "hint" });
+        return;
+      }
+      if (!pair) {
+        render({ focusAction: "hint" });
+        show(t(status === "dead" ? "dead" : status === "no-moves" ? session.adds ? "addMoves" : "noMoves" : "hintError"));
+        return;
+      }
+      const [a, b] = pair;
+      const path = route(board, cols, a, b);
+      if (!path) {
+        show(t("hintError"));
+        return;
+      }
+      const kind = board[a] === board[b] ? "same" : "sum";
+      const summary = status === "solved" ? t("solved") : status === "limit" ? t("limit") : "";
+      message = `${board[a]} ${kind === "same" ? "=" : "+"} ${board[b]} \xB7 ${t(kind)} \xB7 ${t(path)}${summary ? " \xB7 " + summary : ""}`;
+      highlighted = { pair, path };
+      selected = -1;
+      state.hints.used++;
+      session.hints++;
+      save();
+      render({ focusAction: "hint" });
+      root.querySelector(`[data-cell="${a}"]`)?.scrollIntoView({ block: "nearest" });
+      show(message);
+    };
+    try {
+      worker = new Worker("./app014-hint.js");
+      work = { worker, timer: setTimeout(() => {
+        const [pair] = moves(board, cols, true);
+        receive({ status: pair ? "limit" : "no-moves", pair });
+      }, 1e3) };
+      worker.onmessage = (event) => receive(event.data);
+      worker.onerror = () => receive({ status: "error" });
+      worker.postMessage({ board, cols, proof, classic: mode === "classic" });
+      root.querySelector('[data-action="hint"]')?.setAttribute("aria-busy", "true");
+    } catch {
+      receive({ status: "error" });
+    }
+  }
+  function points(pair, path) {
+    const [a, b] = [...pair].sort((x, y) => x - y);
+    const board = root.querySelector(".board");
+    if (!board) return null;
+    const box = board.getBoundingClientRect();
+    const point = (i) => {
+      const tile = board.children[i].getBoundingClientRect();
+      return [tile.left + tile.width / 2 - box.left, tile.top + tile.height / 2 - box.top];
+    };
+    const from = point(a), to = point(b);
+    if (path !== "reading") return [`M ${from.join(" ")} L ${to.join(" ")}`, to];
+    const cols = session.cols;
+    let line = `M ${from.join(" ")}`;
+    for (let end = a + cols - a % cols - 1; end < b; end += cols) {
+      line += ` L ${box.width} ${point(end)[1]} M 0 ${point(end + 1)[1]}`;
+    }
+    return [line + ` L ${to.join(" ")}`, to];
+  }
+  function drawPath(effect, persistent) {
+    const board = root.querySelector(".board");
+    const geometry = effect.geometry ?? points(effect.pair, effect.path);
+    if (!board || !geometry) return;
+    const [line, [x, y]] = geometry;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", persistent ? "pair-line" : "pair-line flash");
+    svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML = `<path d="${line}"></path>${persistent ? "" : Array.from({ length: Math.min(5 + combo, 12) }, (_, i) => `<circle cx="${x}" cy="${y}" r="${2 + i % 3}" style="--dx:${Math.cos(i * 2.4) * (20 + i * 3)}px;--dy:${Math.sin(i * 2.4) * (20 + i * 3)}px"></circle>`).join("")}`;
+    board.append(svg);
+    if (!persistent) setTimeout(() => svg.remove(), 450);
+  }
+  function celebrate() {
+    const overlay = document.createElement("div");
+    overlay.className = "confetti";
+    overlay.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 32; i++) {
+      const piece = document.createElement("i");
+      piece.style.cssText = `--x:${i * 37 % 100}%;--delay:${i % 7 * 45}ms;--h:${[43, 167, 232, 278][i % 4]}`;
+      overlay.append(piece);
+    }
+    root.append(overlay);
+    setTimeout(() => overlay.remove(), 1300);
+  }
+  function setRoving(tile) {
+    root.querySelector('.tile[tabindex="0"]')?.setAttribute("tabindex", "-1");
+    tile.tabIndex = 0;
+  }
+  root.addEventListener("keydown", (event) => {
+    const cell = event.target.closest("[data-cell]");
+    if (!cell) return;
+    const { cols, board } = session;
+    const index = Number(cell.dataset.cell);
+    const step = { ArrowUp: -cols, ArrowDown: cols, ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (event.key === "Escape") {
+      stopHint();
+      selected = -1;
+      render({ focusCell: index });
+      return;
+    }
+    if (!step) return;
+    event.preventDefault();
+    for (let next = index + step; next >= 0 && next < board.length; next += step) {
+      const target = root.querySelector(`[data-cell="${next}"]`);
+      if (!target) continue;
+      setRoving(target);
+      target.focus();
+      break;
+    }
+  });
+  async function confirmation(title, text) {
+    if (modal) return false;
+    modal = true;
+    tick(true);
+    try {
+      return await feedback.confirmAction({
+        title: t(title),
+        message: t(text),
+        acceptLabel: t(title),
+        cancelLabel: t("cancel"),
+        danger: true
+      });
+    } finally {
+      modal = false;
+      if (screen === "game" && !document.hidden) clock = performance.now();
+    }
+  }
+  async function action(command) {
+    const [name, value, extra] = command.split(":");
+    if (repository.status === "blocked" && name !== "reset") return;
+    switch (name) {
+      case "home":
+        if (screen === "game") {
+          tick();
+          save();
+        }
+        go("home");
+        break;
+      case "settings":
+      case "records":
+        go(name);
+        break;
+      case "calendar":
+        month = localDay().slice(0, 7);
+        go(name);
+        break;
+      case "stages":
+        page = Math.floor((maxStage(tier) - 1) / 24);
+        go(name);
+        break;
+      case "tier":
+        tier = Number(value);
+        page = Math.floor((maxStage(tier) - 1) / 24);
+        render({ focusAction: command });
+        break;
+      case "page":
+        page += Number(value);
+        render({ focusAction: command });
+        break;
+      case "month": {
+        const date = /* @__PURE__ */ new Date(month + "-01T00:00:00Z");
+        date.setUTCMonth(date.getUTCMonth() + Number(value));
+        month = date.toISOString().slice(0, 7);
+        render({ focusAction: command });
+        break;
+      }
+      case "continue": {
+        const saved = state.sessions[state.last];
+        if (saved) start(saved.mode, saved.key, saved.tier, saved.ordinal);
+        else if (!state.tutorial.done) initLesson();
+        else stage(0, maxStage(0));
+        break;
+      }
+      case "stage":
+        stage(tier, Number(value));
+        break;
+      case "next":
+        tier = Number(value);
+        stage(tier, Number(extra));
+        break;
+      case "day":
+        start("daily", value, ...dailyStage(value));
+        break;
+      case "classic":
+        start("classic", "classic");
+        break;
+      case "learn":
+        if (state.tutorial.done) {
+          state.tutorial = { step: 0, done: false };
+          save();
+        }
+        initLesson();
+        break;
+      case "skip":
+        state.tutorial.done = true;
+        save();
+        go("home");
+        break;
+      case "hint":
+        hint();
+        break;
+      case "undo":
+      case "add":
+        stopHint();
+        selected = -1;
+        combo = 0;
+        message = "";
+        tick();
+        if (name === "undo") undo(session);
+        else if (append(session) && stopIfClassicEnded()) break;
+        save();
+        render({ focusAction: name });
+        break;
+      case "restart":
+        stopHint();
+        if (await confirmation("retry", "restartQuestion")) start(session.mode, session.key, session.tier, session.ordinal, true);
+        else show(t("help"));
+        break;
+      case "reset":
+        if (await confirmation("reset", "blocked")) {
+          try {
+            repository.reset();
+            go("home");
+          } catch {
+            feedback.notify(t("saveError"), { durationMs: 0 });
+          }
+        }
+        break;
+    }
+  }
+  root.addEventListener("click", (event) => {
+    const target = event.target.closest("button");
+    if (!target || modal) return;
+    if (target.dataset.cell !== void 0) handleCell(Number(target.dataset.cell));
+    else if (target.dataset.action) void action(target.dataset.action);
+  });
+  root.addEventListener("change", (event) => {
+    const { name, value, checked, type } = event.target;
+    if (!Object.hasOwn(state.settings, name)) return;
+    state.settings[name] = type === "checkbox" ? checked : value;
+    save();
+    render();
+    root.querySelector(`[name="${name}"]`)?.focus();
+  });
+  document.querySelector("#retry-save").addEventListener("click", () => {
+    save();
+    if (!failedSave) document.querySelector("#toast").hidden = true;
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!session || screen !== "game") return;
+    if (document.hidden) {
+      tick(true);
+      save();
+    } else {
+      if (!modal) clock = performance.now();
+      const day = state.hints.day;
+      observeDay();
+      if (state.hints.day !== day) {
+        root.querySelector('[data-action="hint"] small').textContent = 3 - state.hints.used;
+        save();
+      }
+    }
+  });
+  window.addEventListener("pagehide", () => {
+    if (screen === "game") {
+      tick(true);
+      save();
+    }
+  });
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted && screen === "game" && !modal) clock = performance.now();
+  });
+  window.addEventListener("resize", () => {
+    const frame = root.querySelector(".board-frame"), note = root.querySelector("#scroll-note");
+    if (frame && note) note.hidden = frame.scrollHeight <= frame.clientHeight + 1;
+    if (highlighted) {
+      frame?.querySelector(".pair-line")?.remove();
+      drawPath(highlighted, true);
+    }
+  });
+  async function boot() {
+    try {
+      repository = openStore(localStorage);
+      state = repository.state;
+      const response = await fetch("./app014-pack-v1.json");
+      if (!response.ok) throw Error("Pack unavailable");
+      pack = await response.json();
+      if (pack.version !== PACK_VERSION || pack.tiers.length !== ROWS.length || pack.tiers.some((entries) => entries.length !== STAGES)) throw Error("Invalid pack");
+    } catch {
+      root.textContent = t("loadError");
+      return;
+    }
+    go("home");
+    if (repository.status === "recovered") feedback.notify(t("recovered"));
+    if ("serviceWorker" in navigator) void navigator.serviceWorker.register("./app014-sw.js").catch(() => {
+    });
+  }
+  void boot();
+})();
