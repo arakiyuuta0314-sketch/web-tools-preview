@@ -88,16 +88,16 @@
       "cta": "ゲームを開く"
     },
     {
-      "id": "number-sum",
-      "name": "数字パズル - 合計ぴったり",
-      "subtitle": "行と列の合計を目標ぴったりに",
-      "emoji": "🔢",
-      "stage": "Webプレビュー",
-      "kind": "game",
-      "description": "4段階の難易度と2,000ステージ、365問のデイリーチャレンジを遊べる数字パズル。",
-      "url": "./number-sum/?v=ba82f3b",
-      "version": "Web試遊版 · ba82f3b",
-      "cta": "ゲームを開く"
+        "id":  "number-sum",
+        "name":  "数字パズル - 合計ぴったり",
+        "subtitle":  "行と列の合計を目標ぴったりに",
+        "emoji":  "🔢",
+        "stage":  "Webプレビュー",
+        "kind":  "game",
+        "description":  "4段階の難易度と2,000ステージ、365問のデイリーチャレンジを遊べる数字パズル。",
+        "url":  "./number-sum/?v=ba82f3b",
+        "version":  "Web試遊版 · ba82f3b",
+        "cta":  "ゲームを開く"
     },
     {
       "id": "number-match",
@@ -113,15 +113,15 @@
     },
     {
       "id": "line-connect",
-      "name": "???????",
-      "subtitle": "????????????????",
-      "emoji": "??",
-      "stage": "Web?????",
+      "name": "線つなぎパズル",
+      "subtitle": "同じ色をつなぎ、全マスを埋めよう",
+      "emoji": "🌈",
+      "stage": "Webプレビュー",
       "kind": "game",
-      "description": "4????????44????????????????????Web????",
+      "description": "4難易度・検証済み44問、デイリーチャレンジとテーマを楽しめるWeb試遊版。",
       "url": "./line-connect/",
-      "version": "Web??? ? 31da66c",
-      "cta": "??????"
+      "version": "Web試遊版 · 31da66c",
+      "cta": "ゲームを開く"
     }
   ]
 }
