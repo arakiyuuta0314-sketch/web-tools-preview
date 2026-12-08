@@ -10866,6 +10866,20 @@ Enter "E" to fail with an error.Anything else to cancel.`);
   };
   var translate = (lang2, key) => labels[key]?.[lang2 === "en" ? 1 : 0] ?? key;
 
+  // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\p8\ambient-audio.mjs
+  function allowAmbientWebAudio(nav) {
+    const ios = /iPhone|iPad|iPod/i.test(nav.userAgent ?? "") || /Mac/i.test(nav.platform ?? "") && nav.maxTouchPoints > 1;
+    try {
+      if (nav.audioSession) {
+        nav.audioSession.type = "ambient";
+        return nav.audioSession.type === "ambient";
+      }
+    } catch {
+      return false;
+    }
+    return !ios;
+  }
+
   // p8:C:\Users\User\source\repos\number-sum-puzzle-ios\src\main.mjs
   var app = document.querySelector("#app");
   var dialog = document.querySelector("#hint-dialog");
@@ -11407,7 +11421,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
       } catch {
       }
     }
-    if (sound) {
+    if (sound && allowAmbientWebAudio(navigator)) {
       try {
         const Audio = window.Audio;
         if (!Audio) return;
