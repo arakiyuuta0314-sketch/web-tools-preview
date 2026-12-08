@@ -88,16 +88,16 @@
       "cta": "ゲームを開く"
     },
     {
-        "id":  "number-sum",
-        "name":  "数字パズル - 合計ぴったり",
-        "subtitle":  "行と列の合計を目標ぴったりに",
-        "emoji":  "🔢",
-        "stage":  "Webプレビュー",
-        "kind":  "game",
-        "description":  "4段階の難易度と2,000ステージ、365問のデイリーチャレンジを遊べる数字パズル。",
-        "url":  "./number-sum/?v=ba82f3b",
-        "version":  "Web試遊版 · ba82f3b",
-        "cta":  "ゲームを開く"
+      "id": "number-sum",
+      "name": "数字パズル - 合計ぴったり",
+      "subtitle": "行と列の合計を目標ぴったりに",
+      "emoji": "🔢",
+      "stage": "Webプレビュー",
+      "kind": "game",
+      "description": "4段階の難易度と2,000ステージ、365問のデイリーチャレンジを遊べる数字パズル。",
+      "url": "./number-sum/?v=ba82f3b",
+      "version": "Web試遊版 · ba82f3b",
+      "cta": "ゲームを開く"
     },
     {
       "id": "number-match",
@@ -110,6 +110,18 @@
       "url": "./number-match/",
       "version": "Web試遊版 · 579a590",
       "cta": "ゲームを開く"
+    },
+    {
+      "id": "line-connect",
+      "name": "???????",
+      "subtitle": "????????????????",
+      "emoji": "??",
+      "stage": "Web?????",
+      "kind": "game",
+      "description": "4????????44????????????????????Web????",
+      "url": "./line-connect/",
+      "version": "Web??? ? 31da66c",
+      "cta": "??????"
     }
   ]
 }
