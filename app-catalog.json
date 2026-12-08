@@ -98,6 +98,18 @@
         "url":  "./number-sum/?v=ba82f3b",
         "version":  "Web試遊版 · ba82f3b",
         "cta":  "ゲームを開く"
+    },
+    {
+      "id": "number-match",
+      "name": "数字合わせパズル",
+      "subtitle": "同じ数字と合計10をつなげて全消し",
+      "emoji": "🔷",
+      "stage": "Webプレビュー",
+      "kind": "game",
+      "description": "4難易度・8,000問の全消しパズル、クラシックとデイリーを楽しめる試遊版。",
+      "url": "./number-match/",
+      "version": "Web試遊版 · 579a590",
+      "cta": "ゲームを開く"
     }
   ]
 }
