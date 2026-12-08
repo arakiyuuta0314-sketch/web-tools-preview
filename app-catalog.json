@@ -119,8 +119,8 @@
       "stage": "Webプレビュー",
       "kind": "game",
       "description": "4難易度・検証済み44問、デイリーチャレンジとテーマを楽しめるWeb試遊版。",
-      "url": "./line-connect/",
-      "version": "Web試遊版 · 31da66c",
+      "url": "./line-connect-v2/",
+      "version": "Web試遊版 v1.1 · dd0b7e9",
       "cta": "ゲームを開く"
     }
   ]
