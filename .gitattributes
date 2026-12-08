@@ -8,3 +8,6 @@ line-connect/* -text
 
 # APP-015 v2 exact tested Web output
 line-connect-v2/* -text
+
+# APP-015 v3 exact tested Web output
+line-connect-v3/* -text
