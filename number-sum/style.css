@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   color-scheme: light;
   --paper: #f3f8f5;
   --surface: #fff;
@@ -610,3 +610,52 @@ body:has(#hint-dialog[open]) .screen-header {min-height:44px;margin-bottom:2px}
  .page[data-screen="clear"] .clear-icon svg{width:37px;height:37px}
 }
 @media(prefers-reduced-motion:reduce){.rank-up{animation:none}}
+
+/* Native-style accessible switches: the input retains its full 44px hit area. */
+.page[data-screen="settings"] .setting-row {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;justify-content:initial;gap:10px;min-height:58px;padding:6px 0;margin:0}
+.setting-row>span:first-child{align-self:center;line-height:1.35;overflow-wrap:anywhere}
+.setting-row select{justify-self:end;margin:0;max-width:100%}
+.setting-switch{position:relative;width:52px;height:44px;display:grid;place-items:center;justify-self:end;align-self:center}
+.page[data-screen="settings"] .setting-switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+.switch-track{position:relative;display:block;width:50px;height:30px;border-radius:999px;background:var(--grid);pointer-events:none;transition:background .16s}
+.switch-track:before{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #17284035;transition:transform .16s}
+.setting-switch input:checked+.switch-track{background:var(--accent)}
+.setting-switch input:checked+.switch-track:before{transform:translateX(20px)}
+.setting-switch input:focus-visible+.switch-track{outline:3px solid var(--accent);outline-offset:3px}
+/* Four celebration tiers, all non-blocking and bounded to under 1.6s. */
+.victory{--celebrate-gold:#edaa39;--celebrate-glow:#ffdb82}
+.victory[data-celebration="levelup"]{--celebrate-gold:#3aa7d7;--celebrate-glow:#9de6fc}
+.victory[data-celebration="medal"]{--celebrate-gold:#e9ab35;--celebrate-glow:#ffe59b}
+.victory .celebration{isolation:isolate}
+.victory .clear-icon{position:relative;z-index:2;animation:victory-pop .66s cubic-bezier(.18,.8,.24,1.25) both}
+.victory .victory-rays{position:absolute;inset:-20px 15%;background:radial-gradient(ellipse,var(--celebrate-glow),transparent 68%);opacity:.5;pointer-events:none;animation:victory-shine 1.35s ease-out both}
+.victory .victory-ring{position:absolute;width:96px;height:96px;border-radius:50%;border:3px solid var(--celebrate-gold);pointer-events:none;animation:victory-ring 1s .08s ease-out both}
+.victory .confetti{inset:0;z-index:1}
+.victory .confetti i{left:50%;top:48%;width:7px;height:11px;opacity:.9;animation:victory-burst 1.2s cubic-bezier(.1,.65,.35,1) both;animation-delay:var(--delay,0s);transform:translate(var(--dx),var(--dy)) rotate(var(--r))}
+.victory .confetti i:nth-child(4n){background:var(--celebrate-gold);width:8px;height:8px;border-radius:50%}
+.victory .confetti i:nth-child(4n+1){background:#4bbcd0}
+.victory .confetti i:nth-child(4n+2){background:#ed85ad}
+.victory .confetti i:nth-child(4n+3){background:#9385df}
+.victory[data-celebration="levelup"] .clear-icon{background:linear-gradient(150deg,#b3edff,#37a4cd);border-color:#c4f0ff}
+.victory[data-celebration="levelup"] .clear-icon svg{stroke:#145d79;fill:#e8faff}
+.victory[data-celebration="medal"] .victory-ring{border-width:5px;animation-duration:1.35s}
+.victory[data-celebration="perfect"] .clear-icon,.victory[data-celebration="medal"] .clear-icon{box-shadow:0 0 25px #ffc75b88,0 8px 22px #ab732c44}
+.victory h1{animation:victory-caption .48s .12s ease-out both}
+.new-title{font-size:clamp(.95rem,4vw,1.3rem);font-weight:850;color:var(--accent);margin:0 0 5px;animation:victory-caption .5s .3s ease-out both}
+.rank-track{position:relative;height:8px;flex:1;min-width:0;overflow:hidden;border-radius:99px;background:var(--board)}
+.rank-track progress{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0}
+.rank-fill{position:absolute;inset:0;transform-origin:left center;transform:scaleX(var(--rank-to));background:var(--accent);border-radius:99px}
+.rank-grow{animation:rank-grow .75s .18s ease-out both}
+.rank-roll{animation:rank-roll 1.15s .12s ease-in-out both}
+.rank-promoted .rank-fill{background:linear-gradient(90deg,var(--accent),#ecb743)}
+.victory .rank-promoted{animation:rank-card-glow .9s .32s ease-out both}
+.victory .rank-earned{animation:victory-caption .4s .2s ease-out both}
+@keyframes victory-pop{0%{transform:scale(.48) rotate(-10deg);opacity:.2}65%{transform:scale(1.12) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes victory-shine{0%{transform:scale(.55);opacity:0}35%{opacity:.85}100%{transform:scale(1.1);opacity:.5}}
+@keyframes victory-ring{0%{transform:scale(.5);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+@keyframes victory-burst{0%{transform:translate(0,0) scale(.3);opacity:0}20%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:.88}}
+@keyframes victory-caption{0%{transform:translateY(6px);opacity:.3}100%{transform:translateY(0);opacity:1}}
+@keyframes rank-grow{from{transform:scaleX(var(--rank-from))}to{transform:scaleX(var(--rank-to))}}
+@keyframes rank-roll{0%{transform:scaleX(var(--rank-from))}45%{transform:scaleX(1)}46%{transform:scaleX(0)}100%{transform:scaleX(var(--rank-to))}}
+@keyframes rank-card-glow{0%,100%{box-shadow:0 0 0 2px var(--gold-soft),var(--shadow)}45%{box-shadow:0 0 0 4px var(--gold-soft),0 0 22px #edaa3970}}
+@media(prefers-reduced-motion:reduce){.switch-track,.switch-track:before{transition:none}.victory .clear-icon,.victory .victory-rays,.victory .victory-ring,.victory .confetti i,.victory h1,.new-title,.rank-grow,.rank-roll,.victory .rank-promoted,.victory .rank-earned{animation:none!important}.victory .victory-ring{opacity:0}}
