@@ -922,38 +922,112 @@
     return lang === "ja" ? `${row}\u884C ${col}\u5217\u3001${value}` : `Row ${row}, column ${col}, ${value}`;
   }
 
-  // app014-source:C:\Users\User\source\repos\number-match-puzzle-ios\src\app014\effects.mjs
-  var audio;
-  function chime(settings2, clear = false, streak = 0, kind = "") {
-    if (settings2.vibration) navigator.vibrate?.(kind === "over" ? [12, 45, 18] : clear ? [16, 24, 20, 30, 16] : streak === 3 || streak === 5 || streak === 10 ? [10, 20, 10] : 10);
-    if (!settings2.sound || !globalThis.AudioContext || !navigator.audioSession) return;
+  // app014-source:C:\Users\User\source\repos\number-match-puzzle-ios\src\app014\audio\ambient-audio.mjs
+  function allowAmbientWebAudio(nav, { requireAmbient = false } = {}) {
+    if (!nav) return false;
     try {
-      navigator.audioSession.type = "ambient";
-      if (navigator.audioSession.type !== "ambient") return;
-      audio ??= new AudioContext();
-      const context = audio;
-      void context.resume().then(() => {
-        if (!settings2.sound || navigator.audioSession.type !== "ambient") return;
-        const base = [523, 587, 659, 784][streak % 4];
-        const melody = kind === "over" ? [392, 330, 262] : kind === "perfect" ? [523, 659, 784, 1047, 1319, 1568] : clear ? [523, 659, 784, 1047, 1319] : streak === 3 || streak === 5 || streak === 10 ? [base, base * 1.25, base * 1.5] : [base, base * 1.5];
-        for (const [index, frequency] of melody.entries()) {
-          const start2 = context.currentTime + index * 0.075;
-          const tone = context.createOscillator();
-          const gain = context.createGain();
-          tone.type = "sine";
-          tone.frequency.value = frequency;
-          gain.gain.setValueAtTime(1e-3, start2);
-          gain.gain.exponentialRampToValueAtTime(0.045, start2 + 0.02);
-          gain.gain.exponentialRampToValueAtTime(1e-3, start2 + 0.16);
-          tone.connect(gain).connect(context.destination);
-          tone.start(start2);
-          tone.stop(start2 + 0.17);
-        }
-      }).catch(() => {
-      });
+      if (nav.audioSession) {
+        nav.audioSession.type = "ambient";
+        return nav.audioSession.type === "ambient";
+      }
+      const ua = nav.userAgent ?? "", platform = nav.platform ?? "";
+      const appleMobile = /iPhone|iPad|iPod/i.test(ua) || /Mac/i.test(platform + " " + ua) && nav.maxTouchPoints > 1;
+      return !requireAmbient && !appleMobile && /Windows|Win32|Linux|Android|Macintosh|MacIntel|CrOS/i.test(ua + " " + platform);
     } catch {
+      return false;
     }
   }
+
+  // app014-source:C:\Users\User\source\repos\number-match-puzzle-ios\src\app014\audio\game-sound.mjs
+  var soundKinds = Object.freeze(["keep", "cross", "match", "multi", "clear", "perfect", "levelup", "medal"]);
+  var presetSources = Object.freeze(Object.fromEntries(soundKinds.map((k) => [k, "./game-sfx-" + k + ".wav"])));
+  function createPresetAudio({ sources: sources2 = presetSources, env = globalThis } = {}) {
+    const players = /* @__PURE__ */ new Map();
+    let active = null;
+    function stop() {
+      if (active) {
+        try {
+          active.pause();
+          active.currentTime = 0;
+        } catch {
+        }
+        active = null;
+      }
+    }
+    function play(kind, settings2) {
+      if (!settings2?.sound) {
+        stop();
+        return false;
+      }
+      if (!Object.hasOwn(sources2, kind)) return false;
+      if (!env.Audio || !allowAmbientWebAudio(env.navigator)) {
+        stop();
+        return false;
+      }
+      try {
+        let player = players.get(kind);
+        if (!player) {
+          player = new env.Audio(sources2[kind]);
+          player.preload = "auto";
+          players.set(kind, player);
+        }
+        stop();
+        active = player;
+        void Promise.resolve(player.play()).catch(() => {
+        });
+        return true;
+      } catch {
+        stop();
+        return false;
+      }
+    }
+    return { play, stop };
+  }
+
+  // app014-source:C:\Users\User\source\repos\number-match-puzzle-ios\src\app014\effects.mjs
+  var sources = Object.freeze(Object.fromEntries(["keep", "cross", "match", "multi", "clear", "perfect"].map((k) => [k, "./game-sfx-" + k + ".wav"])));
+  function createGameEffects(env = globalThis) {
+    const web = createPresetAudio({ sources, env });
+    const native = () => env.location?.protocol === "capacitor:" || env.Capacitor?.isNativePlatform?.() === true;
+    const plugin = () => env.Capacitor?.Plugins?.GameAudio;
+    function stop() {
+      web.stop();
+      if (native()) try {
+        void Promise.resolve(plugin()?.stop?.()).catch(() => {
+        });
+      } catch {
+      }
+    }
+    function play(kind, settings2) {
+      if (!settings2?.sound) {
+        stop();
+        return false;
+      }
+      if (!Object.hasOwn(sources, kind)) return false;
+      if (native()) {
+        try {
+          const p = plugin();
+          if (!p?.play) return false;
+          void Promise.resolve(p.play({ kind, enabled: true })).catch(() => {
+          });
+          return true;
+        } catch {
+          return false;
+        }
+      }
+      return web.play(kind, settings2);
+    }
+    function chime2(settings2, clear = false, streak = 0, kind = "") {
+      const milestone = streak === 3 || streak === 5 || streak >= 10 && streak % 5 === 0;
+      if (settings2?.vibration) env.navigator?.vibrate?.(kind === "over" ? [12, 45, 18] : clear ? [16, 24, 20, 30, 16] : milestone ? [10, 20, 10] : 10);
+      return play(kind === "over" ? "cross" : kind === "perfect" ? "perfect" : clear ? "clear" : milestone ? "multi" : "match", settings2);
+    }
+    return { play, stop, chime: chime2 };
+  }
+  var effects = createGameEffects();
+  var chime = effects.chime;
+  var playCue = effects.play;
+  var stopSound = effects.stop;
 
   // app014-source:C:\Users\User\source\repos\number-match-puzzle-ios\src\app014\main.mjs
   var root = document.querySelector("#app");
@@ -1041,6 +1115,7 @@
     highlighted = null;
   }
   function go(name, { preserveBoard = popupScreens.has(name) } = {}) {
+    stopSound();
     tick(true);
     stopHint();
     selected = -1;
@@ -1421,6 +1496,7 @@
     const previous = selected;
     if (previous < 0 || previous === index) {
       selected = previous === index ? -1 : index;
+      playCue(selected < 0 ? "cross" : "keep", state.settings);
       render({ focusCell: index });
       return;
     }
@@ -1434,6 +1510,7 @@
       selected = index;
       render({ focusCell: index });
       show(t("miss"));
+      playCue("cross", state.settings);
       for (const i of [previous, index]) root.querySelector(`[data-cell="${i}"]`)?.classList.add("miss-impact");
       root.querySelector(".board-frame")?.classList.add("board-miss");
       return;
@@ -1453,11 +1530,13 @@
           go("home");
           feedback.notify(t("tutorialDone"));
           celebrate();
+          playCue("clear", state.settings);
           return;
         }
         state.tutorial.step++;
         save();
         initLesson();
+        playCue("match", state.settings);
         return;
       }
       (state.tutorial.cleared ??= []).push(previous, index);
@@ -1531,7 +1610,7 @@
       show(message);
     };
     try {
-      worker = new Worker("./app014-hint.js?v=14");
+      worker = new Worker("./app014-hint.js?v=15");
       work = { worker, timer: setTimeout(() => {
         const [pair] = moves(board, cols, true);
         receive({ status: pair ? "limit" : "no-moves", pair });
@@ -1843,6 +1922,7 @@
     const { name, value, checked, type } = event.target;
     if (!Object.hasOwn(state.settings, name)) return;
     state.settings[name] = type === "checkbox" ? checked : value;
+    if (name === "sound" && !checked) stopSound();
     save();
     render();
     root.querySelector(`[name="${name}"]`)?.focus();
@@ -1852,6 +1932,7 @@
     if (!failedSave) document.querySelector("#toast").hidden = true;
   });
   document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopSound();
     if (!session || screen !== "game") return;
     if (document.hidden) {
       tick(true);
@@ -1867,6 +1948,7 @@
     }
   });
   window.addEventListener("pagehide", () => {
+    stopSound();
     if (screen === "game") {
       tick(true);
       save();
