@@ -3678,7 +3678,37 @@
   if (observeDay(store, dayKey())) save();
   render(false);
   if (window.isSecureContext && "serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {
+    let applyUpdate = function() {
+      if (!updatePending || reloading || route !== "home" || dialog.open || document.hidden) return;
+      reloading = true;
+      checkpoint();
+      location.reload();
+    };
+    let registration, updatePending = false, reloading = false;
+    let hadController = Boolean(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (hadController) {
+        updatePending = true;
+        applyUpdate();
+      }
+      hadController = Boolean(navigator.serviceWorker.controller);
+    });
+    const checkUpdate = () => {
+      if (!document.hidden) {
+        registration?.update().catch(() => {
+        });
+        applyUpdate();
+      }
+    };
+    document.addEventListener("visibilitychange", checkUpdate);
+    window.addEventListener("pageshow", checkUpdate);
+    window.addEventListener("focus", checkUpdate);
+    window.addEventListener("online", checkUpdate);
+    document.addEventListener("click", () => queueMicrotask(applyUpdate));
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((value) => {
+      registration = value;
+      checkUpdate();
+    }).catch(() => {
     });
   }
 })();

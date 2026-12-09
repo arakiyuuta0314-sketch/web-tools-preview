@@ -1,4 +1,4 @@
-const APP015_REVISION = "61991ce5b2eaede0f2ffa9e181e290a3ada839e899ae8db7348375710a978d59";
+const APP015_REVISION = "8fe75926ce71e0d1bafb4061241e87b82c61f2c23b7fb43f194c331efb5d3c13";
 ﻿const assets = ['./','index.html','app.js','style.css','shared-layout.css','shared-feedback.css'];
 const scope = self.registration.scope;
 const prefix = 'app015:'+scope+':';
@@ -8,7 +8,7 @@ const allowed = new Set(urls);
 
 self.addEventListener('install',event => {
   event.waitUntil(caches.open(cacheName).then(cache =>
-    cache.addAll(urls.map(url => new Request(url,{cache:'reload'})))));
+    cache.addAll(urls.map(url => new Request(url,{cache:'reload'})))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate',event => {
