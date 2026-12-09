@@ -94,36 +94,6 @@
     return { notify, confirmAction, withBusy };
   }
 
-  // app014-source:C:\Users\User\source\repos\number-match-puzzle-ios\src\app014\catalog.mjs
-  var PACK_VERSION = 1;
-  var STAGES = 2e3;
-  var ROWS = [4, 6, 8, 8];
-  var STAGE_XP = [10, 20, 30, 50];
-  var EPOCH = "2026-12-08";
-  var DAY_MS = 864e5;
-  var stageKey = (tier2, ordinal) => `stage-${tier2 + 1}-${String(ordinal).padStart(4, "0")}`;
-  var dayNumber = (key) => Date.parse(key + "T00:00:00Z") / DAY_MS;
-  var dayFromNumber = (day) => new Date(day * DAY_MS).toISOString().slice(0, 10);
-  function localDay(date = /* @__PURE__ */ new Date()) {
-    return [String(date.getFullYear()).padStart(4, "0"), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
-  }
-  function validDay(key) {
-    return typeof key === "string" && /^\d{4}-\d{2}-\d{2}$/.test(key) && Number.isFinite(dayNumber(key)) && dayFromNumber(dayNumber(key)) === key;
-  }
-  function dailyStage(key) {
-    const day = dayNumber(key) - dayNumber(EPOCH);
-    const index = (day * 3571 + 1037) % 8e3;
-    return [Math.floor(index / STAGES), index % STAGES + 1];
-  }
-  function puzzle(pack2, tier2, ordinal) {
-    const [digits, encoded] = pack2.tiers[tier2][ordinal - 1];
-    const proof = [];
-    for (let i = 0; i < encoded.length; i += 2) {
-      proof.push([encoded.charCodeAt(i) - 65, encoded.charCodeAt(i + 1) - 65]);
-    }
-    return { board: Array.from(digits, Number), proof, id: stageKey(tier2, ordinal) };
-  }
-
   // app014-source:C:\Users\User\source\repos\number-match-puzzle-ios\src\app014\rules.mjs
   function route(board, cols, a, b) {
     if (!Number.isInteger(a) || !Number.isInteger(b) || a === b || !(board[a] >= 1 && board[a] <= 9) || !(board[b] >= 1 && board[b] <= 9)) return null;
@@ -166,6 +136,60 @@
     return pairs;
   }
 
+  // app014-source:C:\Users\User\source\repos\number-match-puzzle-ios\src\app014\catalog.mjs
+  var PACK_VERSION = 1;
+  var STAGES = 2e3;
+  var ROWS = [4, 6, 8, 8];
+  var STAGE_XP = [10, 20, 30, 50];
+  var EPOCH = "2026-12-08";
+  var DAY_MS = 864e5;
+  var stageKey = (tier2, ordinal) => `stage-${tier2 + 1}-${String(ordinal).padStart(4, "0")}`;
+  var dayNumber = (key) => Date.parse(key + "T00:00:00Z") / DAY_MS;
+  var dayFromNumber = (day) => new Date(day * DAY_MS).toISOString().slice(0, 10);
+  function localDay(date = /* @__PURE__ */ new Date()) {
+    return [String(date.getFullYear()).padStart(4, "0"), date.getMonth() + 1, date.getDate()].map((part) => String(part).padStart(2, "0")).join("-");
+  }
+  function validDay(key) {
+    return typeof key === "string" && /^\d{4}-\d{2}-\d{2}$/.test(key) && Number.isFinite(dayNumber(key)) && dayFromNumber(dayNumber(key)) === key;
+  }
+  function dailyStage(key) {
+    const day = dayNumber(key) - dayNumber(EPOCH);
+    const index = (day * 3571 + 1037) % 8e3;
+    return [Math.floor(index / STAGES), index % STAGES + 1];
+  }
+  function puzzle(pack2, tier2, ordinal) {
+    const [digits, encoded] = pack2.tiers[tier2][ordinal - 1];
+    const proof = [];
+    for (let i = 0; i < encoded.length; i += 2) {
+      proof.push([encoded.charCodeAt(i) - 65, encoded.charCodeAt(i + 1) - 65]);
+    }
+    return { board: Array.from(digits, Number), proof, id: stageKey(tier2, ordinal) };
+  }
+  function challengeScore(pack2, tier2, ordinal) {
+    const { board, proof } = puzzle(pack2, tier2, ordinal);
+    const options = moves(board, 6).length;
+    let effort = 0;
+    for (const [a, b] of proof) {
+      const path = route(board, 6, a, b);
+      const distance = Math.abs(Math.floor(a / 6) - Math.floor(b / 6)) + Math.abs(a % 6 - b % 6);
+      effort += path === "reading" ? 3 : path === "diagonal" || distance > 1 ? 2 : 0;
+      board[a] = board[b] = 0;
+    }
+    return effort * 4 - options;
+  }
+  function challengeOrder(pack2, tier2) {
+    return pack2.tiers[tier2].map((_, i) => ({ ordinal: i + 1, score: challengeScore(pack2, tier2, i + 1) })).sort((a, b) => a.score - b.score || a.ordinal - b.ordinal).map((entry) => entry.ordinal);
+  }
+  function monthProgress(events, month2) {
+    const start2 = dayNumber(month2 + "-01");
+    const date = new Date(start2 * DAY_MS);
+    date.setUTCMonth(date.getUTCMonth() + 1);
+    const end = date.getTime() / DAY_MS;
+    const eligible = Math.max(0, end - Math.max(start2, dayNumber(EPOCH)));
+    const wins = Object.entries(events).filter(([key, event]) => key.startsWith(month2 + "-") && key >= EPOCH && event.mode === "daily" && event.cleared).length;
+    return { eligible, wins, medals: [7, 15, 25, eligible].map((target) => target > 0 && wins >= target) };
+  }
+
   // app014-source:C:\Users\User\source\repos\number-match-puzzle-ios\src\app014\game.mjs
   function newSession({ key, mode, board, tier: tier2, ordinal, id = key }) {
     return {
@@ -182,8 +206,34 @@
       activeMs: 0,
       hints: 0,
       undos: 0,
-      pairs: 0
+      pairs: 0,
+      run: newRun()
     };
+  }
+  var newRun = (clean = true) => ({ clean, combo: 0, peak: 0, hinted: [] });
+  function breakCombo(session2) {
+    session2.run.clean = false;
+    session2.run.combo = 0;
+  }
+  function tileIdentity(session2, index) {
+    for (let i = session2.history.length - 1; i >= 0; i--) {
+      const entry = session2.history[i];
+      if (entry.a === void 0) {
+        if (index >= entry.length) return `${entry.serial ?? i + 1}.${index}`;
+      } else {
+        for (const start2 of entry.rows) {
+          if (index >= start2) index += Math.min(session2.cols, entry.length - start2);
+        }
+      }
+    }
+    return `0.${index}`;
+  }
+  var pairIdentity = (session2, a, b) => [tileIdentity(session2, a), tileIdentity(session2, b)].sort().join(":");
+  function useHint(session2, a, b) {
+    session2.hints++;
+    breakCombo(session2);
+    const pair = pairIdentity(session2, a, b);
+    if (!session2.run.hinted.includes(pair)) session2.run.hinted.push(pair);
   }
   function classicBoard(random = Math.random) {
     const board = Array.from({ length: 36 }, () => 1 + Math.floor(random() * 9));
@@ -193,8 +243,13 @@
   function erase(session2, a, b) {
     const { board, cols, mode } = session2;
     const path = route(board, cols, a, b);
-    if (!path) return null;
+    if (!path) {
+      breakCombo(session2);
+      return null;
+    }
+    const assisted = session2.run.hinted.length && session2.run.hinted.includes(pairIdentity(session2, a, b));
     const entry = { a, b, x: board[a], y: board[b], rows: [], length: board.length, score: session2.score };
+    if (session2.run.legacy) entry.tracked = true;
     board[a] = board[b] = 0;
     if (mode === "classic") {
       for (let start2 = Math.floor((board.length - 1) / cols) * cols; start2 >= 0; start2 -= cols) {
@@ -206,15 +261,23 @@
     }
     session2.history.push(entry);
     session2.pairs++;
+    const { run } = session2;
+    if (assisted) {
+      run.combo = 0;
+    } else {
+      run.combo++;
+      run.peak = Math.max(run.peak, run.combo);
+    }
     return path;
   }
   function append(session2) {
     if (session2.mode !== "classic" || session2.adds <= 0) return false;
     const remaining = session2.board.filter(Boolean);
     if (!remaining.length) return false;
-    session2.history.push({ length: session2.board.length });
+    session2.history.push({ length: session2.board.length, serial: session2.undos + session2.history.length + 1 });
     session2.board.push(...remaining);
     session2.adds--;
+    session2.run.combo = 0;
     return true;
   }
   function undo(session2) {
@@ -223,6 +286,10 @@
     if (entry.a === void 0) {
       session2.board.length = entry.length;
       session2.adds++;
+      if (session2.run) {
+        const prefix = `${entry.serial ?? session2.history.length + 1}.`;
+        session2.run.hinted = session2.run.hinted.filter((pair) => !pair.split(":").some((tile) => tile.startsWith(prefix)));
+      }
     } else {
       for (const start2 of entry.rows) {
         session2.board.splice(start2, 0, ...Array(Math.min(session2.cols, entry.length - start2)).fill(0));
@@ -233,22 +300,29 @@
       session2.pairs--;
     }
     session2.undos++;
+    if (session2.run) breakCombo(session2);
     return true;
   }
   function finish(state2, session2, cleared, today, awardToday = today) {
     const { key, mode, id, tier: tier2, activeMs, hints, undos, pairs, score } = session2;
     const recordKey = mode === "classic" ? id : key;
     const first = !Object.hasOwn(state2.events, recordKey);
-    const xp = first ? mode === "classic" ? cleared ? 30 : pairs >= 10 ? 10 : 0 : mode === "daily" ? 30 : STAGE_XP[tier2] : 0;
+    const baseXP = first ? mode === "classic" ? cleared ? 30 : pairs >= 10 ? 10 : 0 : mode === "daily" ? 30 : STAGE_XP[tier2] : 0;
+    const perfect = cleared && session2.run.clean && !session2.board.some(Boolean);
     if (first) {
       state2.events[recordKey] = {
-        xp,
+        xp: baseXP,
         pairs,
         mode,
         cleared,
-        ...mode === "daily" ? { onDay: key === today && today === awardToday } : {}
+        ...mode === "daily" ? { onDay: key === today && today === awardToday } : {},
+        sum10: session2.history.filter((entry) => (!session2.run.legacy || entry.tracked) && entry.x + entry.y === 10).length
       };
     }
+    const event = state2.events[recordKey];
+    const bonus = perfect && event.cleared && !event.perfect ? Math.floor((mode === "stage" ? STAGE_XP[tier2] : 30) / 2) : 0;
+    if (bonus) event.perfect = true;
+    if (session2.run.peak > (event.peak ?? 0)) event.peak = session2.run.peak;
     if (mode === "classic") {
       state2.classic.best = Math.max(state2.classic.best, score);
       state2.classic.clears += Number(first && cleared);
@@ -260,13 +334,40 @@
     if (state2.last === key) {
       state2.last = Object.values(state2.sessions).sort((a, b) => b.touched - a.touched)[0]?.key ?? null;
     }
-    return { xp, first, cleared, session: session2 };
+    return { xp: baseXP + bonus, bonus, perfect, first, cleared, session: session2 };
   }
+  function totalXP(events) {
+    return Object.entries(events).reduce((sum, [key, event]) => sum + event.xp + (event.perfect ? Math.floor((event.mode === "stage" ? STAGE_XP[Number(key[6]) - 1] : 30) / 2) : 0), 0);
+  }
+  var rankIcons = ["\u25C7", "\u27B6", "\u2726", "\u265C", "\u265B", "\u2756"];
+  var rankLevels = [1, 10, 20, 40, 70, 100];
+  var levelXP = (level) => 10 * (level - 1) ** 2 + 90 * (level - 1);
   function rankFor(xp) {
     const n = Math.floor((Math.sqrt(8100 + 40 * xp) - 90) / 20);
     const level = n + 1;
-    const index = [10, 20, 40, 70, 100].filter((boundary) => level >= boundary).length;
-    return { level, index, progress: xp - (10 * n * n + 90 * n), target: 100 + 20 * n, xp };
+    const index = rankLevels.filter((boundary) => level >= boundary).length - 1;
+    const next = rankLevels[index + 1];
+    const start2 = levelXP(rankLevels[index]);
+    return {
+      level,
+      index,
+      progress: xp - levelXP(level),
+      target: 100 + 20 * n,
+      xp,
+      rankProgress: xp - start2,
+      rankTarget: next ? levelXP(next) - start2 : null
+    };
+  }
+  function medalProgress(events, today) {
+    const records2 = Object.values(events);
+    return [
+      ["pairs", records2.reduce((sum, e) => sum + e.pairs, 0), 100],
+      ["perfects", records2.filter((e) => e.perfect).length, 10],
+      ["peak", records2.reduce((max, e) => Math.max(max, e.peak ?? 0), 0), 10],
+      ["bestStreak", streaks(events, today).best, 7],
+      ["fixedClears", records2.filter((e) => e.mode !== "classic" && e.cleared).length, 100],
+      ["sum10", records2.reduce((sum, e) => sum + (e.sum10 ?? 0), 0), 500]
+    ];
   }
   function streaks(events, today) {
     const days = Object.entries(events).filter(([, record]) => record.onDay).map(([key]) => dayNumber(key)).sort((a, b) => a - b);
@@ -386,8 +487,9 @@
   var isDaily = (key) => validDay(key) && key >= EPOCH;
   function initialState() {
     return {
-      version: 1,
+      version: 2,
       packVersion: 1,
+      order: "challenge-v1",
       sessions: {},
       last: null,
       events: {},
@@ -399,7 +501,15 @@
       latestDay: EPOCH
     };
   }
-  function validateSession(key, session2) {
+  function migrateV1(state2) {
+    state2.version = 2;
+    state2.order = "ordinal";
+    for (const session2 of Object.values(state2.sessions)) {
+      session2.run = { ...newRun(false), legacy: true };
+    }
+    return state2;
+  }
+  function validateSession(key, session2, current) {
     require2(object(session2) && session2.key === key);
     const { mode, board, cols, adds, history, tier: tier2, ordinal, id } = session2;
     const classic = mode === "classic";
@@ -410,10 +520,16 @@
     if (mode === "daily") require2(dailyStage(key).every((value, index) => value === [tier2, ordinal][index]));
     require2(Array.isArray(history) && history.length <= 581);
     let appendCount = 0;
-    for (const entry of history) {
+    let lastSerial = 0;
+    for (const [index, entry] of history.entries()) {
       require2(object(entry) && count(entry.length, 1152) && entry.length > 0);
       if (entry.a === void 0) {
         require2(classic);
+        if (current) {
+          const serial = entry.serial ?? index + 1;
+          require2(count(serial, session2.undos + index + 1) && serial >= index + 1 && serial > lastSerial && (entry.serial !== void 0 || session2.run?.legacy === true));
+          lastSerial = serial;
+        }
         appendCount++;
         continue;
       }
@@ -421,7 +537,19 @@
     }
     require2(history.length - appendCount === session2.pairs && (!classic || appendCount + adds === 5));
     require2(["score", "pairs", "undos", "hints", "touched"].every((field) => count(session2[field])) && Number.isFinite(session2.activeMs) && session2.activeMs >= 0);
-    const replay = { ...session2, board: board.slice(), history: history.slice() };
+    if (current) {
+      const run = session2.run;
+      require2(object(run) && typeof run.clean === "boolean" && (run.legacy === void 0 || run.legacy === true) && count(run.combo, session2.pairs) && count(run.peak, session2.pairs + session2.undos) && run.peak >= run.combo && Array.isArray(run.hinted) && run.hinted.length <= session2.hints && new Set(run.hinted).size === run.hinted.length && run.hinted.every((pair) => typeof pair === "string" && /^\d+\.\d+:\d+\.\d+$/.test(pair)));
+      if (run.clean) {
+        let streak = 0, peak = 0;
+        for (const entry of history) {
+          if (entry.a === void 0) streak = 0;
+          else peak = Math.max(peak, ++streak);
+        }
+        require2(!run.legacy && !run.hinted.length && run.combo === streak && run.peak === peak);
+      }
+    }
+    const replay = { ...session2, run: void 0, board: board.slice(), history: history.slice() };
     while (replay.history.length) {
       const entry = replay.history.at(-1);
       const after = replay.board.length;
@@ -440,12 +568,15 @@
     require2(replay.board.length === (classic ? 36 : ROWS[tier2] * cols) && replay.board.every(Boolean) && replay.score === 0);
   }
   function validate(state2) {
+    const current = state2.version === 2;
+    if (current) require2(["ordinal", "challenge-v1"].includes(state2.order));
     require2(state2.packVersion === 1 && object(state2.sessions) && object(state2.events) && object(state2.best));
-    for (const [key, session2] of Object.entries(state2.sessions)) validateSession(key, session2);
+    for (const [key, session2] of Object.entries(state2.sessions)) validateSession(key, session2, current);
     require2(state2.last === null || Object.hasOwn(state2.sessions, state2.last));
     for (const [key, event] of Object.entries(state2.events)) {
       require2(object(event) && count(event.xp, 50) && count(event.pairs, 576) && typeof event.cleared === "boolean");
       require2(event.mode === "stage" ? isStage(key) && event.cleared : event.mode === "daily" ? isDaily(key) && event.cleared && typeof event.onDay === "boolean" : event.mode === "classic" && classicId.test(key));
+      if (current) require2((event.perfect === void 0 || event.perfect === true && event.cleared) && (event.sum10 === void 0 || count(event.sum10, event.pairs)) && (event.peak === void 0 || count(event.peak, event.mode === "classic" ? 576 : 24)));
     }
     for (const [key, record] of Object.entries(state2.best)) {
       require2((isStage(key) || isDaily(key)) && Object.hasOwn(state2.events, key) && object(record) && Number.isFinite(record.activeMs) && record.activeMs >= 0 && count(record.hints) && count(record.undos));
@@ -465,7 +596,8 @@
     const backupKey = STORE_KEY + ".backup";
     let good = null, expected = storage.getItem(STORE_KEY), candidate = expected;
     const port = {
-      getItem() {
+      getItem(key) {
+        if (key !== STORE_KEY) return storage.getItem(key);
         if (candidate === null) return null;
         const { body, hash } = JSON.parse(candidate);
         require2(typeof body === "string" && checksum(body) === hash);
@@ -489,21 +621,30 @@
     const versioned = createVersionedStore({
       store: port,
       key: STORE_KEY,
-      currentVersion: 1,
-      validators: { 1: validate },
+      currentVersion: 2,
+      validators: { 1: validate, 2: validate },
+      migrations: { 1: migrateV1 },
       createInitial: initialState
     });
     let state2, status = "ok";
     try {
       if (candidate === null && storage.getItem(backupKey) !== null) throw Error("Main missing");
-      state2 = versioned.read();
+      good = candidate;
+      const preview = versioned.previewMigration();
+      state2 = preview.state;
+      if (preview.changed) {
+        try {
+          state2 = versioned.read();
+        } catch {
+        }
+      }
       good = candidate;
     } catch {
       candidate = storage.getItem(backupKey);
       status = "recovered";
       try {
         require2(candidate !== null);
-        state2 = versioned.read();
+        state2 = versioned.previewMigration().state;
         good = candidate;
       } catch {
         status = "blocked";
@@ -579,7 +720,8 @@
     diagonal: ["\u659C\u3081\u306E\u76F4\u7DDA", "diagonal line"],
     reading: ["\u8AAD\u307F\u9806\u3067\u9593\u304C\u7A7A\u767D", "no tiles between them in reading order"],
     clear: ["\u5168\u6D88\u3057\u30AF\u30EA\u30A2\uFF01", "Board cleared!"],
-    gameOver: ["\u30B2\u30FC\u30E0\u7D42\u4E86", "Game over"],
+    gameOver: ["\u30B2\u30FC\u30E0\u30AA\u30FC\u30D0\u30FC", "Game over"],
+    gameOverReason: ["\u6D88\u305B\u308B\u30DA\u30A2\u304C\u306A\u304F\u306A\u308A\u307E\u3057\u305F\u3002", "There are no matching pairs left."],
     unlocked: ["\u6B21\u306E\u30B9\u30C6\u30FC\u30B8\u304C\u89E3\u653E\u3055\u308C\u307E\u3057\u305F", "Next stage unlocked"],
     newClassic: ["\u65B0\u3057\u304F\u904A\u3076", "New game"],
     best: ["\u6700\u77ED\u8A18\u9332", "Best time"],
@@ -589,6 +731,21 @@
     classicFinished: ["\u30AF\u30E9\u30B7\u30C3\u30AF\u7D42\u4E86\u6570", "Classic games finished"],
     monthly: ["\u4ECA\u6708\u306E\u9054\u6210", "Clears this month"],
     monthClears: ["\u6708\u9593\u9054\u6210", "Monthly clears"],
+    combo: ["\u30B3\u30F3\u30DC", "Combo"],
+    peak: ["\u6700\u9AD8\u30B3\u30F3\u30DC", "Best combo"],
+    perfect: ["\u30D1\u30FC\u30D5\u30A7\u30AF\u30C8\u30AF\u30EA\u30A2\uFF01", "Perfect clear!"],
+    perfectBonus: ["\u521D\u56DE\u30D1\u30FC\u30D5\u30A7\u30AF\u30C8", "First perfect"],
+    perfects: ["\u30D1\u30FC\u30D5\u30A7\u30AF\u30C8\u9054\u6210\u6570", "Distinct perfect clears"],
+    fixedClears: ["\u30B9\u30C6\u30FC\u30B8\u30FB\u65E5\u5225\u306E\u9054\u6210\u6570", "Distinct stage & daily clears"],
+    sum10: ["\u5408\u8A0810\u306E\u30DA\u30A2", "Sum-of-ten pairs"],
+    achievements: ["\u5B9F\u7E3E\u30E1\u30C0\u30EB", "Achievement medals"],
+    earned: ["\u7372\u5F97", "Earned"],
+    pending: ["\u672A\u7372\u5F97", "Pending"],
+    bronze: ["\u9285", "Bronze"],
+    silver: ["\u9280", "Silver"],
+    gold: ["\u91D1", "Gold"],
+    full: ["\u7686\u52E4", "Full"],
+    nextRank: ["\u6B21\u306E\u79F0\u53F7", "Next title"],
     streak: ["\u5F53\u65E5\u306E\u9023\u7D9A\u9054\u6210", "Current on-day streak"],
     bestStreak: ["\u6700\u9AD8\u9023\u7D9A", "Best streak"],
     sound: ["\u52B9\u679C\u97F3", "Sound effects"],
@@ -695,7 +852,6 @@
   var highlighted;
   var work;
   var sequence = 0;
-  var combo = 0;
   var clock = null;
   var message = "";
   var failedSave = false;
@@ -703,16 +859,22 @@
   var month = localDay().slice(0, 7);
   var t = (key) => translate(state?.settings.lang, key);
   var completed = (key) => Object.hasOwn(state.events, key);
+  var perfectMark = (key) => state.events[key]?.perfect ? "\u2726" : "";
+  var orders = [];
+  var order = (level) => orders[level] ??= challengeOrder(pack, level);
+  var ordinalAt = (level, position) => state.order === "ordinal" ? position : order(level)[position - 1];
+  var positionOf = (level, ordinal) => state.order === "ordinal" ? ordinal : order(level).indexOf(ordinal) + 1;
+  var keyAt = (level, position) => stageKey(level, ordinalAt(level, position));
   var dateLabel = (key) => new Intl.DateTimeFormat(state.settings.lang === "ja" ? "ja-JP" : "en", {
     dateStyle: "long",
     timeZone: "UTC"
   }).format(/* @__PURE__ */ new Date(key + "T00:00:00Z"));
   var maxStage = (level) => {
     let number = 1;
-    while (number < STAGES && completed(stageKey(level, number))) number++;
+    while (number < STAGES && completed(keyAt(level, number))) number++;
     return number;
   };
-  var xpRank = () => rankFor(Object.values(state.events).reduce((sum, event) => sum + event.xp, 0));
+  var xpRank = () => rankFor(totalXP(state.events));
   var button = (action2, content, options = "") => `<button type="button" data-action="${action2}" ${options}>${content}</button>`;
   var heading = (name) => `<header class="top">${button("home", "\u2039", `class="icon" aria-label="${t("home")}"`)}<h1 tabindex="-1">${name}</h1><span></span></header>`;
   var meter = (value, max, text) => `<progress max="${max}" value="${value}" aria-label="${text}"></progress>`;
@@ -758,7 +920,6 @@
     stopHint();
     selected = -1;
     message = "";
-    combo = 0;
     if (!failedSave) document.querySelector("#toast").hidden = true;
     screen = name;
     render();
@@ -769,16 +930,19 @@
   function rankCard() {
     const rank = xpRank();
     return `<section class="rank-card">
-    <span class="medal" aria-hidden="true">\u2726</span>
+    <span class="rank-icon rank-${rank.index}" aria-hidden="true">${rankIcons[rank.index]}</span>
     <div><strong>${t("rank")} ${rank.level}</strong><span class="rank-name">${t("rank" + rank.index)}</span>
     ${meter(rank.progress, rank.target, "XP")}</div>
     <small>${rank.progress} / ${rank.target} XP</small>
+    ${rank.rankTarget === null ? "" : `<div class="next-rank"><small>${t("nextRank")} \xB7 ${t("rank" + (rank.index + 1))}
+      \xB7 ${(rank.rankTarget - rank.rankProgress).toLocaleString()} XP</small>
+      ${meter(rank.rankProgress, rank.rankTarget, t("nextRank"))}</div>`}
   </section>`;
   }
   function gameTitle(game2) {
     if (game2.mode === "classic") return t("classic");
     if (game2.mode === "daily") return dateLabel(game2.key);
-    return `${t(tiers[game2.tier])} \xB7 ${t("stage")} ${game2.ordinal}`;
+    return `${t(tiers[game2.tier])} \xB7 ${t("stage")} ${positionOf(game2.tier, game2.ordinal)}`;
   }
   function home() {
     const recent = state.sessions[state.last];
@@ -795,16 +959,19 @@
       ${button("stages", `<span class="card-icon" aria-hidden="true">\u25A6</span><span><strong>${t("stages")}</strong><small>8,000</small></span><span aria-hidden="true">\u203A</span>`, 'class="feature"')}
       <div class="duo">
         ${button("classic", `<span aria-hidden="true">\u25A4</span><strong>${t("classic")}</strong>`, 'class="mini classic"')}
-        ${button("calendar", `<span aria-hidden="true">${hasToday ? "\u2713" : "\u25C8"}</span><strong>${t("daily")}</strong>`, 'class="mini daily"')}
+        ${button("today", `<span aria-hidden="true">${hasToday ? perfectMark(localDay()) || "\u2713" : "\u25C8"}</span><strong>${t("daily")}</strong><small>${t("today")}</small>`, `class="mini daily" ${localDay() < EPOCH ? "disabled" : ""}`)}
       </div>
-      ${button("records", `<span aria-hidden="true">\u265B</span> ${t("records")}`, 'class="text-button"')}
+      <div class="duo">
+        ${button("calendar", t("calendar"), 'class="text-button"')}
+        ${button("records", t("records"), 'class="text-button"')}
+      </div>
     </div>`;
   }
   function stages() {
     const unlocked = maxStage(tier);
     const start2 = page * 24 + 1;
     const end = Math.min(start2 + 23, STAGES);
-    const cleared = completed(stageKey(tier, STAGES)) ? STAGES : unlocked - 1;
+    const cleared = completed(keyAt(tier, STAGES)) ? STAGES : unlocked - 1;
     return `${heading(t("stages"))}<div class="tier-grid" aria-label="${t("stages")}">
     ${tiers.map((key, i) => button("tier:" + i, t(key), `class="tier tier-${i}" aria-pressed="${i === tier}"`)).join("")}
     </div><section class="panel progress-panel">
@@ -815,11 +982,11 @@
     <div class="pager">${button("page:-1", "\u2039", `aria-label="${t("previous")}" ${page === 0 ? "disabled" : ""}`)}
       <b>${start2}\u2013${end}</b>${button("page:1", "\u203A", `aria-label="${t("next")}" ${end === STAGES ? "disabled" : ""}`)}</div>
     <div class="stage-grid">${Array.from({ length: end - start2 + 1 }, (_, i) => {
-      const n = i + start2, done = completed(stageKey(tier, n)), locked = n > unlocked;
+      const n = i + start2, key = keyAt(tier, n), done = completed(key), locked = n > unlocked, mark = perfectMark(key);
       return button(
         "stage:" + n,
-        `${n}<small aria-hidden="true">${done ? "\u2713" : locked ? "\xB7" : "\u25B6"}</small>`,
-        `class="${n === unlocked && !done ? "current" : ""}" aria-label="${t("stage")} ${n}${done ? " \xB7 " + t("cleared") : locked ? " \xB7 " + t("locked") : ""}" ${locked ? "disabled" : ""}`
+        `${n}<small aria-hidden="true">${mark || (done ? "\u2713" : locked ? "\xB7" : "\u25B6")}</small>`,
+        `class="${mark ? "perfect-mark" : n === unlocked && !done ? "current" : ""}" aria-label="${t("stage")} ${n}${mark ? " \xB7 " + t("perfect") : done ? " \xB7 " + t("cleared") : locked ? " \xB7 " + t("locked") : ""}" ${locked ? "disabled" : ""}`
       );
     }).join("")}</div>`;
   }
@@ -828,7 +995,7 @@
     const weekday = new Date(Date.UTC(year, m - 1, 1)).getUTCDay();
     const days = new Date(Date.UTC(year, m, 0)).getUTCDate();
     const today = localDay();
-    const wins = Object.keys(state.events).filter((key) => key.startsWith(month + "-")).length;
+    const { wins, eligible, medals } = monthProgress(state.events, month);
     const { current, best } = streaks(state.events, today);
     const labels = state.settings.lang === "ja" ? ["\u65E5", "\u6708", "\u706B", "\u6C34", "\u6728", "\u91D1", "\u571F"] : ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
     const monthText = new Intl.DateTimeFormat(state.settings.lang === "ja" ? "ja-JP" : "en", {
@@ -837,9 +1004,10 @@
       timeZone: "UTC"
     }).format(/* @__PURE__ */ new Date(month + "-01T00:00:00Z"));
     return `${heading(t("daily"))}<section class="panel daily-panel">
-    <div class="badge" aria-hidden="true">${wins ? "\u2726" : "\u25C7"}</div>
-    <b>${t("monthClears")} \xB7 ${wins} / ${days}</b>
-    ${meter(wins, days, t("monthClears"))}
+    <b>${t("monthClears")} \xB7 ${wins} / ${eligible}</b>
+    ${meter(wins, Math.max(1, eligible), t("monthClears"))}
+    <ul class="month-medals">${["bronze", "silver", "gold", "full"].map((key, i) => `<li class="${key}" data-earned="${medals[i]}"><b>${t(key)} ${[7, 15, 25, eligible][i]}</b>
+        <small>${t(medals[i] ? "earned" : "pending")}</small></li>`).join("")}</ul>
     <small>${t("streak")} ${current} \xB7 ${t("bestStreak")} ${best}</small>
     ${button("day:" + today, t("today") + (completed(today) ? " \u2713" : " \u203A"), `class="primary" ${today < EPOCH ? "disabled" : ""}`)}
     </section><div class="pager">
@@ -850,11 +1018,11 @@
     ${labels.map((label) => `<span class="weekday">${label}</span>`).join("")}${"<span></span>".repeat(weekday)}
     ${Array.from({ length: days }, (_, i) => {
       const key = month + "-" + String(i + 1).padStart(2, "0");
-      const win = completed(key), locked = key < EPOCH || key > today;
+      const win = completed(key), locked = key < EPOCH || key > today, mark = perfectMark(key);
       return button(
         "day:" + key,
-        `${i + 1}${win ? '<small aria-hidden="true">\u2713</small>' : ""}`,
-        `class="${win ? "won" : ""}" ${key === today ? 'aria-current="date"' : ""} aria-label="${dateLabel(key)}${win ? " \xB7 " + t("cleared") : key > today ? " \xB7 " + t("future") : ""}" ${locked ? "disabled" : ""}`
+        `${i + 1}${win ? `<small aria-hidden="true">${mark || "\u2713"}</small>` : ""}`,
+        `class="${mark ? "won perfect-mark" : win ? "won" : ""}" ${key === today ? 'aria-current="date"' : ""} aria-label="${dateLabel(key)}${mark ? " \xB7 " + t("perfect") : win ? " \xB7 " + t("cleared") : key > today ? " \xB7 " + t("future") : ""}" ${locked ? "disabled" : ""}`
       );
     }).join("")}</div>`;
   }
@@ -868,16 +1036,20 @@
     </section><section class="panel note"><p>${t("trial")}</p><p>${t("privacy")}</p><small>APP-014 \xB7 0.1.0</small></section>`;
   }
   function records() {
-    const events = Object.values(state.events);
+    const today = localDay();
     return `${heading(t("records"))}${rankCard()}<dl class="panel stat-list">
     ${[
-      [t("pairs"), events.reduce((sum, e) => sum + e.pairs, 0)],
       [t("highScore"), state.classic.best],
       [t("classicClears"), state.classic.clears],
       [t("classicFinished"), state.classic.finished],
-      [t("monthly"), Object.keys(state.events).filter((key) => key.startsWith(localDay().slice(0, 7) + "-")).length],
-      ...tiers.map((key, level) => [t(key), `${completed(stageKey(level, STAGES)) ? STAGES : maxStage(level) - 1} / 2,000`])
+      [t("monthly"), monthProgress(state.events, today.slice(0, 7)).wins],
+      ...tiers.map((key, level) => [t(key), `${completed(keyAt(level, STAGES)) ? STAGES : maxStage(level) - 1} / 2,000`])
     ].map(([key, val]) => `<div><dt>${key}</dt><dd>${val}</dd></div>`).join("")}</dl>
+    <section class="panel achievements"><h2>${t("achievements")}</h2>
+    ${medalProgress(state.events, today).map(([key, value, target], i) => `<div class="achievement">
+      <span class="medal" data-earned="${value >= target}" aria-hidden="true">${["\u221E", "\u2726", "\u26A1", "\u25F7", "\u25A6", "\u2469"][i]}</span>
+      <div><b>${t(key)}</b><small>${value} / ${target}${value >= target ? " \xB7 " + t("earned") : ""}</small>
+      ${meter(Math.min(value, target), target, t(key))}</div></div>`).join("")}</section>
     ${button("calendar", t("calendar") + " \u203A", 'class="wide"')}
     <section class="panel best-records"><h2>${t("best")}</h2>
     ${[...tiers.map(t), t("daily")].map((label, level) => {
@@ -889,7 +1061,7 @@
   function boardMarkup(board, cols) {
     const hinted = highlighted?.pair ?? [];
     const first = selected >= 0 ? selected : board.findIndex(Boolean);
-    return `<div class="board-frame" style="--cols:${cols}"><div class="board" role="group" aria-label="${t("board")}" tabindex="-1">
+    return `<div class="board-frame${cols === 9 ? " classic-board" : ""}" style="--cols:${cols}"><div class="board" role="group" aria-label="${t("board")}" tabindex="-1">
     ${Array.from({ length: Math.ceil(board.length / cols) * cols }, (_, i) => {
       const value = board[i];
       if (!value) return '<span class="empty-cell" aria-hidden="true"></span>';
@@ -907,6 +1079,7 @@
     return `${heading(gameTitle(session))}
     <section class="game-meter panel">
       <b>${t("remaining")} <strong>${remaining}</strong></b>
+      <b class="combo" aria-label="${t("combo")} ${session.run.combo}">${t("combo")} <strong>${session.run.combo}</strong></b>
       ${mode === "classic" ? `<b>${t("score")} <strong>${score}</strong></b>` : meter(base - remaining, base, t("progress"))}
     </section>
     ${boardMarkup(board, cols)}
@@ -919,6 +1092,18 @@
     </div>
     ${mode === "classic" ? button("add", `${t("add")} \xB7 ${adds} / 5`, `class="primary wide" ${adds ? "" : "disabled"}`) : ""}`;
   }
+  function stuckView() {
+    return `${heading(gameTitle(session))}<section class="panel result-panel gameover-panel">
+    <div class="trophy" aria-hidden="true">\u25C7</div>
+    <h2>${t("gameOver")}</h2>
+    <p>${t("gameOverReason")}</p>
+    <small>${t("remaining")} ${session.board.filter(Boolean).length}</small>
+    </section><div class="result-actions">
+    ${button("retry-stuck", t("retry"), 'class="primary wide"')}
+    ${session.history.length ? button("undo-stuck", t("undo"), 'class="wide"') : ""}
+    ${button("home", t("home"), 'class="wide"')}
+    </div>`;
+  }
   function tutorial() {
     return `${heading(t("tutorial"))}<section class="panel lesson">
     <b>${state.tutorial.step + 1} / 6</b>${meter(state.tutorial.step, 6, t("tutorial"))}
@@ -927,27 +1112,30 @@
     ${button("skip", t("skip"), 'class="wide"')}`;
   }
   function resultView() {
-    const { session: played, xp, first, cleared, levelUp } = result;
+    const { session: played, xp, bonus, perfect, first, cleared, levelUp } = result;
     const { mode, key, ordinal, tier: level, score, activeMs } = played;
-    const after = mode === "stage" && ordinal < STAGES;
+    const position = mode === "stage" ? positionOf(level, ordinal) : 0;
+    const after = mode === "stage" && position < STAGES;
     const best = state.best[key];
-    return `${heading(gameTitle(played))}<section class="panel result-panel">
-    <div class="trophy" aria-hidden="true">${cleared ? "\u{1F3C6}" : "\u25C6"}</div>
-    <h2>${t(cleared ? "clear" : "gameOver")}</h2>
-    <div class="stars" aria-hidden="true">${cleared ? "\u2726 \u2726 \u2726" : ""}</div>
+    return `${heading(gameTitle(played))}<section class="panel result-panel${perfect ? " perfect-result" : ""}">
+    <div class="trophy" aria-hidden="true">${perfect ? "\u2726" : cleared ? "\u{1F3C6}" : "\u25C6"}</div>
+    <h2>${t(perfect ? "perfect" : cleared ? "clear" : "gameOver")}</h2>
     <strong class="reward">+${xp} XP</strong>
+    ${!cleared ? `<p>${t("gameOverReason")}</p>` : ""}
+    ${bonus ? `<small>${t("perfectBonus")} +${bonus} XP</small>` : ""}
+    <small>${t("peak")} ${played.run.peak}</small>
     ${levelUp ? `<b>${t("rankUp")}</b>` : ""}
     ${mode === "classic" ? `<p>${t("score")} ${score} \xB7 ${t("highScore")} ${state.classic.best}</p>` : `<p>${Math.round(activeMs / 1e3)} s \xB7 ${t("best")} ${Math.round(best.activeMs / 1e3)} s</p>
-      <small>${t("hint")} ${played.hints} \xB7 ${t("undo")} ${played.undos}</small>`}
+      <small>${t("hint")} ${perfect ? 0 : played.hints} \xB7 ${t("undo")} ${perfect ? 0 : played.undos}</small>`}
     ${mode === "stage" && (first || !after) ? `<p>${t(after ? "unlocked" : "allClear")}</p>` : ""}
     </section>${rankCard()}<div class="result-actions">
-    ${after ? button(`next:${level}:${ordinal + 1}`, t("nextStage") + " \u203A", 'class="primary wide"') : ""}
+    ${after ? button(`next:${level}:${position + 1}`, t("nextStage") + " \u203A", 'class="primary wide"') : ""}
     ${mode === "stage" ? button("stages", t("stages"), 'class="wide"') : ""}
     ${mode === "daily" ? button("calendar", t("calendar"), 'class="primary wide"') : ""}
-    ${mode === "classic" ? button("classic", t("newClassic"), 'class="primary wide"') : ""}
+    ${mode === "classic" ? button("classic", t(cleared ? "newClassic" : "retry"), 'class="primary wide"') : ""}
     ${button("home", t("home"), 'class="wide"')}</div>`;
   }
-  var views = { home, stages, calendar, settings, records, game, tutorial, result: resultView };
+  var views = { home, stages, calendar, settings, records, game, tutorial, stuck: stuckView, result: resultView };
   function render({ focusCell, focusAction } = {}) {
     const oldBoard = root.querySelector(".board-frame");
     const scroll = oldBoard?.scrollTop ?? 0;
@@ -988,14 +1176,20 @@
     touch();
     observeDay();
     save();
-    go("game");
+    if (!stopIfNoMoves()) go("game");
   }
   function touch() {
     session.touched = Math.max(Date.now(), ...Object.values(state.sessions).map((item) => (item.touched ?? 0) + 1));
     state.last = session.key;
   }
-  function stage(level, ordinal) {
-    if (ordinal >= 1 && ordinal <= maxStage(level)) start("stage", stageKey(level, ordinal), level, ordinal);
+  function stage(level, position) {
+    if (position >= 1 && position <= maxStage(level)) {
+      const ordinal = ordinalAt(level, position);
+      start("stage", stageKey(level, ordinal), level, ordinal);
+    }
+  }
+  function daily(key) {
+    if (key >= EPOCH && key <= localDay()) start("daily", key, ...dailyStage(key));
   }
   function initLesson() {
     const board = Array(18).fill(0);
@@ -1013,15 +1207,20 @@
     go("result");
     if (cleared) {
       chime(state.settings, true);
-      celebrate();
+      celebrate(result.perfect);
     }
   }
-  function stopIfClassicEnded() {
-    if (session.mode === "classic" && !session.adds && !moves(session.board, session.cols, true).length) {
+  function stopIfNoMoves() {
+    if (session.mode === "tutorial" || !session.board.some(Boolean) || moves(session.board, session.cols, true).length) return false;
+    if (session.mode === "classic") {
+      if (session.adds) return false;
       completeGame(false);
-      return true;
+    } else {
+      tick(true);
+      save();
+      go("stuck");
     }
-    return false;
+    return true;
   }
   function handleCell(index) {
     if (!session.board[index] || modal) return;
@@ -1035,7 +1234,11 @@
     }
     const path = route(session.board, session.cols, previous, index);
     if (!path) {
-      combo = 0;
+      breakCombo(session);
+      if (screen === "game") {
+        tick();
+        save();
+      }
       selected = index;
       render({ focusCell: index });
       show(t("miss"));
@@ -1045,7 +1248,7 @@
     const geometry = points([previous, index], path);
     erase(session, previous, index);
     selected = -1;
-    combo++;
+    const combo = session.run.combo;
     const remaining = session.board.filter(Boolean).length;
     if (screen === "tutorial") {
       if (!remaining) {
@@ -1067,11 +1270,14 @@
     } else {
       tick();
       if (!remaining) return completeGame(true);
-      if (stopIfClassicEnded()) return;
+      if (stopIfNoMoves()) return;
     }
     save();
     const stuck = !moves(session.board, session.cols, true).length;
     message = t(stuck ? session.adds ? "addMoves" : "noMoves" : remaining === 2 ? "lastTwo" : remaining === session.board.length / 2 ? "halfway" : "match");
+    if (screen === "game" && (combo === 3 || combo === 5 || combo >= 10)) {
+      message = `\u2726 ${t("combo")} \xD7${combo} \xB7 ${message}`;
+    }
     render({ focusCell: index });
     show(message);
     drawPath({ geometry }, false);
@@ -1123,7 +1329,7 @@
       highlighted = { pair, path };
       selected = -1;
       state.hints.used++;
-      session.hints++;
+      useHint(session, a, b);
       save();
       render({ focusAction: "hint" });
       root.querySelector(`[data-cell="${a}"]`)?.scrollIntoView({ block: "nearest" });
@@ -1169,17 +1375,17 @@
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", persistent ? "pair-line" : "pair-line flash");
     svg.setAttribute("aria-hidden", "true");
-    svg.innerHTML = `<path d="${line}"></path>${persistent ? "" : Array.from({ length: Math.min(5 + combo, 12) }, (_, i) => `<circle cx="${x}" cy="${y}" r="${2 + i % 3}" style="--dx:${Math.cos(i * 2.4) * (20 + i * 3)}px;--dy:${Math.sin(i * 2.4) * (20 + i * 3)}px"></circle>`).join("")}`;
+    svg.innerHTML = `<path d="${line}"></path>${persistent ? "" : Array.from({ length: Math.min(5 + session.run.combo, 12) }, (_, i) => `<circle cx="${x}" cy="${y}" r="${2 + i % 3}" style="--dx:${Math.cos(i * 2.4) * (20 + i * 3)}px;--dy:${Math.sin(i * 2.4) * (20 + i * 3)}px"></circle>`).join("")}`;
     board.append(svg);
     if (!persistent) setTimeout(() => svg.remove(), 450);
   }
-  function celebrate() {
+  function celebrate(perfect = false) {
     const overlay = document.createElement("div");
-    overlay.className = "confetti";
+    overlay.className = perfect ? "confetti perfect-confetti" : "confetti";
     overlay.setAttribute("aria-hidden", "true");
     for (let i = 0; i < 32; i++) {
       const piece = document.createElement("i");
-      piece.style.cssText = `--x:${i * 37 % 100}%;--delay:${i % 7 * 45}ms;--h:${[43, 167, 232, 278][i % 4]}`;
+      piece.style.cssText = `--x:${i * 37 % 100}%;--delay:${i % 7 * 45}ms;--h:${(perfect ? [32, 43, 51, 57] : [43, 167, 232, 278])[i % 4]}`;
       overlay.append(piece);
     }
     root.append(overlay);
@@ -1281,8 +1487,11 @@
         tier = Number(value);
         stage(tier, Number(extra));
         break;
+      case "today":
+        daily(localDay());
+        break;
       case "day":
-        start("daily", value, ...dailyStage(value));
+        daily(value);
         break;
       case "classic":
         start("classic", "classic");
@@ -1306,13 +1515,21 @@
       case "add":
         stopHint();
         selected = -1;
-        combo = 0;
         message = "";
         tick();
         if (name === "undo") undo(session);
-        else if (append(session) && stopIfClassicEnded()) break;
+        else if (append(session) && stopIfNoMoves()) break;
         save();
         render({ focusAction: name });
+        break;
+      case "retry-stuck":
+        if (screen === "stuck") start(session.mode, session.key, session.tier, session.ordinal, true);
+        break;
+      case "undo-stuck":
+        if (screen === "stuck" && undo(session)) {
+          save();
+          if (!stopIfNoMoves()) go("game");
+        }
         break;
       case "restart":
         stopHint();

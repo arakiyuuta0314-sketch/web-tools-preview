@@ -83,6 +83,12 @@ button.primary {
 .rank-card strong { color: var(--gold); }
 .rank-name { display: inline-block; font-size: .8rem; margin-inline-start: 8px; }
 .rank-card small { white-space: nowrap; }
+.rank-icon { display: grid; place-items: center; width: 40px; min-height: 40px; border-radius: 12px; background: var(--surface-hi); color: var(--gold); font-size: 1.5rem; }
+.rank-0, .rank-3 { color: var(--muted); }
+.rank-1, .rank-2 { color: var(--mint); }
+.next-rank { grid-column: 2 / -1; }
+.next-rank small { white-space: normal; }
+.next-rank progress { margin-top: 4px; height: 5px; }
 .medal, .badge {
   display: grid; place-items: center; width: 42px; height: 42px;
   border: 2px solid #ffe9a3; border-radius: 50%; color: #55350e;
@@ -147,11 +153,24 @@ progress::-moz-progress-bar { background: #65cdb7; border-radius: inherit; }
 .calendar-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .stage-grid button, .calendar-grid button { padding: 4px 1px; display: grid; align-content: center; justify-content: center; line-height: 1.15; }
 .stage-grid small, .calendar-grid small { color: var(--mint); }
+.stage-grid .perfect-mark small, .calendar-grid .perfect-mark small { color: var(--gold); }
 .stage-grid .current, .calendar-grid [aria-current] { border: 2px solid var(--gold); }
 .calendar-grid .won { background: color-mix(in srgb, var(--mint) 23%, var(--surface)); }
 .weekday { color: var(--muted); font-size: .79rem; }
 .daily-panel, .lesson, .result-panel { text-align: center; justify-items: center; }
 .daily-panel button { width: 100%; }
+.month-medals { width: 100%; list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.month-medals li { display: grid; padding: 6px 2px; background: var(--surface-hi); border-radius: 8px; border: 1px solid var(--edge); font-size: .75rem; }
+.month-medals .bronze[data-earned="true"] { background: #b87856; color: #17101b; }
+.month-medals .silver[data-earned="true"] { background: #afc2d3; color: #17101b; }
+.month-medals .gold[data-earned="true"] { background: #ffcf71; color: #17101b; }
+.month-medals .full[data-earned="true"] { background: #9ce4d4; color: #17101b; }
+.month-medals [data-earned="true"] small { color: inherit; }
+.achievements { margin-bottom: 12px; }
+.achievements h2 { font-size: 1rem; }
+.achievement { display: grid; grid-template-columns: 42px 1fr; align-items: center; gap: 10px; padding-block: 7px; }
+.achievement small { display: block; margin-block: 2px 4px; }
+.achievement .medal[data-earned="false"] { background: var(--surface-hi); color: var(--muted); box-shadow: none; border-color: var(--edge); }
 .settings { display: grid; gap: 9px; }
 .settings label, .stat-list div { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; border-bottom: 1px solid var(--edge); }
 .settings select { min-height: 44px; border-radius: 9px; padding: 4px 8px; background: var(--surface-hi); color: var(--ink); border: 1px solid var(--edge); }
@@ -166,12 +185,15 @@ progress::-moz-progress-bar { background: #65cdb7; border-radius: inherit; }
 .game-meter { display: flex; align-items: center; gap: 13px; justify-content: space-between; padding: 7px 12px; margin-bottom: 9px; }
 .game-meter b { white-space: nowrap; font-size: .82rem; color: var(--muted); }
 .game-meter strong { color: var(--ink); font-size: 1.16rem; }
+.game-meter .combo strong { color: var(--gold); }
 .game-meter progress { max-width: 56%; }
 .board-frame {
+  --control-clearance: 258px;
   background: var(--surface); border: 1px solid var(--edge); border-radius: 16px; padding: 8px;
   overscroll-behavior: contain; overflow: auto; scrollbar-color: var(--edge) var(--surface);
-  max-height: max(200px, calc(100dvh - 258px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+  max-height: max(200px, calc(100dvh - var(--control-clearance) - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
 }
+.classic-board { --control-clearance: 306px; }
 .board {
   position: relative; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 5px;
 }
@@ -198,6 +220,11 @@ progress::-moz-progress-bar { background: #65cdb7; border-radius: inherit; }
 .result-panel { display: grid; gap: 7px; margin-bottom: 12px; padding: 19px 8px; }
 .result-actions { margin-top: 12px; }
 .trophy { font-size: 3.7rem; filter: drop-shadow(0 0 12px #ffd47783); }
+.perfect-result { border-color: var(--gold); background: radial-gradient(ellipse at top, color-mix(in srgb, var(--gold) 20%, var(--surface)), var(--surface) 75%); }
+.perfect-result .trophy { color: var(--gold); }
+.gameover-panel .trophy { color: #f28a9f; filter: none; }
+.gameover-panel h2 { font-size: 1.55rem; }
+.perfect-confetti i { width: 10px; height: 10px; clip-path: polygon(50% 0, 65% 35%, 100% 50%, 65% 65%, 50% 100%, 35% 65%, 0 50%, 35% 35%); }
 .stars, .reward { color: var(--gold); font-size: 1.35rem; }
 .pair-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .pair-line path { fill: none; stroke: #78dfc6; stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 0 3px #54e0cb); }
