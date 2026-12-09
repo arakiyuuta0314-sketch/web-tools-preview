@@ -56,12 +56,12 @@ case 'tab':tab=id;organizing=false;chosen.clear();break;
 case 'prev-page':changePage(page-1);break;case 'next-page':changePage(page+1);break;case 'reload':toast('更新しました');break;
 case 'bookmark':if(!data.bookmarks.includes(address)){data.bookmarks.push(address);persist();toast('ブックマークに追加しました')}else sheet='history';break;
 case 'history':case 'tabs':case 'settings':sheet=a;break;case 'open-url':{const m=id.match(/(\d+)\.html$/);if(m)changePage(+m[1]);sheet='';break}
-case 'capture':target='unfiled';mode='current';candidate=pageIds(page);selected=new Set(candidate);sheet='select';break;
+case 'capture':target='unfiled';mode='current';candidate=pageIds(page);selected=new Set();sheet='select';break;
 case 'pick':selected.has(id)?selected.delete(id):selected.add(id);break;
 case 'toggle-all':selected=selected.size===candidate.length?new Set():new Set(candidate);break;
 case 'ranges':sheet='ranges';break;case 'to-select':sheet='select';break;
-case 'mode':mode=id;if(id==='current'){candidate=pageIds(page);selected=new Set(candidate);sheet='select'}else sheet='range';break;
-case 'range-start':{const r=updateRange();if(!r)return;range=r;candidate=[];for(let n=r.start;n<=r.end;n+=r.step)candidate.push(...(mode==='page'?pageIds(n):['sample-'+n]));candidate=[...new Set(candidate)];selected=new Set(candidate);sheet='select';break}
+case 'mode':mode=id;if(id==='current'){candidate=pageIds(page);selected=new Set();sheet='select'}else sheet='range';break;
+case 'range-start':{const r=updateRange();if(!r)return;range=r;candidate=[];for(let n=r.start;n<=r.end;n+=r.step)candidate.push(...(mode==='page'?pageIds(n):['sample-'+n]));candidate=[...new Set(candidate)];selected=new Set();sheet='select';break}
 case 'target':sheet='target';break;case 'target-back':sheet=sheet==='move-target'?'':'select';break;
 case 'new-target':{const f=newFolder('root');if(f){if(sheet==='move-target'){data.items.forEach(x=>{if(chosen.has(x.key))x.folder=f});persist();sheet='';organizing=false;chosen.clear()}else{target=f;sheet='select'}}break}
 case 'choose-target':if(sheet==='move-target'){for(const x of data.items)if(chosen.has(x.key))x.folder=id;persist();sheet='';organizing=false;chosen.clear()}else{target=id;sheet='select'}break;
