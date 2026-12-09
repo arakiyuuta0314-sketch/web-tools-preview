@@ -530,3 +530,8 @@ html.app-viewport .page[data-screen="home"] .home-card {
  .home-card-icon svg {width:16px;height:16px}
  .home-card .home-card-description {padding-inline-start:22px}
 }
+
+.new-achievements { font-weight: 700; }
+.achievement-enter { animation: achievement-in 300ms ease-out both; }
+@keyframes achievement-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .achievement-enter { animation: none; } }
