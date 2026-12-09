@@ -798,8 +798,8 @@
 
   // app014-source:C:\Users\User\source\repos\number-match-puzzle-ios\src\app014\effects.mjs
   var audio;
-  function chime(settings2, clear = false, streak = 0) {
-    if (settings2.vibration) navigator.vibrate?.(clear ? [16, 24, 20] : 10);
+  function chime(settings2, clear = false, streak = 0, kind = "") {
+    if (settings2.vibration) navigator.vibrate?.(kind === "over" ? [12, 45, 18] : clear ? [16, 24, 20, 30, 16] : streak === 3 || streak === 5 || streak === 10 ? [10, 20, 10] : 10);
     if (!settings2.sound || !globalThis.AudioContext || !navigator.audioSession) return;
     try {
       navigator.audioSession.type = "ambient";
@@ -809,7 +809,7 @@
       void context.resume().then(() => {
         if (!settings2.sound || navigator.audioSession.type !== "ambient") return;
         const base = [523, 587, 659, 784][streak % 4];
-        const melody = clear ? [523, 659, 784, 1047] : [base, base * 1.5];
+        const melody = kind === "over" ? [392, 330, 262] : kind === "perfect" ? [523, 659, 784, 1047, 1319, 1568] : clear ? [523, 659, 784, 1047, 1319] : streak === 3 || streak === 5 || streak === 10 ? [base, base * 1.25, base * 1.5] : [base, base * 1.5];
         for (const [index, frequency] of melody.entries()) {
           const start2 = context.currentTime + index * 0.075;
           const tone = context.createOscillator();
@@ -1092,9 +1092,21 @@
     </div>
     ${mode === "classic" ? button("add", `${t("add")} \xB7 ${adds} / 5`, `class="primary wide" ${adds ? "" : "disabled"}`) : ""}`;
   }
+  function resultEmblem(played, cleared, perfect = false) {
+    if (!cleared) {
+      const left = played.board.filter(Boolean).slice(0, 6);
+      return `<div class="result-emblem failure-emblem" aria-hidden="true">
+      <div class="failure-tiles">${left.map((n, i) => `<span style="--i:${i}">${n}</span>`).join("")}</div>
+      <span class="failure-cross">\xD7</span></div>`;
+    }
+    return `<div class="result-emblem victory-emblem" aria-hidden="true">
+    <span class="victory-rays"></span><span class="victory-ring"></span>
+    <span class="victory-spark s1">\u2726</span><span class="victory-spark s2">\u2727</span><span class="victory-spark s3">\u2726</span>
+    <span class="trophy">${perfect ? "\u2726" : "\u{1F3C6}"}</span></div>`;
+  }
   function stuckView() {
     return `${heading(gameTitle(session))}<section class="panel result-panel gameover-panel">
-    <div class="trophy" aria-hidden="true">\u25C7</div>
+    ${resultEmblem(session, false)}
     <h2>${t("gameOver")}</h2>
     <p>${t("gameOverReason")}</p>
     <small>${t("remaining")} ${session.board.filter(Boolean).length}</small>
@@ -1117,8 +1129,8 @@
     const position = mode === "stage" ? positionOf(level, ordinal) : 0;
     const after = mode === "stage" && position < STAGES;
     const best = state.best[key];
-    return `${heading(gameTitle(played))}<section class="panel result-panel${perfect ? " perfect-result" : ""}">
-    <div class="trophy" aria-hidden="true">${perfect ? "\u2726" : cleared ? "\u{1F3C6}" : "\u25C6"}</div>
+    return `${heading(gameTitle(played))}<section class="panel result-panel${perfect ? " perfect-result" : cleared ? " clear-result" : " gameover-panel"}">
+    ${resultEmblem(played, cleared, perfect)}
     <h2>${t(perfect ? "perfect" : cleared ? "clear" : "gameOver")}</h2>
     <strong class="reward">+${xp} XP</strong>
     ${!cleared ? `<p>${t("gameOverReason")}</p>` : ""}
@@ -1198,7 +1210,7 @@
     session = newSession({ key: "tutorial", mode: "tutorial", board });
     go("tutorial");
   }
-  function completeGame(cleared) {
+  function completeGame(cleared, playEffect = true) {
     tick(true);
     const today = observeDay(), before = xpRank().level;
     result = finish(state, session, cleared, today, state.latestDay);
@@ -1206,19 +1218,22 @@
     save();
     go("result");
     if (cleared) {
-      chime(state.settings, true);
+      chime(state.settings, true, 0, result.perfect ? "perfect" : "clear");
       celebrate(result.perfect);
+    } else if (playEffect) {
+      chime(state.settings, false, 0, "over");
     }
   }
-  function stopIfNoMoves() {
+  function stopIfNoMoves(playEffect = false) {
     if (session.mode === "tutorial" || !session.board.some(Boolean) || moves(session.board, session.cols, true).length) return false;
     if (session.mode === "classic") {
       if (session.adds) return false;
-      completeGame(false);
+      completeGame(false, playEffect);
     } else {
       tick(true);
       save();
       go("stuck");
+      if (playEffect) chime(state.settings, false, 0, "over");
     }
     return true;
   }
@@ -1246,6 +1261,7 @@
       return;
     }
     const geometry = points([previous, index], path);
+    const ghosts = captureMatch([previous, index]);
     erase(session, previous, index);
     selected = -1;
     const combo = session.run.combo;
@@ -1270,7 +1286,7 @@
     } else {
       tick();
       if (!remaining) return completeGame(true);
-      if (stopIfNoMoves()) return;
+      if (stopIfNoMoves(true)) return;
     }
     save();
     const stuck = !moves(session.board, session.cols, true).length;
@@ -1281,6 +1297,7 @@
     render({ focusCell: index });
     show(message);
     drawPath({ geometry }, false);
+    matchBurst(ghosts, combo);
     chime(state.settings, false, combo);
   }
   function hint() {
@@ -1367,6 +1384,35 @@
     }
     return [line + ` L ${to.join(" ")}`, to];
   }
+  function captureMatch(indices) {
+    return indices.flatMap((index) => {
+      const tile = root.querySelector(`[data-cell="${index}"]`);
+      if (!tile) return [];
+      const r = tile.getBoundingClientRect();
+      const frame = tile.closest(".board-frame").getBoundingClientRect();
+      if (r.top < frame.top || r.bottom > frame.bottom) return [];
+      return [{ x: r.left, y: r.top, w: r.width, h: r.height, value: session.board[index] }];
+    });
+  }
+  function matchBurst(ghosts, combo) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const overlay = document.createElement("div");
+    overlay.className = "match-burst";
+    overlay.setAttribute("aria-hidden", "true");
+    for (const [i, g] of ghosts.entries()) {
+      const tile = document.createElement("span");
+      tile.className = "match-ghost";
+      tile.style.cssText = `left:${g.x}px;top:${g.y}px;width:${g.w}px;height:${g.h}px;font-size:${Math.min(32, g.w * 0.51)}px;--tilt:${i ? 9 : -9}deg`;
+      tile.textContent = g.value;
+      overlay.append(tile);
+    }
+    root.append(overlay);
+    if (combo === 3 || combo === 5 || combo >= 10 && combo % 5 === 0) {
+      root.querySelector(".combo")?.classList.add("combo-pop");
+      root.querySelector("#game-message")?.classList.add("combo-callout");
+    }
+    setTimeout(() => overlay.remove(), 390);
+  }
   function drawPath(effect, persistent) {
     const board = root.querySelector(".board");
     const geometry = effect.geometry ?? points(effect.pair, effect.path);
@@ -1375,7 +1421,7 @@
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", persistent ? "pair-line" : "pair-line flash");
     svg.setAttribute("aria-hidden", "true");
-    svg.innerHTML = `<path d="${line}"></path>${persistent ? "" : Array.from({ length: Math.min(5 + session.run.combo, 12) }, (_, i) => `<circle cx="${x}" cy="${y}" r="${2 + i % 3}" style="--dx:${Math.cos(i * 2.4) * (20 + i * 3)}px;--dy:${Math.sin(i * 2.4) * (20 + i * 3)}px"></circle>`).join("")}`;
+    svg.innerHTML = `<path d="${line}"></path>${persistent ? "" : Array.from({ length: Math.min(9 + session.run.combo, 20) }, (_, i) => `<circle cx="${x}" cy="${y}" r="${2 + i % 3}" style="--dx:${Math.cos(i * 2.4) * (20 + i * 3)}px;--dy:${Math.sin(i * 2.4) * (20 + i * 3)}px"></circle>`).join("")}`;
     board.append(svg);
     if (!persistent) setTimeout(() => svg.remove(), 450);
   }
@@ -1383,13 +1429,13 @@
     const overlay = document.createElement("div");
     overlay.className = perfect ? "confetti perfect-confetti" : "confetti";
     overlay.setAttribute("aria-hidden", "true");
-    for (let i = 0; i < 32; i++) {
+    for (let i = 0; i < (perfect ? 52 : 40); i++) {
       const piece = document.createElement("i");
       piece.style.cssText = `--x:${i * 37 % 100}%;--delay:${i % 7 * 45}ms;--h:${(perfect ? [32, 43, 51, 57] : [43, 167, 232, 278])[i % 4]}`;
       overlay.append(piece);
     }
     root.append(overlay);
-    setTimeout(() => overlay.remove(), 1300);
+    setTimeout(() => overlay.remove(), 1450);
   }
   function setRoving(tile) {
     root.querySelector('.tile[tabindex="0"]')?.setAttribute("tabindex", "-1");
@@ -1518,7 +1564,7 @@
         message = "";
         tick();
         if (name === "undo") undo(session);
-        else if (append(session) && stopIfNoMoves()) break;
+        else if (append(session) && stopIfNoMoves(true)) break;
         save();
         render({ focusAction: name });
         break;

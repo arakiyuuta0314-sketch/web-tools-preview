@@ -257,3 +257,38 @@ progress::-moz-progress-bar { background: #65cdb7; border-radius: inherit; }
   .board-frame { padding: 6px; }
   .board { gap: 3px; }
 }
+
+/* Lightweight cosmetic effects, no animation-dependent input or game state. */
+.result-emblem { position: relative; width: 150px; height: 86px; display: grid; place-items: center; isolation: isolate; pointer-events: none; }
+.victory-emblem .trophy { z-index: 1; animation: trophy-rise 620ms cubic-bezier(.2,.8,.3,1.2) both; }
+.victory-rays { position: absolute; inset: -8px 15px; border-radius: 50%; background: conic-gradient(from 12deg, transparent 0 8%, #ffd47755 8% 12%, transparent 12% 23%, #ffd47755 23% 27%, transparent 27% 38%, #ffd47755 38% 42%, transparent 42% 58%, #ffd47755 58% 62%, transparent 62% 73%, #ffd47755 73% 77%, transparent 77% 88%, #ffd47755 88% 92%, transparent 92%); mask-image: radial-gradient(circle, transparent 15%, #000 45%, transparent 72%); animation: rays-turn 1050ms ease-out both; }
+.victory-ring { position: absolute; width: 76px; height: 76px; border: 2px solid #ffd477aa; border-radius: 50%; animation: victory-ring 850ms ease-out both; }
+.victory-spark { position: absolute; color: var(--gold); font-size: 1.4rem; animation: victory-spark 850ms ease-out both; }
+.victory-spark.s1 { left: 11px; top: 17px; --sx:-7px; --sy:-9px; }
+.victory-spark.s2 { right: 9px; top: 7px; --sx:9px; --sy:-8px; animation-delay: 90ms; }
+.victory-spark.s3 { right: 20px; bottom: 4px; --sx:9px; --sy:5px; animation-delay: 160ms; }
+.clear-result { border-color: color-mix(in srgb,var(--mint) 55%,var(--edge)); background: radial-gradient(ellipse at top,color-mix(in srgb,var(--mint) 13%,var(--surface)),var(--surface) 70%); }
+.clear-result h2,.perfect-result h2 { animation: title-arrive 420ms ease-out both; }
+.reward { animation: reward-pop 550ms 100ms ease-out both; }
+.failure-emblem { width: 164px; }
+.failure-tiles { display: flex; gap: 4px; justify-content: center; align-items: center; }
+.failure-tiles span { display:grid; place-items:center; width: 23px; height: 29px; border-radius: 5px; border:1px solid var(--edge); background:var(--surface-hi); color:var(--muted); font-weight:800; transform:translateY(12px) rotate(calc((var(--i) - 2.5)*5deg)); opacity:.7; animation: tile-sink 480ms calc(var(--i)*38ms) ease-out both; }
+.failure-cross { position:absolute; top:0; left:50%; translate:-50% 0; width:53px;height:53px;border:2px solid #f28a9f;border-radius:50%;display:grid;place-items:center;font-size:2.6rem;line-height:1;color:#f28a9f;background:var(--surface);box-shadow:0 0 18px #f28a9f33;animation: fail-cross 400ms ease-out both; }
+.gameover-panel { border-color:color-mix(in srgb,#f28a9f 65%,var(--edge)); background:radial-gradient(ellipse at top,color-mix(in srgb,#b45372 15%,var(--surface)),var(--surface) 70%); }
+.gameover-panel h2 { animation:title-arrive 350ms ease-out both; }
+.match-burst { position:fixed;inset:0;pointer-events:none;z-index:2;overflow:hidden; }
+.match-ghost { position:absolute;display:grid;place-items:center;border-radius:8px;color:#142d40;background:linear-gradient(#eafff9,#78dfc6);border:2px solid #b4fff0;box-shadow:0 0 16px #78dfc6; font-weight:850;animation:ghost-pop 340ms ease-out both; }
+.combo-pop { animation:reward-pop 360ms ease-out; }
+.combo-callout { color:var(--gold);font-weight:800;animation:title-arrive 350ms ease-out; }
+.flash path { stroke-width:4;filter:drop-shadow(0 0 5px #78dfc6); }
+.perfect-confetti i { animation-duration:1150ms; }
+@keyframes ghost-pop { 0%{transform:scale(1);opacity:1} 30%{transform:scale(1.08);opacity:.95} 100%{transform:translateY(-12px) rotate(var(--tilt)) scale(.25);opacity:0} }
+@keyframes trophy-rise { 0%{transform:translateY(12px) scale(.5);opacity:.25} 60%{transform:translateY(-5px) scale(1.14);opacity:1} 100%{transform:none;opacity:1} }
+@keyframes rays-turn { from{transform:rotate(-22deg) scale(.65);opacity:.3} to{transform:rotate(20deg) scale(1.2);opacity:.85} }
+@keyframes victory-ring { from{transform:scale(.65);opacity:1} to{transform:scale(1.6);opacity:0} }
+@keyframes victory-spark { from{transform:scale(.3);opacity:.3} 55%{transform:translate(var(--sx),var(--sy)) scale(1.25);opacity:1} to{transform:translate(var(--sx),var(--sy));opacity:.9} }
+@keyframes title-arrive { from{transform:translateY(5px);opacity:.65} to{transform:none;opacity:1} }
+@keyframes reward-pop { 0%{transform:scale(.85)} 55%{transform:scale(1.12)} to{transform:none} }
+@keyframes tile-sink { from{transform:translateY(-4px);opacity:1} to{transform:translateY(12px) rotate(calc((var(--i) - 2.5)*5deg));opacity:.7} }
+@keyframes fail-cross { from{transform:scale(.55);opacity:.35} 65%{transform:scale(1.08);opacity:1} to{transform:none;opacity:1} }
+@media(prefers-reduced-motion:reduce) { .match-burst,.victory-ring,.victory-rays{display:none}.result-emblem *, .result-panel h2,.reward,.combo-pop,.combo-callout{animation:none!important;} }
