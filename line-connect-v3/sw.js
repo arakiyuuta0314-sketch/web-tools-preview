@@ -1,4 +1,4 @@
-const APP015_REVISION = "4e368b4114c0126352abcd1e42a81caffb506ddc8635302848b724a9afc984cd";
+const APP015_REVISION = "e79ed9eca343bbd0cde4f1e43f67a93709404a1fc34ccaba9cb1105d6d473f7d";
 ﻿const assets = ['./','index.html','app.js','style.css','shared-layout.css','shared-feedback.css'];
 const scope = self.registration.scope;
 const prefix = 'app015:'+scope+':';

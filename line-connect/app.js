@@ -6564,7 +6564,10 @@
   }
   var progressFor = (key) => catalog.filter((item) => item.difficulty === key);
   function homeNextPuzzle() {
-    return tiers.flatMap(progressFor).find((item) => !cleared(item)) ?? catalog[0];
+    const last = store.sessions[store.lastSessionKey];
+    const recent = last?.mode === "classic" ? last : Object.values(store.sessions).filter((s) => s.mode === "classic").sort((a, b) => b.updatedAt - a.updatedAt)[0];
+    const preferred = recent && puzzles.get(recent.puzzleId)?.difficulty;
+    return preferred && progressFor(preferred).find((item) => !cleared(item)) || tiers.flatMap(progressFor).find((item) => !cleared(item)) || catalog[0];
   }
   var cleared = (puzzle2) => Boolean(store.clearedKeys[sessionKey(puzzle2, "classic")]);
   function tiersMarkup() {
@@ -6768,10 +6771,10 @@
     showGameOverlay("pause", t("\u4E00\u6642\u505C\u6B62", "Paused"), content, [
       ["resume-game", t("\u30B2\u30FC\u30E0\u306B\u623B\u308B", "Resume"), resumeGame, true],
       ["retry", t("\u3084\u308A\u76F4\u3059", "Retry"), () => {
-        closeGameOverlay();
-        void actions.reset();
+        gameOverlay.close();
+        void actions.reset(true);
       }],
-      ["stage-list", session.mode === "daily" ? t("\u30AB\u30EC\u30F3\u30C0\u30FC", "Calendar") : t("\u30B9\u30C6\u30FC\u30B8\u4E00\u89A7", "Stage list"), () => go(returnRoute)],
+      ["stage-list", session.mode === "daily" ? t("\u30AB\u30EC\u30F3\u30C0\u30FC", "Calendar") : t("\u30B9\u30C6\u30FC\u30B8\u4E00\u89A7", "Stage list"), () => go(session.mode === "daily" ? "daily" : "stages")],
       ["home", t("\u30DB\u30FC\u30E0", "Home"), () => go("home")],
       ["abandon", t("\u8AE6\u3081\u308B", "Abandon"), abandonGame]
     ], resumeGame);
@@ -6796,10 +6799,10 @@
     const content = document.createElement("p");
     content.className = "pause-summary";
     content.textContent = t("\u4ECA\u56DE\u306E\u6311\u6226\u3092\u7D42\u4E86\u3057\u307E\u3057\u305F\u3002", "This attempt has ended.");
-    const item = puzzle, mode = session.mode, date = session.dayKey;
+    const item = puzzle, mode = session.mode, date = session.dayKey, destination = returnRoute;
     showGameOverlay("abandoned", t("\u6311\u6226\u7D42\u4E86", "Attempt ended"), content, [
-      ["retry-ended", t("\u3082\u3046\u4E00\u5EA6\u6311\u6226", "Try again"), () => openSession(item, mode, date), true],
-      ["stage-list", mode === "daily" ? t("\u30AB\u30EC\u30F3\u30C0\u30FC", "Calendar") : t("\u30B9\u30C6\u30FC\u30B8\u4E00\u89A7", "Stage list"), () => go(returnRoute)],
+      ["retry-ended", t("\u3082\u3046\u4E00\u5EA6\u6311\u6226", "Try again"), () => openSession(item, mode, date, destination), true],
+      ["stage-list", mode === "daily" ? t("\u30AB\u30EC\u30F3\u30C0\u30FC", "Calendar") : t("\u30B9\u30C6\u30FC\u30B8\u4E00\u89A7", "Stage list"), () => go(mode === "daily" ? "daily" : "stages")],
       ["home", t("\u30DB\u30FC\u30E0", "Home"), () => go("home")]
     ], () => {
     });
@@ -6812,7 +6815,7 @@
     content.className = "clear-card";
     content.innerHTML = '<span class="rank-icon" aria-hidden="true">\u2726</span>' + (!learning ? '<div class="stars" aria-label="' + result.stars + t("\u3064\u661F", " stars") + '">' + "\u2605".repeat(result.stars) + "\u2606".repeat(3 - result.stars) + "</div><p>" + (result.xp ? "+" + result.xp + " XP\u3000" : t("\u518D\u30AF\u30EA\u30A2\u3000", "Replay clear\u3000")) + (result.levelUp ? t("\u30EC\u30D9\u30EB\u30A2\u30C3\u30D7\uFF01", "Level up!") : result.unlocked ? t("\u6B21\u306E\u30B9\u30C6\u30FC\u30B8\u89E3\u653E", "Next stage unlocked") : "") + "</p>" : "");
     const items = learning ? [["tutorial-finish", t("\u59CB\u3081\u308B", "Continue") + " \u2192", finishTutorial, true]] : [
-      ...next ? [["next", t("\u6B21\u306E\u30B9\u30C6\u30FC\u30B8", "Next stage") + " \u2192", () => openSession(next, "classic"), true]] : [],
+      ...next ? [["next", t("\u6B21\u306E\u30B9\u30C6\u30FC\u30B8", "Next stage") + " \u2192", () => openSession(next, "classic", void 0, returnRoute), true]] : [],
       [classic ? "stages" : "daily", classic ? t("\u30B9\u30C6\u30FC\u30B8\u4E00\u89A7", "Stage list") : t("\u30AB\u30EC\u30F3\u30C0\u30FC", "Calendar"), () => go(classic ? "stages" : "daily"), !next],
       ["home", t("\u30DB\u30FC\u30E0", "Home"), () => go("home")]
     ];
@@ -6842,6 +6845,13 @@
     app.dataset.screen = route === "home" ? "home" : route === "play" ? "game" : "detail";
     document.body.classList.toggle("kit-template", route === "home");
     app.innerHTML = screens[route]();
+    if (route !== "home" && route !== "play") {
+      const content = document.createElement("div");
+      content.className = "detail-content";
+      const header = app.querySelector(".screen-header");
+      while (header.nextSibling) content.append(header.nextSibling);
+      app.append(content);
+    }
     if (route === "play") mountPlay();
     if (focus) app.querySelector("h1")?.focus({ preventScroll: true });
   }
@@ -6872,7 +6882,7 @@
     if (callback) callback();
     else go(tutorialReturn);
   }
-  function openSession(item, mode, date) {
+  function openSession(item, mode, date, destination) {
     closeGameOverlay();
     if (route === "play") {
       checkpoint();
@@ -6889,7 +6899,7 @@
       store.sessions[key] = session;
       store.lastSessionKey = key;
       save();
-      returnRoute = mode === "daily" ? "daily" : "stages";
+      returnRoute = destination ?? (mode === "daily" ? "daily" : "stages");
       if (mode === "daily") calendarMonth = date.slice(0, 7);
       if (mode === "classic") {
         tier = item.difficulty;
@@ -6900,8 +6910,9 @@
   }
   function startItem(item, mode, date) {
     if (!item) return;
-    if (!store.tutorialState.done) openTutorial(() => openSession(item, mode, date), route);
-    else openSession(item, mode, date);
+    const destination = route === "home" ? "home" : mode === "daily" ? "daily" : "stages";
+    if (!store.tutorialState.done) openTutorial(() => openSession(item, mode, date, destination), route);
+    else openSession(item, mode, date, destination);
   }
   function showSettings() {
     const options = [
@@ -6910,7 +6921,7 @@
       ["vibration", t("\u632F\u52D5\uFF08\u5BFE\u5FDC\u7AEF\u672B\uFF09", "Vibration (supported devices)")],
       ["sound", t("\u52B9\u679C\u97F3\uFF08Web\u8A66\u904A\u3067\u306F\u7121\u52B9\uFF09", "Sound (disabled in web trial)")]
     ];
-    document.querySelector("#settings-body").innerHTML = '<header><h2 id="settings-title">' + t("\u8A2D\u5B9A", "Settings") + "</h2>" + button("close-settings", "\xD7", "icon", 'aria-label="' + t("\u9589\u3058\u308B", "Close") + '" autofocus') + "</header>" + options.map(([key, label]) => '<label class="setting"><span>' + label + '</span><input type="checkbox" name="' + key + '" ' + (store.settings[key] ? "checked " : "") + (key === "sound" ? "disabled" : "") + "></label>").join("") + '<label class="setting"><span>' + t("\u8A00\u8A9E", "Language") + '</span><select name="language"><option value="ja" ' + (store.settings.language === "ja" ? "selected" : "") + '>\u65E5\u672C\u8A9E</option><option value="en" ' + (store.settings.language === "en" ? "selected" : "") + '>English</option></select></label><p class="section-note">' + t("\u30EB\u30FC\u30EB\uFF1A\u540C\u3058\u8272\u306E\u70B9\u3092\u4E0A\u4E0B\u5DE6\u53F3\u306B\u3064\u306A\u3050\u3002\u7DDA\u306F\u4EA4\u5DEE\u4E0D\u53EF\u3002\u5168\u30DA\u30A2\u63A5\u7D9A\u30FB\u5168\u30DE\u30B9100%\u3067\u30AF\u30EA\u30A2\u3002", "Rules: connect matching dots horizontally or vertically without crossing. Connect every pair and fill 100% of the board.") + "</p>" + button("tutorial", t("\u904A\u3073\u65B9\u3092\u7DF4\u7FD2", "Practice tutorial"), "wide") + '<p class="section-note">' + t("Web\u8A66\u904A\u7248 \xB7 \u5E83\u544A\u30FB\u8CFC\u5165\u306A\u3057", "Web trial \xB7 No ads or purchases") + " \xB7 1.3</p>";
+    document.querySelector("#settings-body").innerHTML = '<header><h2 id="settings-title">' + t("\u8A2D\u5B9A", "Settings") + "</h2>" + button("close-settings", "\xD7", "icon", 'aria-label="' + t("\u9589\u3058\u308B", "Close") + '" autofocus') + "</header>" + options.map(([key, label]) => '<label class="setting"><span>' + label + '</span><input type="checkbox" name="' + key + '" ' + (store.settings[key] ? "checked " : "") + (key === "sound" ? "disabled" : "") + "></label>").join("") + '<label class="setting"><span>' + t("\u8A00\u8A9E", "Language") + '</span><select name="language"><option value="ja" ' + (store.settings.language === "ja" ? "selected" : "") + '>\u65E5\u672C\u8A9E</option><option value="en" ' + (store.settings.language === "en" ? "selected" : "") + '>English</option></select></label><p class="section-note">' + t("\u30EB\u30FC\u30EB\uFF1A\u540C\u3058\u8272\u306E\u70B9\u3092\u4E0A\u4E0B\u5DE6\u53F3\u306B\u3064\u306A\u3050\u3002\u7DDA\u306F\u4EA4\u5DEE\u4E0D\u53EF\u3002\u5168\u30DA\u30A2\u63A5\u7D9A\u30FB\u5168\u30DE\u30B9100%\u3067\u30AF\u30EA\u30A2\u3002", "Rules: connect matching dots horizontally or vertically without crossing. Connect every pair and fill 100% of the board.") + "</p>" + button("tutorial", t("\u904A\u3073\u65B9\u3092\u7DF4\u7FD2", "Practice tutorial"), "wide") + '<p class="section-note">' + t("Web\u8A66\u904A\u7248 \xB7 \u5E83\u544A\u30FB\u8CFC\u5165\u306A\u3057", "Web trial \xB7 No ads or purchases") + " \xB7 1.4</p>";
     document.querySelector("#privacy-link").textContent = t("\u30D7\u30E9\u30A4\u30D0\u30B7\u30FC", "Privacy");
     document.querySelector("#support-link").textContent = t("\u30B5\u30DD\u30FC\u30C8", "Support");
     if (!dialog.open) dialog.showModal();
@@ -6979,7 +6990,7 @@
       render();
     },
     next() {
-      openSession(nextClassic(puzzle), "classic");
+      openSession(nextClassic(puzzle), "classic", void 0, returnRoute);
     },
     pause: showPauseOverlay,
     leave() {
@@ -7029,7 +7040,8 @@
       setMessage(symbols[hint.color] + " " + (hint.conflict ? t("\u3053\u306E\u7D4C\u8DEF\u304C\u6B63\u89E3\u3068\u7570\u306A\u308A\u307E\u3059\u3002\u623B\u3057\u3066\u5F15\u304D\u76F4\u3057\u307E\u3057\u3087\u3046\u3002", "This path conflicts with the solution. Backtrack and redraw it.") : t("\u5149\u308B\u7AEF\u307E\u305F\u306F\u7D4C\u8DEF\u304B\u3089\u3001\u96A3\u306E\u5149\u308B\u30DE\u30B9\u3078\u9032\u3081\u307E\u3059\u3002", "From the marked dot or path, move into the neighboring marked square.")));
       save();
     },
-    async reset() {
+    async reset(fromPause = false) {
+      fromPause = fromPause === true;
       if (result) return;
       board.cancel();
       stopClock();
@@ -7052,6 +7064,11 @@
         save();
         document.querySelector('#board [tabindex="0"]')?.focus({ preventScroll: true });
       }
+      if (fromPause && !approved) {
+        showPauseOverlay();
+        return;
+      }
+      if (fromPause) closeGameOverlay();
       startClock();
     }
   };
