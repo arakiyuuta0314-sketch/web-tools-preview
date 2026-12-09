@@ -561,8 +561,8 @@
     };
   }
 
-  // app:src\game\catalog-v2.json
-  var catalog_v2_default = [
+  // app:src\game\catalog-v3.json
+  var catalog_v3_default = [
     {
       size: 5,
       difficulty: "easy",
@@ -572,7 +572,7 @@
           21
         ],
         [
-          20,
+          7,
           18
         ],
         [
@@ -580,12 +580,12 @@
           19
         ],
         [
-          7,
-          11
+          5,
+          20
         ],
         [
-          0,
-          8
+          8,
+          0
         ]
       ],
       solutionPaths: [
@@ -596,8 +596,9 @@
           21
         ],
         [
-          20,
-          15,
+          7,
+          6,
+          11,
           16,
           17,
           18
@@ -609,34 +610,42 @@
           19
         ],
         [
-          7,
-          6,
           5,
           10,
-          11
+          15,
+          20
         ],
         [
-          0,
-          1,
-          2,
-          3,
-          4,
+          8,
           9,
-          8
+          4,
+          3,
+          2,
+          1,
+          0
         ]
       ],
       grade: {
-        nodes: 7,
-        depth: 2,
-        forced: 47,
-        turns: 6,
+        nodes: 3,
+        depth: 1,
+        forced: 30,
+        turns: 5,
         detour: 4,
-        detourPairs: 2
+        detourPairs: 2,
+        vertical: 7,
+        horizontal: 13,
+        maxRun: 4,
+        mixed: 1,
+        wide: 4,
+        tall: 2,
+        interior: 4,
+        greedyBest: 5,
+        greedyFailures: 0
       },
-      proofHash: "559ed18e88fc08d64995dfb5fd6fd019d6548ed00a330fbebf5ff56a9f481a78",
+      proofHash: "6c8e08937488b7d58e0b279577b3d8a07864a916b9416212cbe7eaf5d25dd83d",
       stage: 1,
-      id: "easy-v2-0001",
-      packVersion: 2
+      id: "easy-v3-0001",
+      packVersion: 3
     },
     {
       size: 5,
@@ -651,11 +660,11 @@
           11
         ],
         [
-          19,
-          12
+          7,
+          19
         ],
         [
-          7,
+          6,
           21
         ],
         [
@@ -676,13 +685,13 @@
           11
         ],
         [
-          19,
-          14,
+          7,
+          12,
           13,
-          12
+          14,
+          19
         ],
         [
-          7,
           6,
           5,
           10,
@@ -701,1255 +710,218 @@
         ]
       ],
       grade: {
-        nodes: 7,
-        depth: 2,
-        forced: 46,
-        turns: 6,
-        detour: 4,
-        detourPairs: 2
-      },
-      proofHash: "30229e75353e78d6225d61c6b9f888ce2b84dd1e67deb905d9ae21fa07d6b782",
-      stage: 2,
-      id: "easy-v2-0002",
-      packVersion: 2
-    },
-    {
-      size: 5,
-      difficulty: "easy",
-      endpoints: [
-        [
-          16,
-          24
-        ],
-        [
-          17,
-          14
-        ],
-        [
-          11,
-          13
-        ],
-        [
-          10,
-          6
-        ],
-        [
-          7,
-          0
-        ]
-      ],
-      solutionPaths: [
-        [
-          16,
-          15,
-          20,
-          21,
-          22,
-          23,
-          24
-        ],
-        [
-          17,
-          18,
-          19,
-          14
-        ],
-        [
-          11,
-          12,
-          13
-        ],
-        [
-          10,
-          5,
-          6
-        ],
-        [
-          7,
-          8,
-          9,
-          4,
-          3,
-          2,
-          1,
-          0
-        ]
-      ],
-      grade: {
         nodes: 3,
         depth: 1,
-        forced: 32,
-        turns: 6,
-        detour: 6,
-        detourPairs: 2
-      },
-      proofHash: "f4b4f69bf3fb803b39fe44547e62987617f5b7fb44110e0622371940e62f95c0",
-      stage: 3,
-      id: "easy-v2-0003",
-      packVersion: 2
-    },
-    {
-      size: 5,
-      difficulty: "easy",
-      endpoints: [
-        [
-          0,
-          4
-        ],
-        [
-          7,
-          14
-        ],
-        [
-          13,
-          6
-        ],
-        [
-          16,
-          22
-        ],
-        [
-          21,
-          15
-        ]
-      ],
-      solutionPaths: [
-        [
-          0,
-          1,
-          2,
-          3,
-          4
-        ],
-        [
-          7,
-          8,
-          9,
-          14
-        ],
-        [
-          13,
-          12,
-          11,
-          10,
-          5,
-          6
-        ],
-        [
-          16,
-          17,
-          18,
-          19,
-          24,
-          23,
-          22
-        ],
-        [
-          21,
-          20,
-          15
-        ]
-      ],
-      grade: {
-        nodes: 3,
-        depth: 1,
-        forced: 40,
-        turns: 6,
-        detour: 6,
-        detourPairs: 2
-      },
-      proofHash: "4a0709acf6dbadbb7fe51b7f5be71b98c8b63be9796ac17a6a2397c31e5f0acd",
-      stage: 4,
-      id: "easy-v2-0004",
-      packVersion: 2
-    },
-    {
-      size: 5,
-      difficulty: "easy",
-      endpoints: [
-        [
-          20,
-          24
-        ],
-        [
-          17,
-          14
-        ],
-        [
-          13,
-          11
-        ],
-        [
-          10,
-          6
-        ],
-        [
-          0,
-          7
-        ]
-      ],
-      solutionPaths: [
-        [
-          20,
-          15,
-          16,
-          21,
-          22,
-          23,
-          24
-        ],
-        [
-          17,
-          18,
-          19,
-          14
-        ],
-        [
-          13,
-          12,
-          11
-        ],
-        [
-          10,
-          5,
-          6
-        ],
-        [
-          0,
-          1,
-          2,
-          3,
-          4,
-          9,
-          8,
-          7
-        ]
-      ],
-      grade: {
-        nodes: 3,
-        depth: 1,
-        forced: 32,
+        forced: 34,
         turns: 7,
-        detour: 6,
-        detourPairs: 2
+        detour: 4,
+        detourPairs: 2,
+        vertical: 7,
+        horizontal: 13,
+        maxRun: 4,
+        mixed: 2,
+        wide: 4,
+        tall: 2,
+        interior: 5,
+        greedyBest: 5,
+        greedyFailures: 3
       },
-      proofHash: "fcd9566caa36c9c73859614a6d81494953b62823f756b9bae6ac7a6c9a22a9f4",
-      stage: 5,
-      id: "easy-v2-0005",
-      packVersion: 2
+      proofHash: "a4a211823acc8fa82195365c3888b2c8d6346b36e119b7f4ee9d9aaff50bdc6f",
+      stage: 2,
+      id: "easy-v3-0002",
+      packVersion: 3
     },
     {
       size: 5,
       difficulty: "easy",
       endpoints: [
         [
-          4,
-          0
-        ],
-        [
-          7,
-          14
-        ],
-        [
-          6,
+          2,
           13
         ],
         [
-          16,
-          18
+          6,
+          8
         ],
         [
-          21,
-          15
+          1,
+          5
+        ],
+        [
+          16,
+          23
+        ],
+        [
+          10,
+          24
         ]
       ],
       solutionPaths: [
         [
-          4,
-          3,
           2,
-          1,
-          0
-        ],
-        [
-          7,
-          8,
+          3,
+          4,
           9,
-          14
-        ],
-        [
-          6,
-          5,
-          10,
-          11,
-          12,
+          14,
           13
         ],
         [
-          16,
-          17,
-          22,
-          23,
-          24,
-          19,
-          18
+          6,
+          7,
+          8
         ],
         [
-          21,
+          1,
+          0,
+          5
+        ],
+        [
+          16,
+          15,
           20,
-          15
+          21,
+          22,
+          23
+        ],
+        [
+          10,
+          11,
+          12,
+          17,
+          18,
+          19,
+          24
         ]
       ],
       grade: {
         nodes: 3,
         depth: 1,
-        forced: 46,
+        forced: 30,
         turns: 8,
-        detour: 6,
-        detourPairs: 2
+        detour: 4,
+        detourPairs: 2,
+        vertical: 6,
+        horizontal: 14,
+        maxRun: 3,
+        mixed: 2,
+        wide: 4,
+        tall: 2,
+        interior: 4,
+        greedyBest: 5,
+        greedyFailures: 5
       },
-      proofHash: "6a6f70d0aae98e445417755a6fb2070e0f119d380b78b7bec62a7d38935c706e",
-      stage: 6,
-      id: "easy-v2-0006",
-      packVersion: 2
+      proofHash: "5270c423547eeaf772302d88107ef494c8648d13783e6de79f66fdf051ec8a82",
+      stage: 3,
+      id: "easy-v3-0003",
+      packVersion: 3
     },
     {
       size: 5,
       difficulty: "easy",
       endpoints: [
-        [
-          4,
-          0
-        ],
-        [
-          7,
-          14
-        ],
-        [
-          13,
-          6
-        ],
-        [
-          24,
-          22
-        ],
-        [
-          17,
-          15
-        ]
-      ],
-      solutionPaths: [
-        [
-          4,
-          3,
-          2,
-          1,
-          0
-        ],
-        [
-          7,
-          8,
-          9,
-          14
-        ],
-        [
-          13,
-          12,
-          11,
-          10,
-          5,
-          6
-        ],
-        [
-          24,
-          19,
-          18,
-          23,
-          22
-        ],
-        [
-          17,
-          16,
-          21,
-          20,
-          15
-        ]
-      ],
-      grade: {
-        nodes: 3,
-        depth: 1,
-        forced: 45,
-        turns: 9,
-        detour: 6,
-        detourPairs: 3
-      },
-      proofHash: "00413174382ed627d575e38340bbe9ebded29762876885ef980da9104a9c1d55",
-      stage: 7,
-      id: "easy-v2-0007",
-      packVersion: 2
-    },
-    {
-      size: 5,
-      difficulty: "easy",
-      endpoints: [
-        [
-          23,
-          19
-        ],
         [
           18,
           20
         ],
         [
-          14,
+          8,
+          17
+        ],
+        [
+          4,
           12
         ],
         [
-          16,
-          7
+          0,
+          15
         ],
         [
-          5,
-          8
+          1,
+          3
         ]
       ],
       solutionPaths: [
         [
-          23,
-          24,
-          19
-        ],
-        [
           18,
-          17,
+          19,
+          24,
+          23,
           22,
           21,
           20
         ],
         [
-          14,
-          13,
-          12
-        ],
-        [
-          16,
-          15,
-          10,
-          11,
+          8,
+          7,
           6,
-          7
-        ],
-        [
-          5,
-          0,
-          1,
-          2,
-          3,
-          4,
-          9,
-          8
-        ]
-      ],
-      grade: {
-        nodes: 3,
-        depth: 1,
-        forced: 35,
-        turns: 10,
-        detour: 6,
-        detourPairs: 2
-      },
-      proofHash: "b09d1be4e7792204b2237aa2adf0bd6e02858ceb8def3119ed0b4988fbe7bbe7",
-      stage: 8,
-      id: "easy-v2-0008",
-      packVersion: 2
-    },
-    {
-      size: 5,
-      difficulty: "easy",
-      endpoints: [
-        [
-          0,
-          2
-        ],
-        [
-          9,
-          3
-        ],
-        [
-          8,
-          22
-        ],
-        [
-          18,
-          6
-        ],
-        [
-          15,
-          21
-        ]
-      ],
-      solutionPaths: [
-        [
-          0,
-          1,
-          2
-        ],
-        [
-          9,
-          4,
-          3
-        ],
-        [
-          8,
-          7,
-          12,
-          13,
-          14,
-          19,
-          24,
-          23,
-          22
-        ],
-        [
-          18,
-          17,
-          16,
           11,
+          16,
+          17
+        ],
+        [
+          4,
+          9,
+          14,
+          13,
+          12
+        ],
+        [
+          0,
+          5,
           10,
-          5,
-          6
+          15
         ],
         [
-          15,
-          20,
-          21
-        ]
-      ],
-      grade: {
-        nodes: 3,
-        depth: 1,
-        forced: 41,
-        turns: 10,
-        detour: 6,
-        detourPairs: 2
-      },
-      proofHash: "8e965466609d64220b98d7b98b37dcb7d64098ca40a8ab2871ac09eedc718fbc",
-      stage: 9,
-      id: "easy-v2-0009",
-      packVersion: 2
-    },
-    {
-      size: 5,
-      difficulty: "easy",
-      endpoints: [
-        [
-          4,
-          6
-        ],
-        [
-          14,
-          7
-        ],
-        [
-          13,
-          10
-        ],
-        [
-          16,
-          18
-        ],
-        [
-          15,
-          21
-        ]
-      ],
-      solutionPaths: [
-        [
-          4,
-          3,
-          2,
           1,
-          0,
-          5,
-          6
-        ],
-        [
-          14,
-          9,
-          8,
-          7
-        ],
-        [
-          13,
-          12,
-          11,
-          10
-        ],
-        [
-          16,
-          17,
-          22,
-          23,
-          24,
-          19,
-          18
-        ],
-        [
-          15,
-          20,
-          21
+          2,
+          3
         ]
       ],
       grade: {
-        nodes: 7,
+        nodes: 9,
         depth: 3,
         forced: 57,
-        turns: 8,
-        detour: 6,
-        detourPairs: 2
+        turns: 5,
+        detour: 4,
+        detourPairs: 2,
+        vertical: 8,
+        horizontal: 12,
+        maxRun: 4,
+        mixed: 2,
+        wide: 4,
+        tall: 3,
+        interior: 4,
+        greedyBest: 5,
+        greedyFailures: 0
       },
-      proofHash: "c25b98716b06f9bf0acea386a1632633ec62f9d6ed7b08a23a08211e1d1421c5",
-      stage: 10,
-      id: "easy-v2-0010",
-      packVersion: 2
-    },
-    {
-      size: 5,
-      difficulty: "easy",
-      endpoints: [
-        [
-          2,
-          4
-        ],
-        [
-          9,
-          7
-        ],
-        [
-          10,
-          12
-        ],
-        [
-          21,
-          18
-        ],
-        [
-          22,
-          13
-        ]
-      ],
-      solutionPaths: [
-        [
-          2,
-          3,
-          4
-        ],
-        [
-          9,
-          8,
-          7
-        ],
-        [
-          10,
-          5,
-          0,
-          1,
-          6,
-          11,
-          12
-        ],
-        [
-          21,
-          20,
-          15,
-          16,
-          17,
-          18
-        ],
-        [
-          22,
-          23,
-          24,
-          19,
-          14,
-          13
-        ]
-      ],
-      grade: {
-        nodes: 3,
-        depth: 1,
-        forced: 31,
-        turns: 7,
-        detour: 8,
-        detourPairs: 3
-      },
-      proofHash: "cd26638e9b64007175c98e6ff0f8d3b388992fedc2bef91a0cab9411bc761316",
-      stage: 11,
-      id: "easy-v2-0011",
-      packVersion: 2
-    },
-    {
-      size: 5,
-      difficulty: "easy",
-      endpoints: [
-        [
-          23,
-          19
-        ],
-        [
-          18,
-          16
-        ],
-        [
-          14,
-          12
-        ],
-        [
-          10,
-          7
-        ],
-        [
-          8,
-          5
-        ]
-      ],
-      solutionPaths: [
-        [
-          23,
-          24,
-          19
-        ],
-        [
-          18,
-          17,
-          22,
-          21,
-          20,
-          15,
-          16
-        ],
-        [
-          14,
-          13,
-          12
-        ],
-        [
-          10,
-          11,
-          6,
-          7
-        ],
-        [
-          8,
-          9,
-          4,
-          3,
-          2,
-          1,
-          0,
-          5
-        ]
-      ],
-      grade: {
-        nodes: 3,
-        depth: 1,
-        forced: 33,
-        turns: 10,
-        detour: 8,
-        detourPairs: 2
-      },
-      proofHash: "f4c8091934fe56e1a3c247474e2c23c64723a3e07a5f6fccc65fc6cdb2813fe0",
-      stage: 12,
-      id: "easy-v2-0012",
-      packVersion: 2
-    },
-    {
-      size: 6,
-      difficulty: "normal",
-      endpoints: [
-        [
-          4,
-          0
-        ],
-        [
-          31,
-          8
-        ],
-        [
-          17,
-          13
-        ],
-        [
-          20,
-          23
-        ],
-        [
-          27,
-          19
-        ],
-        [
-          32,
-          28
-        ]
-      ],
-      solutionPaths: [
-        [
-          4,
-          5,
-          11,
-          10,
-          9,
-          3,
-          2,
-          1,
-          0
-        ],
-        [
-          31,
-          30,
-          24,
-          18,
-          12,
-          6,
-          7,
-          8
-        ],
-        [
-          17,
-          16,
-          15,
-          14,
-          13
-        ],
-        [
-          20,
-          21,
-          22,
-          23
-        ],
-        [
-          27,
-          26,
-          25,
-          19
-        ],
-        [
-          32,
-          33,
-          34,
-          35,
-          29,
-          28
-        ]
-      ],
-      grade: {
-        nodes: 5,
-        depth: 2,
-        forced: 58,
-        turns: 9,
-        detour: 8,
-        detourPairs: 3
-      },
-      proofHash: "3ee05510a0f47e153e435b18c4bea5c08ad6b2bebe92b4ab8f30054ad28caff7",
-      stage: 1,
-      id: "normal-v2-0001",
-      packVersion: 2
-    },
-    {
-      size: 6,
-      difficulty: "normal",
-      endpoints: [
-        [
-          24,
-          33
-        ],
-        [
-          34,
-          25
-        ],
-        [
-          21,
-          17
-        ],
-        [
-          16,
-          20
-        ],
-        [
-          7,
-          9
-        ],
-        [
-          6,
-          5
-        ]
-      ],
-      solutionPaths: [
-        [
-          24,
-          30,
-          31,
-          32,
-          33
-        ],
-        [
-          34,
-          35,
-          29,
-          28,
-          27,
-          26,
-          25
-        ],
-        [
-          21,
-          22,
-          23,
-          17
-        ],
-        [
-          16,
-          15,
-          14,
-          13,
-          12,
-          18,
-          19,
-          20
-        ],
-        [
-          7,
-          8,
-          9
-        ],
-        [
-          6,
-          0,
-          1,
-          2,
-          3,
-          4,
-          10,
-          11,
-          5
-        ]
-      ],
-      grade: {
-        nodes: 5,
-        depth: 2,
-        forced: 55,
-        turns: 10,
-        detour: 8,
-        detourPairs: 3
-      },
-      proofHash: "995d7b9b16707bf774e378709ef23460590274e9170a51faacba987a46eff58e",
-      stage: 2,
-      id: "normal-v2-0002",
-      packVersion: 2
-    },
-    {
-      size: 6,
-      difficulty: "normal",
-      endpoints: [
-        [
-          0,
-          4
-        ],
-        [
-          6,
-          8
-        ],
-        [
-          17,
-          31
-        ],
-        [
-          23,
-          20
-        ],
-        [
-          19,
-          27
-        ],
-        [
-          28,
-          32
-        ]
-      ],
-      solutionPaths: [
-        [
-          0,
-          1,
-          2,
-          3,
-          9,
-          10,
-          11,
-          5,
-          4
-        ],
-        [
-          6,
-          7,
-          8
-        ],
-        [
-          17,
-          16,
-          15,
-          14,
-          13,
-          12,
-          18,
-          24,
-          30,
-          31
-        ],
-        [
-          23,
-          22,
-          21,
-          20
-        ],
-        [
-          19,
-          25,
-          26,
-          27
-        ],
-        [
-          28,
-          29,
-          35,
-          34,
-          33,
-          32
-        ]
-      ],
-      grade: {
-        nodes: 13,
-        depth: 5,
-        forced: 93,
-        turns: 9,
-        detour: 8,
-        detourPairs: 3
-      },
-      proofHash: "0afd138023ad2e8f26d64e898e5d9a795c742a90b30c1b1bce060f4e7e529619",
-      stage: 3,
-      id: "normal-v2-0003",
-      packVersion: 2
-    },
-    {
-      size: 6,
-      difficulty: "normal",
-      endpoints: [
-        [
-          11,
-          2
-        ],
-        [
-          8,
-          10
-        ],
-        [
-          15,
-          13
-        ],
-        [
-          19,
-          28
-        ],
-        [
-          0,
-          18
-        ],
-        [
-          17,
-          26
-        ]
-      ],
-      solutionPaths: [
-        [
-          11,
-          5,
-          4,
-          3,
-          2
-        ],
-        [
-          8,
-          9,
-          10
-        ],
-        [
-          15,
-          14,
-          13
-        ],
-        [
-          19,
-          20,
-          21,
-          27,
-          28
-        ],
-        [
-          0,
-          1,
-          7,
-          6,
-          12,
-          18
-        ],
-        [
-          17,
-          16,
-          22,
-          23,
-          29,
-          35,
-          34,
-          33,
-          32,
-          31,
-          30,
-          24,
-          25,
-          26
-        ]
-      ],
-      grade: {
-        nodes: 5,
-        depth: 2,
-        forced: 53,
-        turns: 12,
-        detour: 10,
-        detourPairs: 2
-      },
-      proofHash: "dfa62bbc93bc32f041fea2b465fb685bc8358d3b8daa9e654dff6164b4117605",
+      proofHash: "2343e35be5f6928046558839efc3139773ddbde0330cf20f549dbf42cd7ede3a",
       stage: 4,
-      id: "normal-v2-0004",
-      packVersion: 2
+      id: "easy-v3-0004",
+      packVersion: 3
     },
     {
-      size: 6,
-      difficulty: "normal",
-      endpoints: [
-        [
-          16,
-          3
-        ],
-        [
-          10,
-          0
-        ],
-        [
-          19,
-          15
-        ],
-        [
-          28,
-          20
-        ],
-        [
-          7,
-          18
-        ],
-        [
-          26,
-          22
-        ]
-      ],
-      solutionPaths: [
-        [
-          16,
-          17,
-          11,
-          5,
-          4,
-          3
-        ],
-        [
-          10,
-          9,
-          8,
-          2,
-          1,
-          0
-        ],
-        [
-          19,
-          13,
-          14,
-          15
-        ],
-        [
-          28,
-          27,
-          21,
-          20
-        ],
-        [
-          7,
-          6,
-          12,
-          18
-        ],
-        [
-          26,
-          25,
-          24,
-          30,
-          31,
-          32,
-          33,
-          34,
-          35,
-          29,
-          23,
-          22
-        ]
-      ],
-      grade: {
-        nodes: 5,
-        depth: 2,
-        forced: 62,
-        turns: 12,
-        detour: 10,
-        detourPairs: 2
-      },
-      proofHash: "90fed91dc6b27fd1e0e23543eb122022241cbc8529802036d81f42155080383d",
-      stage: 5,
-      id: "normal-v2-0005",
-      packVersion: 2
-    },
-    {
-      size: 6,
-      difficulty: "normal",
+      size: 5,
+      difficulty: "easy",
       endpoints: [
         [
           4,
           2
         ],
         [
-          8,
-          5
-        ],
-        [
-          13,
-          15
-        ],
-        [
-          19,
-          28
+          9,
+          1
         ],
         [
           0,
-          18
+          10
         ],
         [
-          26,
-          17
+          18,
+          12
+        ],
+        [
+          15,
+          13
         ]
       ],
       solutionPaths: [
@@ -1959,464 +931,615 @@
           2
         ],
         [
-          8,
           9,
-          10,
-          11,
-          5
-        ],
-        [
-          13,
-          14,
-          15
-        ],
-        [
-          19,
-          20,
-          21,
-          27,
-          28
+          8,
+          7,
+          6,
+          1
         ],
         [
           0,
-          1,
-          7,
-          6,
-          12,
-          18
+          5,
+          10
         ],
         [
-          26,
-          25,
+          18,
+          17,
+          16,
+          11,
+          12
+        ],
+        [
+          15,
+          20,
+          21,
+          22,
+          23,
           24,
-          30,
-          31,
-          32,
-          33,
-          34,
-          35,
-          29,
+          19,
+          14,
+          13
+        ]
+      ],
+      grade: {
+        nodes: 5,
+        depth: 2,
+        forced: 39,
+        turns: 6,
+        detour: 6,
+        detourPairs: 2,
+        vertical: 7,
+        horizontal: 13,
+        maxRun: 4,
+        mixed: 1,
+        wide: 4,
+        tall: 2,
+        interior: 3,
+        greedyBest: 5,
+        greedyFailures: 4
+      },
+      proofHash: "607c6b74ca7172d4557de7bd9ee2d84256d03419c677adbc74c8aebbc8b47004",
+      stage: 5,
+      id: "easy-v3-0005",
+      packVersion: 3
+    },
+    {
+      size: 5,
+      difficulty: "easy",
+      endpoints: [
+        [
+          23,
+          20
+        ],
+        [
+          4,
+          7
+        ],
+        [
+          18,
+          24
+        ],
+        [
+          16,
+          10
+        ],
+        [
+          3,
+          11
+        ]
+      ],
+      solutionPaths: [
+        [
           23,
           22,
-          16,
-          17
-        ]
-      ],
-      grade: {
-        nodes: 5,
-        depth: 2,
-        forced: 53,
-        turns: 12,
-        detour: 10,
-        detourPairs: 2
-      },
-      proofHash: "cb589dd1ecfc5569a67afab53b1998a7549337859c5794edeebeb31310661de8",
-      stage: 6,
-      id: "normal-v2-0006",
-      packVersion: 2
-    },
-    {
-      size: 6,
-      difficulty: "normal",
-      endpoints: [
-        [
-          17,
-          0
+          21,
+          20
         ],
         [
-          15,
-          10
-        ],
-        [
-          14,
-          19
-        ],
-        [
-          20,
-          28
-        ],
-        [
-          7,
-          18
-        ],
-        [
-          26,
-          22
-        ]
-      ],
-      solutionPaths: [
-        [
-          17,
-          11,
-          5,
           4,
-          3,
           9,
           8,
-          2,
-          1,
-          0
+          7
         ],
         [
-          15,
+          18,
+          17,
+          12,
+          13,
+          14,
+          19,
+          24
+        ],
+        [
           16,
+          15,
           10
         ],
         [
-          14,
-          13,
-          19
-        ],
-        [
-          20,
-          21,
-          27,
-          28
-        ],
-        [
-          7,
+          3,
+          2,
+          1,
+          0,
+          5,
           6,
-          12,
-          18
-        ],
-        [
-          26,
-          25,
-          24,
-          30,
-          31,
-          32,
-          33,
-          34,
-          35,
-          29,
-          23,
-          22
+          11
         ]
       ],
       grade: {
         nodes: 5,
         depth: 2,
         forced: 56,
-        turns: 14,
-        detour: 10,
-        detourPairs: 2
+        turns: 8,
+        detour: 6,
+        detourPairs: 2,
+        vertical: 7,
+        horizontal: 13,
+        maxRun: 3,
+        mixed: 2,
+        wide: 4,
+        tall: 2,
+        interior: 4,
+        greedyBest: 5,
+        greedyFailures: 2
       },
-      proofHash: "0f8224e6c834320131de71a291a143cafd64c2d0dca60d192e41a7b21350b69e",
-      stage: 7,
-      id: "normal-v2-0007",
-      packVersion: 2
+      proofHash: "059e6d530ace6e3b754c716f9824ad4585d0660cf25566b1f228273716d763fc",
+      stage: 6,
+      id: "easy-v3-0006",
+      packVersion: 3
     },
     {
       size: 6,
       difficulty: "normal",
       endpoints: [
         [
-          0,
-          3
-        ],
-        [
           28,
-          5
+          12
         ],
         [
-          15,
-          13
+          25,
+          27
         ],
         [
-          27,
+          22,
+          20
+        ],
+        [
+          35,
+          23
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          0,
           19
-        ],
-        [
-          9,
-          26
-        ],
-        [
-          30,
-          33
         ]
       ],
       solutionPaths: [
+        [
+          28,
+          34,
+          33,
+          32,
+          31,
+          30,
+          24,
+          18,
+          12
+        ],
+        [
+          25,
+          26,
+          27
+        ],
+        [
+          22,
+          21,
+          20
+        ],
+        [
+          35,
+          29,
+          23
+        ],
+        [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
         [
           0,
           1,
           2,
-          3
-        ],
-        [
-          28,
-          34,
-          35,
-          29,
-          23,
-          22,
-          16,
-          17,
-          11,
-          10,
+          3,
           4,
-          5
-        ],
-        [
+          5,
+          11,
+          17,
+          16,
           15,
           14,
-          13
-        ],
-        [
-          27,
-          21,
-          20,
+          13,
           19
-        ],
-        [
-          9,
-          8,
-          7,
-          6,
-          12,
-          18,
-          24,
-          25,
-          26
-        ],
-        [
-          30,
-          31,
-          32,
-          33
         ]
       ],
       grade: {
-        nodes: 11,
-        depth: 4,
-        forced: 126,
-        turns: 12,
+        nodes: 5,
+        depth: 2,
+        forced: 59,
+        turns: 5,
         detour: 10,
-        detourPairs: 2
+        detourPairs: 2,
+        vertical: 9,
+        horizontal: 21,
+        maxRun: 5,
+        mixed: 2,
+        wide: 5,
+        tall: 3,
+        interior: 7,
+        greedyBest: 6,
+        greedyFailures: 4
       },
-      proofHash: "8f6aace59c59ed3af914218135fa94e71aba3288e165f35d74fe11530b0ea8fe",
-      stage: 8,
-      id: "normal-v2-0008",
-      packVersion: 2
+      proofHash: "695d10518b1fe0714b64758d4cbf9af0546153aac148ef211ced9a11160263f4",
+      stage: 1,
+      id: "normal-v3-0001",
+      packVersion: 3
     },
     {
       size: 6,
       difficulty: "normal",
       endpoints: [
         [
-          16,
-          7
-        ],
-        [
-          10,
-          15
+          12,
+          28
         ],
         [
           25,
+          27
+        ],
+        [
+          20,
           22
         ],
         [
-          21,
-          13
-        ],
-        [
-          24,
-          12
-        ],
-        [
-          30,
+          23,
           35
+        ],
+        [
+          6,
+          10
+        ],
+        [
+          19,
+          2
         ]
       ],
       solutionPaths: [
         [
+          12,
+          18,
+          24,
+          30,
+          31,
+          32,
+          33,
+          34,
+          28
+        ],
+        [
+          25,
+          26,
+          27
+        ],
+        [
+          20,
+          21,
+          22
+        ],
+        [
+          23,
+          29,
+          35
+        ],
+        [
+          6,
+          0,
+          1,
+          7,
+          8,
+          9,
+          10
+        ],
+        [
+          19,
+          13,
+          14,
+          15,
           16,
           17,
           11,
           5,
           4,
           3,
-          2,
-          1,
-          0,
-          6,
-          7
+          2
+        ]
+      ],
+      grade: {
+        nodes: 5,
+        depth: 2,
+        forced: 60,
+        turns: 8,
+        detour: 10,
+        detourPairs: 3,
+        vertical: 11,
+        horizontal: 19,
+        maxRun: 4,
+        mixed: 3,
+        wide: 5,
+        tall: 3,
+        interior: 7,
+        greedyBest: 6,
+        greedyFailures: 4
+      },
+      proofHash: "08ff6e76da0df75dcae95baf6f057b72e19aa1051338e13a701b68a1965f272b",
+      stage: 2,
+      id: "normal-v3-0002",
+      packVersion: 3
+    },
+    {
+      size: 6,
+      difficulty: "normal",
+      endpoints: [
+        [
+          32,
+          12
         ],
         [
-          10,
-          9,
-          8,
-          14,
-          15
-        ],
-        [
-          25,
-          26,
           27,
-          28,
-          29,
+          25
+        ],
+        [
+          33,
+          20
+        ],
+        [
           23,
-          22
+          35
         ],
         [
-          21,
-          20,
+          1,
+          10
+        ],
+        [
           19,
-          13
-        ],
+          2
+        ]
+      ],
+      solutionPaths: [
         [
+          32,
+          31,
+          30,
           24,
           18,
           12
         ],
         [
-          30,
-          31,
-          32,
+          27,
+          26,
+          25
+        ],
+        [
           33,
           34,
+          28,
+          22,
+          21,
+          20
+        ],
+        [
+          23,
+          29,
           35
+        ],
+        [
+          1,
+          0,
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        [
+          19,
+          13,
+          14,
+          15,
+          16,
+          17,
+          11,
+          5,
+          4,
+          3,
+          2
         ]
       ],
       grade: {
-        nodes: 13,
-        depth: 4,
-        forced: 74,
+        nodes: 5,
+        depth: 2,
+        forced: 53,
+        turns: 8,
+        detour: 10,
+        detourPairs: 3,
+        vertical: 11,
+        horizontal: 19,
+        maxRun: 4,
+        mixed: 3,
+        wide: 5,
+        tall: 4,
+        interior: 5,
+        greedyBest: 6,
+        greedyFailures: 4
+      },
+      proofHash: "20fcea1e52211f531f434ec78630f84ae2d626ab8fd5c894718344be18d41dbe",
+      stage: 3,
+      id: "normal-v3-0003",
+      packVersion: 3
+    },
+    {
+      size: 6,
+      difficulty: "normal",
+      endpoints: [
+        [
+          32,
+          12
+        ],
+        [
+          25,
+          27
+        ],
+        [
+          20,
+          33
+        ],
+        [
+          23,
+          35
+        ],
+        [
+          10,
+          6
+        ],
+        [
+          2,
+          19
+        ]
+      ],
+      solutionPaths: [
+        [
+          32,
+          31,
+          30,
+          24,
+          18,
+          12
+        ],
+        [
+          25,
+          26,
+          27
+        ],
+        [
+          20,
+          21,
+          22,
+          28,
+          34,
+          33
+        ],
+        [
+          23,
+          29,
+          35
+        ],
+        [
+          10,
+          9,
+          8,
+          7,
+          1,
+          0,
+          6
+        ],
+        [
+          2,
+          3,
+          4,
+          5,
+          11,
+          17,
+          16,
+          15,
+          14,
+          13,
+          19
+        ]
+      ],
+      grade: {
+        nodes: 5,
+        depth: 2,
+        forced: 53,
         turns: 9,
         detour: 10,
-        detourPairs: 3
+        detourPairs: 3,
+        vertical: 12,
+        horizontal: 18,
+        maxRun: 4,
+        mixed: 4,
+        wide: 5,
+        tall: 4,
+        interior: 5,
+        greedyBest: 6,
+        greedyFailures: 4
       },
-      proofHash: "c9f17d26d87824542fdbe04da39d8ca464e4d51496f76b16b0b2c624d81af202",
-      stage: 9,
-      id: "normal-v2-0009",
-      packVersion: 2
+      proofHash: "9967532c476ea469d12978432fb2d937f5d0f13740dd533bcdd6c80decdb834c",
+      stage: 4,
+      id: "normal-v3-0004",
+      packVersion: 3
     },
     {
       size: 6,
       difficulty: "normal",
       endpoints: [
         [
-          28,
-          35
+          12,
+          30
         ],
         [
-          25,
-          34
+          27,
+          11
         ],
         [
-          21,
-          13
+          20,
+          23
         ],
         [
-          16,
-          14
+          33,
+          31
         ],
         [
-          17,
-          32
+          10,
+          8
         ],
         [
-          2,
-          5
+          5,
+          7
         ]
       ],
       solutionPaths: [
         [
-          28,
-          22,
-          23,
-          29,
-          35
-        ],
-        [
-          25,
-          26,
-          27,
-          33,
-          34
-        ],
-        [
-          21,
-          20,
-          19,
-          13
-        ],
-        [
-          16,
-          15,
-          14
-        ],
-        [
-          17,
-          11,
-          10,
-          9,
-          8,
-          7,
-          1,
-          0,
-          6,
           12,
           18,
           24,
-          30,
-          31,
-          32
+          30
         ],
         [
-          2,
-          3,
-          4,
-          5
-        ]
-      ],
-      grade: {
-        nodes: 13,
-        depth: 4,
-        forced: 91,
-        turns: 10,
-        detour: 10,
-        detourPairs: 2
-      },
-      proofHash: "8f2a6c60bbe445302f5c85abd8178c9267be653ad9421c1537f420e515f92d9f",
-      stage: 10,
-      id: "normal-v2-0010",
-      packVersion: 2
-    },
-    {
-      size: 6,
-      difficulty: "normal",
-      endpoints: [
-        [
-          16,
-          7
-        ],
-        [
-          15,
-          10
-        ],
-        [
-          30,
-          22
-        ],
-        [
+          27,
+          26,
+          25,
+          19,
           13,
-          21
-        ],
-        [
-          24,
-          12
-        ],
-        [
-          35,
-          32
-        ]
-      ],
-      solutionPaths: [
-        [
+          14,
+          15,
           16,
           17,
-          11,
+          11
+        ],
+        [
+          20,
+          21,
+          22,
+          28,
+          34,
+          35,
+          29,
+          23
+        ],
+        [
+          33,
+          32,
+          31
+        ],
+        [
+          10,
+          9,
+          8
+        ],
+        [
           5,
           4,
           3,
@@ -2425,2572 +1548,964 @@
           0,
           6,
           7
-        ],
-        [
-          15,
-          14,
-          8,
-          9,
-          10
-        ],
-        [
-          30,
-          31,
-          25,
-          26,
-          27,
-          28,
-          29,
-          23,
-          22
-        ],
-        [
-          13,
-          19,
-          20,
-          21
-        ],
-        [
-          24,
-          18,
-          12
-        ],
-        [
-          35,
-          34,
-          33,
-          32
-        ]
-      ],
-      grade: {
-        nodes: 13,
-        depth: 4,
-        forced: 74,
-        turns: 11,
-        detour: 10,
-        detourPairs: 3
-      },
-      proofHash: "563d2b8c5b76a3826f33d10e633887bfd27ee1b7eeca5c110944de95cb61c09a",
-      stage: 11,
-      id: "normal-v2-0011",
-      packVersion: 2
-    },
-    {
-      size: 6,
-      difficulty: "normal",
-      endpoints: [
-        [
-          0,
-          3
-        ],
-        [
-          12,
-          16
-        ],
-        [
-          15,
-          13
-        ],
-        [
-          23,
-          20
-        ],
-        [
-          34,
-          29
-        ],
-        [
-          26,
-          28
-        ]
-      ],
-      solutionPaths: [
-        [
-          0,
-          1,
-          2,
-          3
-        ],
-        [
-          12,
-          6,
-          7,
-          8,
-          9,
-          10,
-          4,
-          5,
-          11,
-          17,
-          16
-        ],
-        [
-          15,
-          14,
-          13
-        ],
-        [
-          23,
-          22,
-          21,
-          20
-        ],
-        [
-          34,
-          35,
-          29
-        ],
-        [
-          26,
-          25,
-          19,
-          18,
-          24,
-          30,
-          31,
-          32,
-          33,
-          27,
-          28
-        ]
-      ],
-      grade: {
-        nodes: 17,
-        depth: 4,
-        forced: 108,
-        turns: 12,
-        detour: 14,
-        detourPairs: 2
-      },
-      proofHash: "aa480696b1d348f95f1c241bdea0c878c8811d827cb191511cee914bb903a360",
-      stage: 12,
-      id: "normal-v2-0012",
-      packVersion: 2
-    },
-    {
-      size: 7,
-      difficulty: "hard",
-      endpoints: [
-        [
-          44,
-          47
-        ],
-        [
-          48,
-          22
-        ],
-        [
-          29,
-          26
-        ],
-        [
-          25,
-          23
-        ],
-        [
-          20,
-          16
-        ],
-        [
-          9,
-          12
-        ],
-        [
-          13,
-          14
-        ]
-      ],
-      solutionPaths: [
-        [
-          44,
-          45,
-          46,
-          47
-        ],
-        [
-          48,
-          41,
-          40,
-          39,
-          38,
-          37,
-          36,
-          43,
-          42,
-          35,
-          28,
-          21,
-          22
-        ],
-        [
-          29,
-          30,
-          31,
-          32,
-          33,
-          34,
-          27,
-          26
-        ],
-        [
-          25,
-          24,
-          23
-        ],
-        [
-          20,
-          19,
-          18,
-          17,
-          16
-        ],
-        [
-          9,
-          10,
-          11,
-          12
-        ],
-        [
-          13,
-          6,
-          5,
-          4,
-          3,
-          2,
-          1,
-          0,
-          7,
-          8,
-          15,
-          14
-        ]
-      ],
-      grade: {
-        nodes: 9,
-        depth: 4,
-        forced: 100,
-        turns: 12,
-        detour: 10,
-        detourPairs: 3
-      },
-      proofHash: "a03d1521583bff666b2ecd66837d17a523430a26cddbebe82cc103aa32c7a231",
-      stage: 1,
-      id: "hard-v2-0001",
-      packVersion: 2
-    },
-    {
-      size: 7,
-      difficulty: "hard",
-      endpoints: [
-        [
-          42,
-          34
-        ],
-        [
-          23,
-          39
-        ],
-        [
-          29,
-          32
-        ],
-        [
-          24,
-          6
-        ],
-        [
-          19,
-          15
-        ],
-        [
-          11,
-          14
-        ],
-        [
-          4,
-          2
-        ]
-      ],
-      solutionPaths: [
-        [
-          42,
-          43,
-          44,
-          45,
-          46,
-          47,
-          48,
-          41,
-          40,
-          33,
-          34
-        ],
-        [
-          23,
-          22,
-          21,
-          28,
-          35,
-          36,
-          37,
-          38,
-          39
-        ],
-        [
-          29,
-          30,
-          31,
-          32
-        ],
-        [
-          24,
-          25,
-          26,
-          27,
-          20,
-          13,
-          12,
-          5,
-          6
-        ],
-        [
-          19,
-          18,
-          17,
-          16,
-          15
-        ],
-        [
-          11,
-          10,
-          9,
-          8,
-          1,
-          0,
-          7,
-          14
-        ],
-        [
-          4,
-          3,
-          2
         ]
       ],
       grade: {
         nodes: 11,
-        depth: 5,
-        forced: 108,
-        turns: 13,
+        depth: 4,
+        forced: 92,
+        turns: 8,
         detour: 10,
-        detourPairs: 4
+        detourPairs: 3,
+        vertical: 11,
+        horizontal: 19,
+        maxRun: 5,
+        mixed: 2,
+        wide: 5,
+        tall: 3,
+        interior: 5,
+        greedyBest: 6,
+        greedyFailures: 4
       },
-      proofHash: "27c4747695aa3685db368f0775595df72c342053f92cae7dabceb7579388e727",
-      stage: 2,
-      id: "hard-v2-0002",
-      packVersion: 2
-    },
-    {
-      size: 7,
-      difficulty: "hard",
-      endpoints: [
-        [
-          0,
-          2
-        ],
-        [
-          29,
-          13
-        ],
-        [
-          15,
-          12
-        ],
-        [
-          25,
-          30
-        ],
-        [
-          34,
-          31
-        ],
-        [
-          36,
-          39
-        ],
-        [
-          48,
-          28
-        ]
-      ],
-      solutionPaths: [
-        [
-          0,
-          1,
-          2
-        ],
-        [
-          29,
-          22,
-          21,
-          14,
-          7,
-          8,
-          9,
-          10,
-          3,
-          4,
-          5,
-          6,
-          13
-        ],
-        [
-          15,
-          16,
-          17,
-          18,
-          11,
-          12
-        ],
-        [
-          25,
-          24,
-          23,
-          30
-        ],
-        [
-          34,
-          27,
-          20,
-          19,
-          26,
-          33,
-          32,
-          31
-        ],
-        [
-          36,
-          37,
-          38,
-          39
-        ],
-        [
-          48,
-          41,
-          40,
-          47,
-          46,
-          45,
-          44,
-          43,
-          42,
-          35,
-          28
-        ]
-      ],
-      grade: {
-        nodes: 13,
-        depth: 5,
-        forced: 129,
-        turns: 16,
-        detour: 10,
-        detourPairs: 3
-      },
-      proofHash: "abb03df67a5d58ad4965b8b9ab915db4fd6a45a4f6851fda4d021fdc3312723e",
-      stage: 3,
-      id: "hard-v2-0003",
-      packVersion: 2
-    },
-    {
-      size: 7,
-      difficulty: "hard",
-      endpoints: [
-        [
-          0,
-          13
-        ],
-        [
-          30,
-          12
-        ],
-        [
-          18,
-          15
-        ],
-        [
-          23,
-          25
-        ],
-        [
-          31,
-          34
-        ],
-        [
-          39,
-          36
-        ],
-        [
-          28,
-          48
-        ]
-      ],
-      solutionPaths: [
-        [
-          0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          13
-        ],
-        [
-          30,
-          29,
-          22,
-          21,
-          14,
-          7,
-          8,
-          9,
-          10,
-          11,
-          12
-        ],
-        [
-          18,
-          17,
-          16,
-          15
-        ],
-        [
-          23,
-          24,
-          25
-        ],
-        [
-          31,
-          32,
-          33,
-          26,
-          19,
-          20,
-          27,
-          34
-        ],
-        [
-          39,
-          38,
-          37,
-          36
-        ],
-        [
-          28,
-          35,
-          42,
-          43,
-          44,
-          45,
-          46,
-          47,
-          40,
-          41,
-          48
-        ]
-      ],
-      grade: {
-        nodes: 29,
-        depth: 8,
-        forced: 222,
-        turns: 12,
-        detour: 10,
-        detourPairs: 3
-      },
-      proofHash: "f8c57b5cfbfb76fd6424e9320dcad294ce7f522fd5d990ed1902479cdcb317fd",
-      stage: 4,
-      id: "hard-v2-0004",
-      packVersion: 2
-    },
-    {
-      size: 7,
-      difficulty: "hard",
-      endpoints: [
-        [
-          22,
-          46
-        ],
-        [
-          37,
-          41
-        ],
-        [
-          8,
-          12
-        ],
-        [
-          2,
-          26
-        ],
-        [
-          31,
-          36
-        ],
-        [
-          17,
-          19
-        ],
-        [
-          32,
-          3
-        ]
-      ],
-      solutionPaths: [
-        [
-          22,
-          21,
-          28,
-          35,
-          42,
-          43,
-          44,
-          45,
-          46
-        ],
-        [
-          37,
-          38,
-          39,
-          40,
-          47,
-          48,
-          41
-        ],
-        [
-          8,
-          9,
-          10,
-          11,
-          12
-        ],
-        [
-          2,
-          1,
-          0,
-          7,
-          14,
-          15,
-          16,
-          23,
-          24,
-          25,
-          26
-        ],
-        [
-          31,
-          30,
-          29,
-          36
-        ],
-        [
-          17,
-          18,
-          19
-        ],
-        [
-          32,
-          33,
-          34,
-          27,
-          20,
-          13,
-          6,
-          5,
-          4,
-          3
-        ]
-      ],
-      grade: {
-        nodes: 13,
-        depth: 3,
-        forced: 116,
-        turns: 12,
-        detour: 12,
-        detourPairs: 4
-      },
-      proofHash: "e81d340abb1e07ec11a55e9a940b0fd270a1ad5b3a12a0d4e529febdb8610a9a",
+      proofHash: "1308fd39c220d5d02360e618e11dce61255dc2bd7b02f0f10e85b4bd8866d2f9",
       stage: 5,
-      id: "hard-v2-0005",
-      packVersion: 2
+      id: "normal-v3-0005",
+      packVersion: 3
     },
     {
-      size: 7,
-      difficulty: "hard",
+      size: 6,
+      difficulty: "normal",
       endpoints: [
         [
-          21,
-          13
-        ],
-        [
-          8,
+          30,
           12
         ],
         [
-          15,
-          18
+          27,
+          15
         ],
         [
-          30,
-          25
+          20,
+          23
         ],
         [
           31,
-          34
+          33
         ],
         [
-          28,
-          45
+          8,
+          10
         ],
         [
-          40,
-          36
+          16,
+          7
         ]
       ],
       solutionPaths: [
         [
-          21,
-          14,
-          7,
-          0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          13
-        ],
-        [
-          8,
-          9,
-          10,
-          11,
+          30,
+          24,
+          18,
           12
         ],
         [
-          15,
-          16,
-          17,
-          18
+          27,
+          26,
+          25,
+          19,
+          13,
+          14,
+          15
         ],
         [
-          30,
-          29,
+          20,
+          21,
           22,
-          23,
-          24,
-          25
+          28,
+          34,
+          35,
+          29,
+          23
         ],
         [
           31,
           32,
-          33,
-          26,
-          19,
-          20,
-          27,
-          34
+          33
         ],
         [
-          28,
-          35,
-          42,
-          43,
-          44,
-          45
+          8,
+          9,
+          10
         ],
         [
-          40,
-          41,
-          48,
-          47,
-          46,
-          39,
-          38,
-          37,
-          36
+          16,
+          17,
+          11,
+          5,
+          4,
+          3,
+          2,
+          1,
+          0,
+          6,
+          7
         ]
       ],
       grade: {
-        nodes: 23,
-        depth: 8,
-        forced: 178,
-        turns: 12,
-        detour: 12,
-        detourPairs: 4
+        nodes: 15,
+        depth: 6,
+        forced: 101,
+        turns: 9,
+        detour: 14,
+        detourPairs: 3,
+        vertical: 12,
+        horizontal: 18,
+        maxRun: 5,
+        mixed: 3,
+        wide: 5,
+        tall: 4,
+        interior: 7,
+        greedyBest: 6,
+        greedyFailures: 4
       },
-      proofHash: "ed239a6011b36870caa1e5973d3017f21a835c91843f4245dffd87405134c0dd",
+      proofHash: "0e297f6daddde9e04aa31d490bd66f03458d4d0f5e439d882087b51dc9a27bbe",
       stage: 6,
-      id: "hard-v2-0006",
-      packVersion: 2
+      id: "normal-v3-0006",
+      packVersion: 3
     },
     {
       size: 7,
       difficulty: "hard",
       endpoints: [
         [
-          8,
-          3
-        ],
-        [
           4,
-          9
+          8
         ],
         [
-          19,
-          36
+          42,
+          15
         ],
         [
-          38,
+          5,
+          17
+        ],
+        [
+          11,
+          20
+        ],
+        [
+          31,
+          46
+        ],
+        [
+          45,
           40
         ],
         [
-          33,
-          30
-        ],
-        [
-          20,
-          37
-        ],
-        [
-          26,
-          23
+          28,
+          36
         ]
       ],
       solutionPaths: [
         [
-          8,
-          7,
-          0,
-          1,
+          4,
+          3,
           2,
-          3
+          1,
+          0,
+          7,
+          8
         ],
         [
-          4,
+          42,
+          43,
+          44,
+          37,
+          30,
+          29,
+          22,
+          21,
+          14,
+          15
+        ],
+        [
           5,
           6,
           13,
           12,
-          11,
-          10,
-          9
-        ],
-        [
           19,
           18,
-          17,
-          16,
-          15,
-          14,
-          21,
-          22,
-          29,
-          28,
-          35,
-          42,
-          43,
-          36
+          17
         ],
         [
+          11,
+          10,
+          9,
+          16,
+          23,
+          24,
+          25,
+          26,
+          27,
+          20
+        ],
+        [
+          31,
+          32,
+          33,
+          34,
+          41,
+          48,
+          47,
+          46
+        ],
+        [
+          45,
           38,
           39,
           40
         ],
         [
-          33,
-          32,
-          31,
-          30
-        ],
-        [
-          20,
-          27,
-          34,
-          41,
-          48,
-          47,
-          46,
-          45,
-          44,
-          37
-        ],
-        [
-          26,
-          25,
-          24,
-          23
+          28,
+          35,
+          36
         ]
       ],
       grade: {
         nodes: 9,
-        depth: 3,
-        forced: 92,
-        turns: 13,
-        detour: 14,
-        detourPairs: 4
+        depth: 4,
+        forced: 126,
+        turns: 19,
+        detour: 18,
+        detourPairs: 5,
+        vertical: 14,
+        horizontal: 28,
+        maxRun: 4,
+        mixed: 4,
+        wide: 6,
+        tall: 4,
+        interior: 7,
+        greedyBest: 6,
+        greedyFailures: 8
       },
-      proofHash: "f6cda6caf69b2a7ea62a4ab3278122aad25743fe24bd7e39354e6be76877a1c1",
-      stage: 7,
-      id: "hard-v2-0007",
-      packVersion: 2
+      proofHash: "f0224473f5c79a1a73be8616a08346d519ac634e31a02189237bc508f08e2a41",
+      stage: 1,
+      id: "hard-v3-0001",
+      packVersion: 3
     },
     {
       size: 7,
       difficulty: "hard",
       endpoints: [
         [
-          13,
-          8
-        ],
-        [
-          9,
-          12
-        ],
-        [
-          21,
-          19
-        ],
-        [
-          20,
-          24
-        ],
-        [
-          30,
-          32
-        ],
-        [
-          23,
-          33
-        ],
-        [
-          46,
-          44
-        ]
-      ],
-      solutionPaths: [
-        [
-          13,
-          6,
-          5,
           4,
-          3,
-          2,
-          1,
-          0,
-          7,
           8
         ],
         [
-          9,
-          10,
-          11,
-          12
-        ],
-        [
-          21,
-          14,
-          15,
-          16,
-          17,
-          18,
-          19
-        ],
-        [
-          20,
-          27,
-          26,
-          25,
-          24
-        ],
-        [
-          30,
-          31,
-          32
-        ],
-        [
-          23,
-          22,
-          29,
-          28,
-          35,
-          42,
-          43,
           36,
-          37,
-          38,
-          39,
-          40,
-          47,
-          48,
-          41,
-          34,
-          33
+          15
         ],
         [
-          46,
-          45,
-          44
-        ]
-      ],
-      grade: {
-        nodes: 15,
-        depth: 6,
-        forced: 148,
-        turns: 15,
-        detour: 16,
-        detourPairs: 2
-      },
-      proofHash: "4e380a7f9b2b957aa2da6df736dd10e2426da651b7bd1d6af3f42cfccccecea6",
-      stage: 8,
-      id: "hard-v2-0008",
-      packVersion: 2
-    },
-    {
-      size: 8,
-      difficulty: "hard",
-      endpoints: [
-        [
-          10,
-          21
-        ],
-        [
-          11,
+          17,
           13
         ],
         [
           20,
-          9
+          11
         ],
         [
-          23,
-          26
-        ],
-        [
-          39,
-          24
-        ],
-        [
-          32,
-          44
-        ],
-        [
-          49,
-          54
+          31,
+          46
         ],
         [
           45,
-          48
+          40
+        ],
+        [
+          28,
+          44
         ]
       ],
       solutionPaths: [
         [
-          10,
-          2,
-          3,
           4,
-          5,
-          6,
+          3,
+          2,
+          1,
+          0,
           7,
-          15,
-          14,
-          22,
-          21
+          8
         ],
         [
-          11,
+          36,
+          37,
+          30,
+          29,
+          22,
+          21,
+          14,
+          15
+        ],
+        [
+          17,
+          18,
+          19,
           12,
+          5,
+          6,
           13
         ],
         [
           20,
-          19,
-          18,
-          17,
-          16,
-          8,
-          0,
-          1,
-          9
-        ],
-        [
-          23,
-          31,
-          30,
-          29,
-          28,
           27,
-          26
-        ],
-        [
-          39,
-          38,
-          37,
-          36,
-          35,
-          34,
-          33,
+          26,
           25,
-          24
+          24,
+          23,
+          16,
+          9,
+          10,
+          11
         ],
         [
+          31,
           32,
-          40,
+          33,
+          34,
           41,
+          48,
+          47,
+          46
+        ],
+        [
+          45,
+          38,
+          39,
+          40
+        ],
+        [
+          28,
+          35,
           42,
           43,
           44
-        ],
-        [
-          49,
-          50,
-          51,
-          52,
-          53,
-          54
-        ],
-        [
-          45,
-          46,
-          47,
-          55,
-          63,
-          62,
-          61,
-          60,
-          59,
-          58,
-          57,
-          56,
-          48
         ]
       ],
       grade: {
-        nodes: 15,
-        depth: 7,
-        forced: 183,
-        turns: 15,
-        detour: 16,
-        detourPairs: 3
-      },
-      proofHash: "5d7013cb6112e3162132b43fa36f3232dc8973ca47a718360b6f4a071944a384",
-      stage: 9,
-      id: "hard-v2-0009",
-      packVersion: 2
-    },
-    {
-      size: 8,
-      difficulty: "hard",
-      endpoints: [
-        [
-          2,
-          4
-        ],
-        [
-          12,
-          23
-        ],
-        [
-          19,
-          14
-        ],
-        [
-          29,
-          26
-        ],
-        [
-          34,
-          30
-        ],
-        [
-          42,
-          55
-        ],
-        [
-          54,
-          11
-        ],
-        [
-          48,
-          63
-        ]
-      ],
-      solutionPaths: [
-        [
-          2,
-          3,
-          4
-        ],
-        [
-          12,
-          13,
-          5,
-          6,
-          7,
-          15,
-          23
-        ],
-        [
-          19,
-          20,
-          21,
-          22,
-          14
-        ],
-        [
-          29,
-          28,
-          27,
-          26
-        ],
-        [
-          34,
-          35,
-          36,
-          37,
-          38,
-          39,
-          31,
-          30
-        ],
-        [
-          42,
-          43,
-          44,
-          45,
-          46,
-          47,
-          55
-        ],
-        [
-          54,
-          53,
-          52,
-          51,
-          50,
-          49,
-          41,
-          40,
-          32,
-          33,
-          25,
-          24,
-          16,
-          8,
-          0,
-          1,
-          9,
-          17,
-          18,
-          10,
-          11
-        ],
-        [
-          48,
-          56,
-          57,
-          58,
-          59,
-          60,
-          61,
-          62,
-          63
-        ]
-      ],
-      grade: {
-        nodes: 15,
-        depth: 6,
-        forced: 145,
-        turns: 20,
-        detour: 16,
-        detourPairs: 3
-      },
-      proofHash: "753ec42243a894e7e3cbfa6c5d7c96e38b5bc359ab9dd6543767c645f9d0e8e4",
-      stage: 10,
-      id: "hard-v2-0010",
-      packVersion: 2
-    },
-    {
-      size: 8,
-      difficulty: "hard",
-      endpoints: [
-        [
-          61,
-          56
-        ],
-        [
-          48,
-          52
-        ],
-        [
-          40,
-          55
-        ],
-        [
-          10,
-          32
-        ],
-        [
-          30,
-          27
-        ],
-        [
-          6,
-          18
-        ],
-        [
-          7,
-          12
-        ],
-        [
-          0,
-          26
-        ]
-      ],
-      solutionPaths: [
-        [
-          61,
-          60,
-          59,
-          58,
-          57,
-          56
-        ],
-        [
-          48,
-          49,
-          50,
-          51,
-          52
-        ],
-        [
-          40,
-          41,
-          42,
-          43,
-          44,
-          45,
-          53,
-          54,
-          62,
-          63,
-          55
-        ],
-        [
-          10,
-          11,
-          19,
-          20,
-          21,
-          22,
-          23,
-          31,
-          39,
-          47,
-          46,
-          38,
-          37,
-          36,
-          35,
-          34,
-          33,
-          32
-        ],
-        [
-          30,
-          29,
-          28,
-          27
-        ],
-        [
-          6,
-          5,
-          4,
-          3,
-          2,
-          1,
-          9,
-          17,
-          18
-        ],
-        [
-          7,
-          15,
-          14,
-          13,
-          12
-        ],
-        [
-          0,
-          8,
-          16,
-          24,
-          25,
-          26
-        ]
-      ],
-      grade: {
-        nodes: 21,
-        depth: 7,
-        forced: 204,
-        turns: 15,
-        detour: 16,
-        detourPairs: 3
-      },
-      proofHash: "98c66d55fb1df9935e234d36b8896fea4485ee50f054b194bb95cbb4121eff7c",
-      stage: 11,
-      id: "hard-v2-0011",
-      packVersion: 2
-    },
-    {
-      size: 8,
-      difficulty: "hard",
-      endpoints: [
-        [
-          2,
-          4
-        ],
-        [
-          23,
-          10
-        ],
-        [
-          19,
-          21
-        ],
-        [
-          29,
-          9
-        ],
-        [
-          14,
-          34
-        ],
-        [
-          58,
-          42
-        ],
-        [
-          54,
-          24
-        ],
-        [
-          48,
-          57
-        ]
-      ],
-      solutionPaths: [
-        [
-          2,
-          3,
-          4
-        ],
-        [
-          23,
-          15,
-          7,
-          6,
-          5,
-          13,
-          12,
-          11,
-          10
-        ],
-        [
-          19,
-          20,
-          21
-        ],
-        [
-          29,
-          28,
-          27,
-          26,
-          18,
-          17,
-          16,
-          8,
-          0,
-          1,
-          9
-        ],
-        [
-          14,
-          22,
-          30,
-          31,
-          39,
-          38,
-          37,
-          36,
-          35,
-          34
-        ],
-        [
-          58,
-          59,
-          60,
-          61,
-          62,
-          63,
-          55,
-          47,
-          46,
-          45,
-          44,
-          43,
-          42
-        ],
-        [
-          54,
-          53,
-          52,
-          51,
-          50,
-          49,
-          41,
-          40,
-          32,
-          33,
-          25,
-          24
-        ],
-        [
-          48,
-          56,
-          57
-        ]
-      ],
-      grade: {
-        nodes: 17,
-        depth: 7,
-        forced: 150,
-        turns: 20,
-        detour: 20,
-        detourPairs: 5
-      },
-      proofHash: "16fc7d7f5ab18b85c1e29247e17d2e7f3fde4948adde2c3f19d668be645e786c",
-      stage: 12,
-      id: "hard-v2-0012",
-      packVersion: 2
-    },
-    {
-      size: 9,
-      difficulty: "expert",
-      endpoints: [
-        [
-          6,
-          36
-        ],
-        [
-          19,
-          16
-        ],
-        [
-          7,
-          20
-        ],
-        [
-          29,
-          35
-        ],
-        [
-          39,
-          54
-        ],
-        [
-          48,
-          52
-        ],
-        [
-          65,
-          40
-        ],
-        [
-          66,
-          70
-        ],
-        [
-          75,
-          71
-        ]
-      ],
-      solutionPaths: [
-        [
-          6,
-          5,
-          4,
-          3,
-          2,
-          1,
-          0,
-          9,
-          18,
-          27,
-          28,
-          37,
-          36
-        ],
-        [
-          19,
-          10,
-          11,
-          12,
-          13,
-          14,
-          15,
-          16
-        ],
-        [
-          7,
-          8,
-          17,
-          26,
-          25,
-          24,
-          23,
-          22,
-          21,
-          20
-        ],
-        [
-          29,
-          30,
-          31,
-          32,
-          33,
-          34,
-          35
-        ],
-        [
-          39,
-          38,
-          47,
-          46,
-          45,
-          54
-        ],
-        [
-          48,
-          49,
-          50,
-          51,
-          52
-        ],
-        [
-          65,
-          74,
-          73,
-          72,
-          63,
-          64,
-          55,
-          56,
-          57,
-          58,
-          59,
-          60,
-          61,
-          62,
-          53,
-          44,
-          43,
-          42,
-          41,
-          40
-        ],
-        [
-          66,
-          67,
-          68,
-          69,
-          70
-        ],
-        [
-          75,
-          76,
-          77,
-          78,
-          79,
-          80,
-          71
-        ]
-      ],
-      grade: {
-        nodes: 165,
-        depth: 23,
-        forced: 1323,
+        nodes: 25,
+        depth: 10,
+        forced: 215,
         turns: 18,
         detour: 18,
-        detourPairs: 3
+        detourPairs: 5,
+        vertical: 15,
+        horizontal: 27,
+        maxRun: 4,
+        mixed: 5,
+        wide: 7,
+        tall: 5,
+        interior: 7,
+        greedyBest: 7,
+        greedyFailures: 7
       },
-      proofHash: "216dadcac166d2dd508ab32ffcaef98cc37fbe32c056fceecfdbe09926d2fdb3",
-      stage: 1,
-      id: "expert-v2-0001",
-      packVersion: 2
-    },
-    {
-      size: 9,
-      difficulty: "expert",
-      endpoints: [
-        [
-          9,
-          7
-        ],
-        [
-          8,
-          36
-        ],
-        [
-          26,
-          20
-        ],
-        [
-          29,
-          35
-        ],
-        [
-          58,
-          42
-        ],
-        [
-          52,
-          55
-        ],
-        [
-          41,
-          79
-        ],
-        [
-          76,
-          78
-        ],
-        [
-          72,
-          75
-        ]
-      ],
-      solutionPaths: [
-        [
-          9,
-          0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7
-        ],
-        [
-          8,
-          17,
-          16,
-          15,
-          14,
-          13,
-          12,
-          11,
-          10,
-          19,
-          18,
-          27,
-          28,
-          37,
-          36
-        ],
-        [
-          26,
-          25,
-          24,
-          23,
-          22,
-          21,
-          20
-        ],
-        [
-          29,
-          30,
-          31,
-          32,
-          33,
-          34,
-          35
-        ],
-        [
-          58,
-          59,
-          60,
-          61,
-          62,
-          53,
-          44,
-          43,
-          42
-        ],
-        [
-          52,
-          51,
-          50,
-          49,
-          48,
-          57,
-          56,
-          55
-        ],
-        [
-          41,
-          40,
-          39,
-          38,
-          47,
-          46,
-          45,
-          54,
-          63,
-          64,
-          65,
-          66,
-          67,
-          68,
-          69,
-          70,
-          71,
-          80,
-          79
-        ],
-        [
-          76,
-          77,
-          78
-        ],
-        [
-          72,
-          73,
-          74,
-          75
-        ]
-      ],
-      grade: {
-        nodes: 519,
-        depth: 24,
-        forced: 3507,
-        turns: 18,
-        detour: 18,
-        detourPairs: 3
-      },
-      proofHash: "67a77542d68a730439db13d69aa2aaf9d94410337d87ab08ec51881316a01609",
+      proofHash: "83596f4ed32eb30dacebe07fecbdd6db175fabd73347d81a8c22ab6bb8a3467f",
       stage: 2,
-      id: "expert-v2-0002",
-      packVersion: 2
+      id: "hard-v3-0002",
+      packVersion: 3
     },
     {
-      size: 9,
-      difficulty: "expert",
+      size: 7,
+      difficulty: "hard",
       endpoints: [
         [
-          7,
-          9
-        ],
-        [
           8,
-          41
+          4
         ],
         [
-          26,
-          20
+          15,
+          36
         ],
         [
-          35,
-          29
+          17,
+          12
         ],
         [
-          42,
-          58
+          11,
+          5
         ],
         [
-          52,
-          55
+          31,
+          46
         ],
         [
-          79,
-          54
+          45,
+          40
         ],
         [
-          78,
-          76
-        ],
-        [
-          75,
-          72
+          44,
+          28
         ]
       ],
       solutionPaths: [
         [
+          8,
           7,
-          6,
-          5,
-          4,
-          3,
-          2,
-          1,
           0,
-          9
+          1,
+          2,
+          3,
+          4
         ],
         [
-          8,
-          17,
-          16,
           15,
           14,
-          13,
-          12,
+          21,
+          22,
+          29,
+          30,
+          37,
+          36
+        ],
+        [
+          17,
+          18,
+          19,
+          12
+        ],
+        [
           11,
           10,
-          19,
-          18,
+          9,
+          16,
+          23,
+          24,
+          25,
+          26,
           27,
-          28,
-          37,
-          36,
-          45,
-          46,
+          20,
+          13,
+          6,
+          5
+        ],
+        [
+          31,
+          32,
+          33,
+          34,
+          41,
+          48,
           47,
+          46
+        ],
+        [
+          45,
           38,
           39,
-          40,
-          41
+          40
         ],
         [
-          26,
-          25,
-          24,
-          23,
-          22,
-          21,
-          20
-        ],
-        [
-          35,
-          34,
-          33,
-          32,
-          31,
-          30,
-          29
-        ],
-        [
-          42,
-          43,
           44,
-          53,
-          62,
-          61,
-          60,
-          59,
-          58
-        ],
-        [
-          52,
-          51,
-          50,
-          49,
-          48,
-          57,
-          56,
-          55
-        ],
-        [
-          79,
-          80,
-          71,
-          70,
-          69,
-          68,
-          67,
-          66,
-          65,
-          64,
-          63,
-          54
-        ],
-        [
-          78,
-          77,
-          76
-        ],
-        [
-          75,
-          74,
-          73,
-          72
+          43,
+          42,
+          35,
+          28
         ]
       ],
       grade: {
-        nodes: 243,
-        depth: 13,
-        forced: 2340,
-        turns: 19,
+        nodes: 25,
+        depth: 10,
+        forced: 214,
+        turns: 17,
         detour: 20,
-        detourPairs: 3
+        detourPairs: 4,
+        vertical: 15,
+        horizontal: 27,
+        maxRun: 4,
+        mixed: 4,
+        wide: 7,
+        tall: 4,
+        interior: 8,
+        greedyBest: 7,
+        greedyFailures: 7
       },
-      proofHash: "9a017b97fca533ac69ca63f42a3deef22f1a86169b77d0e8002892b67c31675d",
+      proofHash: "0fe7dbda851a3ff69632265327e1a7812a2d36bbf50dea56f9e660112240320f",
       stage: 3,
-      id: "expert-v2-0003",
-      packVersion: 2
+      id: "hard-v3-0003",
+      packVersion: 3
     },
     {
-      size: 9,
-      difficulty: "expert",
+      size: 8,
+      difficulty: "hard",
       endpoints: [
         [
-          9,
-          7
-        ],
-        [
-          8,
-          39
-        ],
-        [
-          20,
+          0,
           26
         ],
         [
-          29,
-          35
+          39,
+          10
         ],
         [
-          58,
-          42
+          15,
+          21
         ],
         [
-          52,
-          41
+          38,
+          27
         ],
         [
-          54,
-          79
+          35,
+          37
         ],
         [
-          78,
-          76
+          57,
+          45
         ],
         [
-          72,
-          75
+          50,
+          53
+        ],
+        [
+          60,
+          63
         ]
       ],
       solutionPaths: [
         [
-          9,
           0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7
-        ],
-        [
           8,
-          17,
           16,
-          15,
-          14,
-          13,
-          12,
-          11,
-          10,
-          19,
-          18,
-          27,
-          28,
-          37,
-          36,
-          45,
-          46,
-          55,
-          56,
-          57,
-          48,
-          47,
-          38,
-          39
-        ],
-        [
-          20,
-          21,
-          22,
-          23,
           24,
           25,
           26
         ],
         [
-          29,
-          30,
+          39,
           31,
+          23,
+          22,
+          14,
+          13,
+          12,
+          11,
+          10
+        ],
+        [
+          15,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1,
+          9,
+          17,
+          18,
+          19,
+          20,
+          21
+        ],
+        [
+          38,
+          30,
+          29,
+          28,
+          27
+        ],
+        [
+          35,
+          36,
+          37
+        ],
+        [
+          57,
+          56,
+          48,
+          49,
+          41,
+          40,
           32,
           33,
           34,
-          35
+          42,
+          43,
+          44,
+          45
         ],
         [
+          50,
           58,
           59,
+          51,
+          52,
+          53
+        ],
+        [
           60,
           61,
           62,
-          53,
-          44,
-          43,
-          42
-        ],
-        [
-          52,
-          51,
-          50,
-          49,
-          40,
-          41
-        ],
-        [
           54,
-          63,
-          64,
-          65,
-          66,
-          67,
-          68,
-          69,
-          70,
-          71,
-          80,
-          79
-        ],
-        [
-          78,
-          77,
-          76
-        ],
-        [
-          72,
-          73,
-          74,
-          75
+          46,
+          47,
+          55,
+          63
         ]
       ],
       grade: {
-        nodes: 255,
-        depth: 17,
-        forced: 2079,
-        turns: 23,
+        nodes: 99,
+        depth: 11,
+        forced: 867,
+        turns: 22,
         detour: 22,
-        detourPairs: 4
+        detourPairs: 4,
+        vertical: 20,
+        horizontal: 36,
+        maxRun: 6,
+        mixed: 6,
+        wide: 8,
+        tall: 5,
+        interior: 10,
+        greedyBest: 7,
+        greedyFailures: 8
       },
-      proofHash: "49e969a3bc6faccf2995069259ab002fe7ea8995151dee2b8e8e576cda472d25",
+      proofHash: "a8cb86cab698a097e63c45ce4830b536c896fced8a2dfb136ee4c945ab952ac7",
       stage: 4,
-      id: "expert-v2-0004",
-      packVersion: 2
+      id: "hard-v3-0004",
+      packVersion: 3
+    },
+    {
+      size: 8,
+      difficulty: "hard",
+      endpoints: [
+        [
+          28,
+          0
+        ],
+        [
+          39,
+          10
+        ],
+        [
+          15,
+          21
+        ],
+        [
+          38,
+          29
+        ],
+        [
+          37,
+          35
+        ],
+        [
+          45,
+          57
+        ],
+        [
+          50,
+          53
+        ],
+        [
+          60,
+          63
+        ]
+      ],
+      solutionPaths: [
+        [
+          28,
+          27,
+          26,
+          25,
+          24,
+          16,
+          8,
+          0
+        ],
+        [
+          39,
+          31,
+          23,
+          22,
+          14,
+          13,
+          12,
+          11,
+          10
+        ],
+        [
+          15,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1,
+          9,
+          17,
+          18,
+          19,
+          20,
+          21
+        ],
+        [
+          38,
+          30,
+          29
+        ],
+        [
+          37,
+          36,
+          35
+        ],
+        [
+          45,
+          44,
+          43,
+          42,
+          34,
+          33,
+          32,
+          40,
+          41,
+          49,
+          48,
+          56,
+          57
+        ],
+        [
+          50,
+          58,
+          59,
+          51,
+          52,
+          53
+        ],
+        [
+          60,
+          61,
+          62,
+          54,
+          46,
+          47,
+          55,
+          63
+        ]
+      ],
+      grade: {
+        nodes: 107,
+        depth: 11,
+        forced: 668,
+        turns: 22,
+        detour: 22,
+        detourPairs: 4,
+        vertical: 20,
+        horizontal: 36,
+        maxRun: 6,
+        mixed: 6,
+        wide: 7,
+        tall: 5,
+        interior: 10,
+        greedyBest: 7,
+        greedyFailures: 8
+      },
+      proofHash: "1f1ce7b63ad77c2eb61f9d1aac215c0213e1cff24634871be3ac4be8449a509a",
+      stage: 5,
+      id: "hard-v3-0005",
+      packVersion: 3
+    },
+    {
+      size: 8,
+      difficulty: "hard",
+      endpoints: [
+        [
+          5,
+          3
+        ],
+        [
+          32,
+          34
+        ],
+        [
+          9,
+          20
+        ],
+        [
+          25,
+          21
+        ],
+        [
+          33,
+          49
+        ],
+        [
+          45,
+          58
+        ],
+        [
+          46,
+          52
+        ],
+        [
+          31,
+          60
+        ]
+      ],
+      solutionPaths: [
+        [
+          5,
+          4,
+          3
+        ],
+        [
+          32,
+          24,
+          16,
+          8,
+          0,
+          1,
+          2,
+          10,
+          11,
+          12,
+          13,
+          14,
+          6,
+          7,
+          15,
+          23,
+          22,
+          30,
+          38,
+          37,
+          36,
+          35,
+          34
+        ],
+        [
+          9,
+          17,
+          18,
+          19,
+          20
+        ],
+        [
+          25,
+          26,
+          27,
+          28,
+          29,
+          21
+        ],
+        [
+          33,
+          41,
+          40,
+          48,
+          56,
+          57,
+          49
+        ],
+        [
+          45,
+          44,
+          43,
+          42,
+          50,
+          51,
+          59,
+          58
+        ],
+        [
+          46,
+          54,
+          53,
+          52
+        ],
+        [
+          31,
+          39,
+          47,
+          55,
+          63,
+          62,
+          61,
+          60
+        ]
+      ],
+      grade: {
+        nodes: 153,
+        depth: 15,
+        forced: 1233,
+        turns: 21,
+        detour: 26,
+        detourPairs: 3,
+        vertical: 23,
+        horizontal: 33,
+        maxRun: 4,
+        mixed: 4,
+        wide: 7,
+        tall: 4,
+        interior: 10,
+        greedyBest: 7,
+        greedyFailures: 8
+      },
+      proofHash: "ccebd177db408ec6da503a2b393c5b84c184f096683c7406fab6852de4f1cb0a",
+      stage: 6,
+      id: "hard-v3-0006",
+      packVersion: 3
     },
     {
       size: 9,
       difficulty: "expert",
       endpoints: [
         [
-          1,
-          9
-        ],
-        [
-          36,
-          16
-        ],
-        [
-          20,
-          2
-        ],
-        [
-          35,
-          29
-        ],
-        [
-          39,
-          54
-        ],
-        [
-          52,
-          48
-        ],
-        [
-          65,
-          40
-        ],
-        [
-          71,
-          66
-        ],
-        [
-          75,
-          80
-        ]
-      ],
-      solutionPaths: [
-        [
-          1,
-          0,
-          9
-        ],
-        [
-          36,
-          37,
-          28,
-          27,
-          18,
           19,
-          10,
-          11,
-          12,
+          24
+        ],
+        [
           13,
-          14,
-          15,
           16
         ],
         [
-          20,
-          21,
           22,
-          23,
-          24,
-          25,
-          26,
-          17,
-          8,
-          7,
-          6,
-          5,
-          4,
-          3,
-          2
+          34
         ],
         [
-          35,
-          34,
-          33,
-          32,
-          31,
-          30,
-          29
-        ],
-        [
-          39,
-          38,
-          47,
           46,
-          45,
-          54
+          78
         ],
         [
-          52,
-          51,
-          50,
-          49,
-          48
-        ],
-        [
-          65,
-          74,
-          73,
-          72,
-          63,
-          64,
-          55,
-          56,
-          57,
-          58,
-          59,
-          60,
-          61,
-          62,
-          53,
-          44,
-          43,
-          42,
           41,
-          40
-        ],
-        [
-          71,
-          70,
-          69,
-          68,
-          67,
-          66
-        ],
-        [
-          75,
-          76,
-          77,
-          78,
-          79,
-          80
-        ]
-      ],
-      grade: {
-        nodes: 229,
-        depth: 27,
-        forced: 1797,
-        turns: 19,
-        detour: 28,
-        detourPairs: 3
-      },
-      proofHash: "b7b34b39e764d562ba9854c821a5f9efc2f782471e1032087c547925944cffeb",
-      stage: 5,
-      id: "expert-v2-0005",
-      packVersion: 2
-    },
-    {
-      size: 10,
-      difficulty: "expert",
-      endpoints: [
-        [
-          30,
-          7
-        ],
-        [
-          21,
-          16
-        ],
-        [
-          22,
-          28
-        ],
-        [
-          58,
           31
         ],
         [
           48,
-          40
-        ],
-        [
-          78,
-          72
-        ],
-        [
-          62,
-          57
-        ],
-        [
-          68,
-          79
-        ],
-        [
-          88,
-          56
-        ],
-        [
-          89,
-          90
-        ]
-      ],
-      solutionPaths: [
-        [
-          30,
-          20,
-          10,
-          0,
-          1,
-          2,
-          3,
-          4,
-          5,
-          6,
-          7
-        ],
-        [
-          21,
-          11,
-          12,
-          13,
-          14,
-          15,
-          16
-        ],
-        [
-          22,
-          23,
-          24,
-          25,
-          26,
-          27,
-          17,
-          18,
-          8,
-          9,
-          19,
-          29,
-          28
-        ],
-        [
-          58,
-          59,
-          49,
-          39,
-          38,
-          37,
-          36,
-          35,
-          34,
-          33,
-          32,
-          31
-        ],
-        [
-          48,
-          47,
-          46,
-          45,
-          44,
-          43,
-          42,
-          41,
-          40
-        ],
-        [
-          78,
-          77,
-          76,
-          75,
-          74,
-          73,
-          72
-        ],
-        [
-          62,
-          63,
-          64,
-          65,
-          66,
-          67,
-          57
-        ],
-        [
-          68,
-          69,
-          79
-        ],
-        [
-          88,
-          87,
-          86,
-          85,
-          84,
-          83,
-          82,
-          81,
-          80,
-          70,
-          71,
-          61,
-          60,
-          50,
-          51,
-          52,
-          53,
-          54,
-          55,
-          56
-        ],
-        [
-          89,
-          99,
-          98,
-          97,
-          96,
-          95,
-          94,
-          93,
-          92,
-          91,
-          90
-        ]
-      ],
-      grade: {
-        nodes: 255,
-        depth: 12,
-        forced: 917,
-        turns: 19,
-        detour: 22,
-        detourPairs: 3
-      },
-      proofHash: "bc7460ffec2f7c77a2c117aaffd9fd60c50a6169d86f20d4c675f50253e535dc",
-      stage: 6,
-      id: "expert-v2-0006",
-      packVersion: 2
-    },
-    {
-      size: 10,
-      difficulty: "expert",
-      endpoints: [
-        [
-          20,
-          27
-        ],
-        [
-          12,
-          15
-        ],
-        [
-          22,
-          18
-        ],
-        [
-          40,
-          49
-        ],
-        [
-          41,
-          48
-        ],
-        [
-          59,
-          56
-        ],
-        [
-          62,
-          69
-        ],
-        [
-          55,
-          77
+          37
         ],
         [
           79,
+          56
+        ],
+        [
+          59,
           70
         ],
         [
-          89,
-          90
+          12,
+          77
         ]
       ],
       solutionPaths: [
         [
-          20,
-          21,
-          11,
-          10,
+          19,
+          18,
+          9,
           0,
           1,
+          10,
+          11,
           2,
           3,
           4,
@@ -4998,177 +2513,216 @@
           6,
           7,
           8,
-          9,
-          19,
-          29,
-          28,
-          27
+          17,
+          26,
+          25,
+          24
         ],
         [
-          12,
           13,
           14,
-          15
+          15,
+          16
         ],
         [
           22,
           23,
-          24,
-          25,
-          26,
-          16,
-          17,
-          18
-        ],
-        [
-          40,
-          30,
-          31,
           32,
           33,
-          34,
-          35,
-          36,
-          37,
-          38,
-          39,
-          49
-        ],
-        [
-          41,
           42,
           43,
           44,
-          45,
+          35,
+          34
+        ],
+        [
           46,
-          47,
-          48
-        ],
-        [
-          59,
-          58,
-          57,
-          56
-        ],
-        [
-          62,
-          63,
+          55,
           64,
           65,
           66,
           67,
           68,
-          69
+          69,
+          78
         ],
         [
-          55,
-          54,
+          41,
+          40,
+          39,
+          30,
+          31
+        ],
+        [
+          48,
+          47,
+          38,
+          37
+        ],
+        [
+          79,
+          80,
+          71,
+          62,
           53,
           52,
           51,
           50,
+          49,
+          58,
+          57,
+          56
+        ],
+        [
+          59,
           60,
           61,
-          71,
+          70
+        ],
+        [
+          12,
+          21,
+          20,
+          29,
+          28,
+          27,
+          36,
+          45,
+          54,
+          63,
           72,
           73,
           74,
           75,
           76,
           77
-        ],
-        [
-          79,
-          78,
-          88,
-          87,
-          86,
-          85,
-          84,
-          83,
-          82,
-          81,
-          80,
-          70
-        ],
-        [
-          89,
-          99,
-          98,
-          97,
-          96,
-          95,
-          94,
-          93,
-          92,
-          91,
-          90
         ]
       ],
       grade: {
-        nodes: 217,
-        depth: 16,
-        forced: 1265,
-        turns: 18,
-        detour: 24,
-        detourPairs: 4
+        nodes: 131,
+        depth: 10,
+        forced: 1256,
+        turns: 30,
+        detour: 28,
+        detourPairs: 5,
+        vertical: 26,
+        horizontal: 46,
+        maxRun: 6,
+        mixed: 5,
+        wide: 9,
+        tall: 5,
+        interior: 15,
+        greedyBest: 8,
+        greedyFailures: 8
       },
-      proofHash: "6f295d0b30a5ebfeab0098fd84aaff8b8e7c2dc024893f4b497f452da2faf73f",
-      stage: 7,
-      id: "expert-v2-0007",
-      packVersion: 2
+      proofHash: "4e7e751b050961691a85c79268ce63ec60d7817847509d9724fa38fb902a2227",
+      stage: 1,
+      id: "expert-v3-0001",
+      packVersion: 3
     },
     {
-      size: 10,
+      size: 9,
       difficulty: "expert",
       endpoints: [
         [
-          7,
-          4
+          34,
+          24
         ],
         [
-          16,
-          21
+          70,
+          37
         ],
         [
-          28,
-          22
+          2,
+          20
         ],
         [
           31,
-          58
+          49
         ],
         [
-          3,
-          48
+          61,
+          39
         ],
         [
-          78,
-          72
+          16,
+          45
         ],
         [
-          62,
+          64,
+          54
+        ],
+        [
+          69,
           57
         ],
         [
-          68,
-          79
-        ],
-        [
-          56,
-          88
-        ],
-        [
-          89,
-          90
+          74,
+          76
         ]
       ],
       solutionPaths: [
         [
-          7,
-          6,
+          34,
+          25,
+          24
+        ],
+        [
+          70,
+          71,
+          80,
+          79,
+          78,
+          77,
+          68,
+          67,
+          66,
+          65,
+          56,
+          55,
+          46,
+          37
+        ],
+        [
+          2,
+          3,
+          4,
           5,
-          4
+          6,
+          7,
+          8,
+          17,
+          26,
+          35,
+          44,
+          43,
+          42,
+          33,
+          32,
+          23,
+          22,
+          21,
+          20
+        ],
+        [
+          31,
+          30,
+          29,
+          38,
+          47,
+          48,
+          49
+        ],
+        [
+          61,
+          62,
+          53,
+          52,
+          51,
+          50,
+          41,
+          40,
+          39
         ],
         [
           16,
@@ -5177,136 +2731,232 @@
           13,
           12,
           11,
-          21
-        ],
-        [
-          28,
-          29,
-          19,
-          9,
-          8,
-          18,
-          17,
-          27,
-          26,
-          25,
-          24,
-          23,
-          22
-        ],
-        [
-          31,
-          32,
-          33,
-          34,
-          35,
-          36,
-          37,
-          38,
-          39,
-          49,
-          59,
-          58
-        ],
-        [
-          3,
-          2,
+          10,
           1,
           0,
-          10,
-          20,
-          30,
-          40,
-          41,
-          42,
-          43,
-          44,
-          45,
-          46,
-          47,
-          48
+          9,
+          18,
+          19,
+          28,
+          27,
+          36,
+          45
         ],
         [
-          78,
-          77,
-          76,
-          75,
-          74,
-          73,
-          72
-        ],
-        [
-          62,
-          63,
           64,
-          65,
-          66,
-          67,
+          73,
+          72,
+          63,
+          54
+        ],
+        [
+          69,
+          60,
+          59,
+          58,
           57
         ],
         [
-          68,
-          69,
-          79
-        ],
-        [
-          56,
-          55,
-          54,
-          53,
-          52,
-          51,
-          50,
-          60,
-          61,
-          71,
-          70,
-          80,
-          81,
-          82,
-          83,
-          84,
-          85,
-          86,
-          87,
-          88
-        ],
-        [
-          89,
-          99,
-          98,
-          97,
-          96,
-          95,
-          94,
-          93,
-          92,
-          91,
-          90
+          74,
+          75,
+          76
         ]
       ],
       grade: {
-        nodes: 703,
-        depth: 15,
-        forced: 2689,
-        turns: 20,
-        detour: 28,
-        detourPairs: 4
+        nodes: 2181,
+        depth: 19,
+        forced: 14572,
+        turns: 30,
+        detour: 32,
+        detourPairs: 6,
+        vertical: 26,
+        horizontal: 46,
+        maxRun: 6,
+        mixed: 5,
+        wide: 7,
+        tall: 6,
+        interior: 13,
+        greedyBest: 8,
+        greedyFailures: 8
       },
-      proofHash: "e2bbff897a829816d22f00d7fe0b95f1d9918ea2d69885b22c78795fa3d8bf3e",
-      stage: 8,
-      id: "expert-v2-0008",
-      packVersion: 2
+      proofHash: "2146d1f13492ed9f4143bddae93af73ecc33705716ae23845a4b7ecd3e3d1cc9",
+      stage: 2,
+      id: "expert-v3-0002",
+      packVersion: 3
+    },
+    {
+      size: 9,
+      difficulty: "expert",
+      endpoints: [
+        [
+          34,
+          24
+        ],
+        [
+          71,
+          55
+        ],
+        [
+          2,
+          20
+        ],
+        [
+          49,
+          31
+        ],
+        [
+          39,
+          70
+        ],
+        [
+          37,
+          16
+        ],
+        [
+          54,
+          64
+        ],
+        [
+          57,
+          69
+        ],
+        [
+          74,
+          76
+        ]
+      ],
+      solutionPaths: [
+        [
+          34,
+          25,
+          24
+        ],
+        [
+          71,
+          80,
+          79,
+          78,
+          77,
+          68,
+          67,
+          66,
+          65,
+          56,
+          55
+        ],
+        [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          17,
+          26,
+          35,
+          44,
+          43,
+          42,
+          33,
+          32,
+          23,
+          22,
+          21,
+          20
+        ],
+        [
+          49,
+          48,
+          47,
+          38,
+          29,
+          30,
+          31
+        ],
+        [
+          39,
+          40,
+          41,
+          50,
+          51,
+          52,
+          53,
+          62,
+          61,
+          70
+        ],
+        [
+          37,
+          46,
+          45,
+          36,
+          27,
+          28,
+          19,
+          18,
+          9,
+          0,
+          1,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        [
+          54,
+          63,
+          72,
+          73,
+          64
+        ],
+        [
+          57,
+          58,
+          59,
+          60,
+          69
+        ],
+        [
+          74,
+          75,
+          76
+        ]
+      ],
+      grade: {
+        nodes: 1407,
+        depth: 21,
+        forced: 11567,
+        turns: 31,
+        detour: 34,
+        detourPairs: 6,
+        vertical: 26,
+        horizontal: 46,
+        maxRun: 6,
+        mixed: 5,
+        wide: 7,
+        tall: 6,
+        interior: 13,
+        greedyBest: 8,
+        greedyFailures: 8
+      },
+      proofHash: "ac4ff05bc2d3f28896e9bfbf5a244ccb6975746d5b1d926e55cc3db6257bd922",
+      stage: 3,
+      id: "expert-v3-0003",
+      packVersion: 3
     }
   ];
 
   // app:src\game\progress.mjs
-  var puzzles = new Map(catalog_v2_default.map((puzzle2) => [puzzle2.id, puzzle2]));
+  var puzzles = new Map(catalog_v3_default.map((puzzle2) => [puzzle2.id, puzzle2]));
   var tiers = ["easy", "normal", "hard", "expert"];
   var themes = { neon: 0, pastel: 0, ocean: 50, galaxy: 200 };
   var DAILY_START = "2026-12-08";
   var DAY = 864e5;
-  var dailyPool = catalog_v2_default.filter((puzzle2) => puzzle2.packVersion === 2);
+  var dailyPool = catalog_v3_default.filter((puzzle2) => puzzle2.packVersion === 3);
   var initialSettings = { theme: "neon", symbols: true, motion: true, sound: false, vibration: true, language: "ja" };
   var keyPattern = /^\d{4}-\d{2}-\d{2}$/;
   function dayKey(date = /* @__PURE__ */ new Date()) {
@@ -5337,7 +2987,7 @@
   function createProgress() {
     return {
       version: 1,
-      catalogVersion: 2,
+      catalogVersion: 3,
       sessions: {},
       lastSessionKey: null,
       clearedKeys: {},
@@ -5365,7 +3015,7 @@
     const fail = () => {
       throw new Error("Invalid APP-015 save");
     };
-    if (!record(store2) || store2.catalogVersion !== 2 || !nonnegative(store2.activeMs)) fail();
+    if (!record(store2) || store2.catalogVersion !== 3 || !nonnegative(store2.activeMs)) fail();
     for (const key of ["sessions", "clearedKeys", "bestStars", "xpEvents", "dailyRecords", "settings", "hintLedger", "tutorialState", "adState"]) {
       if (!record(store2[key])) fail();
     }
@@ -5411,11 +3061,11 @@
   var reward = (puzzle2, mode) => mode === "daily" ? 30 : [10, 20, 35, 50][tiers.indexOf(puzzle2.difficulty)];
   function classicUnlocked(store2, puzzle2) {
     if (puzzle2.stage === 1) return true;
-    const previous = catalog_v2_default.find((item) => item.difficulty === puzzle2.difficulty && item.stage === puzzle2.stage - 1);
+    const previous = catalog_v3_default.find((item) => item.difficulty === puzzle2.difficulty && item.stage === puzzle2.stage - 1);
     return Boolean(previous && store2.clearedKeys[sessionKey(previous, "classic")]);
   }
   function nextClassic(puzzle2) {
-    return catalog_v2_default.find((item) => item.difficulty === puzzle2.difficulty && item.stage === puzzle2.stage + 1);
+    return catalog_v3_default.find((item) => item.difficulty === puzzle2.difficulty && item.stage === puzzle2.stage + 1);
   }
   function resumeSession(store2) {
     const recent = store2.sessions[store2.lastSessionKey];
@@ -5472,12 +3122,12 @@
   var app = document.querySelector("#app");
   var dialog = document.querySelector("#settings");
   var feedback = createFeedback({ toastNode: document.querySelector("#toast") });
-  var storageKey = storageNamespace + ".progress.v2";
+  var storageKey = storageNamespace + ".progress.v3";
   var tutorial = {
     id: "tutorial",
     size: 3,
-    endpoints: [[0, 2], [3, 5], [6, 8]],
-    solutionPaths: [[0, 1, 2], [3, 4, 5], [6, 7, 8]]
+    endpoints: [[0, 2], [3, 8]],
+    solutionPaths: [[0, 1, 2], [3, 6, 7, 4, 5, 8]]
   };
   var tierLabels = [["\u304B\u3093\u305F\u3093", "Easy"], ["\u3075\u3064\u3046", "Normal"], ["\u3080\u305A\u304B\u3057\u3044", "Hard"], ["\u8D85\u96E3\u554F", "Expert"]];
   var themeLabels = { neon: ["\u30CD\u30AA\u30F3", "Neon"], pastel: ["\u30D1\u30B9\u30C6\u30EB", "Pastel"], ocean: ["\u30AA\u30FC\u30B7\u30E3\u30F3", "Ocean"], galaxy: ["\u30AE\u30E3\u30E9\u30AF\u30B7\u30FC", "Galaxy"] };
@@ -5609,7 +3259,7 @@
     const dailyDone = Boolean(store.dailyRecords[today]);
     return '<header class="home-top"><div class="level"><strong>Lv. ' + level + "</strong><div><span>" + xp + " / " + next + ' XP</span><progress max="' + (next - 50 * (level - 1) * level) + '" value="' + (xp - 50 * (level - 1) * level) + '" aria-label="XP"></progress></div></div>' + button("settings", '<span aria-hidden="true">\u2699</span>', "icon", 'id="settings-button" aria-label="' + t("\u8A2D\u5B9A", "Settings") + '"') + '</header><section class="hero">' + emblem() + '<h1 tabindex="-1">' + t("\u7DDA\u3064\u306A\u304E<span>\u30D1\u30BA\u30EB</span>", "Line Connect<span>Puzzle</span>") + "</h1><p>" + t("\u540C\u3058\u70B9\u3092\u3064\u306A\u304E\u3001\u3059\u3079\u3066\u306E\u30DE\u30B9\u3092\u57CB\u3081\u3088\u3046\u3002", "Connect matching dots and fill every square.") + '</p></section><div class="home-actions">' + button("start", (recent ? t("\u7D9A\u304D\u304B\u3089", "Resume") : t("\u30B2\u30FC\u30E0\u30B9\u30BF\u30FC\u30C8", "Start game")) + '<span aria-hidden="true">\u2192</span>', "primary", 'id="start-game"') + button("tiers", t("\u96E3\u6613\u5EA6\u30FB\u30B9\u30C6\u30FC\u30B8", "Difficulty & stages") + '<span aria-hidden="true">\u203A</span>', "wide") + button("daily", "<span>" + t("\u30C7\u30A4\u30EA\u30FC", "Daily challenge") + '</span><span class="daily-date">' + (dailyDone ? "\u2713 " : "") + today.slice(5).replace("-", " / ") + "</span>", "wide daily-link") + '</div><nav class="home-nav" aria-label="' + t("\u305D\u306E\u4ED6", "More") + '">' + button("stats", '<span aria-hidden="true">\u2726</span> ' + t("\u6210\u7E3E\u30FB\u79F0\u53F7", "Stats & ranks")) + button("themes", '<span aria-hidden="true">\u25C8</span> ' + t("\u30C6\u30FC\u30DE", "Themes")) + "</nav>";
   }
-  var progressFor = (key) => catalog_v2_default.filter((item) => item.difficulty === key);
+  var progressFor = (key) => catalog_v3_default.filter((item) => item.difficulty === key);
   var cleared = (puzzle2) => Boolean(store.clearedKeys[sessionKey(puzzle2, "classic")]);
   function tiersMarkup() {
     return heading(t("\u96E3\u6613\u5EA6\u3092\u9078\u3076", "Choose difficulty"), "home") + '<div class="tier-list">' + tiers.map((key, i) => {
@@ -5687,13 +3337,13 @@
   var tutorialMessages = [
     ["\u25CF \u306E\u7AEF\u304B\u3089\u540C\u3058\u8A18\u53F7\u307E\u3067\u30011\u884C\u76EE\u3092\u3064\u306A\u304E\u307E\u3057\u3087\u3046\u3002", "Connect the two \u25CF endpoints across the first row."],
     ["\u25C6 \u304B\u3089\u4E2D\u592E\u3078\u9032\u307F\u3001\u305D\u306E\u307E\u307E\u4E0A\u306E\u7DDA\u306B\u89E6\u308C\u3066\u307F\u307E\u3057\u3087\u3046\u3002", "Move \u25C6 to the center, then try moving up into the other line."],
-    ["\u4ED6\u306E\u7DDA\u306B\u306F\u5165\u308C\u307E\u305B\u3093\u3002\u6B8B\u308A\u306E\u30DA\u30A2\u3092\u3064\u306A\u304E\u3001\u5168\u30DE\u30B9\u3092\u57CB\u3081\u307E\u3057\u3087\u3046\u3002", "Other lines block your path. Connect the remaining pairs and fill the board."]
+    ["\u5168\u30DA\u30A2\u3092\u3064\u306A\u3044\u3067\u3082\u7A7A\u304D\u30DE\u30B9\u304C\u3042\u308C\u3070\u672A\u30AF\u30EA\u30A2\u3002\u25C6 \u306E\u7DDA\u3092\u9060\u56DE\u308A\u3055\u305B\u3001\u5168\u30DE\u30B9\u3092\u57CB\u3081\u307E\u3057\u3087\u3046\u3002", "Connecting every pair is not enough. Take a detour with \u25C6 to fill every square."]
   ];
   function playMarkup() {
     const learning = session.mode === "tutorial";
     const title = learning ? t("\u904A\u3073\u65B9", "Tutorial") : session.mode === "daily" ? t("\u30C7\u30A4\u30EA\u30FC", "Daily challenge") : tierName(puzzle.difficulty);
     const subtitle = learning ? tutorialStep + 1 + " / 3" : session.mode === "daily" ? session.dayKey : "STAGE " + number(puzzle.stage);
-    return '<div class="play-top">' + back("leave") + '<div><p class="eyebrow">' + subtitle + '</p><h1 tabindex="-1">' + title + '</h1></div><span class="size-chip">' + puzzle.size + "\xD7" + puzzle.size + '</span></div><div class="metrics"><div><span>' + t("\u30DA\u30A2", "Pairs") + '</span><strong id="pairs"></strong></div><div><span>' + t("\u30DE\u30B9", "Filled") + '</span><strong id="filled"></strong></div></div><div class="board-shell"><div id="board" class="board" role="group" aria-label="' + t("\u30D1\u30BA\u30EB\u76E4", "Puzzle board") + '" aria-describedby="play-help"></div></div><div class="play-tools">' + button("undo", '<span aria-hidden="true">\u21B6</span> ' + t("\u623B\u3059", "Undo"), "", 'id="undo"') + (learning ? button("tutorial-skip", t("\u30B9\u30AD\u30C3\u30D7", "Skip")) : button("hint", '<span aria-hidden="true">\u2726</span> ' + t("\u30D2\u30F3\u30C8", "Hint") + ' <small id="hint-count"></small>', "", 'id="hint"')) + button("reset", '<span aria-hidden="true">\u27F3</span> ' + t("\u30EA\u30BB\u30C3\u30C8", "Reset"), "", 'id="reset"') + '</div><p id="play-help" class="play-help">' + (learning ? t(...tutorialMessages[tutorialStep]) : t("\u30C9\u30E9\u30C3\u30B0\u3001\u307E\u305F\u306F\u70B9\u3068\u96A3\u306E\u30DE\u30B9\u3092\u9806\u306B\u9078\u629E\u3002\u77E2\u5370\u30AD\u30FC\u3067\u79FB\u52D5\u3001Enter\u3067\u9078\u629E\u3002", "Drag or select a dot and its neighboring squares. Use arrow keys to move and Enter to select.")) + '</p><p id="game-message" class="game-message" role="status"></p>';
+    return '<div class="play-top">' + back("leave") + '<div><p class="eyebrow">' + subtitle + '</p><h1 tabindex="-1">' + title + '</h1></div><span class="size-chip">' + puzzle.size + "\xD7" + puzzle.size + '</span></div><div class="metrics"><div><span>' + t("\u30DA\u30A2", "Pairs") + '</span><strong id="pairs"></strong></div><div><span>' + t("\u30DE\u30B9", "Filled") + '</span><strong id="filled"></strong></div></div><div class="board-shell"><div id="board" class="board" role="group" aria-label="' + t("\u30D1\u30BA\u30EB\u76E4", "Puzzle board") + '" aria-describedby="play-help"></div></div><div class="play-tools">' + button("undo", '<span aria-hidden="true">\u21B6</span> ' + t("\u623B\u3059", "Undo"), "", 'id="undo"') + (learning ? button("tutorial-skip", t("\u30B9\u30AD\u30C3\u30D7", "Skip")) : button("hint", '<span aria-hidden="true">\u2726</span> ' + t("\u30D2\u30F3\u30C8", "Hint") + ' <small id="hint-count"></small>', "", 'id="hint"')) + button("reset", '<span aria-hidden="true">\u27F3</span> ' + t("\u30EA\u30BB\u30C3\u30C8", "Reset"), "", 'id="reset"') + '</div><p id="play-help" class="play-help">' + (learning ? t(...tutorialMessages[tutorialStep]) : t("\u540C\u3058\u8272\u3092\u4EA4\u5DEE\u305B\u305A\u306B\u3064\u306A\u304E\u3001\u5168\u30DE\u30B9\u3092\u57CB\u3081\u308B\u3068\u30AF\u30EA\u30A2\u3002", "Connect matching colors without crossing. Fill every square to clear.")) + '</p><p id="game-message" class="game-message" role="status"></p>';
   }
   function setMessage(message) {
     const node = document.querySelector("#game-message");
@@ -5763,7 +3413,7 @@
     if (session.mode !== "tutorial") save();
     startClock();
     setMessage(review.connected === puzzle.endpoints.length ? t(
-      "\u5168\u30DA\u30A2\u63A5\u7D9A\u3002\u6B8B\u308A " + (puzzle.size * puzzle.size - review.filled) + " \u30DE\u30B9\u3002",
+      "\u5168\u30DA\u30A2\u63A5\u7D9A\uFF01 \u6B8B\u308A " + (puzzle.size * puzzle.size - review.filled) + " \u30DE\u30B9\u3002",
       "All pairs connected. " + (puzzle.size * puzzle.size - review.filled) + " empty squares left."
     ) : "");
   }
@@ -5880,7 +3530,7 @@
       ["vibration", t("\u632F\u52D5\uFF08\u5BFE\u5FDC\u7AEF\u672B\uFF09", "Vibration (supported devices)")],
       ["sound", t("\u52B9\u679C\u97F3\uFF08Web\u8A66\u904A\u3067\u306F\u7121\u52B9\uFF09", "Sound (disabled in web trial)")]
     ];
-    document.querySelector("#settings-body").innerHTML = '<header><h2 id="settings-title">' + t("\u8A2D\u5B9A", "Settings") + "</h2>" + button("close-settings", "\xD7", "icon", 'aria-label="' + t("\u9589\u3058\u308B", "Close") + '" autofocus') + "</header>" + options.map(([key, label]) => '<label class="setting"><span>' + label + '</span><input type="checkbox" name="' + key + '" ' + (store.settings[key] ? "checked " : "") + (key === "sound" ? "disabled" : "") + "></label>").join("") + '<label class="setting"><span>' + t("\u8A00\u8A9E", "Language") + '</span><select name="language"><option value="ja" ' + (store.settings.language === "ja" ? "selected" : "") + '>\u65E5\u672C\u8A9E</option><option value="en" ' + (store.settings.language === "en" ? "selected" : "") + ">English</option></select></label>" + button("tutorial", t("\u904A\u3073\u65B9\u3092\u7DF4\u7FD2", "Practice tutorial"), "wide") + '<p class="section-note">' + t("Web\u8A66\u904A\u7248 \xB7 \u5E83\u544A\u30FB\u8CFC\u5165\u306A\u3057", "Web trial \xB7 No ads or purchases") + " \xB7 1.1</p>";
+    document.querySelector("#settings-body").innerHTML = '<header><h2 id="settings-title">' + t("\u8A2D\u5B9A", "Settings") + "</h2>" + button("close-settings", "\xD7", "icon", 'aria-label="' + t("\u9589\u3058\u308B", "Close") + '" autofocus') + "</header>" + options.map(([key, label]) => '<label class="setting"><span>' + label + '</span><input type="checkbox" name="' + key + '" ' + (store.settings[key] ? "checked " : "") + (key === "sound" ? "disabled" : "") + "></label>").join("") + '<label class="setting"><span>' + t("\u8A00\u8A9E", "Language") + '</span><select name="language"><option value="ja" ' + (store.settings.language === "ja" ? "selected" : "") + '>\u65E5\u672C\u8A9E</option><option value="en" ' + (store.settings.language === "en" ? "selected" : "") + '>English</option></select></label><p class="section-note">' + t("\u30EB\u30FC\u30EB\uFF1A\u540C\u3058\u8272\u306E\u70B9\u3092\u4E0A\u4E0B\u5DE6\u53F3\u306B\u3064\u306A\u3050\u3002\u7DDA\u306F\u4EA4\u5DEE\u4E0D\u53EF\u3002\u5168\u30DA\u30A2\u63A5\u7D9A\u30FB\u5168\u30DE\u30B9100%\u3067\u30AF\u30EA\u30A2\u3002", "Rules: connect matching dots horizontally or vertically without crossing. Connect every pair and fill 100% of the board.") + "</p>" + button("tutorial", t("\u904A\u3073\u65B9\u3092\u7DF4\u7FD2", "Practice tutorial"), "wide") + '<p class="section-note">' + t("Web\u8A66\u904A\u7248 \xB7 \u5E83\u544A\u30FB\u8CFC\u5165\u306A\u3057", "Web trial \xB7 No ads or purchases") + " \xB7 1.2</p>";
     document.querySelector("#privacy-link").textContent = t("\u30D7\u30E9\u30A4\u30D0\u30B7\u30FC", "Privacy");
     document.querySelector("#support-link").textContent = t("\u30B5\u30DD\u30FC\u30C8", "Support");
     if (!dialog.open) dialog.showModal();
@@ -5914,7 +3564,7 @@
     start() {
       const recent = resumeSession(store);
       if (recent) startItem(puzzles.get(recent.puzzleId), recent.mode, recent.dayKey);
-      else startItem(catalog_v2_default.find((puzzle2) => !cleared(puzzle2)) ?? catalog_v2_default[0], "classic");
+      else startItem(catalog_v3_default.find((puzzle2) => !cleared(puzzle2)) ?? catalog_v3_default[0], "classic");
     },
     tier(button2) {
       tier = button2.dataset.tier;
@@ -6028,7 +3678,37 @@
   if (observeDay(store, dayKey())) save();
   render(false);
   if (window.isSecureContext && "serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {
+    let applyUpdate = function() {
+      if (!updatePending || reloading || route !== "home" || dialog.open || document.hidden) return;
+      reloading = true;
+      checkpoint();
+      location.reload();
+    };
+    let registration, updatePending = false, reloading = false;
+    let hadController = Boolean(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (hadController) {
+        updatePending = true;
+        applyUpdate();
+      }
+      hadController = Boolean(navigator.serviceWorker.controller);
+    });
+    const checkUpdate = () => {
+      if (!document.hidden) {
+        registration?.update().catch(() => {
+        });
+        applyUpdate();
+      }
+    };
+    document.addEventListener("visibilitychange", checkUpdate);
+    window.addEventListener("pageshow", checkUpdate);
+    window.addEventListener("focus", checkUpdate);
+    window.addEventListener("online", checkUpdate);
+    document.addEventListener("click", () => queueMicrotask(applyUpdate));
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then((value) => {
+      registration = value;
+      checkUpdate();
+    }).catch(() => {
     });
   }
 })();
