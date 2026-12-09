@@ -1,7 +1,7 @@
 /* APP-030 web trial only; never cache external websites or original image data here. */
 'use strict';
-const CACHE='app030-web-shell-20261209.4',ROOT=new URL('./',self.location.href),ROOT_URL=ROOT.href;
-const PATHS=['index.html','style.css?v=4','web-core.js?v=4','app.js?v=4','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const CACHE='app030-web-shell-20261209.5',ROOT=new URL('./',self.location.href),ROOT_URL=ROOT.href;
+const PATHS=['index.html','style.css?v=5','web-core.js?v=5','app.js?v=5','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 const ASSETS=new Set(PATHS.map(p=>new URL(p,ROOT).href));
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(PATHS.map(p=>new Request(new URL(p,ROOT),{cache:'reload'})));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
