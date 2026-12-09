@@ -6526,7 +6526,7 @@
     else {
       startClock();
       if (observeDay(store, dayKey())) save();
-      if (route === "play") board?.paint();
+      if (route === "play" && !result) board?.paint();
       if (route === "daily") render(false);
     }
   });
@@ -6538,7 +6538,7 @@
       observedDay = today;
       if (observeDay(store, today)) save();
       if (route === "daily") render(false);
-      if (route === "play") board?.paint();
+      if (route === "play" && !result) board?.paint();
     }
     if (startedAt === null || session?.mode === "tutorial") return;
     stopClock();
@@ -6669,6 +6669,8 @@
     document.querySelector("#filled").textContent = Math.floor(status.filled * 100 / (puzzle.size * puzzle.size)) + "%";
     document.querySelector("#undo").disabled = !session.undoLog.length || Boolean(result);
     document.querySelector("#reset").disabled = !session.paths.some((path) => path.length) || Boolean(result);
+    const pause = document.querySelector('[data-action="pause"]');
+    if (pause) pause.disabled = Boolean(result);
     const remaining = document.querySelector("#hint-count");
     if (remaining) {
       remaining.textContent = hintsLeft(store, dayKey());
@@ -6710,13 +6712,7 @@
         store.tutorialState.done = true;
       }
       save();
-      const element = document.querySelector("#board");
-      element.classList.add("solved");
-      setMessage(t("\u30AF\u30EA\u30A2\uFF01", "Puzzle complete!"));
-      const animate = motionEnabled(store.settings), clearedSession = session;
-      setTimeout(() => {
-        if (session === clearedSession && session.status === "cleared" && route === "play") showResultOverlay();
-      }, animate ? 500 : 0);
+      celebrateClear();
       return;
     }
     if (session.mode !== "tutorial") save();
@@ -6725,6 +6721,33 @@
       "\u5168\u30DA\u30A2\u63A5\u7D9A\uFF01 \u6B8B\u308A " + (puzzle.size * puzzle.size - review.filled) + " \u30DE\u30B9\u3002",
       "All pairs connected. " + (puzzle.size * puzzle.size - review.filled) + " empty squares left."
     ) : "");
+  }
+  function celebrateClear() {
+    const element = document.querySelector("#board"), clearedSession = session;
+    const stillHere = () => route === "play" && session === clearedSession && session.status === "cleared" && element.isConnected;
+    const finish = () => {
+      if (stillHere()) {
+        element.classList.remove("clear-sequence", "clear-finale");
+        element.classList.add("clear-complete");
+        showResultOverlay();
+      }
+    };
+    if (!motionEnabled(store.settings)) {
+      setMessage(t("\u30AF\u30EA\u30A2\uFF01", "Puzzle complete!"));
+      setTimeout(finish, 0);
+      return;
+    }
+    element.classList.remove("connected-pulse");
+    element.classList.add("clear-sequence");
+    setMessage(t("\u5168\u30DA\u30A2\u30FB\u5168\u30DE\u30B9\u9054\u6210\uFF01", "All pairs and squares complete!"));
+    const waveMs = (puzzle.endpoints.length - 1) * 180 + 520;
+    setTimeout(() => {
+      if (!stillHere()) return;
+      element.classList.remove("clear-sequence");
+      element.classList.add("clear-finale");
+      setMessage(t("\u30AF\u30EA\u30A2\uFF01", "Puzzle complete!"));
+      setTimeout(finish, 560);
+    }, waveMs);
   }
   function mountPlay() {
     board = mountBoard(document.querySelector("#board"), puzzle, {
@@ -6748,6 +6771,7 @@
   function closeGameOverlay() {
     gameOverlay.close();
     document.querySelectorAll(".game-kit-actions button").forEach((b) => delete b.dataset.action);
+    document.querySelector(".game-kit-overlay")?.removeAttribute("data-mode");
     overlayMode = null;
   }
   function showGameOverlay(mode, title, content, items, onEscape) {
@@ -6755,6 +6779,7 @@
     overlayMode = mode;
     gameOverlay.open({ title, content, buttons: items.map(([action, label, run, primary]) => ({ label, primary, run })), preview: { view: t("\u76E4\u9762\u3092\u898B\u308B", "View board"), back: t("\u30E1\u30CB\u30E5\u30FC\u306B\u623B\u308B", "Show menu") }, onEscape });
     document.querySelectorAll(".game-kit-actions button").forEach((b, i) => b.dataset.action = items[i][0]);
+    document.querySelector(".game-kit-overlay")?.setAttribute("data-mode", mode);
   }
   function resumeGame() {
     closeGameOverlay();
@@ -6813,7 +6838,7 @@
     const next = classic && nextClassic(puzzle);
     const content = document.createElement("section");
     content.className = "clear-card";
-    content.innerHTML = '<span class="rank-icon" aria-hidden="true">\u2726</span>' + (!learning ? '<div class="stars" aria-label="' + result.stars + t("\u3064\u661F", " stars") + '">' + "\u2605".repeat(result.stars) + "\u2606".repeat(3 - result.stars) + "</div><p>" + (result.xp ? "+" + result.xp + " XP\u3000" : t("\u518D\u30AF\u30EA\u30A2\u3000", "Replay clear\u3000")) + (result.levelUp ? t("\u30EC\u30D9\u30EB\u30A2\u30C3\u30D7\uFF01", "Level up!") : result.unlocked ? t("\u6B21\u306E\u30B9\u30C6\u30FC\u30B8\u89E3\u653E", "Next stage unlocked") : "") + "</p>" : "");
+    content.innerHTML = '<span class="rank-icon" aria-hidden="true">\u2726</span>' + (!learning ? '<div class="stars" aria-label="' + result.stars + t("\u3064\u661F", " stars") + '">' + Array.from({ length: 3 }, (_, i) => '<span class="clear-star' + (i < result.stars ? " earned" : "") + '" aria-hidden="true" style="--star-index:' + i + '">' + (i < result.stars ? "\u2605" : "\u2606") + "</span>").join("") + "</div><p>" + (result.xp ? "+" + result.xp + " XP\u3000" : t("\u518D\u30AF\u30EA\u30A2\u3000", "Replay clear\u3000")) + (result.levelUp ? t("\u30EC\u30D9\u30EB\u30A2\u30C3\u30D7\uFF01", "Level up!") : result.unlocked ? t("\u6B21\u306E\u30B9\u30C6\u30FC\u30B8\u89E3\u653E", "Next stage unlocked") : "") + "</p>" : "");
     const items = learning ? [["tutorial-finish", t("\u59CB\u3081\u308B", "Continue") + " \u2192", finishTutorial, true]] : [
       ...next ? [["next", t("\u6B21\u306E\u30B9\u30C6\u30FC\u30B8", "Next stage") + " \u2192", () => openSession(next, "classic", void 0, returnRoute), true]] : [],
       [classic ? "stages" : "daily", classic ? t("\u30B9\u30C6\u30FC\u30B8\u4E00\u89A7", "Stage list") : t("\u30AB\u30EC\u30F3\u30C0\u30FC", "Calendar"), () => go(classic ? "stages" : "daily"), !next],
@@ -6921,7 +6946,7 @@
       ["vibration", t("\u632F\u52D5\uFF08\u5BFE\u5FDC\u7AEF\u672B\uFF09", "Vibration (supported devices)")],
       ["sound", t("\u52B9\u679C\u97F3\uFF08Web\u8A66\u904A\u3067\u306F\u7121\u52B9\uFF09", "Sound (disabled in web trial)")]
     ];
-    document.querySelector("#settings-body").innerHTML = '<header><h2 id="settings-title">' + t("\u8A2D\u5B9A", "Settings") + "</h2>" + button("close-settings", "\xD7", "icon", 'aria-label="' + t("\u9589\u3058\u308B", "Close") + '" autofocus') + "</header>" + options.map(([key, label]) => '<label class="setting"><span>' + label + '</span><input type="checkbox" name="' + key + '" ' + (store.settings[key] ? "checked " : "") + (key === "sound" ? "disabled" : "") + "></label>").join("") + '<label class="setting"><span>' + t("\u8A00\u8A9E", "Language") + '</span><select name="language"><option value="ja" ' + (store.settings.language === "ja" ? "selected" : "") + '>\u65E5\u672C\u8A9E</option><option value="en" ' + (store.settings.language === "en" ? "selected" : "") + '>English</option></select></label><p class="section-note">' + t("\u30EB\u30FC\u30EB\uFF1A\u540C\u3058\u8272\u306E\u70B9\u3092\u4E0A\u4E0B\u5DE6\u53F3\u306B\u3064\u306A\u3050\u3002\u7DDA\u306F\u4EA4\u5DEE\u4E0D\u53EF\u3002\u5168\u30DA\u30A2\u63A5\u7D9A\u30FB\u5168\u30DE\u30B9100%\u3067\u30AF\u30EA\u30A2\u3002", "Rules: connect matching dots horizontally or vertically without crossing. Connect every pair and fill 100% of the board.") + "</p>" + button("tutorial", t("\u904A\u3073\u65B9\u3092\u7DF4\u7FD2", "Practice tutorial"), "wide") + '<p class="section-note">' + t("Web\u8A66\u904A\u7248 \xB7 \u5E83\u544A\u30FB\u8CFC\u5165\u306A\u3057", "Web trial \xB7 No ads or purchases") + " \xB7 1.5</p>";
+    document.querySelector("#settings-body").innerHTML = '<header><h2 id="settings-title">' + t("\u8A2D\u5B9A", "Settings") + "</h2>" + button("close-settings", "\xD7", "icon", 'aria-label="' + t("\u9589\u3058\u308B", "Close") + '" autofocus') + "</header>" + options.map(([key, label]) => '<label class="setting"><span>' + label + '</span><input type="checkbox" name="' + key + '" ' + (store.settings[key] ? "checked " : "") + (key === "sound" ? "disabled" : "") + "></label>").join("") + '<label class="setting"><span>' + t("\u8A00\u8A9E", "Language") + '</span><select name="language"><option value="ja" ' + (store.settings.language === "ja" ? "selected" : "") + '>\u65E5\u672C\u8A9E</option><option value="en" ' + (store.settings.language === "en" ? "selected" : "") + '>English</option></select></label><p class="section-note">' + t("\u30EB\u30FC\u30EB\uFF1A\u540C\u3058\u8272\u306E\u70B9\u3092\u4E0A\u4E0B\u5DE6\u53F3\u306B\u3064\u306A\u3050\u3002\u7DDA\u306F\u4EA4\u5DEE\u4E0D\u53EF\u3002\u5168\u30DA\u30A2\u63A5\u7D9A\u30FB\u5168\u30DE\u30B9100%\u3067\u30AF\u30EA\u30A2\u3002", "Rules: connect matching dots horizontally or vertically without crossing. Connect every pair and fill 100% of the board.") + "</p>" + button("tutorial", t("\u904A\u3073\u65B9\u3092\u7DF4\u7FD2", "Practice tutorial"), "wide") + '<p class="section-note">' + t("Web\u8A66\u904A\u7248 \xB7 \u5E83\u544A\u30FB\u8CFC\u5165\u306A\u3057", "Web trial \xB7 No ads or purchases") + " \xB7 1.6</p>";
     document.querySelector("#privacy-link").textContent = t("\u30D7\u30E9\u30A4\u30D0\u30B7\u30FC", "Privacy");
     document.querySelector("#support-link").textContent = t("\u30B5\u30DD\u30FC\u30C8", "Support");
     if (!dialog.open) dialog.showModal();
