@@ -138,12 +138,20 @@
 
   // app014-source:C:\Users\User\source\repos\number-match-puzzle-ios\src\app014\catalog.mjs
   var PACK_VERSION = 1;
+  var CURRENT_PACK_VERSION = 2;
+  var DAILY_CUTOVER = "2026-12-10";
   var STAGES = 2e3;
   var ROWS = [4, 6, 8, 8];
   var STAGE_XP = [10, 20, 30, 50];
   var EPOCH = "2026-12-08";
   var DAY_MS = 864e5;
-  var stageKey = (tier2, ordinal) => `stage-${tier2 + 1}-${String(ordinal).padStart(4, "0")}`;
+  var stageKey = (tier2, ordinal, version = PACK_VERSION) => `${version === 2 ? "v2-" : ""}stage-${tier2 + 1}-${String(ordinal).padStart(4, "0")}`;
+  function parseStageKey(key) {
+    const match = typeof key === "string" && /^(v2-)?stage-([1-4])-(\d{4})$/.exec(key);
+    if (!match) return null;
+    const ordinal = Number(match[3]);
+    return ordinal >= 1 && ordinal <= STAGES ? { version: match[1] ? 2 : 1, tier: Number(match[2]) - 1, ordinal } : null;
+  }
   var dayNumber = (key) => Date.parse(key + "T00:00:00Z") / DAY_MS;
   var dayFromNumber = (day) => new Date(day * DAY_MS).toISOString().slice(0, 10);
   function localDay(date = /* @__PURE__ */ new Date()) {
@@ -157,16 +165,27 @@
     const index = (day * 3571 + 1037) % 8e3;
     return [Math.floor(index / STAGES), index % STAGES + 1];
   }
-  function puzzle(pack2, tier2, ordinal) {
-    const [digits, encoded] = pack2.tiers[tier2][ordinal - 1];
+  function puzzle(pack, tier2, ordinal) {
+    const [digits, encoded] = pack.tiers[tier2][ordinal - 1];
     const proof = [];
     for (let i = 0; i < encoded.length; i += 2) {
       proof.push([encoded.charCodeAt(i) - 65, encoded.charCodeAt(i + 1) - 65]);
     }
-    return { board: Array.from(digits, Number), proof, id: stageKey(tier2, ordinal) };
+    return { board: Array.from(digits, Number), proof, id: stageKey(tier2, ordinal, pack.version) };
   }
-  function challengeScore(pack2, tier2, ordinal) {
-    const { board, proof } = puzzle(pack2, tier2, ordinal);
+  async function loadPacks() {
+    return Object.fromEntries(await Promise.all([PACK_VERSION, CURRENT_PACK_VERSION].map(async (version) => {
+      const response = await fetch(`./app014-pack-v${version}.json`);
+      if (!response.ok) throw Error("Pack unavailable");
+      const pack = await response.json();
+      if (pack.version !== version || !Array.isArray(pack.tiers) || pack.tiers.length !== ROWS.length || pack.tiers.some((entries, tier2) => !Array.isArray(entries) || entries.length !== STAGES || entries.some((entry) => !Array.isArray(entry) || entry.length !== 2 || typeof entry[0] !== "string" || entry[0].length !== ROWS[tier2] * 6 || !/^[1-9]+$/.test(entry[0]) || typeof entry[1] !== "string" || entry[1].length !== entry[0].length || [...entry[1]].some((cell) => cell < "A" || cell.charCodeAt(0) >= 65 + entry[0].length)))) {
+        throw Error("Invalid pack");
+      }
+      return [version, pack];
+    })));
+  }
+  function challengeScore(pack, tier2, ordinal) {
+    const { board, proof } = puzzle(pack, tier2, ordinal);
     const options = moves(board, 6).length;
     let effort = 0;
     for (const [a, b] of proof) {
@@ -177,8 +196,8 @@
     }
     return effort * 4 - options;
   }
-  function challengeOrder(pack2, tier2) {
-    return pack2.tiers[tier2].map((_, i) => ({ ordinal: i + 1, score: challengeScore(pack2, tier2, i + 1) })).sort((a, b) => a.score - b.score || a.ordinal - b.ordinal).map((entry) => entry.ordinal);
+  function challengeOrder(pack, tier2) {
+    return pack.tiers[tier2].map((_, i) => ({ ordinal: i + 1, score: challengeScore(pack, tier2, i + 1) })).sort((a, b) => a.score - b.score || a.ordinal - b.ordinal).map((entry) => entry.ordinal);
   }
   function monthProgress(events, month2) {
     const start2 = dayNumber(month2 + "-01");
@@ -337,7 +356,7 @@
     return { xp: baseXP + bonus, bonus, perfect, first, cleared, session: session2 };
   }
   function totalXP(events) {
-    return Object.entries(events).reduce((sum, [key, event]) => sum + event.xp + (event.perfect ? Math.floor((event.mode === "stage" ? STAGE_XP[Number(key[6]) - 1] : 30) / 2) : 0), 0);
+    return Object.entries(events).reduce((sum, [key, event]) => sum + event.xp + (event.perfect ? Math.floor((event.mode === "stage" ? STAGE_XP[parseStageKey(key).tier] : 30) / 2) : 0), 0);
   }
   var rankIcons = ["\u25C7", "\u27B6", "\u2726", "\u265C", "\u265B", "\u2756"];
   var rankLevels = [1, 10, 20, 40, 70, 100];
@@ -474,6 +493,60 @@
     };
   }
 
+  // app014-source:C:\Users\User\source\repos\number-match-puzzle-ios\src\app014\progression.mjs
+  var challengePositions = /* @__PURE__ */ new WeakMap();
+  function legacyPosition(pack, order, tier2, ordinal) {
+    if (order !== "challenge-v1") return ordinal;
+    if (!challengePositions.has(pack)) challengePositions.set(pack, []);
+    const positions = challengePositions.get(pack);
+    positions[tier2] ??= challengeOrder(pack, tier2).reduce((inverse, id, index) => {
+      inverse[id] = index + 1;
+      return inverse;
+    }, []);
+    return positions[tier2][ordinal];
+  }
+  function stageAt(state2, tier2, position) {
+    const legacyOrdinal = state2.legacyStages[tier2][position];
+    return {
+      tier: tier2,
+      ordinal: legacyOrdinal ?? position,
+      version: legacyOrdinal === void 0 ? CURRENT_PACK_VERSION : 1
+    };
+  }
+  function stageKeyAt(state2, tier2, position) {
+    const stage2 = stageAt(state2, tier2, position);
+    return stageKey(tier2, stage2.ordinal, stage2.version);
+  }
+  function dailyPackVersion(state2, key) {
+    return key < DAILY_CUTOVER || state2.legacyDaily[key] === true ? 1 : CURRENT_PACK_VERSION;
+  }
+  function fixedPuzzle(packs2, state2, mode, key) {
+    if (mode === "stage") {
+      const { version, tier: tier2, ordinal } = parseStageKey(key);
+      return puzzle(packs2[version], tier2, ordinal);
+    }
+    return puzzle(packs2[dailyPackVersion(state2, key)], ...dailyStage(key));
+  }
+  function progressionFields(order = null) {
+    return { legacyOrder: order, legacyStages: ROWS.map(() => ({})), legacyDaily: {} };
+  }
+  function migrateProgression(state2, legacyPack) {
+    const progression = progressionFields(state2.order);
+    for (const key of /* @__PURE__ */ new Set([...Object.keys(state2.sessions), ...Object.keys(state2.events), ...Object.keys(state2.best)])) {
+      const stage2 = parseStageKey(key);
+      if (stage2) {
+        const { tier: tier2, ordinal } = stage2;
+        const position = legacyPosition(legacyPack, state2.order, tier2, ordinal);
+        progression.legacyStages[tier2][position] = ordinal;
+      } else if (key >= DAILY_CUTOVER && (state2.sessions[key]?.mode === "daily" || state2.events[key]?.mode === "daily")) {
+        progression.legacyDaily[key] = true;
+      }
+      if (state2.sessions[key]?.mode === "daily") state2.sessions[key].packVersion = 1;
+    }
+    delete state2.order;
+    return Object.assign(state2, progression, { version: 3, packVersion: CURRENT_PACK_VERSION });
+  }
+
   // app014-source:C:\Users\User\source\repos\number-match-puzzle-ios\src\app014\store.mjs
   var STORE_KEY = "app014.web.snapshot";
   var count = (value, max = Number.MAX_SAFE_INTEGER) => Number.isSafeInteger(value) && value >= 0 && value <= max;
@@ -481,15 +554,13 @@
   var require2 = (condition) => {
     if (!condition) throw Error("Invalid APP-014 snapshot");
   };
-  var stageId = /^stage-([1-4])-(\d{4})$/;
   var classicId = /^classic-[\w-]{8,80}$/;
-  var isStage = (key) => stageId.test(key) && Number(key.slice(-4)) >= 1 && Number(key.slice(-4)) <= STAGES;
   var isDaily = (key) => validDay(key) && key >= EPOCH;
   function initialState() {
     return {
-      version: 2,
-      packVersion: 1,
-      order: "challenge-v1",
+      version: 3,
+      packVersion: CURRENT_PACK_VERSION,
+      ...progressionFields(),
       sessions: {},
       last: null,
       events: {},
@@ -509,15 +580,18 @@
     }
     return state2;
   }
-  function validateSession(key, session2, current) {
+  function validateSession(key, session2, state2, packs2, isStage) {
     require2(object(session2) && session2.key === key);
+    const current = state2.version >= 2;
     const { mode, board, cols, adds, history, tier: tier2, ordinal, id } = session2;
     const classic = mode === "classic";
-    require2(classic ? key === "classic" && classicId.test(id) : mode === "daily" ? isDaily(key) && id === key : mode === "stage" && isStage(key) && count(tier2, 3) && count(ordinal, STAGES) && key === stageKey(tier2, ordinal) && id === key);
+    const stage2 = parseStageKey(key);
+    require2(classic ? key === "classic" && classicId.test(id) : mode === "daily" ? isDaily(key) && id === key : mode === "stage" && isStage(key) && tier2 === stage2.tier && ordinal === stage2.ordinal && id === key);
     require2(cols === (classic ? 9 : 6) && count(adds, classic ? 5 : 0));
     require2(Array.isArray(board) && board.length > 0 && board.length <= 1152 && board.some(Boolean) && board.every((value) => count(value, 9)));
     require2(classic || count(tier2, 3) && count(ordinal, STAGES) && ordinal > 0 && board.length === ROWS[tier2] * cols);
     if (mode === "daily") require2(dailyStage(key).every((value, index) => value === [tier2, ordinal][index]));
+    if (mode === "daily" && state2.version === 3) require2(session2.packVersion === dailyPackVersion(state2, key));
     require2(Array.isArray(history) && history.length <= 581);
     let appendCount = 0;
     let lastSerial = 0;
@@ -566,12 +640,37 @@
       if (entry.a !== void 0) require2(route(replay.board, cols, entry.a, entry.b));
     }
     require2(replay.board.length === (classic ? 36 : ROWS[tier2] * cols) && replay.board.every(Boolean) && replay.score === 0);
+    if (!classic && state2.version === 3) {
+      const initial = fixedPuzzle(packs2, state2, mode, key).board;
+      require2(initial.every((digit, index) => digit === replay.board[index]));
+    }
   }
-  function validate(state2) {
-    const current = state2.version === 2;
-    if (current) require2(["ordinal", "challenge-v1"].includes(state2.order));
-    require2(state2.packVersion === 1 && object(state2.sessions) && object(state2.events) && object(state2.best));
-    for (const [key, session2] of Object.entries(state2.sessions)) validateSession(key, session2, current);
+  function validate(state2, packs2) {
+    const current = state2.version >= 2, mixed = state2.version === 3;
+    if (state2.version === 2) require2(["ordinal", "challenge-v1"].includes(state2.order));
+    require2(state2.packVersion === (mixed ? CURRENT_PACK_VERSION : 1) && object(state2.sessions) && object(state2.events) && object(state2.best));
+    const hasRecord = (key) => Object.hasOwn(state2.sessions, key) || Object.hasOwn(state2.events, key) || Object.hasOwn(state2.best, key);
+    if (mixed) {
+      require2([null, "ordinal", "challenge-v1"].includes(state2.legacyOrder) && Array.isArray(state2.legacyStages) && state2.legacyStages.length === ROWS.length && object(state2.legacyDaily));
+      for (const [tier2, slots] of state2.legacyStages.entries()) {
+        require2(object(slots));
+        for (const [position, ordinal] of Object.entries(slots)) {
+          require2(state2.legacyOrder !== null && count(ordinal, STAGES) && ordinal > 0 && String(legacyPosition(packs2[1], state2.legacyOrder, tier2, ordinal)) === position && hasRecord(stageKeyAt(state2, tier2, position)));
+        }
+      }
+      for (const [key, pinned] of Object.entries(state2.legacyDaily)) {
+        require2(state2.legacyOrder !== null && isDaily(key) && key >= DAILY_CUTOVER && pinned === true && hasRecord(key));
+      }
+    }
+    const isStage = (key) => {
+      const stage2 = parseStageKey(key);
+      if (!stage2) return false;
+      const { version, tier: tier2, ordinal } = stage2;
+      if (!mixed) return version === 1;
+      const position = version === 1 ? legacyPosition(packs2[1], state2.legacyOrder, tier2, ordinal) : ordinal;
+      return stageKeyAt(state2, tier2, position) === key;
+    };
+    for (const [key, session2] of Object.entries(state2.sessions)) validateSession(key, session2, state2, packs2, isStage);
     require2(state2.last === null || Object.hasOwn(state2.sessions, state2.last));
     for (const [key, event] of Object.entries(state2.events)) {
       require2(object(event) && count(event.xp, 50) && count(event.pairs, 576) && typeof event.cleared === "boolean");
@@ -592,7 +691,8 @@
     for (let i = 0; i < value.length; i++) hash = Math.imul(hash ^ value.charCodeAt(i), 16777619);
     return hash >>> 0;
   }
-  function openStore(storage) {
+  function openStore(storage, packs2) {
+    if (packs2?.[1]?.version !== 1 || packs2?.[2]?.version !== 2) throw Error("Both APP-014 packs are required");
     const backupKey = STORE_KEY + ".backup";
     let good = null, expected = storage.getItem(STORE_KEY), candidate = expected;
     const port = {
@@ -618,14 +718,16 @@
         storage.removeItem(key);
       }
     };
+    const check = (state3) => validate(state3, packs2);
     const versioned = createVersionedStore({
       store: port,
       key: STORE_KEY,
-      currentVersion: 2,
-      validators: { 1: validate, 2: validate },
-      migrations: { 1: migrateV1 },
+      currentVersion: 3,
+      validators: { 1: check, 2: check, 3: check },
+      migrations: { 1: migrateV1, 2: (state3) => migrateProgression(state3, packs2[1]) },
       createInitial: initialState
     });
+    let pendingMigration;
     let state2, status = "ok";
     try {
       if (candidate === null && storage.getItem(backupKey) !== null) throw Error("Main missing");
@@ -636,6 +738,7 @@
         try {
           state2 = versioned.read();
         } catch {
+          pendingMigration = { key: versioned.backupKeyFor(preview.from), body: port.getItem(STORE_KEY) };
         }
       }
       good = candidate;
@@ -656,13 +759,22 @@
       status,
       save() {
         require2(status !== "blocked");
+        if (pendingMigration) {
+          if (storage.getItem(STORE_KEY) !== expected) throw Error("Save changed in another tab");
+          const { key, body } = pendingMigration;
+          const existing = storage.getItem(key);
+          if (existing !== null && existing !== body) throw Error("Migration: existing rollback backup differs, refusing overwrite");
+          if (existing === null) storage.setItem(key, body);
+        }
         versioned.write(state2);
+        pendingMigration = void 0;
       },
       reset() {
         const fresh = initialState();
         versioned.write(fresh);
         storage.removeItem(backupKey);
         Object.assign(state2, fresh);
+        pendingMigration = void 0;
         status = "ok";
       }
     };
@@ -845,7 +957,7 @@
     [[5, 1], [6, 9]],
     [[0, 6], [1, 6], [2, 3], [8, 7]]
   ];
-  var pack;
+  var packs;
   var repository;
   var state;
   var screen = "home";
@@ -867,11 +979,8 @@
   var t = (key) => translate(state?.settings.lang, key);
   var completed = (key) => Object.hasOwn(state.events, key);
   var perfectMark = (key) => state.events[key]?.perfect ? "\u2726" : "";
-  var orders = [];
-  var order = (level) => orders[level] ??= challengeOrder(pack, level);
-  var ordinalAt = (level, position) => state.order === "ordinal" ? position : order(level)[position - 1];
-  var positionOf = (level, ordinal) => state.order === "ordinal" ? ordinal : order(level).indexOf(ordinal) + 1;
-  var keyAt = (level, position) => stageKey(level, ordinalAt(level, position));
+  var positionOf = ({ key, tier: tier2, ordinal }) => parseStageKey(key).version === 1 ? legacyPosition(packs[1], state.legacyOrder, tier2, ordinal) : ordinal;
+  var keyAt = (level, position) => stageKeyAt(state, level, position);
   var dateLabel = (key) => new Intl.DateTimeFormat(state.settings.lang === "ja" ? "ja-JP" : "en", {
     dateStyle: "long",
     timeZone: "UTC"
@@ -951,7 +1060,7 @@
   function gameTitle(game2) {
     if (game2.mode === "classic") return t("classic");
     if (game2.mode === "daily") return dateLabel(game2.key);
-    return `${t(tiers[game2.tier])} \xB7 ${t("stage")} ${positionOf(game2.tier, game2.ordinal)}`;
+    return `${t(tiers[game2.tier])} \xB7 ${t("stage")} ${positionOf(game2)}`;
   }
   function home() {
     const recent = state.sessions[state.last];
@@ -1155,8 +1264,8 @@
   }
   function resultView() {
     const { session: played, xp, bonus, perfect, first, cleared, levelUp } = result;
-    const { mode, key, ordinal, tier: level, score, activeMs } = played;
-    const position = mode === "stage" ? positionOf(level, ordinal) : 0;
+    const { mode, key, tier: level, score, activeMs } = played;
+    const position = mode === "stage" ? positionOf(played) : 0;
     const after = mode === "stage" && position < STAGES;
     const best = state.best[key];
     const rank = xpRank();
@@ -1207,13 +1316,14 @@
     if (focusAction) (root.querySelector(`[data-popup] [data-action="${focusAction}"]`) ?? root.querySelector(`[data-action="${focusAction}"]`))?.focus({ preventScroll: true });
   }
   function start(mode, key, level, ordinal, reset = false) {
-    if (mode === "daily" && (key < EPOCH || key > localDay())) return;
+    if (mode === "daily" && (key < EPOCH || key > localDay() && !state.sessions[key])) return;
     if (state.sessions[key] && !reset) session = state.sessions[key];
     else {
-      const board = mode === "classic" ? classicBoard() : puzzle(pack, level, ordinal).board;
+      const board = mode === "classic" ? classicBoard() : fixedPuzzle(packs, state, mode, key).board;
       const id = mode === "classic" ? "classic-" + (globalThis.crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2) + Date.now()) : key;
       const old = state.sessions[key];
       session = newSession({ key, mode, board, tier: level, ordinal, id });
+      if (mode === "daily") session.packVersion = dailyPackVersion(state, key);
       if (reset && old) {
         session.activeMs = old.activeMs;
         session.hints = old.hints;
@@ -1232,8 +1342,8 @@
   }
   function stage(level, position) {
     if (position >= 1 && position <= maxStage(level)) {
-      const ordinal = ordinalAt(level, position);
-      start("stage", stageKey(level, ordinal), level, ordinal);
+      const key = keyAt(level, position);
+      start("stage", key, level, parseStageKey(key).ordinal);
     }
   }
   function daily(key) {
@@ -1359,8 +1469,8 @@
       return;
     }
     const generation = sequence, target = session;
-    const { board, cols, tier: level, ordinal, mode } = session;
-    const proof = mode === "classic" ? [] : puzzle(pack, level, ordinal).proof;
+    const { board, cols, mode, key } = session;
+    const proof = mode === "classic" ? [] : fixedPuzzle(packs, state, mode, key).proof;
     show(t("thinking"));
     const launchDay = state.hints.day;
     let worker;
@@ -1398,7 +1508,7 @@
       show(message);
     };
     try {
-      worker = new Worker("./app014-hint.js");
+      worker = new Worker("./app014-hint.js?v=8");
       work = { worker, timer: setTimeout(() => {
         const [pair] = moves(board, cols, true);
         receive({ status: pair ? "limit" : "no-moves", pair });
@@ -1742,12 +1852,9 @@
   });
   async function boot() {
     try {
-      repository = openStore(localStorage);
+      packs = await loadPacks();
+      repository = openStore(localStorage, packs);
       state = repository.state;
-      const response = await fetch("./app014-pack-v1.json");
-      if (!response.ok) throw Error("Pack unavailable");
-      pack = await response.json();
-      if (pack.version !== PACK_VERSION || pack.tiers.length !== ROWS.length || pack.tiers.some((entries) => entries.length !== STAGES)) throw Error("Invalid pack");
     } catch {
       root.textContent = t("loadError");
       return;

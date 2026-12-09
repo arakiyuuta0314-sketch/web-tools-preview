@@ -1,6 +1,6 @@
-const cacheName = 'app014-web-v7';
+const cacheName = 'app014-web-v8';
 const files = ['./', './index.html', './shared-layout.css', './shared-feedback.css',
-  './app014.js?v=7', './app014.css?v=7', './app014-hint.js', './app014-pack-v1.json'];
+  './app014.js?v=8', './app014.css?v=8', './app014-hint.js?v=8', './app014-pack-v1.json', './app014-pack-v2.json'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache =>
     cache.addAll(files.map(file => new Request(new URL(file, self.registration.scope), {cache: 'reload'}))))
