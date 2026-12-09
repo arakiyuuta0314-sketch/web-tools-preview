@@ -481,3 +481,36 @@ html.app-viewport .page[data-screen="detail"]{min-height:100dvh;display:flex;fle
 #settings .legal a{justify-content:center;text-align:center;}
 @media(max-width:360px){.screen-header{grid-template-columns:70px minmax(0,1fr) 70px;gap:4px;}.screen-header h1{font-size:1.08rem;}.tier-card{gap:7px;padding-inline:9px;}.play-tools button{gap:3px;font-size:.83rem;}.play-tools button .button-glyph{font-size:.9rem;}}
 @media(max-height:700px){.screen-stats .stat-grid strong{font-size:.9rem;}.screen-stats .stat-grid div{gap:3px;}.theme-card{gap:3px;}}
+
+/* Clear celebration: color-by-color, then one full-board glow and a stable result. */
+.board .c0{--clear-index:0}.board .c1{--clear-index:1}.board .c2{--clear-index:2}
+.board .c3{--clear-index:3}.board .c4{--clear-index:4}.board .c5{--clear-index:5}
+.board .c6{--clear-index:6}.board .c7{--clear-index:7}.board .c8{--clear-index:8}.board .c9{--clear-index:9}
+.board.clear-sequence .wire{animation:clear-wire 520ms ease-in-out calc(var(--clear-index)*180ms) both}
+.board.clear-sequence .endpoint .dot{animation:clear-dot 520ms ease-in-out calc(var(--clear-index)*180ms) both}
+@keyframes clear-wire{
+  0%,100%{stroke-width:.26;filter:drop-shadow(0 0 .12px var(--wire))}
+  42%,60%{stroke-width:.38;filter:drop-shadow(0 0 .30px var(--wire)) brightness(1.45)}
+}
+@keyframes clear-dot{
+  0%,100%{transform:scale(1);box-shadow:0 0 10px color-mix(in srgb,var(--wire),transparent 35%)}
+  42%,60%{transform:scale(1.13);box-shadow:0 0 15px 3px var(--wire);filter:brightness(1.22)}
+}
+.board.clear-finale{animation:clear-board 560ms ease-out both}
+.board.clear-finale .wire{animation:clear-wire 560ms ease-in-out both}
+.board.clear-finale .endpoint .dot{animation:clear-dot 560ms ease-in-out both}
+@keyframes clear-board{
+  0%,100%{box-shadow:none}
+  45%{box-shadow:0 0 0 2px var(--reward),0 0 25px color-mix(in srgb,var(--reward),transparent 35%)}
+}
+.board.clear-complete{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--reward),transparent 40%)}
+.game-kit-overlay[data-mode="clear"]:not(.game-kit-preview) .game-kit-panel{animation:clear-panel-in 300ms cubic-bezier(.2,.7,.2,1) both}
+.game-kit-overlay[data-mode="clear"] .rank-icon{display:inline-block;color:var(--reward);filter:drop-shadow(0 0 9px var(--reward))}
+.game-kit-overlay[data-mode="clear"] .stars{display:flex;justify-content:center;gap:.18em;letter-spacing:0}
+.clear-star{display:inline-block}
+.clear-star.earned{animation:clear-star-in 360ms cubic-bezier(.2,.7,.25,1.2) calc(140ms + var(--star-index)*180ms) both}
+@keyframes clear-panel-in{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes clear-star-in{0%{opacity:0;transform:scale(.65)}65%{opacity:1;transform:scale(1.18);filter:drop-shadow(0 0 8px var(--reward))}100%{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){
+ .board.clear-sequence .wire,.board.clear-sequence .endpoint .dot,.board.clear-finale,.board.clear-finale .wire,.board.clear-finale .endpoint .dot,.game-kit-overlay[data-mode="clear"] .game-kit-panel,.clear-star.earned{animation:none!important}
+}
