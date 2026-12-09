@@ -1159,6 +1159,7 @@
     const position = mode === "stage" ? positionOf(level, ordinal) : 0;
     const after = mode === "stage" && position < STAGES;
     const best = state.best[key];
+    const rank = xpRank();
     return popupShell(t(perfect ? "perfect" : cleared ? "clear" : "gameOver"), `<section class="panel result-panel${perfect ? " perfect-result" : cleared ? " clear-result" : " gameover-panel"}">
     ${resultEmblem(played, cleared, perfect)}
     <h2>${t(perfect ? "perfect" : cleared ? "clear" : "gameOver")}</h2>
@@ -1170,7 +1171,8 @@
     ${mode === "classic" ? `<p>${t("score")} ${score} \xB7 ${t("highScore")} ${state.classic.best}</p>` : `<p>${Math.round(activeMs / 1e3)} s \xB7 ${t("best")} ${Math.round(best.activeMs / 1e3)} s</p>
       <small>${t("hint")} ${perfect ? 0 : played.hints} \xB7 ${t("undo")} ${perfect ? 0 : played.undos}</small>`}
     ${mode === "stage" && (first || !after) ? `<p>${t(after ? "unlocked" : "allClear")}</p>` : ""}
-    </section>${rankCard()}<div class="result-actions">
+    </section><div class="popup-rank"><span>${t("rank")} ${rank.level} \xB7 ${t("rank" + rank.index)}</span><small>${rank.progress} / ${rank.target} XP</small>
+    ${meter(rank.progress, rank.target, "XP")}</div><div class="result-actions">
     ${after ? button(`next:${level}:${position + 1}`, t("nextStage") + " \u203A", 'class="primary wide"') : ""}
     ${mode === "stage" ? button("stages", t("stages"), 'class="wide"') : ""}
     ${mode === "daily" ? button("calendar", t("calendar"), 'class="primary wide"') : ""}
@@ -1254,9 +1256,11 @@
     if (cleared) {
       chime(state.settings, true, 0, result.perfect ? "perfect" : "clear");
       celebrate(result.perfect);
+      screenImpact(result.perfect ? "perfect" : "clear");
       root.querySelector(".result-panel")?.classList.add(result.perfect ? "perfect-impact" : "clear-impact");
     } else if (playEffect) {
       root.querySelector(".gameover-panel")?.classList.add("failure-impact");
+      screenImpact("over");
       chime(state.settings, false, 0, "over");
     }
   }
@@ -1271,6 +1275,7 @@
       go("stuck");
       if (playEffect) {
         root.querySelector(".gameover-panel")?.classList.add("failure-impact");
+        screenImpact("over");
         chime(state.settings, false, 0, "over");
       }
     }
@@ -1450,6 +1455,7 @@
     const milestone = combo === 3 || combo === 5 || combo >= 10 && combo % 5 === 0;
     root.querySelector(".board-frame")?.classList.add(milestone ? "board-combo-impact" : "board-match-impact");
     if (milestone) {
+      screenImpact("combo");
       root.querySelector(".combo")?.classList.add("combo-pop");
       root.querySelector("#game-message")?.classList.add("combo-callout");
     }
@@ -1467,17 +1473,32 @@
     board.append(svg);
     if (!persistent) setTimeout(() => svg.remove(), 450);
   }
+  function screenImpact(kind) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    root.querySelector(".screen-impact")?.remove();
+    const layer = document.createElement("div");
+    layer.className = "screen-impact impact-" + kind;
+    layer.setAttribute("aria-hidden", "true");
+    layer.innerHTML = "<i></i><i></i>";
+    root.append(layer);
+    const board = root.querySelector(".game-underlay");
+    board?.classList.add(kind === "over" ? "screen-failure-recoil" : "screen-success-recoil");
+    setTimeout(() => {
+      layer.remove();
+      board?.classList.remove("screen-failure-recoil", "screen-success-recoil");
+    }, 1050);
+  }
   function celebrate(perfect = false) {
     const overlay = document.createElement("div");
     overlay.className = perfect ? "confetti perfect-confetti" : "confetti";
     overlay.setAttribute("aria-hidden", "true");
     for (let i = 0; i < (perfect ? 52 : 40); i++) {
       const piece = document.createElement("i");
-      piece.style.cssText = `--x:${i * 37 % 100}%;--delay:${i % 7 * 45}ms;--h:${(perfect ? [32, 43, 51, 57] : [43, 167, 232, 278])[i % 4]}`;
+      piece.style.cssText = `--x:${i * 37 % 100}%;--delay:${i % 7 * 45}ms;--h:${(perfect ? [32, 43, 51, 57] : [43, 167, 232, 278])[i % 4]};--drift:${(i % 2 ? 1 : -1) * (20 + i % 7 * 9)}px`;
       overlay.append(piece);
     }
     root.append(overlay);
-    setTimeout(() => overlay.remove(), 1450);
+    setTimeout(() => overlay.remove(), 1800);
   }
   function setRoving(tile) {
     root.querySelector('.tile[tabindex="0"]')?.setAttribute("tabindex", "-1");
