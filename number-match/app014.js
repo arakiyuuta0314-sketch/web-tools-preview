@@ -788,7 +788,7 @@
     settings: ["\u8A2D\u5B9A", "Settings"],
     play: ["\u904A\u3076", "Play"],
     resume: ["\u7D9A\u304D\u304B\u3089", "Continue"],
-    endedGame: ["\u7D42\u4E86\u3057\u305F\u30B2\u30FC\u30E0", "Ended game"],
+    retryPlay: ["\u518D\u6311\u6226\u3059\u308B", "Try again"],
     stages: ["\u30B9\u30C6\u30FC\u30B8\u9078\u629E", "Stages"],
     classic: ["\u30AF\u30E9\u30B7\u30C3\u30AF", "Classic"],
     daily: ["\u30C7\u30A4\u30EA\u30FC", "Daily"],
@@ -1067,10 +1067,13 @@
     if (game2.mode === "daily") return dateLabel(game2.key);
     return `${t(tiers[game2.tier])} \xB7 ${t("stage")} ${positionOf(game2)}`;
   }
+  function needsRetry(saved) {
+    return !!saved && (saved.abandoned || saved.board.some(Boolean) && !moves(saved.board, saved.cols, true).length && (saved.mode !== "classic" || !saved.adds));
+  }
   function home() {
     const recent = state.sessions[state.last];
     const hasToday = completed(localDay());
-    const homeLabel = recent ? recent.abandoned ? "endedGame" : "resume" : "play";
+    const homeLabel = recent ? needsRetry(recent) ? "retryPlay" : "resume" : "play";
     return `<header class="home-top"><span class="brand-dot" aria-hidden="true">\u2726</span>
       ${button("settings", "\u2699", `class="icon" aria-label="${t("settings")}"`)}</header>
     ${rankCard()}
@@ -1079,7 +1082,7 @@
       <h1 tabindex="-1">${t("title")}</h1><p>${t("subtitle")}</p>
     </section>
     <div class="home-actions">
-      ${button("continue", `<span class="card-icon" aria-hidden="true">\u25B6</span><span><strong>${t(homeLabel)}</strong><small>${recent ? gameTitle(recent) : t("easy") + " \xB7 " + t("stage") + " " + maxStage(0)}</small></span><span aria-hidden="true">\u203A</span>`, 'class="feature primary"')}
+      ${button("continue", `<span class="play-heading"><span class="play-arrow" aria-hidden="true">\u25B6</span><strong>${t(homeLabel)}</strong></span><small>${recent ? gameTitle(recent) : t("easy") + " \xB7 " + t("stage") + " " + maxStage(0)}</small>`, 'class="primary home-play"')}
       ${button("stages", `<span class="card-icon" aria-hidden="true">\u25A6</span><span><strong>${t("stages")}</strong><small>8,000</small></span><span aria-hidden="true">\u203A</span>`, 'class="feature"')}
       <div class="duo">
         ${button("classic", `<span aria-hidden="true">\u25A4</span><strong>${t("classic")}</strong>`, 'class="mini classic"')}
@@ -1521,7 +1524,7 @@
       show(message);
     };
     try {
-      worker = new Worker("./app014-hint.js?v=12");
+      worker = new Worker("./app014-hint.js?v=13");
       work = { worker, timer: setTimeout(() => {
         const [pair] = moves(board, cols, true);
         receive({ status: pair ? "limit" : "no-moves", pair });
@@ -1749,7 +1752,7 @@
       }
       case "continue": {
         const saved = state.sessions[state.last];
-        if (saved) start(saved.mode, saved.key, saved.tier, saved.ordinal);
+        if (saved) start(saved.mode, saved.key, saved.tier, saved.ordinal, needsRetry(saved));
         else if (!state.tutorial.done) initLesson();
         else stage(0, maxStage(0));
         break;
