@@ -30,7 +30,7 @@ for app in apps:
 def e(t):return escape(str(t),quote=True)
 items=[]
 for app in apps:
-    status="開発中" if app["stage"]=="開発中" else "Web版"
+    status=app["stage"] if app["stage"] in ("開発中", '保留・中断') else "Web版"
     items.append('''<a class="app" href="{url}">
       <span class="emoji" aria-hidden="true">{emoji}</span>
       <span class="body"><strong>{name}</strong><small>{status}</small><small class="version">{version}</small></span>
