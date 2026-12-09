@@ -415,3 +415,7 @@ progress::-moz-progress-bar { background: #65cdb7; border-radius: inherit; }
  transform-origin:center;
 }
 @keyframes popup-enter {from{transform:scale(.96);opacity:.65}to{transform:scale(1);opacity:1}}
+
+.game-popup .result-actions .abandon-action {grid-column:1/-1;border-color:color-mix(in srgb,#db7792 60%,var(--edge));background:color-mix(in srgb,#b45372 14%,var(--surface));color:#f28a9f}
+[data-theme="light"] .game-popup .result-actions .abandon-action {color:#a52d50}
+@media(prefers-color-scheme:light){[data-theme="system"] .game-popup .result-actions .abandon-action {color:#a52d50}}

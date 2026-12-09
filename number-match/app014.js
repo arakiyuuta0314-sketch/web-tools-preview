@@ -585,6 +585,7 @@
     const current = state2.version >= 2;
     const { mode, board, cols, adds, history, tier: tier2, ordinal, id } = session2;
     const classic = mode === "classic";
+    require2(session2.abandoned === void 0 || state2.version === 3 && !classic && session2.abandoned === true);
     const stage2 = parseStageKey(key);
     require2(classic ? key === "classic" && classicId.test(id) : mode === "daily" ? isDaily(key) && id === key : mode === "stage" && isStage(key) && tier2 === stage2.tier && ordinal === stage2.ordinal && id === key);
     require2(cols === (classic ? 9 : 6) && count(adds, classic ? 5 : 0));
@@ -839,6 +840,9 @@
     clear: ["\u5168\u6D88\u3057\u30AF\u30EA\u30A2\uFF01", "Board cleared!"],
     gameOver: ["\u30B2\u30FC\u30E0\u30AA\u30FC\u30D0\u30FC", "Game over"],
     gameOverReason: ["\u6D88\u305B\u308B\u30DA\u30A2\u304C\u306A\u304F\u306A\u308A\u307E\u3057\u305F\u3002", "There are no matching pairs left."],
+    abandon: ["\u3042\u304D\u3089\u3081\u308B", "Give up"],
+    abandonQuestion: ["\u4ECA\u56DE\u306E\u30C1\u30E3\u30EC\u30F3\u30B8\u3092\u7D42\u4E86\u3057\u307E\u3059\u304B\uFF1F\u30B2\u30FC\u30E0\u30AA\u30FC\u30D0\u30FC\u306B\u306A\u308A\u307E\u3059\u3002", "End this attempt? This will count as a game over."],
+    abandonedReason: ["\u30C1\u30E3\u30EC\u30F3\u30B8\u3092\u7D42\u4E86\u3057\u307E\u3057\u305F\u3002", "You ended this attempt."],
     unlocked: ["\u6B21\u306E\u30B9\u30C6\u30FC\u30B8\u304C\u89E3\u653E\u3055\u308C\u307E\u3057\u305F", "Next stage unlocked"],
     newClassic: ["\u65B0\u3057\u304F\u904A\u3076", "New game"],
     best: ["\u6700\u77ED\u8A18\u9332", "Best time"],
@@ -1193,7 +1197,7 @@
     const remaining = board.filter(Boolean).length;
     const base = mode === "classic" ? 36 : board.length;
     const stuck = !moves(board, cols, true).length;
-    const prompt = message || (!remaining ? t("clear") : stuck ? t(mode === "classic" && adds ? "addMoves" : "noMoves") : t("help"));
+    const prompt = session.abandoned ? t("abandonedReason") : message || (!remaining ? t("clear") : stuck ? t(mode === "classic" && adds ? "addMoves" : "noMoves") : t("help"));
     const displayBoard = board.length ? board : Array(base).fill(0);
     return `<header class="top">${button("home", "\u2039", `class="icon" aria-label="${t("home")}"`)}<h1 tabindex="-1">${gameTitle(session)}</h1>${button("pause", "\u2161", `class="icon" aria-label="${t("pause")}"`)}</header>
     <section class="game-meter panel">
@@ -1241,17 +1245,18 @@
     return popupShell(t("pause"), `<section class="panel result-panel pause-panel"><div class="pause-emblem" aria-hidden="true">\u2161</div>
     <h2>${t("pause")}</h2><small>${t("remaining")} ${session.board.filter(Boolean).length}</small></section>
     <div class="result-actions">${button("resume-game", t("resumeGame"), 'class="primary wide"')}
-    ${button("restart", t("retry"), 'class="wide"')}${button("home", t("home"), 'class="wide"')}</div>`);
+    ${button("restart", t("retry"), 'class="wide"')}${button("home", t("home"), 'class="wide"')}
+    ${button("abandon", t("abandon"), 'class="wide abandon-action"')}</div>`);
   }
   function stuckView() {
     return popupShell(t("gameOver"), `<section class="panel result-panel gameover-panel">
     ${resultEmblem(session, false)}
     <h2>${t("gameOver")}</h2>
-    <p>${t("gameOverReason")}</p>
+    <p>${t(session.abandoned ? "abandonedReason" : "gameOverReason")}</p>
     <small>${t("remaining")} ${session.board.filter(Boolean).length}</small>
     </section><div class="result-actions">
     ${button("retry-stuck", t("retry"), 'class="primary wide"')}
-    ${session.history.length ? button("undo-stuck", t("undo"), 'class="wide"') : ""}
+    ${!session.abandoned && session.history.length ? button("undo-stuck", t("undo"), 'class="wide"') : ""}
     ${button("home", t("home"), 'class="wide"')}
     </div>`);
   }
@@ -1273,7 +1278,7 @@
     ${resultEmblem(played, cleared, perfect)}
     <h2>${t(perfect ? "perfect" : cleared ? "clear" : "gameOver")}</h2>
     <strong class="reward">+${xp} XP</strong>
-    ${!cleared ? `<p>${t("gameOverReason")}</p>` : ""}
+    ${!cleared ? `<p>${t(result.abandoned ? "abandonedReason" : "gameOverReason")}</p>` : ""}
     ${bonus ? `<small>${t("perfectBonus")} +${bonus} XP</small>` : ""}
     <small>${t("peak")} ${played.run.peak}</small>
     ${levelUp ? `<b>${t("rankUp")}</b>` : ""}
@@ -1334,7 +1339,8 @@
     touch();
     observeDay();
     save();
-    if (!stopIfNoMoves()) go("game");
+    if (session.abandoned) go("stuck");
+    else if (!stopIfNoMoves()) go("game");
   }
   function touch() {
     session.touched = Math.max(Date.now(), ...Object.values(state.sessions).map((item) => (item.touched ?? 0) + 1));
@@ -1356,10 +1362,11 @@
     session = newSession({ key: "tutorial", mode: "tutorial", board });
     go("tutorial");
   }
-  function completeGame(cleared, playEffect = true) {
+  function completeGame(cleared, playEffect = true, abandoned = false) {
     tick(true);
     const today = observeDay(), before = xpRank().level;
     result = finish(state, session, cleared, today, state.latestDay);
+    result.abandoned = abandoned;
     result.levelUp = xpRank().level > before;
     save();
     go("result");
@@ -1369,10 +1376,19 @@
       screenImpact(result.perfect ? "perfect" : "clear");
       root.querySelector(".result-panel")?.classList.add(result.perfect ? "perfect-impact" : "clear-impact");
     } else if (playEffect) {
-      root.querySelector(".gameover-panel")?.classList.add("failure-impact");
-      screenImpact("over");
-      chime(state.settings, false, 0, "over");
+      playGameOverEffect();
     }
+  }
+  function playGameOverEffect() {
+    root.querySelector(".gameover-panel")?.classList.add("failure-impact");
+    screenImpact("over");
+    chime(state.settings, false, 0, "over");
+  }
+  function failFixedAttempt(playEffect = true) {
+    tick(true);
+    save();
+    go("stuck");
+    if (playEffect) playGameOverEffect();
   }
   function stopIfNoMoves(playEffect = false) {
     if (session.mode === "tutorial" || !session.board.some(Boolean) || moves(session.board, session.cols, true).length) return false;
@@ -1380,14 +1396,7 @@
       if (session.adds) return false;
       completeGame(false, playEffect);
     } else {
-      tick(true);
-      save();
-      go("stuck");
-      if (playEffect) {
-        root.querySelector(".gameover-panel")?.classList.add("failure-impact");
-        screenImpact("over");
-        chime(state.settings, false, 0, "over");
-      }
+      failFixedAttempt(playEffect);
     }
     return true;
   }
@@ -1508,7 +1517,7 @@
       show(message);
     };
     try {
-      worker = new Worker("./app014-hint.js?v=9");
+      worker = new Worker("./app014-hint.js?v=10");
       work = { worker, timer: setTimeout(() => {
         const [pair] = moves(board, cols, true);
         receive({ status: pair ? "limit" : "no-moves", pair });
@@ -1687,6 +1696,16 @@
           go("pause");
         }
         break;
+      case "abandon":
+        if (screen !== "pause" || peekBoard) break;
+        if (await confirmation("abandon", "abandonQuestion")) {
+          if (session.mode === "classic") completeGame(false, true, true);
+          else {
+            session.abandoned = true;
+            failFixedAttempt();
+          }
+        }
+        break;
       case "resume-game":
         if (screen === "pause") go("game", { preserveBoard: true });
         break;
@@ -1777,7 +1796,7 @@
         if (screen === "stuck") start(session.mode, session.key, session.tier, session.ordinal, true);
         break;
       case "undo-stuck":
-        if (screen === "stuck" && undo(session)) {
+        if (screen === "stuck" && !session.abandoned && undo(session)) {
           save();
           if (!stopIfNoMoves()) go("game", { preserveBoard: true });
         }
