@@ -509,3 +509,24 @@ html.app-viewport .page[data-screen="home"] .mini {min-height:74px}
  html.app-viewport .page[data-screen="home"] .feature {min-height:48px}
  html.app-viewport .page[data-screen="home"] .mini {min-height:58px}
 }
+
+/* Home mode cards: consistent title/icon alignment and concise subtitles. */
+html.app-viewport .page[data-screen="home"] .home-card {
+ min-width:0;min-height:74px;display:grid;align-content:center;justify-items:stretch;
+ grid-template-columns:minmax(0,1fr);gap:6px;text-align:start;padding:10px 12px;
+}
+.home-card .home-card-heading {display:flex;align-items:center;gap:7px;min-width:0;color:inherit;font-size:inherit;line-height:1.2}
+.home-card-heading strong {min-width:0;overflow-wrap:anywhere;font-size:clamp(.86rem,3.8vw,1.06rem);line-height:1.2}
+.home-card .home-card-icon {display:grid;place-items:center;width:20px;height:20px;flex:0 0 20px;color:var(--mint);font-size:1.18rem}
+.home-card-icon svg {width:19px;height:19px;display:block}
+.home-card.daily .home-card-icon,.home-card.records-card .home-card-icon {color:var(--gold)}
+.home-card.calendar-card .home-card-icon {color:#a5b8ff}
+.home-card .home-card-description {display:block;min-width:0;color:var(--muted);font-size:clamp(.69rem,3.1vw,.82rem);font-weight:650;line-height:1.25;padding-inline-start:27px;overflow-wrap:anywhere}
+.home-card.calendar-card,.home-card.records-card {background:var(--surface);}
+@media(max-height:700px){
+ html.app-viewport .page[data-screen="home"] .home-card {min-height:58px;gap:3px;padding:5px 8px}
+ .home-card .home-card-heading {gap:5px}
+ .home-card .home-card-icon {width:17px;height:17px;flex-basis:17px;font-size:1rem}
+ .home-card-icon svg {width:16px;height:16px}
+ .home-card .home-card-description {padding-inline-start:22px}
+}

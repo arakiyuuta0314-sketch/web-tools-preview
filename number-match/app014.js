@@ -792,6 +792,10 @@
     stages: ["\u30B9\u30C6\u30FC\u30B8\u9078\u629E", "Stages"],
     classic: ["\u30AF\u30E9\u30B7\u30C3\u30AF", "Classic"],
     daily: ["\u30C7\u30A4\u30EA\u30FC", "Daily"],
+    stagesDescription: ["8,000\u554F\u304B\u3089\u9078\u3076", "Choose from 8,000 puzzles"],
+    classicDescription: ["\u30CF\u30A4\u30B9\u30B3\u30A2\u306B\u6311\u6226", "Beat your high score"],
+    calendarDescription: ["\u904E\u53BB\u306E\u30C7\u30A4\u30EA\u30FC", "Past daily puzzles"],
+    recordsDescription: ["\u6210\u7E3E\u3068\u9054\u6210\u72B6\u6CC1", "Stats & achievements"],
     records: ["\u79F0\u53F7\u30FB\u8A18\u9332", "Ranks & records"],
     tutorial: ["\u904A\u3073\u65B9", "How to play"],
     pause: ["\u4E00\u6642\u505C\u6B62", "Paused"],
@@ -1070,6 +1074,9 @@
   function needsRetry(saved) {
     return !!saved && (saved.abandoned || saved.board.some(Boolean) && !moves(saved.board, saved.cols, true).length && (saved.mode !== "classic" || !saved.adds));
   }
+  function homeCard(action2, icon, title, description, style = "", attrs = "") {
+    return button(action2, `<span class="home-card-heading"><span class="home-card-icon" aria-hidden="true">${icon}</span><strong>${t(title)}</strong></span><small class="home-card-description">${t(description)}</small>`, `class="mini home-card ${style}" ${attrs}`);
+  }
   function home() {
     const recent = state.sessions[state.last];
     const hasToday = completed(localDay());
@@ -1083,14 +1090,14 @@
     </section>
     <div class="home-actions">
       ${button("continue", `<span class="play-heading"><span class="play-arrow" aria-hidden="true">\u25B6</span><strong>${t(homeLabel)}</strong></span><small>${recent ? gameTitle(recent) : t("easy") + " \xB7 " + t("stage") + " " + maxStage(0)}</small>`, 'class="primary home-play"')}
-      ${button("stages", `<span class="card-icon" aria-hidden="true">\u25A6</span><span><strong>${t("stages")}</strong><small>8,000</small></span><span aria-hidden="true">\u203A</span>`, 'class="feature"')}
+      ${button("stages", `<span class="card-icon" aria-hidden="true">\u25A6</span><span><strong>${t("stages")}</strong><small>${t("stagesDescription")}</small></span><span aria-hidden="true">\u203A</span>`, 'class="feature"')}
       <div class="duo">
-        ${button("classic", `<span aria-hidden="true">\u25A4</span><strong>${t("classic")}</strong>`, 'class="mini classic"')}
-        ${button("today", `<span aria-hidden="true">${hasToday ? perfectMark(localDay()) || "\u2713" : "\u25C8"}</span><strong>${t("daily")}</strong><small>${t("today")}</small>`, `class="mini daily" ${localDay() < EPOCH ? "disabled" : ""}`)}
+        ${homeCard("classic", "\u25A4", "classic", "classicDescription", "classic")}
+        ${homeCard("today", hasToday ? perfectMark(localDay()) || "\u2713" : "\u25C8", "daily", "today", "daily", localDay() < EPOCH ? "disabled" : "")}
       </div>
       <div class="duo">
-        ${button("calendar", t("calendar"), 'class="text-button"')}
-        ${button("records", t("records"), 'class="text-button"')}
+        ${homeCard("calendar", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 4h2"/></svg>', "calendar", "calendarDescription", "calendar-card")}
+        ${homeCard("records", '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v5a4 4 0 0 1-8 0zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 1v6m-5 3h10m-8-3h6"/></svg>', "records", "recordsDescription", "records-card")}
       </div>
     </div>`;
   }
@@ -1524,7 +1531,7 @@
       show(message);
     };
     try {
-      worker = new Worker("./app014-hint.js?v=13");
+      worker = new Worker("./app014-hint.js?v=14");
       work = { worker, timer: setTimeout(() => {
         const [pair] = moves(board, cols, true);
         receive({ status: pair ? "limit" : "no-moves", pair });
