@@ -251,20 +251,20 @@
   function validFrequency(value) {
     return value && Number.isSafeInteger(value.protected) && value.protected >= 1 && value.protected <= 3 && Number.isSafeInteger(value.count) && value.count >= 0 && time(value.last) && (value.lastSeen === void 0 || time(value.lastSeen) && value.lastSeen >= value.last) && (value.protected === 3 || value.count === 0);
   }
-  function recordFixedClear(state2, now) {
-    if (!time(now) || state2.adFrequency !== void 0 && (!validFrequency(state2.adFrequency) || now < (state2.adFrequency.lastSeen ?? state2.adFrequency.last))) return !1;
-    let current = state2.adFrequency;
-    return !current || current.protected < 3 ? (state2.adFrequency = { protected: (current?.protected ?? 0) + 1, count: 0, last: now }, !1) : (current.lastSeen = now, current.count < Number.MAX_SAFE_INTEGER && current.count++, current.count >= 3 && now - current.last >= 3e5);
-  }
-  function markAdShown(state2, now) {
-    let f = state2.adFrequency;
-    return !validFrequency(f) || f.protected !== 3 ? !1 : (f.count = 0, f.last = Math.max(f.lastSeen ?? f.last, time(now) ? now : 0), f.lastSeen = f.last, !0);
-  }
   function hintsLeft(hints, owned) {
     return owned ? 1 / 0 : 3 + (hints.earned ?? 0) - hints.used;
   }
   function grantHint(hints, day, owned) {
     return owned || hints.day !== day || hintsLeft(hints, !1) !== 0 || (hints.earned ?? 0) >= 4 ? !1 : (hints.earned = (hints.earned ?? 0) + 1, !0);
+  }
+
+  // app014-source:C:\Users\User\source\repos\number-match-puzzle-ios\src\app014\foreground-ad.mjs
+  var exits = {
+    result: /* @__PURE__ */ new Set(["next", "stages", "calendar", "classic", "home"]),
+    stuck: /* @__PURE__ */ new Set(["retry-stuck", "home"])
+  };
+  function isResultAdExit(screen2, command) {
+    return exits[screen2]?.has(command.split(":")[0]) === !0;
   }
 
   // app014-source:C:\Users\User\source\repos\number-match-puzzle-ios\src\lib\feedback.mjs
@@ -862,7 +862,7 @@
     [[0, 3], [4, 7]],
     [[5, 1], [6, 9]],
     [[0, 6], [1, 6], [2, 3], [8, 7]]
-  ], packs, repository, state, screen = "home", tier = 0, page = 0, session, result, selected = -1, highlighted, work, sequence = 0, clock = null, consentPrompt = !1, adBusy = !1, replayLesson, monetization, review, reviewId, nativeBusy = !1, reviewBusy = !1, bannerIntent = !1, bannerTask = Promise.resolve(), nativeStarted = !1, nativeInitializing = !1, homeVisit = 0, message = "", failedSave = !1, modal = !1, peekBoard = !1, popupScreens = /* @__PURE__ */ new Set(["stuck", "result", "pause", "classic-help"]), month = localDay().slice(0, 7), t = (key) => translate(state?.settings.lang, key), completed = (key) => Object.hasOwn(state.events, key), perfectMark = (key) => state.events[key]?.perfect ? "\u2726" : "", positionOf = ({ key, tier: tier2, ordinal }) => parseStageKey(key).version === 1 ? legacyPosition(packs[1], state.legacyOrder, tier2, ordinal) : ordinal, keyAt = (level, position) => stageKeyAt(state, level, position), dateLabel = (key) => new Intl.DateTimeFormat(state.settings.lang === "ja" ? "ja-JP" : "en", {
+  ], packs, repository, state, screen = "home", tier = 0, page = 0, session, result, selected = -1, highlighted, work, sequence = 0, clock = null, consentPrompt = !1, adBusy = !1, adClock, pageInactive = !1, replayLesson, monetization, review, reviewId, nativeBusy = !1, reviewBusy = !1, bannerIntent = !1, bannerTask = Promise.resolve(), nativeStarted = !1, nativeInitializing = !1, homeVisit = 0, message = "", failedSave = !1, modal = !1, peekBoard = !1, popupScreens = /* @__PURE__ */ new Set(["stuck", "result", "pause", "classic-help"]), month = localDay().slice(0, 7), t = (key) => translate(state?.settings.lang, key), completed = (key) => Object.hasOwn(state.events, key), perfectMark = (key) => state.events[key]?.perfect ? "\u2726" : "", positionOf = ({ key, tier: tier2, ordinal }) => parseStageKey(key).version === 1 ? legacyPosition(packs[1], state.legacyOrder, tier2, ordinal) : ordinal, keyAt = (level, position) => stageKeyAt(state, level, position), dateLabel = (key) => new Intl.DateTimeFormat(state.settings.lang === "ja" ? "ja-JP" : "en", {
     dateStyle: "long",
     timeZone: "UTC"
   }).format(/* @__PURE__ */ new Date(key + "T00:00:00Z")), maxStage = (level) => {
@@ -1184,10 +1184,10 @@
     tick(!0);
     let today = observeDay(), before = achievementSnapshot(state, today), previousBest = state.best[session.key];
     result = finish(state, session, cleared, today, state.latestDay), result.abandoned = abandoned;
-    let firstFixed = cleared && result.first && session.mode !== "classic", adEligible = firstFixed && null && recordFixedClear(state, Date.now());
+    let firstFixed = cleared && result.first && session.mode !== "classic";
     result.bestUpdated = !!(previousBest && previousBest !== state.best[session.key]);
     let committed = save();
-    result.achievements = committed ? newAchievements(before, achievementSnapshot(state, today)) : [], reviewId = void 0, committed && firstFixed && review?.recordSuccess(session.key.replaceAll(":", "-")) && (reviewId = session.key.replaceAll(":", "-")), go("result"), root.querySelector(".new-achievements")?.classList.add("achievement-enter"), cleared ? (chime(state.settings, !0, 0, result.perfect ? "perfect" : "clear"), celebrate(result.perfect), screenImpact(result.perfect ? "perfect" : "clear"), root.querySelector(".result-panel")?.classList.add(result.perfect ? "perfect-impact" : "clear-impact")) : playEffect && playGameOverEffect(), committed && repository.status === "ok" && adEligible && monetization && !adBusy && safeScreen("result") && resultAd();
+    result.achievements = committed ? newAchievements(before, achievementSnapshot(state, today)) : [], reviewId = void 0, committed && firstFixed && review?.recordSuccess(session.key.replaceAll(":", "-")) && (reviewId = session.key.replaceAll(":", "-")), go("result"), root.querySelector(".new-achievements")?.classList.add("achievement-enter"), cleared ? (chime(state.settings, !0, 0, result.perfect ? "perfect" : "clear"), celebrate(result.perfect), screenImpact(result.perfect ? "perfect" : "clear"), root.querySelector(".result-panel")?.classList.add(result.perfect ? "perfect-impact" : "clear-impact")) : playEffect && playGameOverEffect();
   }
   function playGameOverEffect() {
     root.querySelector(".gameover-panel")?.classList.add("failure-impact"), screenImpact("over"), chime(state.settings, !1, 0, "over");
@@ -1273,7 +1273,7 @@
       message = `${board[a]} ${kind === "same" ? "=" : "+"} ${board[b]} \xB7 ${t(kind)} \xB7 ${t(path)}${summary ? " \xB7 " + summary : ""}`, highlighted = { pair, path }, selected = -1, monetization?.status().owned || state.hints.used++, useHint(session, a, b), save(), render({ focusAction: "hint" }), root.querySelector(`[data-cell="${a}"]`)?.scrollIntoView({ block: "nearest" }), show(message);
     };
     try {
-      worker = new Worker("./app014-hint.js?v=17"), work = { worker, timer: setTimeout(() => {
+      worker = new Worker("./app014-hint.js?v=18"), work = { worker, timer: setTimeout(() => {
         let [pair] = moves(board, cols, !0);
         receive({ status: pair ? "limit" : "no-moves", pair });
       }, 1e3) }, worker.onmessage = (event) => receive(event.data), worker.onerror = () => receive({ status: "error" }), worker.postMessage({ board, cols, proof, classic: mode === "classic" }), root.querySelector('[data-action="hint"]')?.setAttribute("aria-busy", "true");
@@ -1343,7 +1343,7 @@
     root.querySelector('.tile[tabindex="0"]')?.setAttribute("tabindex", "-1"), tile.tabIndex = 0;
   }
   root.addEventListener("keydown", (event) => {
-    if (modal) return;
+    if (modal || adBusy || nativeBusy || reviewBusy) return;
     if (popupScreens.has(screen)) {
       if (event.key === "Escape" && (event.preventDefault(), action(screen === "pause" ? "resume-game" : "peek")), event.key === "Tab") {
         let nodes = [...root.querySelectorAll("[data-popup] button:not(:disabled)")];
@@ -1371,7 +1371,7 @@
   });
   async function confirmation(title, text, danger = !0) {
     if (modal) return !1;
-    modal = !0, tick(!0);
+    modal = !0, syncAdClock(), tick(!0);
     try {
       return await feedback.confirmAction({
         title: t(title),
@@ -1381,12 +1381,16 @@
         danger
       });
     } finally {
-      modal = !1, screen === "game" && !document.hidden && (clock = performance.now());
+      modal = !1, syncAdClock(), screen === "game" && !document.hidden && (clock = performance.now());
     }
   }
   async function action(command) {
     let [name, value, extra] = command.split(":");
-    if (!(nativeBusy || reviewBusy || consentPrompt) && (name === "home" && screen === "tutorial" && (replayLesson = void 0), !(repository.status === "blocked" && name !== "reset")))
+    if (!(nativeBusy || reviewBusy || consentPrompt || adBusy) && (name === "home" && screen === "tutorial" && (replayLesson = void 0), !(repository.status === "blocked" && name !== "reset"))) {
+      if (isResultAdExit(screen, command) && syncAdClock() && monetization?.status().adsReady && safeScreen(screen)) {
+        let targetScreen = screen, targetSession = session;
+        if (await resultAd(targetScreen, targetSession), screen !== targetScreen || session !== targetSession) return;
+      }
       switch (name) {
         case "home":
           (screen === "game" || screen === "pause") && (tick(), save()), go("home");
@@ -1487,10 +1491,11 @@
             }
           break;
       }
+    }
   }
   root.addEventListener("click", (event) => {
     let target = event.target.closest("button");
-    !target || modal || nativeBusy || reviewBusy || popupScreens.has(screen) && !target.closest("[data-popup]") || (target.dataset.cell !== void 0 ? handleCell(Number(target.dataset.cell)) : target.dataset.action && action(target.dataset.action));
+    !target || modal || nativeBusy || reviewBusy || adBusy || popupScreens.has(screen) && !target.closest("[data-popup]") || (target.dataset.cell !== void 0 ? handleCell(Number(target.dataset.cell)) : target.dataset.action && action(target.dataset.action));
   });
   root.addEventListener("change", (event) => {
     let { name, value, checked, type } = event.target;
@@ -1500,7 +1505,7 @@
     save(), failedSave || (document.querySelector("#toast").hidden = !0);
   });
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden && (stopSound(), reviewId = void 0), syncBanner(), !document.hidden && screen === "home" && stableHome(++homeVisit), !(!session || screen !== "game"))
+    if (syncAdClock(), document.hidden && (stopSound(), reviewId = void 0), syncBanner(), !document.hidden && screen === "home" && stableHome(++homeVisit), !(!session || screen !== "game"))
       if (document.hidden)
         tick(!0), save();
       else {
@@ -1510,10 +1515,10 @@
       }
   });
   window.addEventListener("pagehide", () => {
-    stopSound(), screen === "game" && (tick(!0), save());
+    pageInactive = !0, syncAdClock(), stopSound(), screen === "game" && (tick(!0), save());
   });
   window.addEventListener("pageshow", (event) => {
-    event.persisted && screen === "game" && !modal && (clock = performance.now());
+    pageInactive = !1, syncAdClock(), event.persisted && screen === "game" && !modal && (clock = performance.now());
   });
   window.addEventListener("resize", () => {
     let frame = root.querySelector(".board-frame"), note = root.querySelector("#scroll-note");
@@ -1556,35 +1561,40 @@
       }
       let id = reviewId;
       if (reviewId = void 0, !nativeStarted || monetization.status().consentFailure) {
-        nativeInitializing = !0;
+        nativeInitializing = !0, syncAdClock();
         try {
           nativeStarted ? await monetization.retryConsent() : (nativeStarted = !0, await monetization.initialize());
         } catch {
         } finally {
-          nativeInitializing = !1, syncBanner();
+          nativeInitializing = !1, syncAdClock(), syncBanner();
         }
         return;
       }
       if (syncBanner(), monetization.preloadInterstitial().catch(() => {
       }), id) {
-        reviewBusy = !0;
+        reviewBusy = !0, syncAdClock();
         try {
           await review.requestAfterSuccess(id);
         } finally {
-          reviewBusy = !1;
+          reviewBusy = !1, syncAdClock();
         }
       }
     }));
   }
-  async function resultAd() {
-    let target = result;
-    adBusy = !0;
+  function syncAdClock() {
+    return adClock?.sample(!document.hidden && !pageInactive && !nativeBusy && !reviewBusy && !nativeInitializing && !consentPrompt && !adBusy && !modal && repository?.status === "ok" && !monetization?.status().owned) ?? !1;
+  }
+  async function resultAd(targetScreen, targetSession) {
+    adBusy = !0, syncAdClock();
+    let shown = !1;
     try {
-      await monetization.showInterstitial({ readyOnly: !0, canPresent: () => result === target && safeScreen("result"), onShown() {
-        stopSound(), reviewId = void 0, markAdShown(state, Date.now()) && save();
+      await monetization.showInterstitial({ readyOnly: !0, canPresent: () => session === targetSession && safeScreen(targetScreen) && !nativeBusy && !reviewBusy && !consentPrompt, onShown() {
+        shown || (shown = !0, stopSound(), reviewId = void 0, adClock?.markShown());
       } });
+    } catch {
     } finally {
-      adBusy = !1;
+      adBusy = !1, syncAdClock(), shown || monetization.preloadInterstitial().catch(() => {
+      });
     }
   }
   function displayHints() {
@@ -1598,7 +1608,7 @@
       return;
     }
     if (!(!await confirmation("rewardHint", "rewardQuestion", !1) || !safeScreen("game") || target !== session || day !== localDay())) {
-      nativeBusy = !0;
+      nativeBusy = !0, syncAdClock();
       try {
         let earned = !1;
         await monetization.reward(() => {
@@ -1607,19 +1617,19 @@
       } catch {
         show(t("operationUnavailable"));
       } finally {
-        nativeBusy = !1;
+        nativeBusy = !1, syncAdClock();
       }
     }
   }
   async function settingsOperation(name) {
     if (!(!monetization || adBusy || !safeScreen("settings")) && !(name === "purchase" && !await confirmation("removeAds", "purchaseQuestion", !1)) && !(!safeScreen("settings") || nativeBusy)) {
-      nativeBusy = !0, reviewId = void 0;
+      nativeBusy = !0, syncAdClock(), reviewId = void 0;
       try {
         await monetization[{ purchase: "buyRemoveAds", restore: "restore", consent: "privacyOptions" }[name]]();
       } catch {
         feedback.notify(t("operationUnavailable"));
       } finally {
-        nativeBusy = !1, syncBanner(), screen === "settings" && render({ focusAction: name });
+        nativeBusy = !1, syncAdClock(), syncBanner(), screen === "settings" && render({ focusAction: name });
       }
     }
   }
