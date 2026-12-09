@@ -10916,6 +10916,9 @@ Enter "E" to fail with an error.Anything else to cancel.`);
   var resultOpen = true;
   var tutorialNext;
   var clearAdPending = false;
+  var clearStepMs = 140;
+  var clearGlowMs = 550;
+  var clearPauseMs = 200;
   var playOrigin = "home";
   var tutorialReturn = "intro";
   var settingsOrigin = "home";
@@ -11119,7 +11122,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     const inLine = (i, line) => Number.isInteger(line) && (line < n ? Math.floor(i / n) === line : i % n === line - n);
     const goal = (target, sum, line) => {
       const name2 = line < n ? text("\u884C", "Row") : text("\u5217", "Column");
-      return '<span class="goal ' + (selected?.line === line ? "hint-cell " : "") + (lesson?.line === line ? " tutorial-focus " : "") + (pulse.includes(line) ? "line-pulse" : "") + '" data-line="' + line + '" style="--clear-delay:' + line * 75 + 'ms" data-match="' + (sums ? sum === target ? "yes" : sum > target ? "over" : "no" : "hidden") + '" aria-label="' + name2 + " " + (line % n + 1) + " \xB7 " + text("\u76EE\u6A19", "Target") + " " + target + (sums ? " \xB7 " + text("\u73FE\u5728", "Current") + " " + sum + (sum === target ? " \xB7 " + text("\u4E00\u81F4", "Matched") : sum > target ? " \xB7 " + text("\u8D85\u904E", "Over target") : "") : "") + '"><strong>' + target + "</strong>" + (sums ? "<small>" + sum + "</small>" : "") + "</span>";
+      return '<span class="goal ' + (selected?.line === line ? "hint-cell " : "") + (lesson?.line === line ? " tutorial-focus " : "") + (pulse.includes(line) ? "line-pulse" : "") + '" data-line="' + line + '" style="--clear-delay:' + line * clearStepMs + "ms;--clear-glow:" + clearGlowMs + 'ms" data-match="' + (sums ? sum === target ? "yes" : sum > target ? "over" : "no" : "hidden") + '" aria-label="' + name2 + " " + (line % n + 1) + " \xB7 " + text("\u76EE\u6A19", "Target") + " " + target + (sums ? " \xB7 " + text("\u73FE\u5728", "Current") + " " + sum + (sum === target ? " \xB7 " + text("\u4E00\u81F4", "Matched") : sum > target ? " \xB7 " + text("\u8D85\u904E", "Over target") : "") : "") + '"><strong>' + target + "</strong>" + (sums ? "<small>" + sum + "</small>" : "") + "</span>";
     };
     const cell = (i) => {
       const row = Math.floor(i / n), col = i % n, v = p.values[i], status = play.cellStates[i];
@@ -11527,7 +11530,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     zoom = false;
     goto("celebrating");
     if (window.matchMedia && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      await new Promise((resolve) => setTimeout(resolve, 2 * result.play.puzzleSnapshot.size * 75 + 350));
+      await new Promise((resolve) => setTimeout(resolve, (2 * result.play.puzzleSnapshot.size - 1) * clearStepMs + clearGlowMs + clearPauseMs));
     }
     goto("clear");
     if (result.play.mode === "tutorial") {

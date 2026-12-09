@@ -807,7 +807,7 @@ html.native-ad-visible .page[data-screen="settings"] .screen-header {margin-bott
 .solved-label {display:flex;align-items:center;justify-content:center;gap:5px;color:var(--accent);width:100%}
 .solved-tools {width:min(100%,440px);margin:0 auto}
 .solved-tools:empty {display:none}
-.solved-sweep .goal[data-line] {animation:clear-goal-sweep .4s ease-out both;animation-delay:var(--clear-delay)}
+.solved-sweep .goal[data-line] {animation:clear-goal-sweep var(--clear-glow,550ms) ease-out both;animation-delay:var(--clear-delay)}
 @keyframes clear-goal-sweep {0%{filter:brightness(1);transform:scale(1)}45%{background:var(--gold-soft);color:#885a0d;box-shadow:0 0 13px var(--gold);transform:scale(1.09)}100%{filter:brightness(1);transform:scale(1)}}
 .result-overlay {position:fixed;inset:0;z-index:25;display:grid;place-items:center;padding: max(12px,env(safe-area-inset-top)) 16px max(12px,env(safe-area-inset-bottom));background:#12284042}
 html.native-ad-visible .result-overlay {bottom:calc(var(--app-banner-height) + env(safe-area-inset-bottom))}
