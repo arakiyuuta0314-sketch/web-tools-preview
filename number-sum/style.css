@@ -659,3 +659,143 @@ body:has(#hint-dialog[open]) .screen-header {min-height:44px;margin-bottom:2px}
 @keyframes rank-roll{0%{transform:scaleX(var(--rank-from))}45%{transform:scaleX(1)}46%{transform:scaleX(0)}100%{transform:scaleX(var(--rank-to))}}
 @keyframes rank-card-glow{0%,100%{box-shadow:0 0 0 2px var(--gold-soft),var(--shadow)}45%{box-shadow:0 0 0 4px var(--gold-soft),0 0 22px #edaa3970}}
 @media(prefers-reduced-motion:reduce){.switch-track,.switch-track:before{transition:none}.victory .clear-icon,.victory .victory-rays,.victory .victory-ring,.victory .confetti i,.victory h1,.new-title,.rank-grow,.rank-roll,.victory .rank-promoted,.victory .rank-earned{animation:none!important}.victory .victory-ring{opacity:0}}
+
+/* P8 banner-aware layout. Shared banner lifecycle stays unchanged.
+   Keep essential actions above the fixed banner/tabs; long lists remain scrollable. */
+html.app-viewport {
+ --p8-safe-top:max(12px,env(safe-area-inset-top));
+ --p8-safe-bottom:env(safe-area-inset-bottom);
+ --p8-ad-space:0px;
+ --p8-tab-space:65px;
+ --p8-usable:calc(100dvh - var(--p8-safe-top) - var(--p8-safe-bottom) - var(--p8-ad-space));
+}
+html.app-viewport.native-ad-visible {--p8-ad-space:var(--app-banner-height)}
+html.app-viewport .page {--safe-top:var(--p8-safe-top)}
+html.app-viewport.native-ad-visible .page {
+ padding-bottom:calc(var(--p8-ad-space) + var(--p8-safe-bottom) + 12px);
+}
+html.app-viewport.native-ad-visible .page:has(.tab-bar) {
+ padding-bottom:calc(var(--p8-ad-space) + var(--p8-safe-bottom) + var(--p8-tab-space) + 10px);
+}
+html.app-viewport.native-ad-visible .tab-bar {bottom:calc(var(--p8-ad-space) + var(--p8-safe-bottom));padding-bottom:5px}
+.feature-copy .daily-streak {display:flex;align-items:center;gap:3px;color:var(--muted);font-size:.7rem;line-height:1.2}
+.feature-copy .daily-streak svg {width:13px;height:13px;color:var(--gold)}
+html.native-ad-visible .page[data-screen="home"] {gap:clamp(6px,1.2vh,12px);padding-top:calc(var(--safe-top) + 42px)}
+html.native-ad-visible .page[data-screen="home"] .brand-art {height:clamp(64px,calc(var(--p8-usable) * .145),110px);margin-bottom:3px}
+html.native-ad-visible .page[data-screen="home"] .brand-art .mark {width:clamp(62px,calc(var(--p8-usable) * .125),95px)}
+html.native-ad-visible .page[data-screen="home"] .brand-art .mark span {font-size:clamp(1.15rem,3.3vh,1.85rem)}
+html.native-ad-visible .page[data-screen="home"] .hero h1 {font-size:clamp(1.75rem,8vw,3rem);margin-bottom:.15em}
+html.native-ad-visible .page[data-screen="home"] .hero>p {font-size:.8rem;line-height:1.35}
+html.native-ad-visible .page[data-screen="home"] .rank-card {padding:9px 12px}
+html.native-ad-visible .page[data-screen="home"] .rank-progress {margin-top:6px}
+html.native-ad-visible .page[data-screen="home"] .rank-foot {margin-top:3px}
+html.native-ad-visible .home-start .start-hero {min-height:58px;padding:8px 14px}
+html.native-ad-visible .home-shortcuts .feature-card {min-height:56px;padding:7px 10px}
+html.native-ad-visible .home-shortcuts {gap:7px}
+html.native-ad-visible .page[data-screen="difficulty"] .stack {gap:7px}
+html.native-ad-visible .difficulty-card {padding:8px 10px}
+html.native-ad-visible .difficulty-head .level-icon {width:35px;height:35px}
+html.native-ad-visible .difficulty-card progress {margin:3px 0 5px}
+html.native-ad-visible .difficulty-card .progress-label {margin-top:2px}
+html.native-ad-visible .page[data-screen="play"] .play-field {padding-block:4px}
+html.native-ad-visible .page[data-screen="play"] .line-progress {margin-bottom:5px}
+html.native-ad-visible .page[data-screen="play"] .board-window {max-width:min(100%,max(260px,calc(var(--p8-usable) - 265px)),460px)}
+html.native-ad-visible .page[data-screen="play"] .play-tools {gap:6px}
+html.native-ad-visible .page[data-screen="play"] .segments button {min-height:46px}
+html.native-ad-visible .page[data-screen="play"] .tool-row button {min-height:44px}
+html.native-ad-visible .page[data-screen="clear"] {gap:9px;align-content:center}
+html.native-ad-visible .page[data-screen="clear"] .celebration {height:82px;margin-bottom:3px}
+html.native-ad-visible .page[data-screen="clear"] .clear-icon {width:70px;height:70px}
+html.native-ad-visible .page[data-screen="clear"] .clear-icon svg {width:39px;height:39px}
+html.native-ad-visible .page[data-screen="clear"] .victory h1 {font-size:clamp(1.7rem,7vw,2.8rem)}
+html.native-ad-visible .page[data-screen="clear"] .victory h2 {margin:3px 0 5px;font-size:1rem}
+html.native-ad-visible .page[data-screen="clear"] .rank-card {padding:8px 10px;margin-top:3px}
+html.native-ad-visible .page[data-screen="clear"] .clear-stats {margin-block:6px}
+html.native-ad-visible .page[data-screen="clear"] .clear-awards {margin-bottom:4px}
+html.native-ad-visible .page[data-screen="clear"] .clear-progress {padding:6px 10px;margin:4px auto}
+html.native-ad-visible .page[data-screen="clear"] .unlock {margin:3px 0;padding:4px 10px}
+html.native-ad-visible .page[data-screen="clear"] .flow-actions {gap:7px}
+html.native-ad-visible .page[data-screen="clear"] .flow-actions .primary {min-height:48px}
+html.native-ad-visible .daily-feature {margin-bottom:9px;padding:12px}
+html.native-ad-visible .page[data-screen="settings"] .card {padding:12px}
+html.native-ad-visible .page[data-screen="settings"] .setting-row {min-height:48px;padding:2px 0}
+html.native-ad-visible #hint-dialog {bottom:calc(var(--p8-ad-space) + var(--p8-safe-bottom))}
+html.native-ad-visible body:has(#hint-dialog[open]) .page[data-screen="play"] {height:calc(100dvh - var(--hint-panel-height,240px) - var(--p8-ad-space) - var(--p8-safe-bottom))}
+html.native-ad-visible body:has(#hint-dialog[open]) .page[data-screen="play"] .board-window {max-width:min(100%,max(110px,calc(var(--p8-usable) - var(--hint-panel-height,240px) - 100px)))}
+@media(max-height:720px) and (orientation:portrait) {
+ html.native-ad-visible .page[data-screen="home"] {gap:6px;justify-content:flex-start}
+ html.native-ad-visible .page[data-screen="home"] .brand-art {height:58px;margin-bottom:2px}
+ html.native-ad-visible .page[data-screen="home"] .brand-art .mark {width:60px}
+ html.native-ad-visible .page[data-screen="home"] .brand-art .mark span {font-size:1.15rem}
+ html.native-ad-visible .page[data-screen="home"] .hero h1 {font-size:1.85rem}
+ html.native-ad-visible .page[data-screen="home"] .rank-card {padding:7px 9px}
+ html.native-ad-visible .page[data-screen="home"] .rank-emblem {width:33px;height:33px}
+ html.native-ad-visible .page[data-screen="home"] .rank-progress {margin-top:3px}
+ html.native-ad-visible .home-start .start-hero {min-height:52px}
+ html.native-ad-visible .home-shortcuts .feature-card {min-height:50px;padding:5px 8px}
+ html.native-ad-visible .feature-icon {width:32px;height:32px}
+ html.native-ad-visible .page[data-screen="clear"] {align-content:start}
+}
+@media(max-height:550px) and (orientation:landscape) {
+ html.native-ad-visible .page[data-screen="home"] {padding-top:var(--safe-top);justify-content:flex-start}
+ html.native-ad-visible .page[data-screen="play"] .board-window {max-width:min(100%,max(200px,calc(var(--p8-usable) - 85px)))}
+ html.native-ad-visible #hint-dialog {max-height:calc(100dvh - var(--p8-ad-space) - var(--p8-safe-bottom))}
+}
+
+@media(max-height:600px) and (orientation:portrait) {
+ html.native-ad-visible .page[data-screen="home"] {gap:4px;padding-top:calc(var(--safe-top) + 34px)}
+ html.native-ad-visible .page[data-screen="home"] .brand-art {height:51px;margin-bottom:1px}
+ html.native-ad-visible .page[data-screen="home"] .brand-art .mark {width:43px;padding:3px;gap:2px;border-radius:10px;box-shadow:0 4px 0 color-mix(in srgb,var(--accent) 45%,transparent),0 8px 12px #183e7420}
+ html.native-ad-visible .page[data-screen="home"] .brand-art .mark span {font-size:.85rem;border-radius:4px}
+ html.native-ad-visible .page[data-screen="home"] .brand-art .mark .brand-kept {outline-offset:-4px}
+ html.native-ad-visible .page[data-screen="home"] .hero h1 {font-size:1.65rem}
+ html.native-ad-visible .page[data-screen="home"] .hero h1 small {margin-bottom:.25em}
+ html.native-ad-visible .page[data-screen="home"] .rank-card {padding:5px 8px}
+ html.native-ad-visible .home-shortcuts {gap:4px}
+ html.native-ad-visible .home-shortcuts .feature-card {min-height:48px}
+}
+
+@media(max-height:720px) and (orientation:portrait) {
+ html.native-ad-visible body:not(:has(#hint-dialog[open])) .page[data-screen="play"] .board-window {max-width:min(100%,max(240px,calc(var(--p8-usable) - 300px)))}
+ html.native-ad-visible .play-tools:has([data-action="zoom"]) {grid-template-columns:minmax(0,1fr) 78px;gap:5px}
+ html.native-ad-visible .play-tools:has([data-action="zoom"]) .segments {grid-column:1;grid-row:1}
+ html.native-ad-visible .play-tools:has([data-action="zoom"]) .tool-row {grid-column:1/-1;grid-row:2}
+ html.native-ad-visible .play-tools [data-action="zoom"] {grid-column:2;grid-row:1;font-size:.72rem;line-height:1.25}
+ html.native-ad-visible .difficulty-card {display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,42%);grid-template-rows:auto auto auto;column-gap:9px;align-items:center;padding:7px 9px}
+ html.native-ad-visible .difficulty-head {grid-column:1;gap:5px}
+ html.native-ad-visible .difficulty-head .level-icon {display:none}
+ html.native-ad-visible .difficulty-head h2 {display:block;font-size:.98rem}
+ html.native-ad-visible .difficulty-head h2 small {display:block}
+ html.native-ad-visible .difficulty-card .progress-label {grid-column:1}
+ html.native-ad-visible .difficulty-card progress {grid-column:1;margin:2px 0}
+ html.native-ad-visible .difficulty-card .difficulty-actions {grid-column:2;grid-row:1/4;display:grid;gap:4px}
+ html.native-ad-visible .difficulty-card .difficulty-actions button {min-height:44px;padding:4px;font-size:.77rem}
+ html.native-ad-visible .page[data-screen="clear"] .celebration {height:66px}
+ html.native-ad-visible .page[data-screen="clear"] .clear-icon {width:57px;height:57px}
+ html.native-ad-visible .page[data-screen="clear"] .clear-icon svg {width:32px;height:32px}
+ html.native-ad-visible .page[data-screen="clear"] .clear-stats {margin-block:4px}
+ html.native-ad-visible .page[data-screen="clear"] .clear-stats div {padding:5px 9px}
+ html.native-ad-visible .page[data-screen="clear"] .victory p:not(.new-title) {margin-bottom:3px;font-size:.8rem}
+}
+html.native-ad-visible .shared-confirm-backdrop {padding-bottom:calc(var(--p8-ad-space) + var(--p8-safe-bottom) + 16px)}
+html.native-ad-visible .shared-confirm-panel {max-height:calc(var(--p8-usable) - 40px)}
+
+html.native-ad-visible .page[data-screen="settings"] .stack {gap:7px}
+html.native-ad-visible .page[data-screen="settings"] .card {padding:9px 12px}
+html.native-ad-visible .page[data-screen="settings"] .card h2,
+html.native-ad-visible .page[data-screen="settings"] .card p {margin:0}
+html.native-ad-visible .page[data-screen="settings"] .card p {font-size:.86rem;line-height:1.35}
+html.native-ad-visible .page[data-screen="settings"] .card .primary {min-height:44px}
+html.native-ad-visible .page[data-screen="settings"] .screen-header {margin-bottom:10px}
+
+/* APP-013: keep-only interaction and guided practice */
+.keep-instruction {margin:0;text-align:center;color:var(--muted);font-size:.78rem;line-height:1.4}
+.example-kept {border:2px solid var(--accent);border-radius:50%;color:var(--accent)}
+.example-unselected {opacity:.6}
+.tutorial-focus {outline:2px solid var(--accent);outline-offset:-3px;z-index:1}
+.guide strong {display:block;margin-bottom:2px}
+@media(max-height:720px) and (orientation:portrait) {
+ html.native-ad-visible .play-tools:has([data-action="zoom"]) .keep-instruction {grid-column:1/-1;grid-row:1}
+ html.native-ad-visible .play-tools:has([data-action="zoom"]) .tool-row {grid-column:1;grid-row:2}
+ html.native-ad-visible .play-tools [data-action="zoom"] {grid-column:2;grid-row:2}
+}
