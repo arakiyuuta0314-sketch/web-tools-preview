@@ -352,3 +352,51 @@ progress::-moz-progress-bar { background: #65cdb7; border-radius: inherit; }
 
 /* Confetti is decorative and must remain visible over the result sheet. */
 .confetti {z-index:5;pointer-events:none}
+
+/* Centered results: primary actions are visible without scrolling. */
+.game-popup-backdrop {align-items:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));}
+.game-popup {max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)));display:flex;flex-direction:column;overflow:hidden;padding:10px 12px 12px;width:min(100%,400px);}
+.game-popup-backdrop.peek {align-items:flex-end}
+.game-popup-backdrop.peek .game-popup {max-height:90px}
+.popup-toolbar {position:static;flex:none;padding:0 0 6px}
+.popup-toolbar>span {visibility:hidden}
+.peek .popup-toolbar>span {visibility:visible}
+.popup-content {display:flex;flex-direction:column;gap:8px;min-height:0}
+.game-popup .result-panel {gap:4px;padding:8px;min-height:0;overflow:auto;flex:0 1 auto}
+.game-popup .result-emblem {height:58px;flex:none}
+.game-popup .result-actions {flex:none;gap:7px}
+.popup-rank {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 6px;font-size:.8rem;align-items:center;padding:6px 8px;border:1px solid var(--edge);border-radius:10px;flex:none}
+.popup-rank progress {grid-column:1/-1;height:5px}
+.popup-rank span {overflow-wrap:anywhere}
+@media(max-height:650px) {
+ .game-popup {max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)));padding:6px 9px 9px}
+ .game-popup .result-emblem {height:44px;transform:scale(.65)}
+ .game-popup .result-panel {padding:5px;gap:2px}
+ .game-popup .result-panel h2 {font-size:1.1rem}
+ .game-popup .result-panel small,.game-popup .result-panel p {font-size:.74rem}
+ .popup-content {gap:5px}
+ .popup-rank {padding:4px 6px;font-size:.73rem}
+ .game-popup .result-actions {gap:5px}
+}
+@media(max-height:420px) {.popup-rank{display:none}.game-popup .result-emblem{display:none}}
+/* Whole-viewport visual effects; no repeated high-contrast flashing. */
+.screen-impact {position:fixed;inset:0;z-index:5;overflow:hidden;pointer-events:none;isolation:isolate;--fx:#78dfc6;animation:screen-aura 950ms ease-out both;background:radial-gradient(ellipse at center,transparent 35%,color-mix(in srgb,var(--fx) 24%,transparent) 100%);box-shadow:inset 0 0 35px color-mix(in srgb,var(--fx) 45%,transparent)}
+.screen-impact.impact-perfect {--fx:#ffd477}
+.screen-impact.impact-over {--fx:#f28a9f}
+.screen-impact.impact-combo {--fx:#9fbdff;animation-duration:580ms}
+.screen-impact i {position:absolute;left:50%;top:50%;width:28vmin;height:28vmin;border:3px solid var(--fx);border-radius:50%;animation:screen-wave 950ms ease-out both;box-shadow:0 0 25px var(--fx)}
+.screen-impact i+i {animation-delay:100ms}
+.screen-impact.impact-over i {display:none}
+.screen-impact.impact-combo i {animation-duration:550ms;border-width:2px}
+.screen-failure-recoil {animation:failure-rattle 420ms ease-out}
+.screen-success-recoil {animation:clear-land 440ms ease-out}
+.confetti {z-index:6}
+.confetti i {animation:screen-confetti-fall 1350ms var(--delay) ease-out both}
+.perfect-confetti i {animation-duration:1450ms}
+@keyframes screen-aura {0%{opacity:.15}22%{opacity:1}100%{opacity:0}}
+@keyframes screen-wave {0%{transform:translate(-50%,-50%) scale(.5);opacity:.8}100%{transform:translate(-50%,-50%) scale(8);opacity:0}}
+@keyframes screen-confetti-fall {from{transform:translateY(-25px) rotate(0);opacity:1}70%{opacity:.9}to{transform:translate(var(--drift),106dvh) rotate(540deg);opacity:0}}
+@media(prefers-reduced-motion:reduce) {.screen-impact{display:none!important}.screen-failure-recoil,.screen-success-recoil{animation:none!important}}
+
+/* Leave rounding headroom above the 44px minimum touch target. */
+.game-popup .result-actions button,.game-popup .popup-peek {min-height:46px}
