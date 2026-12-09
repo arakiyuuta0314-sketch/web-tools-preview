@@ -1521,7 +1521,7 @@
       show(message);
     };
     try {
-      worker = new Worker("./app014-hint.js?v=11");
+      worker = new Worker("./app014-hint.js?v=12");
       work = { worker, timer: setTimeout(() => {
         const [pair] = moves(board, cols, true);
         receive({ status: pair ? "limit" : "no-moves", pair });
@@ -1882,7 +1882,7 @@
       root.textContent = t("loadError");
       return;
     }
-    if (new URLSearchParams(location.search).get("banner") === "1" && !globalThis.Capacitor?.isNativePlatform?.()) {
+    if (location.protocol !== "capacitor:" && new URLSearchParams(location.search).get("banner") !== "0" && !globalThis.Capacitor?.isNativePlatform?.()) {
       document.documentElement.classList.add("native-ad-visible", "app014-banner-preview");
       const banner = document.createElement("aside");
       banner.id = "app014-banner-preview";
