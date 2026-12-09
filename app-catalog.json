@@ -122,6 +122,18 @@
       "url": "./line-connect/",
       "version": "Web試遊版 v1.5 · 819a81e",
       "cta": "ゲームを開く"
+    },
+    {
+      "id": "app-030",
+      "name": "画像一括保存ブラウザ",
+      "subtitle": "Web画像を集めて、整理して、見る",
+      "emoji": "🖼️",
+      "stage": "Webプレビュー",
+      "kind": "tool",
+      "description": "APP-030の操作確認版。サンプル画像を選択・保存・整理・閲覧。実サイト取得と購入は未接続。",
+      "url": "./app-030/",
+      "version": "Web操作確認版 v0.1",
+      "cta": "ブラウザで試す"
     }
   ]
 }
