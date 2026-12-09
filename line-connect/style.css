@@ -1,4 +1,4 @@
-﻿:root {
+:root {
   color-scheme: dark;
   --bg:#10182f;
   --panel:#192540;
@@ -223,3 +223,160 @@ dialog::backdrop {background:#080c1bc9}
   .screen-play {gap:6px}
   .screen-play .play-help {font-size:.7rem}
 }
+
+
+/* Game kit v0.4.0: overlay mechanism and home preset. */
+/* Layout mechanism only. The app owns all visual styling and effects.
+   Set --game-kit-banner-reserve to the actual reserved banner height, or 0px. */
+.game-kit-overlay{
+ --_kit-bottom:calc(var(--game-kit-banner-reserve,0px) + var(--game-kit-safe-bottom,env(safe-area-inset-bottom,0px)));
+ --_kit-block:max(12px,var(--game-kit-safe-top,env(safe-area-inset-top,0px)),var(--game-kit-safe-bottom,env(safe-area-inset-bottom,0px)));
+ --_kit-inline:max(12px,var(--game-kit-safe-left,env(safe-area-inset-left,0px)),var(--game-kit-safe-right,env(safe-area-inset-right,0px)));
+ position:fixed;inset:var(--_kit-block) var(--_kit-inline) calc(var(--_kit-bottom) + var(--_kit-block));margin:auto;
+ box-sizing:border-box;border:0;padding:0;background:transparent;color:inherit;
+ width:min(calc(100% - 2 * var(--_kit-inline)),var(--game-kit-max-width,26rem));
+ max-height:calc(100dvh - var(--_kit-bottom) - 2 * var(--_kit-block));overflow:auto;overscroll-behavior:contain;
+}
+.game-kit-overlay [hidden]{display:none!important}
+.game-kit-overlay button{min-height:44px;touch-action:manipulation}
+.game-kit-overlay.game-kit-preview{top:auto;bottom:calc(var(--_kit-bottom) + 8px);margin:0 auto}
+.game-kit-overlay.game-kit-preview::backdrop{background:transparent}
+/* Optional reference appearance: override or omit these rules in each game. */
+.game-kit-overlay::backdrop{background:rgba(0,0,0,.46)}
+.game-kit-panel{box-sizing:border-box;background:var(--game-kit-panel-bg,#fff);color:var(--game-kit-panel-fg,#222);padding:1rem;border-radius:1rem;text-align:center}
+.game-kit-actions{display:grid;gap:.5rem;margin-top:1rem}
+.game-kit-overlay button{font:inherit;border-radius:.6rem;padding:.5rem .75rem;border:1px solid currentColor}
+.game-kit-primary{background:var(--game-kit-accent,#245aaa);color:var(--game-kit-accent-text,#fff)}
+.game-kit-peek{display:block;margin:0 0 .5rem auto;background:var(--game-kit-panel-bg,#fff);color:var(--game-kit-panel-fg,#222)}
+
+/* Full APP-014 home layout preset; visual tokens are optional and editable.
+   Measurements follow APP-014 70a3816, not a fixed screenshot canvas. */
+.kit-template{
+ --kit-bg:#111c38;--kit-fg:#f6f7ff;--kit-muted:#becbe7;--kit-surface:#1d2b4b;--kit-surface-hi:#28395e;
+ --kit-edge:#42547c;--kit-accent:#5269da;--kit-accent-end:#493b9b;--kit-accent-text:#fff;--kit-primary-edge:#8898ff;
+ --kit-gold:#ffd477;--kit-mint:#78dfc6;--kit-violet:#3d326d;--kit-card-icon-bg:#8394ec38;
+ --kit-progress-start:#eea543;--kit-progress-end:#ffe29a;--kit-progress-track:#354566;
+ --kit-gap:8px;--kit-width:490px;--game-kit-banner-reserve:0px;
+ --game-kit-panel-bg:var(--kit-surface);--game-kit-panel-fg:var(--kit-fg);--game-kit-accent:var(--kit-accent);
+ --game-kit-accent-text:var(--kit-accent-text);
+ margin:0;min-height:100dvh;font:550 16px/1.35 system-ui,sans-serif;color:var(--kit-fg);
+ background:radial-gradient(ellipse at 50% 12%,color-mix(in srgb,var(--kit-accent) 23%,transparent),transparent 60%),radial-gradient(ellipse at 50% 75%,color-mix(in srgb,var(--kit-violet) 62%,transparent),transparent 70%),var(--kit-bg);
+}
+.kit-template *{box-sizing:border-box}
+.kit-template [hidden]{display:none!important}
+.kit-template button{font:inherit;font-weight:760;color:inherit;min-width:0;min-height:44px;touch-action:manipulation;border:1px solid var(--kit-edge);border-radius:13px;padding:7px 12px;background:linear-gradient(var(--kit-surface-hi),var(--kit-surface));box-shadow:inset 0 1px #ffffff18,0 3px 0 #060c263d;overflow-wrap:anywhere;cursor:pointer}
+.kit-template button:disabled{opacity:.55;cursor:default}
+.kit-template button:focus-visible{outline:3px solid var(--kit-gold);outline-offset:2px}
+.kit-template h1,.kit-template p{margin:0}
+.kit-template h1{font-size:clamp(1.1rem,4.8vw,1.55rem)}
+.kit-template h1:focus{outline:none}
+.kit-template small{display:block;color:var(--kit-muted);font-size:.78rem;line-height:1.25}
+.kit-template .kit-primary,.kit-template .game-kit-primary{color:var(--kit-accent-text);border-color:var(--kit-primary-edge);background:linear-gradient(164deg,var(--kit-accent),var(--kit-accent-end));box-shadow:inset 0 1px #ffffff55,0 4px 0 #29317b,0 6px 22px #536af04d}
+.kit-template #shell{max-width:var(--kit-width);margin:auto}
+.kit-template .kit-screen{display:flex;flex-direction:column;gap:var(--kit-gap);min-height:100dvh;padding:calc(12px + var(--game-kit-safe-top,env(safe-area-inset-top,0px))) max(20px,var(--game-kit-safe-right,env(safe-area-inset-right,0px))) calc(12px + var(--game-kit-safe-bottom,env(safe-area-inset-bottom,0px)) + var(--game-kit-banner-reserve)) max(20px,var(--game-kit-safe-left,env(safe-area-inset-left,0px)))}
+.kit-template .kit-centered{justify-content:safe center}
+.kit-template .kit-centered>*{flex:none}
+.kit-template .kit-header{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px}
+.kit-template .kit-header button{width:44px;height:44px;padding:0;font-size:1.45rem}
+.kit-template [data-screen=home] .kit-header button{grid-column:3}
+.kit-template [data-slot=brand]{color:var(--kit-gold);font-size:1.45rem}
+.kit-template .kit-game-header{text-align:center}
+.kit-template [data-screen=home]{gap:8px;padding-block-start:calc(16px + var(--game-kit-safe-top,env(safe-area-inset-top,0px)));padding-block-end:calc(16px + var(--game-kit-safe-bottom,env(safe-area-inset-bottom,0px)) + var(--game-kit-banner-reserve))}
+.kit-template .kit-rank-card{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:6px;padding:8px;border-radius:17px;border:1px solid var(--kit-edge);background:var(--kit-surface)}
+.kit-template .kit-rank-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--kit-surface-hi);color:var(--kit-muted);font-size:1.5rem}
+.kit-template .kit-rank-title{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.kit-template .kit-rank-title strong{color:var(--kit-gold);font-weight:800}
+.kit-template .kit-rank-title span{font-size:.8rem}
+.kit-template .kit-rank-xp{white-space:nowrap}
+.kit-template .kit-rank-card progress{display:block;appearance:none;width:100%;height:8px;border:0;border-radius:99px;overflow:hidden;margin-top:7px;background:var(--kit-progress-track);color:var(--kit-gold)}
+.kit-template .kit-rank-card progress::-webkit-progress-bar{background:transparent}
+.kit-template .kit-rank-card progress::-webkit-progress-value{background:linear-gradient(90deg,var(--kit-progress-start),var(--kit-progress-end))}
+.kit-template .kit-rank-card progress::-moz-progress-bar{background:var(--kit-progress-end)}
+.kit-template .kit-hero{display:grid;justify-items:center;align-content:center;text-align:center;gap:5px;min-height:160px;padding-block:12px;flex:1 0 auto;background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--kit-accent) 25%,transparent),transparent 65%)}
+.kit-template .kit-hero h1{font-size:clamp(2rem,9vw,3rem);line-height:1.16;letter-spacing:.035em;overflow-wrap:anywhere}
+.kit-template .kit-hero p{color:var(--kit-muted);font-size:.95rem}
+.kit-template .kit-logo{width:190px;height:95px;display:grid;place-items:center}
+.kit-template .kit-logo svg,.kit-template .kit-logo img{width:100%;height:100%;object-fit:contain;display:block}
+.kit-template .kit-home-actions{display:grid;gap:12px}
+.kit-template .kit-play{display:grid;align-content:center;justify-items:center;min-height:86px;border-radius:27px;gap:4px;padding:10px 16px;text-align:center}
+.kit-template .kit-play-heading{display:flex;justify-content:center;align-items:center;gap:11px}
+.kit-template .kit-play strong{font-size:1.5rem;line-height:1.25}
+.kit-template .kit-play small{color:var(--kit-accent-text);font-size:.85rem}
+.kit-template .kit-play-icon{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;background:#ffffff26;font-size:1rem;padding-left:2px}
+.kit-template .kit-feature{display:grid;grid-template-columns:42px minmax(0,1fr) 18px;align-items:center;gap:10px;text-align:start;min-height:58px;padding:6px 10px}
+.kit-template .kit-feature strong{display:block;font-size:1.08rem}
+.kit-template .kit-feature-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--kit-card-icon-bg);font-size:1.15rem}
+.kit-template .kit-feature-arrow{font-size:1.55rem;text-align:right}
+.kit-template .kit-duo,.kit-template .kit-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.kit-template .kit-duo button{display:grid;text-align:start;align-content:center;justify-items:stretch;gap:6px;min-height:74px;padding:10px 12px}
+.kit-template .kit-card-heading{display:flex;align-items:center;gap:7px;min-width:0;line-height:1.2}
+.kit-template .kit-card-heading strong{min-width:0;overflow-wrap:anywhere;font-size:clamp(.86rem,3.8vw,1.06rem);line-height:1.2}
+.kit-template .kit-card-icon{display:grid;place-items:center;width:20px;height:20px;flex:0 0 20px;color:var(--kit-mint);font-size:1.18rem}
+.kit-template .kit-card-icon svg{width:19px;height:19px;display:block}
+.kit-template [data-action=daily] .kit-card-icon,.kit-template [data-action=records] .kit-card-icon{color:var(--kit-gold)}
+.kit-template [data-action=calendar] .kit-card-icon{color:var(--kit-muted)}
+.kit-template [data-action=classic]{background:linear-gradient(var(--kit-violet),var(--kit-surface))}
+.kit-template [data-action=calendar],.kit-template [data-action=records]{background:var(--kit-surface)}
+.kit-template .kit-card-description{padding-inline-start:27px;min-width:0;font-size:clamp(.69rem,3.1vw,.82rem);font-weight:650;line-height:1.25;overflow-wrap:anywhere}
+.kit-template .kit-duo:has(>button[hidden]) > button:not([hidden]){grid-column:1/-1}
+.kit-template .kit-controls{grid-template-columns:repeat(auto-fit,minmax(80px,1fr))}
+.kit-template .kit-panel{padding:8px;border:1px solid var(--kit-edge);border-radius:12px;background:var(--kit-surface)}
+.kit-template .kit-meter{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+.kit-template .kit-board{max-height:max(120px,calc(100dvh - 238px - var(--game-kit-banner-reserve) - var(--game-kit-safe-top,env(safe-area-inset-top,0px)) - var(--game-kit-safe-bottom,env(safe-area-inset-bottom,0px))));overflow:auto;overscroll-behavior:contain}
+.kit-template .kit-message{text-align:center;font-size:.82rem;min-height:1.2em}
+.kit-template [data-slot]:empty:not(h1):not(p){display:none}
+.kit-template #kit-banner{position:fixed;inset:auto 0 0;height:calc(var(--game-kit-banner-reserve) + var(--game-kit-safe-bottom,env(safe-area-inset-bottom,0px)));padding-bottom:var(--game-kit-safe-bottom,env(safe-area-inset-bottom,0px));display:grid;place-items:center;background:var(--kit-surface);border-top:1px solid var(--kit-edge);color:var(--kit-muted);font-size:12px;pointer-events:none}
+.kit-template .game-kit-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kit-template .game-kit-primary{grid-column:1/-1}
+@media(max-width:360px){.kit-template .kit-screen{padding-inline:max(12px,var(--game-kit-safe-left,env(safe-area-inset-left,0px))) max(12px,var(--game-kit-safe-right,env(safe-area-inset-right,0px)))}}
+@media(max-height:700px){
+ .kit-template{--kit-gap:6px}
+ .kit-template [data-screen=home]{gap:4px;padding-block-start:calc(12px + var(--game-kit-safe-top,env(safe-area-inset-top,0px)));padding-block-end:calc(12px + var(--game-kit-safe-bottom,env(safe-area-inset-bottom,0px)) + var(--game-kit-banner-reserve))}
+ .kit-template .kit-rank-card{grid-template-columns:32px minmax(0,1fr) auto;gap:5px;padding:6px}
+ .kit-template .kit-rank-icon{width:30px;height:30px;font-size:1.1rem}
+ .kit-template .kit-rank-title{gap:4px}.kit-template .kit-rank-title span{font-size:.73rem}
+ .kit-template .kit-hero{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 10px;min-height:68px;padding-block:4px}
+ .kit-template .kit-logo{width:78px;height:45px}
+ .kit-template .kit-hero h1{font-size:1.55rem}.kit-template .kit-hero p{flex-basis:100%;font-size:.8rem}
+ .kit-template .kit-home-actions{gap:6px}
+ .kit-template .kit-play{min-height:60px;border-radius:20px;gap:1px;padding:5px 10px}.kit-template .kit-play strong{font-size:1.17rem}.kit-template .kit-play-icon{width:23px;height:23px;font-size:.8rem}.kit-template .kit-play small{font-size:.75rem}
+ .kit-template .kit-feature{min-height:48px;padding:4px 8px;gap:7px;grid-template-columns:32px minmax(0,1fr) 16px}.kit-template .kit-feature-icon{width:30px;height:30px}.kit-template .kit-feature strong{font-size:.96rem}
+ .kit-template .kit-duo button{min-height:58px;gap:3px;padding:5px 8px}.kit-template .kit-card-heading{gap:5px}.kit-template .kit-card-icon{width:17px;height:17px;flex-basis:17px;font-size:1rem}.kit-template .kit-card-icon svg{width:16px;height:16px}.kit-template .kit-card-description{padding-inline-start:22px}
+}
+
+/* APP-015: template layout, own palette, real game adapter. */
+body.kit-template {--kit-bg:var(--bg);--kit-fg:var(--text);--kit-muted:var(--muted);--kit-surface:var(--panel);--kit-surface-hi:var(--board);--kit-edge:var(--line);--kit-accent:var(--accent);--kit-accent-end:#39489e;--kit-gold:var(--reward);--kit-mint:var(--c1);--kit-violet:var(--glow);--kit-width:520px;--kit-progress-track:var(--board);--game-kit-banner-reserve:0px;}
+html.native-ad-visible body.kit-template {--game-kit-banner-reserve:var(--app-banner-height);}
+html.app-viewport .kit-template .screen-home {width:min(100%,520px);gap:8px;padding:calc(16px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px) + var(--game-kit-banner-reserve)) max(20px,env(safe-area-inset-left,0px));}
+.kit-template .kit-logo .emblem {margin:0;overflow:visible;}
+.kit-template .kit-hero h1 {font-size:clamp(1.9rem,7.6vw,2.9rem);}
+.kit-template .home-nav {margin:0;}
+.kit-template .kit-card-description {padding-inline-start:27px;}
+html.app-viewport {--game-kit-banner-reserve:0px;}
+html.app-viewport.native-ad-visible {--game-kit-banner-reserve:var(--app-banner-height);}
+#banner-preview {display:none;}
+.web-banner-preview.native-ad-visible #banner-preview {display:grid;place-items:center;position:fixed;inset:auto 0 0;z-index:8;height:calc(var(--app-banner-height) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--panel);border-top:1px solid var(--line);color:var(--muted);font-size:.75rem;pointer-events:none;}
+html.app-viewport .screen-play {min-height:100dvh;display:flex;flex-direction:column;justify-content:safe center;gap:8px;padding-top:max(12px,env(safe-area-inset-top));}
+.screen-play>*{flex:none;}
+.screen-play .board-shell {margin:0 auto;width:min(100%,max(132px,calc(100dvh - 294px - var(--game-kit-banner-reserve) - env(safe-area-inset-top) - env(safe-area-inset-bottom))));}
+.screen-play .play-top {display:grid;grid-template-columns:70px minmax(0,1fr) 70px;}
+.screen-play .play-top .icon {justify-self:end;}
+.screen-play .play-help {min-height:1.1em;}
+.game-kit-overlay {--game-kit-panel-bg:var(--panel);--game-kit-panel-fg:var(--text);--game-kit-accent:var(--accent);--game-kit-max-width:390px;height:fit-content;}
+.game-kit-panel {border:1px solid var(--line);border-radius:20px;box-shadow:0 0 30px var(--glow);}
+.game-kit-panel h2 {font-size:1.4rem;}
+.game-kit-actions {grid-template-columns:repeat(2,minmax(0,1fr));}
+.game-kit-actions button {background:var(--board);border-color:var(--line);width:100%;color:var(--text);}
+.game-kit-actions .game-kit-primary {grid-column:1/-1;background:linear-gradient(125deg,#384bd1,var(--accent));color:white;border-color:#8490ff;}
+.game-kit-actions [data-action="abandon"] {color:var(--c0);}
+.game-kit-peek {font-size:.82rem;}
+.game-kit-content .clear-card {margin:0;padding:8px 0 0;border:0;background:transparent;box-shadow:none;}
+.game-kit-content .clear-card p {margin:4px 0;}
+.game-kit-content .stars {margin:4px 0;font-size:1.8rem;}
+.game-kit-content .rank-icon {font-size:2.5rem;}
+.pause-summary {padding:10px 0;color:var(--muted);}
+.native-ad-visible .shared-confirm-backdrop {bottom:calc(var(--app-banner-height) + env(safe-area-inset-bottom));}
+.native-ad-visible #settings {max-height:calc(100dvh - var(--app-banner-height) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 24px);margin-top:auto;margin-bottom:auto;bottom:calc(var(--app-banner-height) + env(safe-area-inset-bottom));}
+@media(max-width:360px){html.app-viewport .kit-template .screen-home{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));}}
+@media(max-height:700px){html.app-viewport .kit-template .screen-home{gap:4px;padding-block-start:calc(12px + env(safe-area-inset-top,0px));padding-block-end:calc(12px + env(safe-area-inset-bottom,0px) + var(--game-kit-banner-reserve));}.kit-template .kit-hero h1{font-size:1.45rem;}.kit-template .kit-card-description{padding-inline-start:22px;}}
+@media(max-height:640px){html.app-viewport .screen-play{gap:6px;}.game-kit-panel{padding:10px;}.game-kit-actions{gap:5px;margin-top:8px;}.game-kit-content .rank-icon{font-size:1.8rem;}}
