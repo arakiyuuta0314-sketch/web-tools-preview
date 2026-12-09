@@ -1,6 +1,7 @@
-const cacheName = 'app014-web-v14';
+const cacheName = 'app014-web-v15';
 const files = ['./', './index.html', './shared-layout.css', './shared-feedback.css',
-  './app014.js?v=14', './app014.css?v=14', './app014-hint.js?v=14', './app014-pack-v1.json', './app014-pack-v2.json'];
+  './app014.js?v=15', './app014.css?v=15', './app014-hint.js?v=15', './app014-pack-v1.json', './app014-pack-v2.json',
+  './game-sfx-keep.wav', './game-sfx-cross.wav', './game-sfx-match.wav', './game-sfx-multi.wav', './game-sfx-clear.wav', './game-sfx-perfect.wav'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache =>
     cache.addAll(files.map(file => new Request(new URL(file, self.registration.scope), {cache: 'reload'}))))
