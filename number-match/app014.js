@@ -788,6 +788,7 @@
     settings: ["\u8A2D\u5B9A", "Settings"],
     play: ["\u904A\u3076", "Play"],
     resume: ["\u7D9A\u304D\u304B\u3089", "Continue"],
+    endedGame: ["\u7D42\u4E86\u3057\u305F\u30B2\u30FC\u30E0", "Ended game"],
     stages: ["\u30B9\u30C6\u30FC\u30B8\u9078\u629E", "Stages"],
     classic: ["\u30AF\u30E9\u30B7\u30C3\u30AF", "Classic"],
     daily: ["\u30C7\u30A4\u30EA\u30FC", "Daily"],
@@ -804,7 +805,7 @@
     easy: ["\u304B\u3093\u305F\u3093", "Easy"],
     normal: ["\u3075\u3064\u3046", "Normal"],
     hard: ["\u3080\u305A\u304B\u3057\u3044", "Hard"],
-    expert: ["\u30A8\u30AD\u30B9\u30D1\u30FC\u30C8", "Expert"],
+    expert: ["\u6700\u96E3\u95A2", "Expert"],
     progress: ["\u30AF\u30EA\u30A2", "cleared"],
     today: ["\u4ECA\u65E5\u306E\u554F\u984C", "Today\u2019s puzzle"],
     calendar: ["\u30AB\u30EC\u30F3\u30C0\u30FC", "Calendar"],
@@ -814,7 +815,7 @@
     nextStage: ["\u6B21\u306E\u30B9\u30C6\u30FC\u30B8", "Next stage"],
     allClear: ["\u3053\u306E\u96E3\u6613\u5EA6\u3092\u5168\u5236\u8987\uFF01", "Every stage in this level cleared!"],
     remaining: ["\u6B8B\u308A", "Remaining"],
-    undo: ["\u623B\u3059", "Undo"],
+    undo: ["1\u624B\u623B\u3059", "Undo"],
     hint: ["\u30D2\u30F3\u30C8", "Hint"],
     retry: ["\u3084\u308A\u76F4\u3059", "Restart"],
     add: ["\u6570\u5B57\u3092\u8FFD\u52A0", "Add numbers"],
@@ -1069,6 +1070,7 @@
   function home() {
     const recent = state.sessions[state.last];
     const hasToday = completed(localDay());
+    const homeLabel = recent ? recent.abandoned ? "endedGame" : "resume" : "play";
     return `<header class="home-top"><span class="brand-dot" aria-hidden="true">\u2726</span>
       ${button("settings", "\u2699", `class="icon" aria-label="${t("settings")}"`)}</header>
     ${rankCard()}
@@ -1077,7 +1079,7 @@
       <h1 tabindex="-1">${t("title")}</h1><p>${t("subtitle")}</p>
     </section>
     <div class="home-actions">
-      ${button("continue", `<span class="card-icon" aria-hidden="true">\u25B6</span><span><strong>${t(recent ? "resume" : "play")}</strong><small>${recent ? gameTitle(recent) : t("easy") + " \xB7 " + t("stage") + " 1"}</small></span><span aria-hidden="true">\u203A</span>`, 'class="feature primary"')}
+      ${button("continue", `<span class="card-icon" aria-hidden="true">\u25B6</span><span><strong>${t(homeLabel)}</strong><small>${recent ? gameTitle(recent) : t("easy") + " \xB7 " + t("stage") + " " + maxStage(0)}</small></span><span aria-hidden="true">\u203A</span>`, 'class="feature primary"')}
       ${button("stages", `<span class="card-icon" aria-hidden="true">\u25A6</span><span><strong>${t("stages")}</strong><small>8,000</small></span><span aria-hidden="true">\u203A</span>`, 'class="feature"')}
       <div class="duo">
         ${button("classic", `<span aria-hidden="true">\u25A4</span><strong>${t("classic")}</strong>`, 'class="mini classic"')}
@@ -1172,13 +1174,12 @@
       <span class="medal" data-earned="${value >= target}" aria-hidden="true">${["\u221E", "\u2726", "\u26A1", "\u25F7", "\u25A6", "\u2469"][i]}</span>
       <div><b>${t(key)}</b><small>${value} / ${target}${value >= target ? " \xB7 " + t("earned") : ""}</small>
       ${meter(Math.min(value, target), target, t(key))}</div></div>`).join("")}</section>
-    ${button("calendar", t("calendar") + " \u203A", 'class="wide"')}
     <section class="panel best-records"><h2>${t("best")}</h2>
     ${[...tiers.map(t), t("daily")].map((label, level) => {
-      const fastest = Object.entries(state.best).filter(([key]) => level < 4 ? key.startsWith(`stage-${level + 1}-`) : !key.startsWith("stage-")).sort((a, b) => a[1].activeMs - b[1].activeMs)[0];
+      const fastest = Object.entries(state.best).filter(([key]) => level < 4 ? parseStageKey(key)?.tier === level : state.events[key]?.mode === "daily").sort((a, b) => a[1].activeMs - b[1].activeMs)[0];
       return `<div><b>${label}</b><span>${fastest ? `${Math.round(fastest[1].activeMs / 1e3)} s
         <small>\xB7 ${t("hint")} ${fastest[1].hints} \xB7 ${t("undo")} ${fastest[1].undos}</small>` : "\u2014"}</span></div>`;
-    }).join("")}</section>`;
+    }).join("")}</section>${button("calendar", t("calendar") + " \u203A", 'class="wide records-calendar"')}`;
   }
   function boardMarkup(board, cols) {
     const hinted = highlighted?.pair ?? [];
@@ -1301,6 +1302,9 @@
     document.documentElement.dataset.theme = state.settings.theme;
     document.title = t("title");
     root.dataset.screen = screen;
+    if (document.documentElement.classList.contains("app014-banner-preview")) {
+      document.documentElement.classList.toggle("native-ad-visible", screen !== "tutorial");
+    }
     root.innerHTML = repository.status === "blocked" ? `${heading(t("title"))}<p role="alert">${t("blocked")}</p>${button("reset", t("reset"), 'class="wide"')}` : views[screen]();
     const underlay = root.querySelector(".game-underlay");
     if (underlay) {
@@ -1517,7 +1521,7 @@
       show(message);
     };
     try {
-      worker = new Worker("./app014-hint.js?v=10");
+      worker = new Worker("./app014-hint.js?v=11");
       work = { worker, timer: setTimeout(() => {
         const [pair] = moves(board, cols, true);
         receive({ status: pair ? "limit" : "no-moves", pair });
@@ -1877,6 +1881,14 @@
     } catch {
       root.textContent = t("loadError");
       return;
+    }
+    if (new URLSearchParams(location.search).get("banner") === "1" && !globalThis.Capacitor?.isNativePlatform?.()) {
+      document.documentElement.classList.add("native-ad-visible", "app014-banner-preview");
+      const banner = document.createElement("aside");
+      banner.id = "app014-banner-preview";
+      banner.setAttribute("aria-hidden", "true");
+      banner.textContent = "\u5E83\u544A\u8868\u793A\u30B9\u30DA\u30FC\u30B9 / Banner preview";
+      document.body.append(banner);
     }
     go("home");
     if (repository.status === "recovered") feedback.notify(t("recovered"));
