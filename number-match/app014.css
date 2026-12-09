@@ -421,7 +421,7 @@ progress::-moz-progress-bar { background: #65cdb7; border-radius: inherit; }
 @media(prefers-color-scheme:light){[data-theme="system"] .game-popup .result-actions .abandon-action {color:#a52d50}}
 
 /* Native-banner-aware layout. The common native class remains the authority.
-   Web preview is optional, never a real advertisement. */
+   Web preview reserves a banner by default, never a real advertisement. */
 html.app-viewport {--app014-reserved-banner:0px}
 html.app-viewport.native-ad-visible {--app014-reserved-banner:var(--app-banner-height,50px)}
 #app014-banner-preview {display:none}
@@ -472,3 +472,16 @@ html.app-viewport .page[data-screen="home"] .logo {height:95px}
 
 html.app-viewport.native-ad-visible .shared-confirm-backdrop {bottom:calc(var(--app014-reserved-banner) + env(safe-area-inset-bottom))}
 html.app-viewport.native-ad-visible .shared-confirm-panel {max-height:calc(100dvh - var(--app014-reserved-banner) - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 40px)}
+
+/* Center the home/game content group in the usable viewport, not the ad.
+   Long pages and small boards can scroll normally; no negative start offset. */
+html.app-viewport .page:is([data-screen="home"],[data-screen="game"],[data-screen="pause"],[data-screen="stuck"],[data-screen="result"]) {
+ --group-safe-top:var(--app014-layout-safe-top,env(safe-area-inset-top));
+ --group-safe-bottom:var(--app014-layout-safe-bottom,env(safe-area-inset-bottom));
+ display:flex;flex-direction:column;justify-content:safe center;
+ min-height:100dvh;
+ padding-top:calc(12px + var(--group-safe-top));
+ padding-bottom:calc(12px + var(--app014-reserved-banner) + var(--group-safe-bottom));
+}
+html.app-viewport .page:is([data-screen="home"],[data-screen="game"],[data-screen="pause"],[data-screen="stuck"],[data-screen="result"]) > :not(.game-popup-backdrop) {flex:none}
+.game-underlay {width:100%}
