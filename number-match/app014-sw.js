@@ -1,6 +1,6 @@
-const cacheName = 'app014-web-v16';
+const cacheName = 'app014-web-v17';
 const files = ['./', './index.html', './shared-layout.css', './shared-feedback.css',
-  './app014.js?v=16', './app014.css?v=16', './app014-hint.js?v=16', './app014-pack-v1.json', './app014-pack-v2.json',
+  './app014.js?v=17', './app014.css?v=17', './app014-hint.js?v=17', './app014-pack-v1.json', './app014-pack-v2.json',
   './game-sfx-keep.wav', './game-sfx-cross.wav', './game-sfx-match.wav', './game-sfx-multi.wav', './game-sfx-clear.wav', './game-sfx-perfect.wav'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache =>

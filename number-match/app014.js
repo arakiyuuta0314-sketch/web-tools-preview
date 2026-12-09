@@ -862,7 +862,7 @@
     [[0, 3], [4, 7]],
     [[5, 1], [6, 9]],
     [[0, 6], [1, 6], [2, 3], [8, 7]]
-  ], packs, repository, state, screen = "home", tier = 0, page = 0, session, result, selected = -1, highlighted, work, sequence = 0, clock = null, consentPrompt = !1, adBusy = !1, requestedGame, replayLesson, monetization, review, reviewId, nativeBusy = !1, reviewBusy = !1, bannerIntent = !1, bannerTask = Promise.resolve(), nativeStarted = !1, nativeInitializing = !1, homeVisit = 0, message = "", failedSave = !1, modal = !1, peekBoard = !1, popupScreens = /* @__PURE__ */ new Set(["stuck", "result", "pause", "classic-help"]), month = localDay().slice(0, 7), t = (key) => translate(state?.settings.lang, key), completed = (key) => Object.hasOwn(state.events, key), perfectMark = (key) => state.events[key]?.perfect ? "\u2726" : "", positionOf = ({ key, tier: tier2, ordinal }) => parseStageKey(key).version === 1 ? legacyPosition(packs[1], state.legacyOrder, tier2, ordinal) : ordinal, keyAt = (level, position) => stageKeyAt(state, level, position), dateLabel = (key) => new Intl.DateTimeFormat(state.settings.lang === "ja" ? "ja-JP" : "en", {
+  ], packs, repository, state, screen = "home", tier = 0, page = 0, session, result, selected = -1, highlighted, work, sequence = 0, clock = null, consentPrompt = !1, adBusy = !1, replayLesson, monetization, review, reviewId, nativeBusy = !1, reviewBusy = !1, bannerIntent = !1, bannerTask = Promise.resolve(), nativeStarted = !1, nativeInitializing = !1, homeVisit = 0, message = "", failedSave = !1, modal = !1, peekBoard = !1, popupScreens = /* @__PURE__ */ new Set(["stuck", "result", "pause", "classic-help"]), month = localDay().slice(0, 7), t = (key) => translate(state?.settings.lang, key), completed = (key) => Object.hasOwn(state.events, key), perfectMark = (key) => state.events[key]?.perfect ? "\u2726" : "", positionOf = ({ key, tier: tier2, ordinal }) => parseStageKey(key).version === 1 ? legacyPosition(packs[1], state.legacyOrder, tier2, ordinal) : ordinal, keyAt = (level, position) => stageKeyAt(state, level, position), dateLabel = (key) => new Intl.DateTimeFormat(state.settings.lang === "ja" ? "ja-JP" : "en", {
     dateStyle: "long",
     timeZone: "UTC"
   }).format(/* @__PURE__ */ new Date(key + "T00:00:00Z")), maxStage = (level) => {
@@ -1143,7 +1143,7 @@
   }
   function start(mode, key, level, ordinal, reset = !1) {
     if (!state.tutorial.done) {
-      requestedGame = [mode, key, level, ordinal, reset], initLesson();
+      initLesson();
       return;
     }
     if (!(mode === "daily" && (key < EPOCH || key > localDay() && !state.sessions[key]))) {
@@ -1178,9 +1178,7 @@
       replayLesson = void 0, go("home");
       return;
     }
-    if (state.tutorial.done = !0, !save()) return;
-    let target = requestedGame;
-    requestedGame = void 0, target ? start(...target) : go("home");
+    state.tutorial.done = !0, save() && go("home");
   }
   function completeGame(cleared, playEffect = !0, abandoned = !1) {
     tick(!0);
@@ -1275,7 +1273,7 @@
       message = `${board[a]} ${kind === "same" ? "=" : "+"} ${board[b]} \xB7 ${t(kind)} \xB7 ${t(path)}${summary ? " \xB7 " + summary : ""}`, highlighted = { pair, path }, selected = -1, monetization?.status().owned || state.hints.used++, useHint(session, a, b), save(), render({ focusAction: "hint" }), root.querySelector(`[data-cell="${a}"]`)?.scrollIntoView({ block: "nearest" }), show(message);
     };
     try {
-      worker = new Worker("./app014-hint.js?v=16"), work = { worker, timer: setTimeout(() => {
+      worker = new Worker("./app014-hint.js?v=17"), work = { worker, timer: setTimeout(() => {
         let [pair] = moves(board, cols, !0);
         receive({ status: pair ? "limit" : "no-moves", pair });
       }, 1e3) }, worker.onmessage = (event) => receive(event.data), worker.onerror = () => receive({ status: "error" }), worker.postMessage({ board, cols, proof, classic: mode === "classic" }), root.querySelector('[data-action="hint"]')?.setAttribute("aria-busy", "true");
@@ -1388,7 +1386,7 @@
   }
   async function action(command) {
     let [name, value, extra] = command.split(":");
-    if (!(nativeBusy || reviewBusy || consentPrompt) && (name === "home" && screen === "tutorial" && (requestedGame = void 0, replayLesson = void 0), !(repository.status === "blocked" && name !== "reset")))
+    if (!(nativeBusy || reviewBusy || consentPrompt) && (name === "home" && screen === "tutorial" && (replayLesson = void 0), !(repository.status === "blocked" && name !== "reset")))
       switch (name) {
         case "home":
           (screen === "game" || screen === "pause") && (tick(), save()), go("home");
@@ -1457,7 +1455,7 @@
           settingsOperation(name);
           break;
         case "learn":
-          requestedGame = void 0, state.tutorial.done && (replayLesson = { step: 0 }), initLesson();
+          state.tutorial.done && (replayLesson = { step: 0 }), initLesson();
           break;
         case "skip":
           finishTutorial();
