@@ -1508,7 +1508,7 @@
       show(message);
     };
     try {
-      worker = new Worker("./app014-hint.js?v=8");
+      worker = new Worker("./app014-hint.js?v=9");
       work = { worker, timer: setTimeout(() => {
         const [pair] = moves(board, cols, true);
         receive({ status: pair ? "limit" : "no-moves", pair });

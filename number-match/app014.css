@@ -400,3 +400,18 @@ progress::-moz-progress-bar { background: #65cdb7; border-radius: inherit; }
 
 /* Leave rounding headroom above the 44px minimum touch target. */
 .game-popup .result-actions button,.game-popup .popup-peek {min-height:46px}
+
+/* Modal center must not shift with asymmetric iOS safe-area padding.
+   Keep the collapsed board-preview sheet at the bottom. */
+.game-popup-backdrop:not(.peek) {
+ --popup-safe-block:max(12px,var(--popup-safe-top,env(safe-area-inset-top)),var(--popup-safe-bottom,env(safe-area-inset-bottom)));
+ --popup-safe-inline:max(12px,var(--popup-safe-left,env(safe-area-inset-left)),var(--popup-safe-right,env(safe-area-inset-right)));
+ align-items:center;justify-content:center;
+ padding:var(--popup-safe-block) var(--popup-safe-inline);
+}
+.game-popup-backdrop:not(.peek) .game-popup {
+ max-height:calc(100dvh - var(--popup-safe-block) - var(--popup-safe-block));
+ width:min(100%,360px);
+ transform-origin:center;
+}
+@keyframes popup-enter {from{transform:scale(.96);opacity:.65}to{transform:scale(1);opacity:1}}
