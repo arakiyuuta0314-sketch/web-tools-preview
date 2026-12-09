@@ -10916,9 +10916,11 @@ Enter "E" to fail with an error.Anything else to cancel.`);
   var resultOpen = true;
   var tutorialNext;
   var clearAdPending = false;
-  var clearStepMs = 140;
-  var clearGlowMs = 550;
-  var clearPauseMs = 200;
+  var clearStepMs = 320;
+  var clearGlowMs = 400;
+  var clearFinalMs = 850;
+  var clearPauseMs = 250;
+  var clearFinalStart = (n) => (2 * n - 1) * clearStepMs + clearGlowMs + 120;
   var playOrigin = "home";
   var tutorialReturn = "intro";
   var settingsOrigin = "home";
@@ -11133,7 +11135,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
       return button("<span>" + v + "</span>", "cell", {
         value: i,
         className: "tile" + (row === 0 ? " top-edge" : "") + (col === 0 ? " left-edge" : "") + (row === n - 1 ? " bottom-edge" : "") + (col === n - 1 ? " right-edge" : "") + (selected?.cell === i ? " hint-cell hint-" + (selected.value === 1 ? "keep" : "cross") : "") + (inLine(i, selected?.line) ? " hint-line" : "") + (lesson?.cells.includes(i) ? " tutorial-focus" : "") + (pulse.some((line) => inLine(i, line)) ? " line-pulse" : ""),
-        attrs: 'data-state="' + (status === 1 ? 1 : 0) + '" aria-pressed="' + (status === 1) + '" aria-label="' + label + '"' + (completed ? " disabled" : "")
+        attrs: 'data-state="' + (status === 1 ? 1 : 0) + '" aria-pressed="' + (status === 1) + '" aria-label="' + label + '"' + (completed ? ' disabled style="--clear-row:' + row * clearStepMs + "ms;--clear-col:" + (n + col) * clearStepMs + "ms;--clear-final:" + clearFinalStart(n) + "ms;--clear-glow:" + clearGlowMs + "ms;--clear-final-length:" + clearFinalMs + 'ms"' : "")
       });
     };
     const content = ['<span class="goal corner" aria-hidden="true">\u03A3</span>', ...cols.map((sum, c) => goal(p.colTargets[c], sum, n + c))];
@@ -11530,7 +11532,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     zoom = false;
     goto("celebrating");
     if (window.matchMedia && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      await new Promise((resolve) => setTimeout(resolve, (2 * result.play.puzzleSnapshot.size - 1) * clearStepMs + clearGlowMs + clearPauseMs));
+      await new Promise((resolve) => setTimeout(resolve, clearFinalStart(result.play.puzzleSnapshot.size) + clearFinalMs + clearPauseMs));
     }
     goto("clear");
     if (result.play.mode === "tutorial") {
