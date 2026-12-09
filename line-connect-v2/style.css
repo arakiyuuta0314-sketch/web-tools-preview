@@ -514,3 +514,6 @@ html.app-viewport .page[data-screen="detail"]{min-height:100dvh;display:flex;fle
 @media(prefers-reduced-motion:reduce){
  .board.clear-sequence .wire,.board.clear-sequence .endpoint .dot,.board.clear-finale,.board.clear-finale .wire,.board.clear-finale .endpoint .dot,.game-kit-overlay[data-mode="clear"] .game-kit-panel,.clear-star.earned{animation:none!important}
 }
+
+/* Stage-range jump: 112 pages with the existing nine-card layout. */
+.screen-stages #stage-page{min-height:44px;min-width:124px;max-width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--text);font:inherit;font-variant-numeric:tabular-nums;text-align:center;padding:6px 10px;}
