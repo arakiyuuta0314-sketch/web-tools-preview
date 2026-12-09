@@ -10913,6 +10913,9 @@ Enter "E" to fail with an error.Anything else to cancel.`);
   var activeAudio;
   var soundPlayers = /* @__PURE__ */ new Map();
   var linePulse = [];
+  var resultOpen = true;
+  var tutorialNext;
+  var clearAdPending = false;
   var playOrigin = "home";
   var tutorialReturn = "intro";
   var settingsOrigin = "home";
@@ -11105,18 +11108,18 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     const { rows, cols } = totals(p, states);
     return [...rows, ...cols].flatMap((v, i) => v === (i < p.size ? p.rowTargets[i] : p.colTargets[i - p.size]) ? [i] : []);
   }
-  function renderPlay() {
-    const play = current(), p = play.puzzleSnapshot, n = p.size;
+  function renderPlay(play = current(), completed = false) {
+    const p = play.puzzleSnapshot, n = p.size;
     const { rows, cols } = totals(p, play.cellStates);
     const settings = state().settings;
-    const sums = settings.sums || play.mode === "tutorial";
-    const selected = hint?.step, lesson = play.mode === "tutorial" ? tutorialStep(play) : null;
+    const sums = completed || settings.sums || play.mode === "tutorial";
+    const selected = hint?.step, lesson = !completed && play.mode === "tutorial" ? tutorialStep(play) : null;
     const matched = matchedLines(p, play.cellStates);
     const pulse = sums ? linePulse : [];
     const inLine = (i, line) => Number.isInteger(line) && (line < n ? Math.floor(i / n) === line : i % n === line - n);
     const goal = (target, sum, line) => {
       const name2 = line < n ? text("\u884C", "Row") : text("\u5217", "Column");
-      return '<span class="goal ' + (selected?.line === line ? "hint-cell " : "") + (lesson?.line === line ? " tutorial-focus " : "") + (pulse.includes(line) ? "line-pulse" : "") + '" data-match="' + (sums ? sum === target ? "yes" : sum > target ? "over" : "no" : "hidden") + '" aria-label="' + name2 + " " + (line % n + 1) + " \xB7 " + text("\u76EE\u6A19", "Target") + " " + target + (sums ? " \xB7 " + text("\u73FE\u5728", "Current") + " " + sum + (sum === target ? " \xB7 " + text("\u4E00\u81F4", "Matched") : sum > target ? " \xB7 " + text("\u8D85\u904E", "Over target") : "") : "") + '"><strong>' + target + "</strong>" + (sums ? "<small>" + sum + "</small>" : "") + "</span>";
+      return '<span class="goal ' + (selected?.line === line ? "hint-cell " : "") + (lesson?.line === line ? " tutorial-focus " : "") + (pulse.includes(line) ? "line-pulse" : "") + '" data-line="' + line + '" style="--clear-delay:' + line * 75 + 'ms" data-match="' + (sums ? sum === target ? "yes" : sum > target ? "over" : "no" : "hidden") + '" aria-label="' + name2 + " " + (line % n + 1) + " \xB7 " + text("\u76EE\u6A19", "Target") + " " + target + (sums ? " \xB7 " + text("\u73FE\u5728", "Current") + " " + sum + (sum === target ? " \xB7 " + text("\u4E00\u81F4", "Matched") : sum > target ? " \xB7 " + text("\u8D85\u904E", "Over target") : "") : "") + '"><strong>' + target + "</strong>" + (sums ? "<small>" + sum + "</small>" : "") + "</span>";
     };
     const cell = (i) => {
       const row = Math.floor(i / n), col = i % n, v = p.values[i], status = play.cellStates[i];
@@ -11127,7 +11130,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
       return button("<span>" + v + "</span>", "cell", {
         value: i,
         className: "tile" + (row === 0 ? " top-edge" : "") + (col === 0 ? " left-edge" : "") + (row === n - 1 ? " bottom-edge" : "") + (col === n - 1 ? " right-edge" : "") + (selected?.cell === i ? " hint-cell hint-" + (selected.value === 1 ? "keep" : "cross") : "") + (inLine(i, selected?.line) ? " hint-line" : "") + (lesson?.cells.includes(i) ? " tutorial-focus" : "") + (pulse.some((line) => inLine(i, line)) ? " line-pulse" : ""),
-        attrs: 'data-state="' + (status === 1 ? 1 : 0) + '" aria-pressed="' + (status === 1) + '" aria-label="' + label + '"'
+        attrs: 'data-state="' + (status === 1 ? 1 : 0) + '" aria-pressed="' + (status === 1) + '" aria-label="' + label + '"' + (completed ? " disabled" : "")
       });
     };
     const content = ['<span class="goal corner" aria-hidden="true">\u03A3</span>', ...cols.map((sum, c) => goal(p.colTargets[c], sum, n + c))];
@@ -11140,7 +11143,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     const personal = prior ? '<p class="muted">' + t("best") + " " + duration(prior.activeMs) + " \xB7 " + t(prior.usedHints ? "usedHint" : "noHint") + "</p>" : "";
     const remaining = availableHints(state(), day(), owned());
     const tutorial2 = play.mode === "tutorial";
-    return title(name, "leave") + '<div class="play-meta">' + personal + (tutorial2 ? "" : '<span class="hint-count">' + icon("hint") + t("hint") + " \xB7 " + (owned() ? text("\u7121\u5236\u9650", "Unlimited") : text("\u6B8B\u308A " + remaining, remaining + " left")) + "</span>") + '</div><section class="play-field">' + (tutorial2 ? '<p class="guide" role="status"><strong>' + (lesson.step ? text("\u30B9\u30C6\u30C3\u30D7 ", "Step ") + lesson.step + " / 4" : text("\u9078\u629E\u3092\u78BA\u8A8D", "Check your choice")) + "</strong> " + lesson.message + "</p>" : "") + (sums ? '<div class="line-progress"><div><strong>' + icon("check") + matched.length + " / " + 2 * n + "</strong><span>" + text("\u884C\u30FB\u5217\u306E\u5408\u8A08\u304C\u4E00\u81F4", "Row & column sums matched") + '</span></div><div class="line-meter" aria-hidden="true">' + Array.from({ length: 2 * n }, (_, i) => '<i class="' + (matched.includes(i) ? "done" : "") + " " + (pulse.includes(i) ? "line-pulse" : "") + '"></i>').join("") + '</div><small class="line-caption">' + (pulse.length ? pulse.length > 1 ? text("\u30CA\u30A4\u30B9\uFF01 " + pulse.length + "\u30E9\u30A4\u30F3\u4E00\u81F4\uFF01", "Nice! " + pulse.length + " lines matched!") : text("\u3074\u3063\u305F\u308A\uFF01", "Perfect match!") : matched.length === 2 * n - 1 ? text("\u3042\u30681\u30E9\u30A4\u30F3\uFF01", "One line to go!") : text("\u5408\u8A08\u3092\u76EE\u6A19\u306B\u5408\u308F\u305B\u3088\u3046", "Match each target sum")) + "</small></div>" : "") + (sums ? '<div class="board-key"><strong>' + text("\u76EE\u6A19", "Target") + "</strong><small>" + text("\u73FE\u5728\u306E\u5408\u8A08", "Current sum") + "</small></div>" : "") + '<div class="board-window"><div class="board ' + (zoom ? "zoom" : "") + '" style="--columns:' + (n + 1) + '">' + content.join("") + '</div></div></section><div class="stack play-tools"><p class="keep-instruction">' + text("\u30BF\u30C3\u30D7\u3067\u9078\u629E\u30FB\u518D\u30BF\u30C3\u30D7\u3067\u89E3\u9664", "Tap to select \xB7 tap again to unselect") + '</p><div class="tool-row">' + ["undo", "hint", "reset"].map((key) => button(
+    return title(name, completed ? null : "leave") + '<div class="play-meta">' + (completed ? '<strong class="solved-label" role="status">' + icon("check") + text("\u3059\u3079\u3066\u306E\u5408\u8A08\u304C\u4E00\u81F4\uFF01", "All sums matched!") + "</strong>" : personal) + (tutorial2 || completed ? "" : '<span class="hint-count">' + icon("hint") + t("hint") + " \xB7 " + (owned() ? text("\u7121\u5236\u9650", "Unlimited") : text("\u6B8B\u308A " + remaining, remaining + " left")) + "</span>") + '</div><section class="play-field">' + (lesson ? '<p class="guide" role="status"><strong>' + (lesson.step ? text("\u30B9\u30C6\u30C3\u30D7 ", "Step ") + lesson.step + " / 4" : text("\u9078\u629E\u3092\u78BA\u8A8D", "Check your choice")) + "</strong> " + lesson.message + "</p>" : "") + (sums ? '<div class="line-progress"><div><strong>' + icon("check") + matched.length + " / " + 2 * n + "</strong><span>" + text("\u884C\u30FB\u5217\u306E\u5408\u8A08\u304C\u4E00\u81F4", "Row & column sums matched") + '</span></div><div class="line-meter" aria-hidden="true">' + Array.from({ length: 2 * n }, (_, i) => '<i class="' + (matched.includes(i) ? "done" : "") + " " + (pulse.includes(i) ? "line-pulse" : "") + '"></i>').join("") + '</div><small class="line-caption">' + (completed ? text("\u30AF\u30EA\u30A2\uFF01", "Solved!") : pulse.length ? pulse.length > 1 ? text("\u30CA\u30A4\u30B9\uFF01 " + pulse.length + "\u30E9\u30A4\u30F3\u4E00\u81F4\uFF01", "Nice! " + pulse.length + " lines matched!") : text("\u3074\u3063\u305F\u308A\uFF01", "Perfect match!") : matched.length === 2 * n - 1 ? text("\u3042\u30681\u30E9\u30A4\u30F3\uFF01", "One line to go!") : text("\u5408\u8A08\u3092\u76EE\u6A19\u306B\u5408\u308F\u305B\u3088\u3046", "Match each target sum")) + "</small></div>" : "") + (sums ? '<div class="board-key"><strong>' + text("\u76EE\u6A19", "Target") + "</strong><small>" + text("\u73FE\u5728\u306E\u5408\u8A08", "Current sum") + "</small></div>" : "") + '<div class="board-window"><div class="board ' + (zoom ? "zoom" : "") + '" style="--columns:' + (n + 1) + '">' + content.join("") + "</div></div></section>" + (completed ? '<div class="stack solved-tools">' + (screen === "clear" && !resultOpen ? nextButton(text("\u30AF\u30EA\u30A2\u7D50\u679C\u3092\u898B\u308B", "Show results"), "show-result") : "") + "</div>" : '<div class="stack play-tools"><p class="keep-instruction">' + text("\u30BF\u30C3\u30D7\u3067\u9078\u629E\u30FB\u518D\u30BF\u30C3\u30D7\u3067\u89E3\u9664", "Tap to select \xB7 tap again to unselect") + '</p><div class="tool-row">' + ["undo", "hint", "reset"].map((key) => button(
       icon(key) + t(key),
       key,
       { attrs: key === "undo" && !play.undoStack.length ? "disabled" : "" }
@@ -11148,10 +11151,10 @@ Enter "E" to fail with an error.Anything else to cancel.`);
       zoom ? text("\u76E4\u9762\u3092\u7E2E\u5C0F", "Fit board") : text("\u76E4\u9762\u3092\u62E1\u5927", "Enlarge board"),
       "zoom",
       { attrs: 'aria-pressed="' + zoom + '"' }
-    ) : "") + (tutorial2 ? b("skip") : "") + "</div>";
+    ) : "") + (tutorial2 ? b("skip") : "") + "</div>");
   }
   var duration = (ms) => Math.floor(ms / 6e4) + ":" + String(Math.floor(ms / 1e3) % 60).padStart(2, "0");
-  function renderClear() {
+  function renderClearDetails() {
     const { play, first, best, medals, xp = 0 } = result;
     const normal = play.mode === "normal", d = play.puzzleSnapshot.difficulty, n = Number(play.stageKey?.split(":")[1]);
     const next = normal && isUnlocked(catalog, state(), d, n + 1);
@@ -11168,7 +11171,13 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     }).join("");
     const titleEarned = kind === "medal";
     const heading = titleEarned ? text("\u65B0\u3057\u3044\u79F0\u53F7\u7372\u5F97\uFF01", "New title unlocked!") : kind === "levelup" ? text("\u30EC\u30D9\u30EB\u30A2\u30C3\u30D7\uFF01", "Level up!") : t("clear");
-    return '<section class="victory" data-celebration="' + kind + '"><div class="celebration" aria-hidden="true"><div class="victory-rays"></div><div class="victory-ring"></div><div class="confetti">' + confetti + '</div><div class="clear-icon">' + icon("trophy") + '</div></div><h1 tabindex="-1">' + heading + "</h1>" + (titleEarned ? '<p class="new-title">' + esc(text(rank.title[1], rank.title[2])) + "</p>" : kind === "levelup" ? '<p class="new-title">Lv. ' + rankForXp(rank.xp - xp).level + " \u2192 Lv. " + rank.level + "</p>" : "") + "<h2>" + (normal ? t(d) + " \xB7 " + text("\u30B9\u30C6\u30FC\u30B8 ", "Stage ") + n : play.dayKey ?? t("tutorial")) + "</h2>" + rankCard(rank, xp) + '<div class="clear-stats"><div><small>' + text("\u30BF\u30A4\u30E0", "Time") + "</small><strong>" + duration(play.activeMs) + "</strong></div>" + (record ? "<div><small>" + t("best") + "</small><strong>" + duration(record.activeMs) + "</strong></div>" : "") + '</div><div class="clear-awards"><span class="award ' + (!play.hintsUsed ? "gold-award" : "") + '">' + icon(!play.hintsUsed ? "trophy" : "check") + (play.hintsUsed ? text("\u30AF\u30EA\u30A2\u9054\u6210\uFF01", "Puzzle solved!") : text("\u30CE\u30FC\u30D2\u30F3\u30C8\u30AF\u30EA\u30A2\uFF01", "No-hint clear!")) + "</span>" + (best && !first ? '<span class="award gold-award">' + icon("trophy") + text("\u81EA\u5DF1\u30D9\u30B9\u30C8\u66F4\u65B0\uFF01", "New personal best!") + "</span>" : "") + '<span class="award">' + (first ? text("\u521D\u56DE\u30AF\u30EA\u30A2", "First clear") : text("\u518D\u6311\u6226\u30AF\u30EA\u30A2", "Replay cleared")) + "</span></div>" + (normal ? '<div class="clear-progress"><div><strong>' + t(d) + " " + text("\u306E\u9054\u6210\u72B6\u6CC1", "progress") + "</strong><strong>" + done + " / " + total + '</strong></div><progress max="' + total + '" value="' + done + '"></progress><small>' + progressPercent(done, total) + "% \xB7 " + text("\u901A\u5E38\u30B9\u30C6\u30FC\u30B8\u5408\u8A08 ", "Total stages ") + Object.keys(state().best).length + "</small></div>" : '<div class="clear-progress daily-result"><div><strong>' + text("\u30C7\u30A4\u30EA\u30FC\u9054\u6210", "Daily clears") + "</strong><strong>" + done + text("\u554F", " puzzles") + "</strong></div><small>" + icon("flame") + text("\u9023\u7D9A\u9054\u6210 ", "Daily streak ") + streak + text("\u65E5", " days") + "</small></div>") + (normal && first && next ? '<p class="unlock">' + text("\u30B9\u30C6\u30FC\u30B8" + (n + 1) + "\u89E3\u653E", "Stage " + (n + 1) + " unlocked") + "</p>" : "") + (completed ? "<p>" + t("complete") + "</p>" : "") + (medals.length ? "<p>" + text("\u65B0\u3057\u3044\u30E1\u30C0\u30EB", "New medals") + " \xB7 " + medals.map((m) => difficulties.includes(m) ? t(m) : text(m + "\u56DE\u30AF\u30EA\u30A2", m + " clears")).join(" / ") + "</p>" : "") + '</section><div class="flow-actions">' + (normal ? next ? nextButton(t("next"), "next") : nextButton(t("difficulty"), "difficulty") : nextButton(t("home"), "home")) + '<div class="row equal">' + (normal ? b("stages", "clear-list") + b("home") : b("calendar", "daily")) + "</div></div>";
+    return '<section class="victory" data-celebration="' + kind + '"><div class="celebration" aria-hidden="true"><div class="victory-rays"></div><div class="victory-ring"></div><div class="confetti">' + confetti + '</div><div class="clear-icon">' + icon("trophy") + '</div></div><h1 tabindex="-1">' + heading + "</h1>" + (titleEarned ? '<p class="new-title">' + esc(text(rank.title[1], rank.title[2])) + "</p>" : kind === "levelup" ? '<p class="new-title">Lv. ' + rankForXp(rank.xp - xp).level + " \u2192 Lv. " + rank.level + "</p>" : "") + "<h2>" + (normal ? t(d) + " \xB7 " + text("\u30B9\u30C6\u30FC\u30B8 ", "Stage ") + n : play.dayKey ?? t("tutorial")) + "</h2>" + rankCard(rank, xp) + '<div class="clear-stats"><div><small>' + text("\u30BF\u30A4\u30E0", "Time") + "</small><strong>" + duration(play.activeMs) + "</strong></div>" + (record ? "<div><small>" + t("best") + "</small><strong>" + duration(record.activeMs) + "</strong></div>" : "") + '</div><div class="clear-awards"><span class="award ' + (!play.hintsUsed ? "gold-award" : "") + '">' + icon(!play.hintsUsed ? "trophy" : "check") + (play.hintsUsed ? text("\u30AF\u30EA\u30A2\u9054\u6210\uFF01", "Puzzle solved!") : text("\u30CE\u30FC\u30D2\u30F3\u30C8\u30AF\u30EA\u30A2\uFF01", "No-hint clear!")) + "</span>" + (best && !first ? '<span class="award gold-award">' + icon("trophy") + text("\u81EA\u5DF1\u30D9\u30B9\u30C8\u66F4\u65B0\uFF01", "New personal best!") + "</span>" : "") + '<span class="award">' + (first ? text("\u521D\u56DE\u30AF\u30EA\u30A2", "First clear") : text("\u518D\u6311\u6226\u30AF\u30EA\u30A2", "Replay cleared")) + "</span></div>" + (normal ? '<div class="clear-progress"><div><strong>' + t(d) + " " + text("\u306E\u9054\u6210\u72B6\u6CC1", "progress") + "</strong><strong>" + done + " / " + total + '</strong></div><progress max="' + total + '" value="' + done + '"></progress><small>' + progressPercent(done, total) + "% \xB7 " + text("\u901A\u5E38\u30B9\u30C6\u30FC\u30B8\u5408\u8A08 ", "Total stages ") + Object.keys(state().best).length + "</small></div>" : '<div class="clear-progress daily-result"><div><strong>' + text("\u30C7\u30A4\u30EA\u30FC\u9054\u6210", "Daily clears") + "</strong><strong>" + done + text("\u554F", " puzzles") + "</strong></div><small>" + icon("flame") + text("\u9023\u7D9A\u9054\u6210 ", "Daily streak ") + streak + text("\u65E5", " days") + "</small></div>") + (normal && first && next ? '<p class="unlock">' + text("\u30B9\u30C6\u30FC\u30B8" + (n + 1) + "\u89E3\u653E", "Stage " + (n + 1) + " unlocked") + "</p>" : "") + (completed ? "<p>" + t("complete") + "</p>" : "") + (medals.length ? "<p>" + text("\u65B0\u3057\u3044\u30E1\u30C0\u30EB", "New medals") + " \xB7 " + medals.map((m) => difficulties.includes(m) ? t(m) : text(m + "\u56DE\u30AF\u30EA\u30A2", m + " clears")).join(" / ") + "</p>" : "") + '</section><div class="flow-actions">' + (normal ? next ? nextButton(t("next"), "next") : nextButton(t("difficulty"), "difficulty") : nextButton(t("home"), "home")) + '<div class="row equal">' + (normal ? b("stages", "clear-list") + b("home") : b("calendar", "daily")) + "</div>" + button(text("\u76E4\u9762\u3092\u898B\u308B", "View board"), "view-board", { className: "view-board" }) + "</div>";
+  }
+  function renderCompleted() {
+    const overlay = screen === "clear" && resultOpen;
+    const tutorial2 = result.play.mode === "tutorial";
+    const details = tutorial2 ? '<section class="victory" data-celebration="tutorial"><div class="tutorial-success-icon">' + icon("check") + '</div><h1 tabindex="-1">' + text("\u7DF4\u7FD2\u30AF\u30EA\u30A2\uFF01", "Tutorial complete!") + "</h1><p>" + text("\u3059\u3079\u3066\u306E\u884C\u3068\u5217\u306E\u5408\u8A08\u304C\u4E00\u81F4\u3057\u307E\u3057\u305F\u3002", "Every row and column matches.") + '</p></section><div class="flow-actions">' + nextButton(tutorialReturn === "settings" ? text("\u8A2D\u5B9A\u306B\u623B\u308B", "Back to settings") : text("\u30B2\u30FC\u30E0\u3092\u59CB\u3081\u308B", "Start playing"), "tutorial-finish") + button(text("\u76E4\u9762\u3092\u898B\u308B", "View board"), "view-board", { className: "view-board" }) + "</div>" : renderClearDetails();
+    return '<div class="solved-board ' + (screen === "celebrating" ? "solved-sweep" : "") + '" ' + (overlay ? "inert" : "") + ">" + renderPlay(result.play, true) + "</div>" + (overlay ? '<div class="result-overlay"><section class="result-panel" role="dialog" aria-modal="true" aria-label="' + text("\u30AF\u30EA\u30A2\u7D50\u679C", "Clear results") + '" tabindex="-1">' + details + "</section></div>" : "");
   }
   function selectDaily(key, origin) {
     const today = day();
@@ -11233,7 +11242,8 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     difficulty: renderDifficulty,
     stages: renderStages,
     play: renderPlay,
-    clear: renderClear,
+    celebrating: renderCompleted,
+    clear: renderCompleted,
     daily: renderDaily,
     records: renderRecords,
     settings: renderSettings,
@@ -11262,7 +11272,7 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     app.removeAttribute("aria-busy");
     if (moveFocus) {
       window.scrollTo(0, 0);
-      app.querySelector("h1")?.focus({ preventScroll: true });
+      (app.querySelector(".result-panel h1") ?? app.querySelector("h1"))?.focus({ preventScroll: true });
     } else if (active?.action && !dialog.open) {
       [...app.querySelectorAll("[data-action]")].find((el) => el.dataset.action === active.action && el.dataset.value === active.value)?.focus({ preventScroll: true });
     }
@@ -11510,31 +11520,28 @@ Enter "E" to fail with an error.Anything else to cancel.`);
       }
       return;
     }
-    if (committed.clear.play.mode === "tutorial") {
+    result = committed.clear;
+    tutorialNext = committed.nextRef;
+    resultOpen = true;
+    clearAdPending = false;
+    zoom = false;
+    goto("celebrating");
+    if (window.matchMedia && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      await new Promise((resolve) => setTimeout(resolve, 2 * result.play.puzzleSnapshot.size * 75 + 350));
+    }
+    goto("clear");
+    if (result.play.mode === "tutorial") {
       clearFeedback();
-      finishTutorial(committed.nextRef);
       return;
     }
-    result = committed.clear;
-    goto("clear");
     const rank = trainingRank(state());
     clearFeedback(celebrationKind(result, rank));
     if (!result.first) return;
     const id = result.play.gameId;
     const recorded = review.recordSuccess(id);
     persistAdDisplay();
-    if (shownAt === void 0 && monetization.status().adsReady && adEligible(state(), Date.now())) {
-      const opportunity = performance.now() + 700;
-      void monetization.showInterstitial({
-        readyOnly: true,
-        stillEligible: () => screen === "clear" && result.play.gameId === id && performance.now() <= opportunity,
-        onShown: () => {
-          shownAt = Date.now();
-          persistAdDisplay();
-        }
-      });
-      return;
-    }
+    clearAdPending = shownAt === void 0 && adEligible(state(), Date.now());
+    if (clearAdPending && monetization.status().adsReady) return;
     if (recorded && initialClears(state()) >= 10 && !monetization.busy()) reviewId = id;
   }
   var actions = {
@@ -11580,6 +11587,16 @@ Enter "E" to fail with an error.Anything else to cancel.`);
       return afterTutorial(s);
     })),
     leave: () => goto(playOrigin),
+    "view-board": () => {
+      resultOpen = false;
+      render(true);
+      app.querySelector('[data-action="show-result"]')?.focus({ preventScroll: true });
+    },
+    "show-result": () => {
+      resultOpen = true;
+      render(true);
+    },
+    "tutorial-finish": () => finishTutorial(tutorialNext),
     "clear-list": () => openList(result.play.puzzleSnapshot.difficulty),
     next: () => selectStage(result.play.puzzleSnapshot.difficulty, Number(result.play.stageKey.split(":")[1]) + 1),
     zoom: () => {
@@ -11631,12 +11648,24 @@ Enter "E" to fail with an error.Anything else to cancel.`);
   };
   async function click(event) {
     const control = event.target.closest("[data-action]");
-    if (!control || busy || !actions[control.dataset.action]) return;
+    if (!control || control.disabled || busy || !actions[control.dataset.action]) return;
     const action = control.dataset.action;
     const fast = ["cell", "undo", "zoom", "apply-hint"].includes(action);
     if (!fast && screen === "play" && action !== "hint") flushClock();
     busy = true;
     try {
+      if (screen === "clear" && clearAdPending && ["next", "home", "clear-list", "difficulty", "daily"].includes(action)) {
+        clearAdPending = false;
+        const id = result.play.gameId, opportunity = performance.now() + 700;
+        if (monetization.status().adsReady && adEligible(state(), Date.now())) await monetization.showInterstitial({
+          readyOnly: true,
+          stillEligible: () => screen === "clear" && result.play.gameId === id && performance.now() <= opportunity,
+          onShown: () => {
+            shownAt = Date.now();
+            persistAdDisplay();
+          }
+        });
+      }
       await actions[action](control.dataset.value);
     } catch {
       feedback.notify(["buy", "restore", "choices", "reward"].includes(action) ? t("unavailable") : t("saveFailed"));
@@ -11649,6 +11678,25 @@ Enter "E" to fail with an error.Anything else to cancel.`);
     }
   }
   app.addEventListener("click", click);
+  app.addEventListener("keydown", (event) => {
+    if (screen !== "clear" || !resultOpen || busy) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      actions["view-board"]();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const panel = app.querySelector(".result-panel"), items = [...panel.querySelectorAll("button:not(:disabled)")];
+    if (!items.length) return;
+    const first = items[0], last = items.at(-1), active = document.activeElement;
+    if (event.shiftKey && (active === first || !items.includes(active))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (active === last || !items.includes(active))) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
   dialog.addEventListener("click", click);
   app.addEventListener("change", (event) => {
     const el = event.target, key = el.dataset.setting;
