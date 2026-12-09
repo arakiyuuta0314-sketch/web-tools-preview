@@ -680,6 +680,11 @@
     daily: ["\u30C7\u30A4\u30EA\u30FC", "Daily"],
     records: ["\u79F0\u53F7\u30FB\u8A18\u9332", "Ranks & records"],
     tutorial: ["\u904A\u3073\u65B9", "How to play"],
+    pause: ["\u4E00\u6642\u505C\u6B62", "Paused"],
+    resumeGame: ["\u30B2\u30FC\u30E0\u3092\u518D\u958B", "Resume game"],
+    viewBoard: ["\u76E4\u9762\u3092\u898B\u308B", "View board"],
+    showPopup: ["\u7D50\u679C\u30FB\u64CD\u4F5C\u3092\u8868\u793A", "Show actions"],
+    boardPreview: ["\u76E4\u9762\u78BA\u8A8D\u4E2D", "Viewing board"],
     stage: ["\u30B9\u30C6\u30FC\u30B8", "Stage"],
     back: ["\u623B\u308B", "Back"],
     home: ["\u30DB\u30FC\u30E0", "Home"],
@@ -856,6 +861,8 @@
   var message = "";
   var failedSave = false;
   var modal = false;
+  var peekBoard = false;
+  var popupScreens = /* @__PURE__ */ new Set(["stuck", "result", "pause"]);
   var month = localDay().slice(0, 7);
   var t = (key) => translate(state?.settings.lang, key);
   var completed = (key) => Object.hasOwn(state.events, key);
@@ -915,16 +922,18 @@
     }
     highlighted = null;
   }
-  function go(name) {
+  function go(name, { preserveBoard = popupScreens.has(name) } = {}) {
     tick(true);
     stopHint();
     selected = -1;
     message = "";
     if (!failedSave) document.querySelector("#toast").hidden = true;
     screen = name;
-    render();
-    window.scrollTo(0, 0);
-    root.querySelector("h1")?.focus({ preventScroll: true });
+    peekBoard = false;
+    render({ preserveBoard });
+    if (!preserveBoard) window.scrollTo(0, 0);
+    if (popupScreens.has(name)) focusPopup();
+    else root.querySelector("h1")?.focus({ preventScroll: true });
     if (name === "game" && !document.hidden) clock = performance.now();
   }
   function rankCard() {
@@ -1075,14 +1084,15 @@
     const remaining = board.filter(Boolean).length;
     const base = mode === "classic" ? 36 : board.length;
     const stuck = !moves(board, cols, true).length;
-    const prompt = message || (stuck ? t(mode === "classic" && adds ? "addMoves" : "noMoves") : t("help"));
-    return `${heading(gameTitle(session))}
+    const prompt = message || (!remaining ? t("clear") : stuck ? t(mode === "classic" && adds ? "addMoves" : "noMoves") : t("help"));
+    const displayBoard = board.length ? board : Array(base).fill(0);
+    return `<header class="top">${button("home", "\u2039", `class="icon" aria-label="${t("home")}"`)}<h1 tabindex="-1">${gameTitle(session)}</h1>${button("pause", "\u2161", `class="icon" aria-label="${t("pause")}"`)}</header>
     <section class="game-meter panel">
       <b>${t("remaining")} <strong>${remaining}</strong></b>
       <b class="combo" aria-label="${t("combo")} ${session.run.combo}">${t("combo")} <strong>${session.run.combo}</strong></b>
       ${mode === "classic" ? `<b>${t("score")} <strong>${score}</strong></b>` : meter(base - remaining, base, t("progress"))}
     </section>
-    ${boardMarkup(board, cols)}
+    ${boardMarkup(displayBoard, cols)}
     <small id="scroll-note" hidden>${t("scrollBoard")}</small>
     <p id="game-message" class="game-message" role="status">${prompt}</p>
     <div class="controls">
@@ -1104,8 +1114,28 @@
     <span class="victory-spark s1">\u2726</span><span class="victory-spark s2">\u2727</span><span class="victory-spark s3">\u2726</span>
     <span class="trophy">${perfect ? "\u2726" : "\u{1F3C6}"}</span></div>`;
   }
+  function popupShell(title, content) {
+    const label = peekBoard ? t("boardPreview") : title;
+    return `<div class="game-underlay" ${peekBoard ? "" : "inert"}>${game()}</div>
+    <div class="game-popup-backdrop${peekBoard ? " peek" : ""}">
+      <section class="game-popup" data-popup role="dialog" aria-modal="${!peekBoard}" aria-label="${label}" tabindex="-1">
+        <div class="popup-toolbar"><span aria-hidden="true">${peekBoard ? t("boardPreview") : "\u2014"}</span>
+        ${button("peek", t(peekBoard ? "showPopup" : "viewBoard"), 'class="popup-peek"')}</div>
+        ${peekBoard ? "" : `<div class="popup-content">${content}</div>`}
+      </section>
+    </div>`;
+  }
+  function focusPopup() {
+    (root.querySelector("[data-popup] .result-actions .primary") ?? root.querySelector('[data-popup] [data-action="peek"]'))?.focus({ preventScroll: true });
+  }
+  function pauseView() {
+    return popupShell(t("pause"), `<section class="panel result-panel pause-panel"><div class="pause-emblem" aria-hidden="true">\u2161</div>
+    <h2>${t("pause")}</h2><small>${t("remaining")} ${session.board.filter(Boolean).length}</small></section>
+    <div class="result-actions">${button("resume-game", t("resumeGame"), 'class="primary wide"')}
+    ${button("restart", t("retry"), 'class="wide"')}${button("home", t("home"), 'class="wide"')}</div>`);
+  }
   function stuckView() {
-    return `${heading(gameTitle(session))}<section class="panel result-panel gameover-panel">
+    return popupShell(t("gameOver"), `<section class="panel result-panel gameover-panel">
     ${resultEmblem(session, false)}
     <h2>${t("gameOver")}</h2>
     <p>${t("gameOverReason")}</p>
@@ -1114,7 +1144,7 @@
     ${button("retry-stuck", t("retry"), 'class="primary wide"')}
     ${session.history.length ? button("undo-stuck", t("undo"), 'class="wide"') : ""}
     ${button("home", t("home"), 'class="wide"')}
-    </div>`;
+    </div>`);
   }
   function tutorial() {
     return `${heading(t("tutorial"))}<section class="panel lesson">
@@ -1129,7 +1159,7 @@
     const position = mode === "stage" ? positionOf(level, ordinal) : 0;
     const after = mode === "stage" && position < STAGES;
     const best = state.best[key];
-    return `${heading(gameTitle(played))}<section class="panel result-panel${perfect ? " perfect-result" : cleared ? " clear-result" : " gameover-panel"}">
+    return popupShell(t(perfect ? "perfect" : cleared ? "clear" : "gameOver"), `<section class="panel result-panel${perfect ? " perfect-result" : cleared ? " clear-result" : " gameover-panel"}">
     ${resultEmblem(played, cleared, perfect)}
     <h2>${t(perfect ? "perfect" : cleared ? "clear" : "gameOver")}</h2>
     <strong class="reward">+${xp} XP</strong>
@@ -1145,10 +1175,10 @@
     ${mode === "stage" ? button("stages", t("stages"), 'class="wide"') : ""}
     ${mode === "daily" ? button("calendar", t("calendar"), 'class="primary wide"') : ""}
     ${mode === "classic" ? button("classic", t(cleared ? "newClassic" : "retry"), 'class="primary wide"') : ""}
-    ${button("home", t("home"), 'class="wide"')}</div>`;
+    ${button("home", t("home"), 'class="wide"')}</div>`);
   }
-  var views = { home, stages, calendar, settings, records, game, tutorial, stuck: stuckView, result: resultView };
-  function render({ focusCell, focusAction } = {}) {
+  var views = { home, stages, calendar, settings, records, game, tutorial, pause: pauseView, stuck: stuckView, result: resultView };
+  function render({ focusCell, focusAction, preserveBoard = false } = {}) {
     const oldBoard = root.querySelector(".board-frame");
     const scroll = oldBoard?.scrollTop ?? 0;
     document.documentElement.lang = state.settings.lang;
@@ -1156,9 +1186,13 @@
     document.title = t("title");
     root.dataset.screen = screen;
     root.innerHTML = repository.status === "blocked" ? `${heading(t("title"))}<p role="alert">${t("blocked")}</p>${button("reset", t("reset"), 'class="wide"')}` : views[screen]();
+    const underlay = root.querySelector(".game-underlay");
+    if (underlay) {
+      for (const control of underlay.querySelectorAll("button")) control.disabled = true;
+    }
     const frame = root.querySelector(".board-frame");
     if (frame) {
-      if (focusCell !== void 0 || focusAction) frame.scrollTop = scroll;
+      if (focusCell !== void 0 || focusAction || preserveBoard) frame.scrollTop = scroll;
       const note = root.querySelector("#scroll-note");
       if (note) note.hidden = frame.scrollHeight <= frame.clientHeight + 1;
     }
@@ -1168,7 +1202,7 @@
       if (target?.matches(".tile")) setRoving(target);
       target?.focus({ preventScroll: true });
     }
-    if (focusAction) root.querySelector(`[data-action="${focusAction}"]`)?.focus({ preventScroll: true });
+    if (focusAction) (root.querySelector(`[data-popup] [data-action="${focusAction}"]`) ?? root.querySelector(`[data-action="${focusAction}"]`))?.focus({ preventScroll: true });
   }
   function start(mode, key, level, ordinal, reset = false) {
     if (mode === "daily" && (key < EPOCH || key > localDay())) return;
@@ -1220,7 +1254,9 @@
     if (cleared) {
       chime(state.settings, true, 0, result.perfect ? "perfect" : "clear");
       celebrate(result.perfect);
+      root.querySelector(".result-panel")?.classList.add(result.perfect ? "perfect-impact" : "clear-impact");
     } else if (playEffect) {
+      root.querySelector(".gameover-panel")?.classList.add("failure-impact");
       chime(state.settings, false, 0, "over");
     }
   }
@@ -1233,7 +1269,10 @@
       tick(true);
       save();
       go("stuck");
-      if (playEffect) chime(state.settings, false, 0, "over");
+      if (playEffect) {
+        root.querySelector(".gameover-panel")?.classList.add("failure-impact");
+        chime(state.settings, false, 0, "over");
+      }
     }
     return true;
   }
@@ -1257,7 +1296,8 @@
       selected = index;
       render({ focusCell: index });
       show(t("miss"));
-      root.querySelector(`[data-cell="${index}"]`)?.classList.add("shake");
+      for (const i of [previous, index]) root.querySelector(`[data-cell="${i}"]`)?.classList.add("miss-impact");
+      root.querySelector(".board-frame")?.classList.add("board-miss");
       return;
     }
     const geometry = points([previous, index], path);
@@ -1407,7 +1447,9 @@
       overlay.append(tile);
     }
     root.append(overlay);
-    if (combo === 3 || combo === 5 || combo >= 10 && combo % 5 === 0) {
+    const milestone = combo === 3 || combo === 5 || combo >= 10 && combo % 5 === 0;
+    root.querySelector(".board-frame")?.classList.add(milestone ? "board-combo-impact" : "board-match-impact");
+    if (milestone) {
       root.querySelector(".combo")?.classList.add("combo-pop");
       root.querySelector("#game-message")?.classList.add("combo-callout");
     }
@@ -1442,6 +1484,22 @@
     tile.tabIndex = 0;
   }
   root.addEventListener("keydown", (event) => {
+    if (modal) return;
+    if (popupScreens.has(screen)) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        if (screen === "pause") void action("resume-game");
+        else void action("peek");
+      }
+      if (event.key === "Tab") {
+        const nodes = [...root.querySelectorAll("[data-popup] button:not(:disabled)")];
+        if (nodes.length && (event.shiftKey ? document.activeElement === nodes[0] : document.activeElement === nodes.at(-1))) {
+          event.preventDefault();
+          (event.shiftKey ? nodes.at(-1) : nodes[0]).focus();
+        }
+      }
+      return;
+    }
     const cell = event.target.closest("[data-cell]");
     if (!cell) return;
     const { cols, board } = session;
@@ -1485,11 +1543,27 @@
     if (repository.status === "blocked" && name !== "reset") return;
     switch (name) {
       case "home":
-        if (screen === "game") {
+        if (screen === "game" || screen === "pause") {
           tick();
           save();
         }
         go("home");
+        break;
+      case "pause":
+        if (screen === "game") {
+          tick(true);
+          save();
+          go("pause");
+        }
+        break;
+      case "resume-game":
+        if (screen === "pause") go("game", { preserveBoard: true });
+        break;
+      case "peek":
+        if (popupScreens.has(screen)) {
+          peekBoard = !peekBoard;
+          render({ preserveBoard: true, focusAction: "peek" });
+        }
         break;
       case "settings":
       case "records":
@@ -1574,12 +1648,13 @@
       case "undo-stuck":
         if (screen === "stuck" && undo(session)) {
           save();
-          if (!stopIfNoMoves()) go("game");
+          if (!stopIfNoMoves()) go("game", { preserveBoard: true });
         }
         break;
       case "restart":
         stopHint();
         if (await confirmation("retry", "restartQuestion")) start(session.mode, session.key, session.tier, session.ordinal, true);
+        else if (screen === "pause") focusPopup();
         else show(t("help"));
         break;
       case "reset":
@@ -1596,7 +1671,7 @@
   }
   root.addEventListener("click", (event) => {
     const target = event.target.closest("button");
-    if (!target || modal) return;
+    if (!target || modal || popupScreens.has(screen) && !target.closest("[data-popup]")) return;
     if (target.dataset.cell !== void 0) handleCell(Number(target.dataset.cell));
     else if (target.dataset.action) void action(target.dataset.action);
   });
