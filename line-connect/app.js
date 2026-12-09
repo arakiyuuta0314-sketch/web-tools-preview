@@ -1,4 +1,88 @@
 (() => {
+  // app:src\game-kit\game-overlay.mjs
+  function createGameOverlay({ doc = globalThis.document, host = doc?.body } = {}) {
+    if (!host || !doc?.createElement) throw new TypeError("DOM required");
+    const dialog2 = doc.createElement("dialog");
+    dialog2.className = "game-kit-overlay";
+    dialog2.setAttribute("aria-label", "Game");
+    const panel = doc.createElement("section"), heading2 = doc.createElement("h2"), body = doc.createElement("div"), actions2 = doc.createElement("div"), peek = doc.createElement("button");
+    panel.className = "game-kit-panel";
+    body.className = "game-kit-content";
+    actions2.className = "game-kit-actions";
+    peek.type = "button";
+    peek.className = "game-kit-peek";
+    peek.hidden = true;
+    panel.append(heading2, body, actions2);
+    dialog2.append(peek, panel);
+    host.append(dialog2);
+    let onCancel, previous, labels2;
+    function setPeek(value) {
+      panel.hidden = value;
+      dialog2.classList.toggle("game-kit-preview", value);
+      peek.textContent = value ? labels2.back : labels2.view;
+      peek.setAttribute("aria-expanded", String(!value));
+      peek.focus({ preventScroll: true });
+    }
+    peek.addEventListener("click", () => setPeek(!panel.hidden));
+    dialog2.addEventListener("cancel", (e) => {
+      e.preventDefault();
+      onCancel?.();
+    });
+    function close() {
+      if (!dialog2.open) return;
+      dialog2.close();
+      if (previous?.isConnected) previous.focus({ preventScroll: true });
+      previous = null;
+    }
+    function open({ title, content, buttons = [], preview, onEscape } = {}) {
+      if (typeof title !== "string" || !title.trim() || !Array.isArray(buttons) || buttons.some((b) => typeof b.label !== "string" || typeof b.run !== "function")) throw new TypeError("Invalid overlay options");
+      if (dialog2.open) throw new Error("Overlay already open");
+      previous = doc.activeElement;
+      onCancel = onEscape;
+      labels2 = preview;
+      heading2.textContent = title;
+      dialog2.setAttribute("aria-label", title);
+      body.replaceChildren();
+      if (typeof content === "string") body.textContent = content;
+      else if (content) body.append(content);
+      actions2.replaceChildren();
+      for (const item of buttons) {
+        const b = doc.createElement("button");
+        b.type = "button";
+        b.textContent = item.label;
+        if (item.primary) b.className = "game-kit-primary";
+        b.addEventListener("click", () => item.run());
+        actions2.append(b);
+      }
+      panel.hidden = false;
+      dialog2.classList.remove("game-kit-preview");
+      peek.hidden = !preview;
+      if (preview) {
+        peek.textContent = preview.view;
+        peek.setAttribute("aria-expanded", "true");
+      }
+      dialog2.showModal();
+      (actions2.querySelector(".game-kit-primary") || actions2.querySelector("button") || (!peek.hidden ? peek : dialog2)).focus({ preventScroll: true });
+    }
+    return { open, close, destroy() {
+      close();
+      dialog2.remove();
+    } };
+  }
+
+  // app:src\game-kit\game-feedback.mjs
+  function motionEnabled(settings, env = globalThis) {
+    return settings?.motion !== false && !env.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  }
+  function vibrate(settings, pattern, env = globalThis) {
+    if (!settings?.vibration) return false;
+    try {
+      return env.navigator?.vibrate?.(pattern) === true;
+    } catch {
+      return false;
+    }
+  }
+
   // app:app.config.json
   var storageNamespace = "line-connect-app015";
 
@@ -6141,38 +6225,60 @@
     }
   ];
 
+  // app:src\game-kit\calendar.mjs
+  var DAY = 864e5;
+  function localDay(date = /* @__PURE__ */ new Date()) {
+    if (!(date instanceof Date) || !Number.isFinite(+date)) throw new RangeError("Invalid date");
+    return [String(date.getFullYear()).padStart(4, "0"), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+  }
+  function dayIndex(key) {
+    if (typeof key !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(key)) throw new RangeError("Invalid day");
+    const d = /* @__PURE__ */ new Date(key + "T00:00:00Z");
+    if (!Number.isFinite(+d) || d.toISOString().slice(0, 10) !== key) throw new RangeError("Invalid day");
+    return +d / DAY;
+  }
+  function shiftDay(key, delta) {
+    if (!Number.isSafeInteger(delta)) throw new RangeError("Invalid day offset");
+    const result2 = new Date((dayIndex(key) + delta) * DAY).toISOString();
+    if (!/^\d{4}-/.test(result2)) throw new RangeError("Invalid result");
+    return result2.slice(0, 10);
+  }
+  function consecutiveDays(today, isCleared) {
+    let cursor = isCleared(today) ? today : shiftDay(today, -1), count = 0;
+    while (isCleared(cursor)) {
+      count++;
+      cursor = shiftDay(cursor, -1);
+    }
+    return count;
+  }
+
   // app:src\game\progress.mjs
   var catalog = [...catalog_v3_default, ...catalog_expansion_default];
   var puzzles = new Map(catalog.map((puzzle2) => [puzzle2.id, puzzle2]));
   var tiers = ["easy", "normal", "hard", "expert"];
   var themes = { neon: 0, pastel: 0, ocean: 50, galaxy: 200 };
   var DAILY_START = "2026-12-08";
-  var DAY = 864e5;
   var dailyPool = catalog.filter((puzzle2) => puzzle2.packVersion === 3);
   var initialSettings = { theme: "neon", symbols: true, motion: true, sound: false, vibration: true, language: "ja" };
-  var keyPattern = /^\d{4}-\d{2}-\d{2}$/;
   function dayKey(date = /* @__PURE__ */ new Date()) {
-    return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map((value) => String(value).padStart(2, "0")).join("-");
+    return localDay(date);
   }
-  function dayIndex(key) {
-    if (!keyPattern.test(key)) return NaN;
-    const utc = /* @__PURE__ */ new Date(key + "T00:00:00Z");
-    return Number.isFinite(+utc) && utc.toISOString().slice(0, 10) === key ? +utc / DAY : NaN;
+  function dayIndex2(key) {
+    try {
+      return dayIndex(key);
+    } catch {
+      return NaN;
+    }
   }
-  function shiftDay(key, days) {
-    return new Date((dayIndex(key) + days) * DAY).toISOString().slice(0, 10);
+  function shiftDay2(key, days) {
+    return shiftDay(key, days);
   }
   function dailyPuzzle(day) {
-    const offset = dayIndex(day) - dayIndex(DAILY_START);
+    const offset = dayIndex2(day) - dayIndex2(DAILY_START);
     return offset >= 0 ? dailyPool[offset % dailyPool.length] : void 0;
   }
   function dailyStats(store2, today, month = today.slice(0, 7)) {
-    let streak = 0;
-    let cursor = store2.dailyRecords[today]?.onDay ? today : shiftDay(today, -1);
-    while (store2.dailyRecords[cursor]?.onDay) {
-      streak++;
-      cursor = shiftDay(cursor, -1);
-    }
+    const streak = consecutiveDays(today, (key) => Boolean(store2.dailyRecords[key]?.onDay));
     const monthClears = Object.keys(store2.dailyRecords).filter((day) => day.startsWith(month)).length;
     return { streak, monthClears };
   }
@@ -6211,10 +6317,10 @@
     for (const key of ["sessions", "clearedKeys", "bestStars", "xpEvents", "dailyRecords", "settings", "hintLedger", "tutorialState", "adState"]) {
       if (!record(store2[key])) fail();
     }
-    if (store2.latestDay != null && !Number.isFinite(dayIndex(store2.latestDay))) fail();
+    if (store2.latestDay != null && !Number.isFinite(dayIndex2(store2.latestDay))) fail();
     const { settings, hintLedger } = store2;
     if (!Object.hasOwn(themes, settings.theme) || !["ja", "en"].includes(settings.language) || Object.keys(initialSettings).some((key) => typeof initialSettings[key] === "boolean" && typeof settings[key] !== "boolean") || typeof store2.tutorialState.done !== "boolean") fail();
-    if (hintLedger.day !== null && !Number.isFinite(dayIndex(hintLedger.day)) || !nonnegative(hintLedger.used) || hintLedger.used > 3) fail();
+    if (hintLedger.day !== null && !Number.isFinite(dayIndex2(hintLedger.day)) || !nonnegative(hintLedger.used) || hintLedger.used > 3) fail();
     for (const [key, session2] of Object.entries(store2.sessions)) {
       const puzzle2 = puzzleForKey(key);
       if (!puzzle2 || !record(session2) || session2.id !== key || session2.mode !== key.split("/")[0] || session2.puzzleId !== puzzle2.id || session2.dayKey !== key.split("/")[2] || !nonnegative(session2.hintsUsed) || !nonnegative(session2.activeMs) || !nonnegative(session2.updatedAt) || !["playing", "cleared"].includes(session2.status)) fail();
@@ -6313,6 +6419,10 @@
   // app:src\main.mjs
   var app = document.querySelector("#app");
   var dialog = document.querySelector("#settings");
+  var gameOverlay = createGameOverlay();
+  var overlayMode = null;
+  var nativeApp = Boolean(window.Capacitor?.isNativePlatform?.());
+  if (!nativeApp) document.documentElement.classList.add("web-banner-preview", "native-ad-visible");
   var feedback = createFeedback({ toastNode: document.querySelector("#toast") });
   var storageKey = storageNamespace + ".progress.v3";
   var tutorial = {
@@ -6404,7 +6514,7 @@
     if (session.mode !== "tutorial") store.activeMs += elapsed;
   }
   function startClock() {
-    if (route === "play" && document.visibilityState === "visible" && startedAt === null) startedAt = performance.now();
+    if (route === "play" && !overlayMode && !result && document.visibilityState === "visible" && startedAt === null) startedAt = performance.now();
   }
   function checkpoint() {
     board?.cancel();
@@ -6445,13 +6555,17 @@
     return '<svg class="emblem" viewBox="0 0 204 122" aria-hidden="true"><path class="emblem-grid" d="M22 2v118M62 2v118M102 2v118M142 2v118M182 2v118M2 20h200M2 60h200M2 100h200"/><g class="c1"><path d="M22 60h40V20h40"/><circle cx="22" cy="60" r="6"/><circle cx="102" cy="20" r="6"/></g><g class="c2"><path d="M22 100h80V60h40V20h40"/><circle cx="22" cy="100" r="6"/><circle cx="182" cy="20" r="6"/></g><g class="c0"><path d="M102 100h80V60"/><circle cx="102" cy="100" r="6"/><circle cx="182" cy="60" r="6"/></g></svg>';
   }
   function homeMarkup() {
-    const { xp, level, next } = achievement(store);
-    const recent = resumeSession(store);
-    const today = dayKey();
-    const dailyDone = Boolean(store.dailyRecords[today]);
-    return '<header class="home-top"><div class="level"><strong>Lv. ' + level + "</strong><div><span>" + xp + " / " + next + ' XP</span><progress max="' + (next - 50 * (level - 1) * level) + '" value="' + (xp - 50 * (level - 1) * level) + '" aria-label="XP"></progress></div></div>' + button("settings", '<span aria-hidden="true">\u2699</span>', "icon", 'id="settings-button" aria-label="' + t("\u8A2D\u5B9A", "Settings") + '"') + '</header><section class="hero">' + emblem() + '<h1 tabindex="-1">' + t("\u7DDA\u3064\u306A\u304E<span>\u30D1\u30BA\u30EB</span>", "Line Connect<span>Puzzle</span>") + "</h1><p>" + t("\u540C\u3058\u70B9\u3092\u3064\u306A\u304E\u3001\u3059\u3079\u3066\u306E\u30DE\u30B9\u3092\u57CB\u3081\u3088\u3046\u3002", "Connect matching dots and fill every square.") + '</p></section><div class="home-actions">' + button("start", (recent ? t("\u7D9A\u304D\u304B\u3089", "Resume") : t("\u30B2\u30FC\u30E0\u30B9\u30BF\u30FC\u30C8", "Start game")) + '<span aria-hidden="true">\u2192</span>', "primary", 'id="start-game"') + button("tiers", t("\u96E3\u6613\u5EA6\u30FB\u30B9\u30C6\u30FC\u30B8", "Difficulty & stages") + '<span aria-hidden="true">\u203A</span>', "wide") + button("daily", "<span>" + t("\u30C7\u30A4\u30EA\u30FC", "Daily challenge") + '</span><span class="daily-date">' + (dailyDone ? "\u2713 " : "") + today.slice(5).replace("-", " / ") + "</span>", "wide daily-link") + '</div><nav class="home-nav" aria-label="' + t("\u305D\u306E\u4ED6", "More") + '">' + button("stats", '<span aria-hidden="true">\u2726</span> ' + t("\u6210\u7E3E\u30FB\u79F0\u53F7", "Stats & ranks")) + button("themes", '<span aria-hidden="true">\u25C8</span> ' + t("\u30C6\u30FC\u30DE", "Themes")) + "</nav>";
+    const { xp, level, next, rank } = achievement(store);
+    const recent = resumeSession(store), today = dayKey(), dailyDone = Boolean(store.dailyRecords[today]);
+    const p = recent ? puzzles.get(recent.puzzleId) : homeNextPuzzle();
+    const detail = recent?.mode === "daily" ? t("\u30C7\u30A4\u30EA\u30FC", "Daily") + " \xB7 " + recent.dayKey : tierName(p.difficulty) + " \xB7 STAGE " + number(p.stage);
+    const card = (action, icon, title, description) => button(action, '<span class="kit-card-heading"><span class="kit-card-icon" aria-hidden="true">' + icon + "</span><strong>" + title + '</strong></span><small class="kit-card-description">' + description + "</small>");
+    return '<header class="kit-header"><span aria-hidden="true"></span>' + button("settings", "\u2699", "", 'id="settings-button" aria-label="' + t("\u8A2D\u5B9A", "Settings") + '"') + '</header><div class="kit-rank-card"><span class="kit-rank-icon" aria-hidden="true">\u2726</span><div><div class="kit-rank-title"><strong>Lv. ' + level + "</strong><span>" + t(...ranks[rank]) + '</span></div><progress max="' + (next - 50 * (level - 1) * level) + '" value="' + (xp - 50 * (level - 1) * level) + '" aria-label="XP"></progress></div><small class="kit-rank-xp">' + xp + " / " + next + ' XP</small></div><section class="kit-hero"><div class="kit-logo">' + emblem() + '</div><h1 tabindex="-1">' + t("\u7DDA\u3064\u306A\u304E\u30D1\u30BA\u30EB", "Line Connect Puzzle") + "</h1><p>" + t("\u540C\u3058\u8272\u3092\u3064\u306A\u304E\u3001\u5168\u30DE\u30B9\u3092\u57CB\u3081\u3088\u3046\u3002", "Connect matching colors and fill every square.") + '</p></section><div class="kit-home-actions">' + button("start", '<span class="kit-play-heading"><span class="kit-play-icon" aria-hidden="true">\u25B6</span><strong>' + (recent ? t("\u7D9A\u304D\u304B\u3089", "Resume") : t("\u30B2\u30FC\u30E0\u30B9\u30BF\u30FC\u30C8", "Start game")) + "</strong></span><small>" + detail + "</small>", "kit-primary kit-play", 'id="start-game"') + button("tiers", '<span class="kit-feature-icon" aria-hidden="true">\u25A6</span><span><strong>' + t("\u30B9\u30C6\u30FC\u30B8\u9078\u629E", "Stage selection") + "</strong><small>" + t("\u96E3\u6613\u5EA6\u304B\u3089\u9078\u3076", "Choose difficulty") + '</small></span><span class="kit-feature-arrow" aria-hidden="true">\u203A</span>', "kit-feature") + '<nav class="home-nav kit-duo" aria-label="' + t("\u30B2\u30FC\u30E0\u30E2\u30FC\u30C9", "Game modes") + '">' + card("today", "\u25C7", t("\u30C7\u30A4\u30EA\u30FC", "Daily"), dailyDone ? t("\u4ECA\u65E5\u306E\u554F\u984C \u2713", "Today \u2713") : t("\u4ECA\u65E5\u306E\u554F\u984C", "Today\u2019s puzzle")) + card("daily", "\u25A6", t("\u30AB\u30EC\u30F3\u30C0\u30FC", "Calendar"), t("\u904E\u53BB\u306E\u30C7\u30A4\u30EA\u30FC", "Past daily puzzles")) + '</nav><nav class="home-nav kit-duo" aria-label="' + t("\u305D\u306E\u4ED6", "More") + '">' + card("stats", "\u2726", t("\u79F0\u53F7\u30FB\u8A18\u9332", "Ranks & records"), t("\u6210\u7E3E\u3068\u9054\u6210\u72B6\u6CC1", "Stats and progress")) + card("themes", "\u25C8", t("\u30C6\u30FC\u30DE", "Themes"), t("\u597D\u304D\u306A\u914D\u8272\u306B\u5909\u66F4", "Choose your colors")) + "</nav></div>";
   }
   var progressFor = (key) => catalog.filter((item) => item.difficulty === key);
+  function homeNextPuzzle() {
+    return tiers.flatMap(progressFor).find((item) => !cleared(item)) ?? catalog[0];
+  }
   var cleared = (puzzle2) => Boolean(store.clearedKeys[sessionKey(puzzle2, "classic")]);
   function tiersMarkup() {
     return heading(t("\u96E3\u6613\u5EA6\u3092\u9078\u3076", "Choose difficulty"), "home") + '<div class="tier-list">' + tiers.map((key, i) => {
@@ -6535,7 +6649,7 @@
     const learning = session.mode === "tutorial";
     const title = learning ? t("\u904A\u3073\u65B9", "Tutorial") : session.mode === "daily" ? t("\u30C7\u30A4\u30EA\u30FC", "Daily challenge") : tierName(puzzle.difficulty);
     const subtitle = learning ? tutorialStep + 1 + " / 3" : session.mode === "daily" ? session.dayKey : "STAGE " + number(puzzle.stage);
-    return '<div class="play-top">' + back("leave") + '<div><p class="eyebrow">' + subtitle + '</p><h1 tabindex="-1">' + title + '</h1></div><span class="size-chip">' + puzzle.size + "\xD7" + puzzle.size + '</span></div><div class="metrics"><div><span>' + t("\u30DA\u30A2", "Pairs") + '</span><strong id="pairs"></strong></div><div><span>' + t("\u30DE\u30B9", "Filled") + '</span><strong id="filled"></strong></div></div><div class="board-shell"><div id="board" class="board" role="group" aria-label="' + t("\u30D1\u30BA\u30EB\u76E4", "Puzzle board") + '" aria-describedby="play-help"></div></div><div class="play-tools">' + button("undo", '<span aria-hidden="true">\u21B6</span> ' + t("\u623B\u3059", "Undo"), "", 'id="undo"') + (learning ? button("tutorial-skip", t("\u30B9\u30AD\u30C3\u30D7", "Skip")) : button("hint", '<span aria-hidden="true">\u2726</span> ' + t("\u30D2\u30F3\u30C8", "Hint") + ' <small id="hint-count"></small>', "", 'id="hint"')) + button("reset", '<span aria-hidden="true">\u27F3</span> ' + t("\u30EA\u30BB\u30C3\u30C8", "Reset"), "", 'id="reset"') + '</div><p id="play-help" class="play-help">' + (learning ? t(...tutorialMessages[tutorialStep]) : t("\u540C\u3058\u8272\u3092\u4EA4\u5DEE\u305B\u305A\u306B\u3064\u306A\u304E\u3001\u5168\u30DE\u30B9\u3092\u57CB\u3081\u308B\u3068\u30AF\u30EA\u30A2\u3002", "Connect matching colors without crossing. Fill every square to clear.")) + '</p><p id="game-message" class="game-message" role="status"></p>';
+    return '<div class="play-top">' + back("leave") + '<div><p class="eyebrow">' + subtitle + '</p><h1 tabindex="-1">' + title + "</h1></div>" + (learning ? '<span class="size-chip">' + puzzle.size + "\xD7" + puzzle.size + "</span>" : button("pause", "\u2161", "icon", 'aria-label="' + t("\u4E00\u6642\u505C\u6B62", "Pause") + '"')) + '</div><div class="metrics"><div><span>' + t("\u30DA\u30A2", "Pairs") + '</span><strong id="pairs"></strong></div><div><span>' + t("\u30DE\u30B9", "Filled") + '</span><strong id="filled"></strong></div></div><div class="board-shell"><div id="board" class="board" role="group" aria-label="' + t("\u30D1\u30BA\u30EB\u76E4", "Puzzle board") + '" aria-describedby="play-help"></div></div><div class="play-tools">' + button("undo", '<span aria-hidden="true">\u21B6</span> ' + t("\u623B\u3059", "Undo"), "", 'id="undo"') + (learning ? button("tutorial-skip", t("\u30B9\u30AD\u30C3\u30D7", "Skip")) : button("hint", '<span aria-hidden="true">\u2726</span> ' + t("\u30D2\u30F3\u30C8", "Hint") + ' <small id="hint-count"></small>', "", 'id="hint"')) + button("reset", '<span aria-hidden="true">\u27F3</span> ' + t("\u30EA\u30BB\u30C3\u30C8", "Reset"), "", 'id="reset"') + '</div><p id="play-help" class="play-help">' + (learning ? t(...tutorialMessages[tutorialStep]) : t("\u540C\u3058\u8272\u3092\u4EA4\u5DEE\u305B\u305A\u306B\u3064\u306A\u304E\u3001\u5168\u30DE\u30B9\u3092\u57CB\u3081\u308B\u3068\u30AF\u30EA\u30A2\u3002", "Connect matching colors without crossing. Fill every square to clear.")) + '</p><p id="game-message" class="game-message" role="status"></p>';
   }
   function setMessage(message) {
     const node = document.querySelector("#game-message");
@@ -6568,10 +6682,10 @@
       updateTutorial();
     }
     if (review.connected > previous.connected) {
-      if (store.settings.vibration) navigator.vibrate?.(25);
+      vibrate(store.settings, 25);
       const element = document.querySelector("#board");
       element.classList.remove("connected-pulse");
-      if (store.settings.motion) {
+      if (motionEnabled(store.settings)) {
         void element.offsetWidth;
         element.classList.add("connected-pulse");
       }
@@ -6596,9 +6710,9 @@
       const element = document.querySelector("#board");
       element.classList.add("solved");
       setMessage(t("\u30AF\u30EA\u30A2\uFF01", "Puzzle complete!"));
-      const animate = store.settings.motion && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const animate = motionEnabled(store.settings), clearedSession = session;
       setTimeout(() => {
-        if (session?.status === "cleared" && route === "play") go("clear");
+        if (session === clearedSession && session.status === "cleared" && route === "play") showResultOverlay();
       }, animate ? 500 : 0);
       return;
     }
@@ -6612,7 +6726,7 @@
   function mountPlay() {
     board = mountBoard(document.querySelector("#board"), puzzle, {
       paths: () => session.paths,
-      locked: () => Boolean(result),
+      locked: () => Boolean(result || overlayMode),
       status: playStatus,
       commit,
       blocked(cell, color) {
@@ -6628,11 +6742,82 @@
     });
     board.paint();
   }
-  function clearMarkup() {
-    const classic = session.mode === "classic";
-    const learning = session.mode === "tutorial";
+  function closeGameOverlay() {
+    gameOverlay.close();
+    document.querySelectorAll(".game-kit-actions button").forEach((b) => delete b.dataset.action);
+    overlayMode = null;
+  }
+  function showGameOverlay(mode, title, content, items, onEscape) {
+    closeGameOverlay();
+    overlayMode = mode;
+    gameOverlay.open({ title, content, buttons: items.map(([action, label, run, primary]) => ({ label, primary, run })), preview: { view: t("\u76E4\u9762\u3092\u898B\u308B", "View board"), back: t("\u30E1\u30CB\u30E5\u30FC\u306B\u623B\u308B", "Show menu") }, onEscape });
+    document.querySelectorAll(".game-kit-actions button").forEach((b, i) => b.dataset.action = items[i][0]);
+  }
+  function resumeGame() {
+    closeGameOverlay();
+    board?.paint();
+    startClock();
+  }
+  function showPauseOverlay() {
+    if (route !== "play" || session.mode === "tutorial" || result) return;
+    checkpoint();
+    const content = document.createElement("div");
+    const status = inspect(puzzle, session.paths);
+    content.className = "pause-summary";
+    content.textContent = t("\u63A5\u7D9A\u6E08\u307F ", "Connected ") + status.connected + " / " + puzzle.endpoints.length;
+    showGameOverlay("pause", t("\u4E00\u6642\u505C\u6B62", "Paused"), content, [
+      ["resume-game", t("\u30B2\u30FC\u30E0\u306B\u623B\u308B", "Resume"), resumeGame, true],
+      ["retry", t("\u3084\u308A\u76F4\u3059", "Retry"), () => {
+        closeGameOverlay();
+        void actions.reset();
+      }],
+      ["stage-list", session.mode === "daily" ? t("\u30AB\u30EC\u30F3\u30C0\u30FC", "Calendar") : t("\u30B9\u30C6\u30FC\u30B8\u4E00\u89A7", "Stage list"), () => go(returnRoute)],
+      ["home", t("\u30DB\u30FC\u30E0", "Home"), () => go("home")],
+      ["abandon", t("\u8AE6\u3081\u308B", "Abandon"), abandonGame]
+    ], resumeGame);
+  }
+  async function abandonGame() {
+    if (overlayMode !== "pause" || result) return;
+    gameOverlay.close();
+    const approved = await feedback.confirmAction({
+      title: t("\u3053\u306E\u6311\u6226\u3092\u8AE6\u3081\u308B", "Abandon this attempt"),
+      message: t("\u4ECA\u56DE\u306E\u9014\u4E2D\u7D4C\u904E\u3060\u3051\u3092\u7834\u68C4\u3057\u307E\u3059\u3002\u30AF\u30EA\u30A2\u8A18\u9332\u3068\u4F7F\u7528\u6E08\u307F\u30D2\u30F3\u30C8\u306F\u4FDD\u6301\u3055\u308C\u307E\u3059\u3002", "Discard this attempt only. Previous clears and spent hints are retained."),
+      acceptLabel: t("\u8AE6\u3081\u308B", "Abandon"),
+      cancelLabel: t("\u30AD\u30E3\u30F3\u30BB\u30EB", "Cancel"),
+      danger: true
+    });
+    if (!approved) {
+      showPauseOverlay();
+      return;
+    }
+    delete store.sessions[session.id];
+    if (store.lastSessionKey === session.id) store.lastSessionKey = null;
+    save();
+    const content = document.createElement("p");
+    content.className = "pause-summary";
+    content.textContent = t("\u4ECA\u56DE\u306E\u6311\u6226\u3092\u7D42\u4E86\u3057\u307E\u3057\u305F\u3002", "This attempt has ended.");
+    const item = puzzle, mode = session.mode, date = session.dayKey;
+    showGameOverlay("abandoned", t("\u6311\u6226\u7D42\u4E86", "Attempt ended"), content, [
+      ["retry-ended", t("\u3082\u3046\u4E00\u5EA6\u6311\u6226", "Try again"), () => openSession(item, mode, date), true],
+      ["stage-list", mode === "daily" ? t("\u30AB\u30EC\u30F3\u30C0\u30FC", "Calendar") : t("\u30B9\u30C6\u30FC\u30B8\u4E00\u89A7", "Stage list"), () => go(returnRoute)],
+      ["home", t("\u30DB\u30FC\u30E0", "Home"), () => go("home")]
+    ], () => {
+    });
+  }
+  function showResultOverlay() {
+    checkpoint();
+    const classic = session.mode === "classic", learning = session.mode === "tutorial";
     const next = classic && nextClassic(puzzle);
-    return '<section class="clear-card"><span class="rank-icon" aria-hidden="true">\u2726</span><h1 tabindex="-1">' + (learning ? t("\u904A\u3073\u65B9\u3092\u30DE\u30B9\u30BF\u30FC\uFF01", "Tutorial complete!") : t("\u30AF\u30EA\u30A2\uFF01", "Puzzle complete!")) + "</h1>" + (!learning ? '<div class="stars" aria-label="' + result.stars + t("\u3064\u661F", " stars") + '">' + "\u2605".repeat(result.stars) + "\u2606".repeat(3 - result.stars) + "</div><p>" + (result.xp ? "+" + result.xp + " XP\u3000" : t("\u518D\u30AF\u30EA\u30A2\u3000", "Replay clear\u3000")) + (result.levelUp ? t("\u30EC\u30D9\u30EB\u30A2\u30C3\u30D7\uFF01", "Level up!") : result.unlocked ? t("\u6B21\u306E\u30B9\u30C6\u30FC\u30B8\u89E3\u653E", "Next stage unlocked") : "") + "</p>" : "") + (learning ? button("tutorial-finish", t("\u59CB\u3081\u308B", "Continue") + " \u2192", "primary") : (next ? button("next", t("\u6B21\u306E\u30B9\u30C6\u30FC\u30B8", "Next stage") + " \u2192", "primary") : "") + button(classic ? "stages" : "daily", classic ? t("\u30B9\u30C6\u30FC\u30B8\u4E00\u89A7", "Stage list") : t("\u30AB\u30EC\u30F3\u30C0\u30FC", "Calendar"), "wide") + button("home", t("\u30DB\u30FC\u30E0", "Home"), "wide")) + "</section>";
+    const content = document.createElement("section");
+    content.className = "clear-card";
+    content.innerHTML = '<span class="rank-icon" aria-hidden="true">\u2726</span>' + (!learning ? '<div class="stars" aria-label="' + result.stars + t("\u3064\u661F", " stars") + '">' + "\u2605".repeat(result.stars) + "\u2606".repeat(3 - result.stars) + "</div><p>" + (result.xp ? "+" + result.xp + " XP\u3000" : t("\u518D\u30AF\u30EA\u30A2\u3000", "Replay clear\u3000")) + (result.levelUp ? t("\u30EC\u30D9\u30EB\u30A2\u30C3\u30D7\uFF01", "Level up!") : result.unlocked ? t("\u6B21\u306E\u30B9\u30C6\u30FC\u30B8\u89E3\u653E", "Next stage unlocked") : "") + "</p>" : "");
+    const items = learning ? [["tutorial-finish", t("\u59CB\u3081\u308B", "Continue") + " \u2192", finishTutorial, true]] : [
+      ...next ? [["next", t("\u6B21\u306E\u30B9\u30C6\u30FC\u30B8", "Next stage") + " \u2192", () => openSession(next, "classic"), true]] : [],
+      [classic ? "stages" : "daily", classic ? t("\u30B9\u30C6\u30FC\u30B8\u4E00\u89A7", "Stage list") : t("\u30AB\u30EC\u30F3\u30C0\u30FC", "Calendar"), () => go(classic ? "stages" : "daily"), !next],
+      ["home", t("\u30DB\u30FC\u30E0", "Home"), () => go("home")]
+    ];
+    showGameOverlay("clear", learning ? t("\u904A\u3073\u65B9\u3092\u30DE\u30B9\u30BF\u30FC\uFF01", "Tutorial complete!") : t("\u30AF\u30EA\u30A2\uFF01", "Puzzle complete!"), content, items, () => {
+    });
   }
   function applySettings() {
     const root = document.documentElement;
@@ -6651,15 +6836,17 @@
       daily: dailyMarkup,
       stats: statsMarkup,
       themes: themesMarkup,
-      play: playMarkup,
-      clear: clearMarkup
+      play: playMarkup
     };
-    app.className = "page screen-" + route;
+    app.className = "page screen-" + route + (route === "home" ? " kit-screen kit-centered" : "");
+    app.dataset.screen = route === "home" ? "home" : route === "play" ? "game" : "detail";
+    document.body.classList.toggle("kit-template", route === "home");
     app.innerHTML = screens[route]();
     if (route === "play") mountPlay();
     if (focus) app.querySelector("h1")?.focus({ preventScroll: true });
   }
   function go(next) {
+    closeGameOverlay();
     if (route === "play") {
       checkpoint();
       board?.destroy();
@@ -6686,6 +6873,7 @@
     else go(tutorialReturn);
   }
   function openSession(item, mode, date) {
+    closeGameOverlay();
     if (route === "play") {
       checkpoint();
       board?.destroy();
@@ -6722,7 +6910,7 @@
       ["vibration", t("\u632F\u52D5\uFF08\u5BFE\u5FDC\u7AEF\u672B\uFF09", "Vibration (supported devices)")],
       ["sound", t("\u52B9\u679C\u97F3\uFF08Web\u8A66\u904A\u3067\u306F\u7121\u52B9\uFF09", "Sound (disabled in web trial)")]
     ];
-    document.querySelector("#settings-body").innerHTML = '<header><h2 id="settings-title">' + t("\u8A2D\u5B9A", "Settings") + "</h2>" + button("close-settings", "\xD7", "icon", 'aria-label="' + t("\u9589\u3058\u308B", "Close") + '" autofocus') + "</header>" + options.map(([key, label]) => '<label class="setting"><span>' + label + '</span><input type="checkbox" name="' + key + '" ' + (store.settings[key] ? "checked " : "") + (key === "sound" ? "disabled" : "") + "></label>").join("") + '<label class="setting"><span>' + t("\u8A00\u8A9E", "Language") + '</span><select name="language"><option value="ja" ' + (store.settings.language === "ja" ? "selected" : "") + '>\u65E5\u672C\u8A9E</option><option value="en" ' + (store.settings.language === "en" ? "selected" : "") + '>English</option></select></label><p class="section-note">' + t("\u30EB\u30FC\u30EB\uFF1A\u540C\u3058\u8272\u306E\u70B9\u3092\u4E0A\u4E0B\u5DE6\u53F3\u306B\u3064\u306A\u3050\u3002\u7DDA\u306F\u4EA4\u5DEE\u4E0D\u53EF\u3002\u5168\u30DA\u30A2\u63A5\u7D9A\u30FB\u5168\u30DE\u30B9100%\u3067\u30AF\u30EA\u30A2\u3002", "Rules: connect matching dots horizontally or vertically without crossing. Connect every pair and fill 100% of the board.") + "</p>" + button("tutorial", t("\u904A\u3073\u65B9\u3092\u7DF4\u7FD2", "Practice tutorial"), "wide") + '<p class="section-note">' + t("Web\u8A66\u904A\u7248 \xB7 \u5E83\u544A\u30FB\u8CFC\u5165\u306A\u3057", "Web trial \xB7 No ads or purchases") + " \xB7 1.2</p>";
+    document.querySelector("#settings-body").innerHTML = '<header><h2 id="settings-title">' + t("\u8A2D\u5B9A", "Settings") + "</h2>" + button("close-settings", "\xD7", "icon", 'aria-label="' + t("\u9589\u3058\u308B", "Close") + '" autofocus') + "</header>" + options.map(([key, label]) => '<label class="setting"><span>' + label + '</span><input type="checkbox" name="' + key + '" ' + (store.settings[key] ? "checked " : "") + (key === "sound" ? "disabled" : "") + "></label>").join("") + '<label class="setting"><span>' + t("\u8A00\u8A9E", "Language") + '</span><select name="language"><option value="ja" ' + (store.settings.language === "ja" ? "selected" : "") + '>\u65E5\u672C\u8A9E</option><option value="en" ' + (store.settings.language === "en" ? "selected" : "") + '>English</option></select></label><p class="section-note">' + t("\u30EB\u30FC\u30EB\uFF1A\u540C\u3058\u8272\u306E\u70B9\u3092\u4E0A\u4E0B\u5DE6\u53F3\u306B\u3064\u306A\u3050\u3002\u7DDA\u306F\u4EA4\u5DEE\u4E0D\u53EF\u3002\u5168\u30DA\u30A2\u63A5\u7D9A\u30FB\u5168\u30DE\u30B9100%\u3067\u30AF\u30EA\u30A2\u3002", "Rules: connect matching dots horizontally or vertically without crossing. Connect every pair and fill 100% of the board.") + "</p>" + button("tutorial", t("\u904A\u3073\u65B9\u3092\u7DF4\u7FD2", "Practice tutorial"), "wide") + '<p class="section-note">' + t("Web\u8A66\u904A\u7248 \xB7 \u5E83\u544A\u30FB\u8CFC\u5165\u306A\u3057", "Web trial \xB7 No ads or purchases") + " \xB7 1.3</p>";
     document.querySelector("#privacy-link").textContent = t("\u30D7\u30E9\u30A4\u30D0\u30B7\u30FC", "Privacy");
     document.querySelector("#support-link").textContent = t("\u30B5\u30DD\u30FC\u30C8", "Support");
     if (!dialog.open) dialog.showModal();
@@ -6749,6 +6937,9 @@
     stages: () => go("stages"),
     stats: () => go("stats"),
     themes: () => go("themes"),
+    today() {
+      startItem(dailyPuzzle(dayKey()), "daily", dayKey());
+    },
     daily() {
       if (route === "home") calendarMonth = dayKey().slice(0, 7);
       go("daily");
@@ -6756,7 +6947,7 @@
     start() {
       const recent = resumeSession(store);
       if (recent) startItem(puzzles.get(recent.puzzleId), recent.mode, recent.dayKey);
-      else startItem(catalog.find((puzzle2) => !cleared(puzzle2)) ?? catalog[0], "classic");
+      else startItem(homeNextPuzzle(), "classic");
     },
     tier(button2) {
       tier = button2.dataset.tier;
@@ -6780,16 +6971,17 @@
       if (day <= dayKey()) startItem(dailyPuzzle(day), "daily", day);
     },
     "month-prev"() {
-      calendarMonth = shiftDay(calendarMonth + "-01", -1).slice(0, 7);
+      calendarMonth = shiftDay2(calendarMonth + "-01", -1).slice(0, 7);
       render();
     },
     "month-next"() {
-      calendarMonth = shiftDay(calendarMonth + "-01", 32).slice(0, 7);
+      calendarMonth = shiftDay2(calendarMonth + "-01", 32).slice(0, 7);
       render();
     },
     next() {
       openSession(nextClassic(puzzle), "classic");
     },
+    pause: showPauseOverlay,
     leave() {
       if (session.mode === "tutorial") {
         afterTutorial = null;
@@ -6865,7 +7057,7 @@
   };
   document.addEventListener("click", (event) => {
     const button2 = event.target.closest("[data-action]");
-    if (button2 && !button2.disabled) actions[button2.dataset.action]?.(button2);
+    if (button2 && !button2.disabled && !button2.closest(".game-kit-overlay")) actions[button2.dataset.action]?.(button2);
   });
   if (observeDay(store, dayKey())) save();
   render(false);
