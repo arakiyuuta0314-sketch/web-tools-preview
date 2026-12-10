@@ -1,8 +1,8 @@
 import {mountShell} from './shell.mjs';
 import {bank} from './bank.mjs';
-import {row,column,techniques} from './engine.mjs';
+import {row,column,touches} from './engine.mjs';
 import {shiftDay,consecutiveDays} from './calendar.mjs';
-import {byId,tiers,jstDay,dailyPuzzle,start,operate,autoCross,validSession,hintFor} from './session.mjs';
+import {byId,tiers,jstDay,dailyPuzzle,start,operate,autoCross,validSession,hintFor} from './session.mjs?v=0.3.3';
 import {createGameAudio,motionEnabled,vibrate} from './game-feedback.mjs';
 import {excavate,celebrate} from './mine-effects.mjs';
 
@@ -50,7 +50,7 @@ for(const [name,label] of Object.entries({
 })) shell.set(name,label);
 
 let screen, session, puzzle, board, tiles=[], clock=0, resultTimer, guide=-1, homeGuide=-1;
-let hint, hintStage=0, detailReturn, coachBusy=false;
+let hint, lastHint, detailReturn, coachBusy=false;
 const coach=createCoach();
 const motion=()=>motionEnabled(settings)&&!document.hidden;
 function save() {
@@ -70,6 +70,7 @@ function leave() {
 }
 function show(name) {
   coach.clear();
+  if(name!=='game') hint=null;
   document.body.dataset.screen=name;
   screen=name;
   shell.show(name);
@@ -125,6 +126,7 @@ function play(s,preserveGuide=false) {
   puzzle=byId.get(s.puzzleId);
   if(!preserveGuide) guide=s.kind==='practice'?0:-1;
   hint=null;
+  lastHint=null;
   autoCross(s,puzzle,settings.auto);
   shell.set('game-title',s.kind==='daily'?s.day.slice(5).replace('-','月')+'日 採掘':s.kind==='practice'?'練習場':tiers[puzzle.tier-1]+'の採掘場');
   board=el('div','mine-grid');
@@ -159,7 +161,7 @@ function draw() {
   const meter=el('div','mine-meter');
   meter.append(status,lives);
   shell.set('game-status',meter);
-  const focus=hint?(hintStage===2?(hint.step.place===undefined?hint.alternatives:[hint.step.place]):hint.step.focus):[];
+  drawHint();
   const step=[3,6].includes(guide)?practiceSingle(s):null;
   const target=guide===0?control('mark'):guide===1?tiles[practiceMark]:
     guide===2?control('dig'):guide===4?tiles[practiceMiss]:
@@ -171,9 +173,15 @@ function draw() {
       tile.replaceChildren(el('i',state==='diamond'?'diamond':state==='miss'?'crater':'',state==='mark'||state==='auto'?'×':''));
       tile.firstChild.setAttribute('aria-hidden','true');
     }
+    const evidence=hint?.step.focus.includes(i);
+    const next=hint?.target===i?(hint.step.place===undefined?'exclude':'dig'):'';
     tile.setAttribute('aria-label',position(i)+'、エリア'+(puzzle.regions[i]+1)+'、'+
-      {diamond:'発掘済み',miss:'発掘跡',mark:'手動除外',auto:'自動除外',rock:'未調査'}[state]);
-    tile.classList.toggle('hinted',focus.includes(i));
+      {diamond:'発掘済み',miss:'発掘跡',mark:'手動除外',auto:'自動除外',rock:'未調査'}[state]+
+      (evidence?'、ヒントの根拠':'')+(next==='exclude'?'、除外するマス':
+        next==='dig'?(hint.correction?'、手動の×を外してから掘るマス':'、掘るマス'):''));
+    tile.classList.toggle('hint-evidence',Boolean(evidence));
+    tile.classList.toggle('hint-dig',next==='dig');
+    tile.classList.toggle('hint-exclude',next==='exclude');
     tile.disabled=terminal||(guide>=0&&tile!==target);
   });
   control('mark').setAttribute('aria-pressed',String(s.mode==='mark'));
@@ -181,7 +189,6 @@ function draw() {
   for(const id of ['mark','dig','hint','pause','home']) {
     control(id).disabled=(terminal&&id!=='home')||(guide>=0&&control(id)!==target);
   }
-  control('hint').textContent=hint&&hintStage<2?'次のヒント':'✧ ヒント';
   const house=step?.houses[0];
   const reason=house?.cells.length===1?'このエリアは1マスだけ。各エリアにダイヤが1個必要です。':
     step?'発掘済みのダイヤと同じ行・列・エリアや隣接マスを除くと、'+explain(step):'';
@@ -209,6 +216,7 @@ function tap(i) {
   }
   if(guide>=0) { advancePractice(i,outcome); return; }
   hint=null;
+  if(outcome!=='marked') lastHint=null;
   if(s.result==='clear'&&s.kind!=='practice') {
     const record=db.records[puzzle.tier-1];
     record.clears++;
@@ -255,33 +263,57 @@ function advancePractice(i,outcome) {
   if(animate) setTimeout(advance,clear?1840:outcome==='diamond'?740:620);
   else advance();
 }
-function explain(step) {
-  const name=h=>['行','列','エリア'][h.t];
-  const label=h=>h.t===2?'エリア'+(h.k+1):(h.k+1)+name(h);
+const houseLabel=({t,k})=>t===2?'エリア'+(k+1):(k+1)+['行','列'][t];
+function conflictReasons(a,b) {
+  const {n,regions}=puzzle;
+  return [
+    row(a,n)===row(b,n)&&'同じ行',
+    column(a,n)===column(b,n)&&'同じ列',
+    regions[a]===regions[b]&&'同じエリア',
+    touches(a,b,n)&&'隣接'
+  ].filter(Boolean);
+}
+function explain(step,target=step.place) {
+  const label=houseLabel;
   const [a,b]=step.houses??[];
   switch(step.kind) {
-    case 'single': return label(a)+'で、ルールを満たす候補がここだけです。';
-    case 'locked': return label(a)+'の候補はすべて'+label(b)+'の中。'+label(b)+'のほかのマスは除外できます。';
-    case 'cover': return label(a)+'の候補のどこにダイヤがあっても、同じ行・列・エリアか隣接のルールにより、重なる除外先があります。';
-    case 'hall': return step.houses.slice(0,step.split).map(label).join('・')+'の候補は '+
-      step.houses.slice(step.split).map(label).join('・')+'に限られます。そこには他のダイヤは入れません。';
-    default: return '発掘済みのダイヤと同じ行・列・エリアか、縦横斜めの隣接マスは除外できます。';
+    case 'single': return label(a)+'でダイヤが入る候補は'+position(target)+'だけです。';
+    case 'locked': return label(a)+'の候補はすべて'+label(b)+'にあります。除外先はその候補の外にあり、'+label(b)+'にダイヤは1個だけです。';
+    case 'cover': {
+      const rules=[...new Set(step.focus.map(i=>conflictReasons(i,target)[0]))];
+      return label(a)+'の候補（青い角）のどこにダイヤがあっても、除外先は'+rules.join('・')+'のルールに触れます。';
+    }
+    case 'hall': return step.houses.slice(0,step.split).map(label).join('・')+'のダイヤで'+
+      step.houses.slice(step.split).map(label).join('・')+'が1個ずつ埋まります。除外先はその候補の外です。';
+    case 'found': {
+      const [diamond]=step.focus;
+      const reason=conflictReasons(diamond,target)[0];
+      return position(diamond)+'の発掘済みダイヤと'+(reason==='隣接'?'隣り合っています。':reason+'です。');
+    }
   }
 }
+function drawHint() {
+  const card=select('[data-slot=hint-card]');
+  card.hidden=!hint;
+  if(!hint) { card.replaceChildren(); return; }
+  const {step,target,correction}=hint;
+  const instruction=step.place===undefined?'「除外」で'+position(target)+'に×を付ける':
+    correction?'「除外」で'+position(target)+'の手動×を外す → 「掘る」で同じマスを掘る':
+      '「掘る」で'+position(target)+'を掘る';
+  card.replaceChildren(el('p','hint-reason',explain(step,target)),el('p','hint-action',instruction));
+}
 function showHint() {
-  if(!hint||hintStage===2) {
-    hint=hintFor(session,puzzle);
-    hintStage=0;
-    if(!hint) { message('発掘済みのダイヤと隣接マスを見直しましょう。'); return; }
+  if(hint) return;
+  hint=hintFor(session,puzzle);
+  if(!hint) { message('次の手を示せるヒントがありません。'); return; }
+  const identity=hint.step.kind+':'+hint.target+':'+hint.step.focus.join(',');
+  if(identity!==lastHint) {
     session.hints++;
     if(session.kind!=='practice') db.records[puzzle.tier-1].hints++;
+    lastHint=identity;
     save();
-  } else hintStage++;
-  const {step,correction,alternatives}=hint;
-  const technique=techniques[step.kind]??'発掘済みから除外';
-  const instruction=step.place===undefined?alternatives.map(position).join('・')+' を除外。':
-    position(step.place)+(correction?' の手動×を外してから掘りましょう。':' を掘りましょう。');
-  message(hintStage===0?technique+'の着目点を光らせました。':hintStage===1?explain(step):instruction);
+  }
+  message('');
   draw();
 }
 function popup(title,content,buttons,preview=false,onEscape) {
@@ -291,11 +323,12 @@ function popup(title,content,buttons,preview=false,onEscape) {
 function result() {
   if(screen!=='game'||session.result==='playing'||coachBusy) return;
   const s=session, clear=s.result==='clear';
+  const walkHome=s.kind==='practice'&&!db.tutorialCompleted;
   const count=el('div','result-content');
   count.append(el('i',clear?'diamond':'bomb'),el('strong','',s.found.length+' / '+puzzle.n+' 個 発掘'),
     el('p','', 'ミス '+s.misses.length+' · ヒント '+s.hints+' · '+Math.floor(s.elapsed/60000)+'分'+Math.floor(s.elapsed/1000)%60+'秒'));
   const next=()=>{
-    if(s.kind==='practice') home(true);
+    if(s.kind==='practice') home(walkHome);
     else if(clear&&s.kind==='normal') {
       const pool=bank.filter(p=>p.tier===puzzle.tier);
       newGame(pool[(pool.indexOf(puzzle)+1)%pool.length]);
@@ -303,7 +336,7 @@ function result() {
     else newGame(puzzle,s.kind,s.day);
   };
   popup(clear?'採掘完了！':'ライフがなくなった',count,[
-    {label:s.kind==='practice'?'ホームの案内へ':clear?(s.kind==='daily'?'カレンダー':'次の問題'):'同じ問題に再挑戦',primary:true,run:next},
+    {label:s.kind==='practice'?(walkHome?'ホームの案内へ':'ホームに戻る'):clear?(s.kind==='daily'?'カレンダー':'次の問題'):'同じ問題に再挑戦',primary:true,run:next},
     ...(s.kind==='practice'?[]:[{label:'ホーム',run:()=>home()}])
   ],true);
 }

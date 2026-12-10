@@ -54,16 +54,20 @@ export function validSession(s,kind,day=null) {
   return s.result===(s.lives===0?'failed':s.found.length===p.n?'clear':'playing');
 }
 export function hintFor(s,puzzle) {
-  const {trace}=solve(puzzle,{found:s.found,misses:s.misses});
+  if(s.result!=='playing') return null;
   const excluded=i=>s.auto.includes(i)||s.manual.includes(i);
-  for(const step of trace) {
-    if(step.place!==undefined) return {step,correction:s.manual.includes(step.place)};
-    const alternatives=step.remove.filter(i=>!excluded(i));
-    if(alternatives.length) return {step,alternatives};
-  }
-  const cell=Array.from({length:puzzle.n**2},(_,i)=>i).find(i=>
+  const target=puzzle.regions.findIndex((_,i)=>
     !excluded(i)&&!s.misses.includes(i)&&!s.found.includes(i)&&
     s.found.some(j=>conflicts(i,j,puzzle)));
-  if(cell!==undefined) return {step:{kind:'found',focus:[s.found.find(j=>conflicts(cell,j,puzzle))]},alternatives:[cell]};
+  if(target!==-1) {
+    const diamond=s.found.find(i=>conflicts(target,i,puzzle));
+    return {step:{kind:'found',focus:[diamond]},target};
+  }
+  const {trace}=solve(puzzle,{found:s.found,misses:s.misses});
+  for(const step of trace) {
+    if(step.place!==undefined) return {step,target:step.place,correction:s.manual.includes(step.place)};
+    const target=step.remove.find(i=>!excluded(i));
+    if(target!==undefined) return {step,target};
+  }
   return null;
 }
