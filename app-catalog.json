@@ -146,6 +146,18 @@
         "url":  "./crystal-block/",
         "version":  "Web試遊版 v0.4 · dfef75d",
         "cta":  "ゲームを開く"
+    },
+    {
+        "id":  "diamond-dig",
+        "name":  "ダイヤを掘れ！",
+        "subtitle":  "推理して宝石を発掘するロジックパズル",
+        "emoji":  "💎",
+        "stage":  "Webプレビュー",
+        "kind":  "game",
+        "description":  "初級・中級・上級の検証済み36問、デイリー、理由付きヒント、発掘演出。",
+        "url":  "./diamond-dig/",
+        "version":  "Web試遊版 v0.1 · 06180aa",
+        "cta":  "ゲームを開く"
     }
   ]
 }
