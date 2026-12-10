@@ -1,6 +1,7 @@
 ﻿import {mountShell} from './shell.mjs';
 import {localDay,shiftDay,consecutiveDays} from './calendar.mjs';
-import {createGameAudio,motionEnabled,vibrate} from './game-feedback.mjs';
+import {createGameAudio,vibrate} from './game-feedback.mjs';
+import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs';
 import {empty,shapes,difficulties,cellsAt,place,hasMove,deal,puzzle,verify,alternative} from './engine.mjs';
 
 const key='app016-crystal-preview-v1';
@@ -30,8 +31,6 @@ const control=(label,run,cls='')=>{
 const slot=name=>document.querySelector('[data-slot="'+name+'"]');
 const audio=createGameAudio();
 function silence() { audio.stop(); vibrate(settings,0); }
-document.addEventListener('visibilitychange',()=>{ if(document.hidden) silence(); });
-window.addEventListener('pagehide',silence);
 
 const shell=mountShell({features:{undo:false,hint:false,retry:false},onAction:action});
 shell.setBanner(34,{preview:true});
@@ -65,6 +64,10 @@ const gameArea=el('div','game-area');
 gameArea.append(tray,guide);
 shell.set('game-extra',gameArea);
 slot('board').append(board,fx);
+const effects=mountCrystalEffects(fx,settings,el);
+function stopFeedback() { effects.reset(); silence(); }
+document.addEventListener('visibilitychange',()=>{if(document.hidden) stopFeedback();});
+window.addEventListener('pagehide',stopFeedback);
 let game, selected=-1, drag=null, completion, screen, notice='';
 
 function home() {
@@ -79,8 +82,7 @@ function home() {
 function leaveGame() {
   clearTimeout(completion);
   resetDrag();
-  fx.replaceChildren();
-  silence();
+  stopFeedback();
 }
 
 function detail(title,body) {
@@ -182,6 +184,7 @@ function select(i) {
 function beginDrag(event,i) {
   if(drag||!event.isPrimary||event.button!==0) return;
   drag={i,id:event.pointerId,startX:event.clientX,startY:event.clientY};
+  event.currentTarget.classList.add('held');
   event.currentTarget.setPointerCapture(event.pointerId);
 }
 function getAim(event) {
@@ -200,6 +203,7 @@ function clearGhost() {
   squares.forEach(s=>s.classList.remove('ghost','invalid'));
 }
 function resetDrag() {
+  if(drag) tray.children[drag.i]?.classList.remove('held');
   drag=null;
   clearGhost();
 }
@@ -235,6 +239,7 @@ function commit(i,x,y) {
     updateMessage();
     return;
   }
+  const color=game.pieces[i].color;
   const {board,combo,points}=result;
   game.board=board;
   game.combo=combo;
@@ -264,38 +269,13 @@ function commit(i,x,y) {
   selected=-1;
   notice=result.allClear?'全消し！ +'+points:result.lines?result.lines+' ライン消去 · +'+points:'+'+points+' 点';
   render();
+  const feedback=feedbackFor(result);
   if(!document.hidden) {
-    void audio.play(settings,result.allClear?[523,659,784,1047]:result.lines?[659,880]:[440]);
-    vibrate(settings,result.allClear?[18,35,20]:result.lines?18:8);
+    void audio.play(settings,feedback.notes,{gap:feedback.gap,duration:feedback.tail,volume:feedback.volume});
+    vibrate(settings,feedback.buzz);
   }
-  const delay=animate(result);
+  const delay=effects.show(result,feedback,color);
   if(game.end) completion=setTimeout(outcome,delay);
-}
-
-function animate(result) {
-  if(!motionEnabled(settings)) return 240;
-  for(const i of result.cells) {
-    const square=squares[i];
-    square.classList.remove('land');
-    requestAnimationFrame(()=>square.classList.add('land'));
-  }
-  for(const {i,color} of result.cleared) {
-    const group=el('span','breaking c'+color);
-    group.style.gridArea=((i>>3)+1)+' / '+(i%8+1);
-    group.style.setProperty('--lag',((i%8+(i>>3))*15)+'ms');
-    group.append(el('i','gem flash'));
-    for(let n=0;n<3;n++) group.append(el('i','fragment f'+n));
-    fx.append(group);
-    setTimeout(()=>group.remove(),780);
-  }
-  if(result.lines) {
-    const text=el('div','burst'+(result.allClear?' all-clear':''),
-      result.allClear?'✦ 全消し ✦':result.combo>1?result.combo+' コンボ':result.lines+' ライン');
-    text.append(el('small','','+'+result.points+' 点'));
-    fx.append(text);
-    setTimeout(()=>text.remove(),1050);
-  }
-  return result.allClear?1100:result.lines?870:290;
 }
 
 const close=()=>shell.overlay.close();
@@ -408,8 +388,8 @@ function action(name) {
     case 'settings': preferences(); break;
     case 'pause':
       resetDrag();
-      silence();
       if(game.end) break;
+      stopFeedback();
       dialog('一時停止',game.mode==='normal'?'通常プレイの盤面は保存されます。':'ホームに戻ると、このプレイは終了します。',
         [choice('続ける',close,true),choice('ホームへ',home)]);
       break;
