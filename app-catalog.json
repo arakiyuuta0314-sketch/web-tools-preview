@@ -144,7 +144,7 @@
         "kind":  "game",
         "description":  "8×8のクリスタル配置パズル。通常・全消し・デイリーの試遊版。",
         "url":  "./crystal-block/",
-        "version":  "Web試遊版 v0.3 · 9f2b758",
+        "version":  "Web試遊版 v0.4 · dfef75d",
         "cta":  "ゲームを開く"
     }
   ]

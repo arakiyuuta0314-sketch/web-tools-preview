@@ -1,14 +1,15 @@
 ﻿import {mountShell} from './shell.mjs';
 import {localDay,shiftDay,consecutiveDays} from './calendar.mjs';
 import {createGameAudio,motionEnabled,vibrate} from './game-feedback.mjs';
-import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?v=3';
-import {empty,shapes,difficulties,cellsAt,place,hasMove,deal,puzzle,verify,alternative} from './engine.mjs';
+import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?v=4';
+import {empty,difficulties,cellsAt,place,hasMove,deal,puzzle,verify,alternative} from './engine.mjs';
+import {tutorialVersion,tutorialSteps,tutorialSetup,tutorialNextHand} from './tutorial.mjs?v=4';
 
 const key='app016-crystal-preview-v1';
 let stored;
 try { stored=JSON.parse(localStorage.getItem(key)); } catch {}
 const defaults={difficulty:1,sound:true,vibration:true,motion:true};
-const data={normal:null,best:[0,0,0],replay:0,stages:{},daily:{},tutorial:false,...stored,
+const data={normal:null,best:[0,0,0],replay:0,stages:{},daily:{},tutorialVersion:0,tutorialPromptVersion:0,...stored,
   settings:{...defaults,...stored?.settings}};
 const settings=data.settings;
 let storageError=false;
@@ -38,12 +39,9 @@ const logo=el('img');
 logo.src='./logo.svg';
 logo.alt='';
 shell.set('logo',logo);
-for (const [name,value] of Object.entries({
-  brand:'✦',title:'クリスタルブロックパズル',subtitle:'並べて消す、宝石のパズル。',
-  'stages-title':'全消しチャレンジ','stages-description':'3つのピースで盤面を空に',
-  'classic-title':'通常プレイ','classic-description':'難易度を選ぶ','daily-title':'今日のパズル',
-  'daily-description':'日替わりの全消し問題','records-title':'自己記録'
-})) shell.set(name,value);
+shell.set('brand','✦');
+shell.set('title','クリスタルブロックパズル');
+shell.set('subtitle','並べて消す、宝石のパズル。');
 
 const board=el('div','crystal-board');
 board.setAttribute('role','group');
@@ -59,7 +57,11 @@ fx.setAttribute('aria-hidden','true');
 const tray=el('div','tray');
 tray.setAttribute('role','group');
 tray.setAttribute('aria-label','ピース');
-const guide=el('p','coach');
+const guide=el('div','coach');
+guide.setAttribute('role','status');
+const stepCount=el('strong','coach-count');
+const instruction=el('p');
+guide.append(stepCount,instruction);
 const gameArea=el('div','game-area');
 gameArea.append(tray,guide);
 shell.set('game-extra',gameArea);
@@ -69,14 +71,28 @@ function stopFeedback() { effects.reset(); silence(); }
 document.addEventListener('visibilitychange',()=>{if(document.hidden) stopFeedback();});
 window.addEventListener('pagehide',stopFeedback);
 let game, selected=-1, drag=null, completion, screen, notice='';
+const gameScreen=board.closest('[data-screen=game]');
+const resumeButton=slot('play-detail').closest('button');
+const learned=()=>data.tutorialVersion>=tutorialVersion;
+const tutorialTarget=()=>game.mode==='tutorial'&&!game.tutorialBusy&&!game.end?
+  tutorialSteps[game.played.length]:null;
+const canUsePiece=i=>screen==='game'&&!game.end&&!!game.pieces[i]&&
+  (game.mode!=='tutorial'||tutorialTarget()?.slot===i);
 
 function home() {
   leaveGame();
-  shell.set('play-label',data.normal?'つづきから':'プレイ');
+  resumeButton.hidden=!data.normal;
   shell.set('play-detail',data.normal?difficulties[data.normal.difficulty]+' · '+data.normal.score.toLocaleString()+' 点':
-    data.tutorial?difficulties[settings.difficulty]:'まずは操作を試す');
+    '');
+  slot('tutorial-detail').hidden=learned();
   screen='home';
   shell.show(screen);
+  if(!learned()&&(data.tutorial||data.normal)&&data.tutorialPromptVersion<tutorialVersion) {
+    data.tutorialPromptVersion=tutorialVersion;
+    save();
+    dialog('あそびかたが新しくなりました','6ステップで置き方やコンボを練習できます。あとからホームでも試せます。',
+      [choice('あそびかたを試す',()=>start('tutorial'),true),choice('あとで',close)]);
+  }
 }
 
 function leaveGame() {
@@ -100,9 +116,7 @@ function start(mode,difficulty=settings.difficulty,id='') {
     const board=empty();
     setup={board,...deal(board,difficulty,seed+':0')};
   } else if(mode==='tutorial') {
-    const board=empty();
-    board.splice(48,6,1,1,2,2,3,3);
-    setup={board,pieces:[{shape:shapes[1],color:4}],proof:[{slot:0,x:6,y:6}]};
+    setup=tutorialSetup();
   } else {
     setup=puzzle(difficulty,seed);
     if(!verify(setup.board,setup.pieces,setup.proof,{fullClear:true})) throw new Error('Invalid puzzle');
@@ -122,6 +136,7 @@ function enter(state) {
   selected=-1;
   notice='';
   screen='game';
+  gameScreen.classList.toggle('tutorial',game.mode==='tutorial');
   shell.set('game-title',({
     normal:'通常 · '+difficulties[game.difficulty],stage:'全消し '+game.id.split('-')[1],
     daily:game.id.replaceAll('-',' / '),replay:'再挑戦',tutorial:'あそびかた'
@@ -131,6 +146,9 @@ function enter(state) {
 }
 
 function render(scoreChanged=false) {
+  const tutorial=game.mode==='tutorial';
+  const target=tutorialTarget();
+  const highlights=target?cellsAt(game.pieces[target.slot].shape,target.x,target.y):[];
   const score=el('div',scoreChanged&&!document.hidden&&motionEnabled(settings)?'score-pop':'',game.score.toLocaleString());
   score.prepend(el('small','','スコア'));
   const status=el('div','meter-right');
@@ -142,7 +160,8 @@ function render(scoreChanged=false) {
   squares.forEach((square,i)=>{
     const color=game.board[i];
     square.className='square'+(color?' gem c'+color:'')+
-      (game.mode==='tutorial'&&!color&&(i===54||i===55)?' target':'');
+      (highlights.includes(i)?' target':'');
+    square.disabled=tutorial&&i!==highlights[0];
     square.setAttribute('aria-label',(i>>3)+1+'行 '+(i%8+1)+'列 '+(color?'配置済み':'空き'));
   });
   tray.replaceChildren(...Array.from({length:3},(_,i)=>{
@@ -150,15 +169,20 @@ function render(scoreChanged=false) {
     const button=control('',()=>select(i),'piece');
     button.setAttribute('aria-label','ピース '+(i+1)+(piece?'、'+piece.shape.length+'マス':'、配置済み'));
     button.setAttribute('aria-pressed',String(i===selected));
-    button.disabled=!piece||!!game.end;
+    button.disabled=!canUsePiece(i);
+    if(target?.slot===i) button.classList.add('target-piece');
     if(piece) {
       button.append(mini(piece));
       button.onpointerdown=e=>beginDrag(e,i);
     } else button.append(el('span','vacancy','·'));
     return button;
   }));
-  guide.hidden=game.mode!=='tutorial';
-  guide.textContent=game.end?'':'光る2マスにピースを置いて、横一列を消しましょう。';
+  guide.hidden=!tutorial;
+  if(tutorial) {
+    const index=game.played.length-(game.tutorialBusy||game.end?1:0);
+    stepCount.textContent=(index+1)+' / '+tutorialSteps.length;
+    instruction.textContent=target?target.guide:notice;
+  }
   updateMessage();
 }
 function mini(piece) {
@@ -174,7 +198,7 @@ function updateMessage() {
   slot('message').textContent=notice||(selected<0?'ピースをドラッグ、またはタップで選択':'盤面をタップして配置（ピースの左上が基準）');
 }
 function select(i) {
-  if(!game.pieces[i]||game.end) return;
+  if(!canUsePiece(i)) return;
   selected=selected===i?-1:i;
   notice='';
   [...tray.children].forEach((b,index)=>b.setAttribute('aria-pressed',String(index===selected)));
@@ -182,7 +206,7 @@ function select(i) {
 }
 
 function beginDrag(event,i) {
-  if(drag||!event.isPrimary||event.button!==0) return;
+  if(!canUsePiece(i)||drag||!event.isPrimary||event.button!==0) return;
   drag={i,id:event.pointerId,startX:event.clientX,startY:event.clientY};
   event.currentTarget.classList.add('held');
   event.currentTarget.setPointerCapture(event.pointerId);
@@ -217,6 +241,7 @@ tray.addEventListener('pointermove',event=>{
   drag.moved=true;
   const {cells,valid}=getAim(event);
   clearGhost();
+  if(game.mode==='tutorial'&&(!valid||!cells.every(i=>squares[i].classList.contains('target')))) return;
   cells.forEach(i=>{ if(i>=0) squares[i].classList.add(valid?'ghost':'invalid'); });
 });
 tray.addEventListener('pointerup',event=>{
@@ -232,10 +257,12 @@ tray.addEventListener('pointercancel',resetDrag);
 tray.addEventListener('lostpointercapture',event=>{ if(drag?.id===event.pointerId) resetDrag(); });
 
 function commit(i,x,y) {
-  if(screen!=='game'||game.end||!game.pieces[i]) return;
+  if(!canUsePiece(i)) return;
+  const target=tutorialTarget();
+  if(target&&(x!==target.x||y!==target.y)) return;
   const result=place(game.board,game.pieces[i],x,y,game.combo);
-  if(!result||(game.mode==='tutorial'&&(x!==6||y!==6))) {
-    notice=game.mode==='tutorial'?'光るマスを選んでください。':'ここには置けません。';
+  if(!result) {
+    notice='ここには置けません。';
     updateMessage();
     return;
   }
@@ -247,7 +274,9 @@ function commit(i,x,y) {
   game.played.push({slot:i,x,y});
   game.pieces=game.pieces.map((piece,index)=>index===i?null:piece);
   const usedAll=!game.pieces.some(Boolean);
-  if(game.mode==='normal') {
+  if(target) {
+    game.tutorialBusy=true;
+  } else if(game.mode==='normal') {
     data.best[game.difficulty]=Math.max(data.best[game.difficulty],game.score);
     if(usedAll) {
       const next=deal(board,game.difficulty,game.seed+':'+String(++game.round));
@@ -260,14 +289,15 @@ function commit(i,x,y) {
   } else {
     if(usedAll) game.end=game.goal==='hand'||result.allClear?'clear':'remaining';
     else if(!hasMove(board,game.pieces)) game.end='blocked';
-    if(game.end==='clear' && game.mode==='tutorial') data.tutorial=true;
     if(game.end==='clear' && game.mode==='stage') data.stages[game.id]=Math.max(game.score,data.stages[game.id]||0);
     if(game.end==='clear' && game.mode==='daily') data.daily[game.id]=Math.max(game.score,data.daily[game.id]||0);
     if(game.mode==='replay') data.replay=Math.max(game.score,data.replay);
   }
-  save();
+  if(!target) save();
   selected=-1;
   notice=result.allClear?'全消し！ +'+points:result.lines?result.lines+' ライン消去 · +'+points:'+'+points+' 点';
+  if(target) notice=result.allClear?'全消し！ 盤面が空になりました。':
+    combo>1?'縦一列が消えて、'+combo+'コンボ！':result.rows.length?'横一列が消えました！':'空きマスに置けました。';
   render(true);
   const feedback=feedbackFor(result);
   if(!document.hidden) {
@@ -275,7 +305,22 @@ function commit(i,x,y) {
     vibrate(settings,feedback.buzz);
   }
   const delay=effects.show(result,feedback,color);
-  if(game.end) completion=setTimeout(outcome,delay);
+  if(target) completion=setTimeout(()=>advanceTutorial(usedAll),Math.max(delay,350));
+  else if(game.end) completion=setTimeout(outcome,delay);
+}
+
+function advanceTutorial(usedAll) {
+  game.tutorialBusy=false;
+  if(game.played.length===tutorialSteps.length) {
+    game.end='clear';
+    data.tutorialVersion=tutorialVersion;
+    save();
+    outcome();
+    return;
+  }
+  if(usedAll) game.pieces=tutorialNextHand();
+  notice='';
+  render();
 }
 
 const close=()=>shell.overlay.close();
@@ -287,8 +332,15 @@ const choice=(label,run,primary=false)=>({label,run,primary});
 function outcome() {
   if(screen!=='game'||!game.end) return;
   const current=game;
+  if(current.mode==='tutorial') {
+    const summary=el('div','tutorial-summary');
+    summary.append(el('p','','横・縦の列をそろえて消し、続けて消すとコンボ。盤面が空になれば全消しです。'),
+      el('p','','通常プレイでは、3つ置くと次の3つが出ます。残りのピースをどこにも置けなくなると終了です。'));
+    dialog('練習クリア！',summary,[choice('ホームへ',home,true)],home);
+    return;
+  }
   const fullClear=current.mode!=='normal'&&current.goal!=='hand';
-  const prior=current.end!=='clear'&&current.mode!=='tutorial'&&alternative(current.snapshot,current.played,fullClear);
+  const prior=current.end!=='clear'&&alternative(current.snapshot,current.played,fullClear);
   const reason={
     clear:current.goal==='hand'?'3つすべてのピースを配置しました。':'盤面のクリスタルをすべて消しました。',
     blocked:'残ったピースを置ける空きがありません。',
@@ -296,14 +348,14 @@ function outcome() {
     remaining:current.board.filter(Boolean).length+' マス残りました。'
   }[current.end];
   const content=el('div','result',reason);
-  if(current.mode!=='tutorial') content.append(el('strong','result-score',current.score.toLocaleString()+' 点'));
+  content.append(el('strong','result-score',current.score.toLocaleString()+' 点'));
   if(prior) content.append(el('p','analysis',fullClear?'今回の3ピースには、全消しできる別の置き方がありました。':'最後の配布には、3つすべてを置ける別の置き方がありました。'));
   const buttons=[choice('ホームへ',home,!prior)];
   if(prior) buttons.unshift(choice('同じ場面を再挑戦',()=>enter({
     ...current,...prior,mode:'replay',score:0,played:[],end:null,goal:fullClear?'clear':'hand'
   }),true));
   if(current.mode==='stage'||current.mode==='daily') buttons.push(choice('最初から',()=>start(current.mode,current.difficulty,current.id)));
-  dialog(current.mode==='tutorial'?'操作をマスター':current.end==='clear'?'クリア！':'プレイ終了',content,buttons,home);
+  dialog(current.end==='clear'?'クリア！':'プレイ終了',content,buttons,home);
 }
 
 function list() { return el('div','detail-list'); }
@@ -368,19 +420,30 @@ function preferences() {
     control('あそびかたを試す',()=>start('tutorial')));
   detail('設定',body);
 }
+function chooseDifficulty() {
+  dialog('通常プレイ','難易度を選んでスタート。',
+    difficulties.map((label,d)=>choice(label,()=>{
+      const begin=()=>{
+        settings.difficulty=d;
+        start('normal',d);
+      };
+      if(!data.normal) {
+        begin();
+        return;
+      }
+      dialog('新しく始めますか？','新しく始めると、途中の盤面は上書きされます。',
+        [choice('新しく始める',begin,true),choice('戻る',chooseDifficulty)],chooseDifficulty);
+    },d===settings.difficulty)).concat(choice('閉じる',close)));
+}
+
 function action(name) {
+  if(screen==='game'&&game.mode==='tutorial'&&name!=='home'&&name!=='pause') return;
   switch(name) {
     case 'play':
       if(data.normal) enter(data.normal);
-      else start(data.tutorial?'normal':'tutorial');
       break;
-    case 'classic':
-      dialog('通常プレイ',data.normal?'新しく始めると、途中の盤面は上書きされます。':'難易度を選んでスタート。',
-        difficulties.map((label,d)=>choice(label,()=>{
-          settings.difficulty=d;
-          start('normal',d);
-        },d===settings.difficulty)).concat(choice('閉じる',close)));
-      break;
+    case 'classic': chooseDifficulty(); break;
+    case 'tutorial': start('tutorial'); break;
     case 'stages': stages(); break;
     case 'daily': start('daily',1,localDay()); break;
     case 'calendar': calendar(); break;
@@ -389,7 +452,8 @@ function action(name) {
     case 'pause':
       resetDrag();
       if(game.end) break;
-      stopFeedback();
+      if(game.tutorialBusy) silence();
+      else stopFeedback();
       dialog('一時停止',game.mode==='normal'?'通常プレイの盤面は保存されます。':'ホームに戻ると、このプレイは終了します。',
         [choice('続ける',close,true),choice('ホームへ',home)]);
       break;
