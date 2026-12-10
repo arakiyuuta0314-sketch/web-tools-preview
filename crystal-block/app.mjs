@@ -4,13 +4,14 @@ import {createGameAudio,motionEnabled,vibrate} from './game-feedback.mjs';
 import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?v=4';
 import {empty,difficulties,cellsAt,place,hasMove,deal,puzzle,verify,alternative} from './engine.mjs';
 import {tutorialVersion,tutorialSteps,tutorialSetup,tutorialNextHand,tutorialOnLaunch} from './tutorial.mjs?v=6';
-import {nextStage,stageAddress,stageCounts,stageId,stageProgress,stagePuzzle,stageTotal} from './stage-bank.mjs?v=7';
+import {nextStage,stageAddress,stageCounts,stageId,stageProgress,stagePuzzle,stageTotal} from './prototype-bank.mjs?v=redesign1';
+import {levelAt,nextLevelIn,multiplier,pointsAt,progressiveDeal,verifyChallenge} from './prototype-rules.mjs?v=redesign1';
 
-const key='app016-crystal-preview-v1';
+const key='app016-crystal-redesign-prototype-v1';
 let stored;
-try { stored=JSON.parse(localStorage.getItem(key)); } catch {}
+try { stored=JSON.parse(localStorage.getItem(key)); if(!stored){const old=JSON.parse(localStorage.getItem('app016-crystal-preview-v1'));if(old)stored={settings:old.settings,tutorialVersion:old.tutorialVersion||0,onboardingDisposition:old.onboardingDisposition,tutorialPromptVersion:old.tutorialPromptVersion||0};} } catch {}
 const defaults={difficulty:1,sound:true,vibration:true,motion:true};
-const data={normal:null,best:[0,0,0],replay:0,stages:{},daily:{},tutorialVersion:0,tutorialPromptVersion:0,...stored,
+const data={normal:null,challenge:null,dailyGame:null,best:[0,0,0],replay:0,stages:{},daily:{},tutorialVersion:0,tutorialPromptVersion:0,...stored,
   settings:{...defaults,...stored?.settings}};
 const settings=data.settings;
 let storageError=false;
@@ -42,7 +43,7 @@ logo.alt='';
 shell.set('logo',logo);
 shell.set('brand','✦');
 shell.set('title','クリスタルブロックパズル');
-shell.set('subtitle','並べて消す、宝石のパズル。');
+shell.set('subtitle','並べて消す、宝石のパズル。 · 新方式試遊');
 
 const board=el('div','crystal-board');
 board.setAttribute('role','group');
@@ -93,7 +94,7 @@ function home() {
   }
   leaveGame();
   resumeButton.hidden=!data.normal;
-  shell.set('play-detail',data.normal?difficulties[data.normal.difficulty]+' · '+data.normal.score.toLocaleString()+' 点':
+  shell.set('play-detail',data.normal?difficulties[data.normal.difficulty]+' · Lv.'+levelAt(data.normal.difficulty,data.normal.round)+' · '+data.normal.score.toLocaleString()+' 点':
     '');
   slot('tutorial-detail').hidden=learned();
   screen='home';
@@ -114,22 +115,29 @@ function detail(title,body) {
   shell.show(screen);
 }
 
-function start(mode,difficulty=settings.difficulty,id='') {
+function start(mode,difficulty=settings.difficulty,id='',force=false) {
+  const saveSlot=mode==='stage'?'challenge':mode==='daily'?'dailyGame':null;
+  if(saveSlot&&data[saveSlot]&&!force) {
+    if(data[saveSlot].id===id) {if(mode==='stage') selectStagePage(id); enter(data[saveSlot]);return;}
+    dialog('新しく始めますか？','同じモードの途中の盤面を上書きします。',[choice('新しく始める',()=>start(mode,difficulty,id,true),true),choice('戻る',close)],close);
+    return;
+  }
   const seed=mode==='normal'?Date.now().toString(36)+'-'+Math.random().toString(36).slice(2):mode+'-'+id;
   let setup;
   if(mode==='normal') {
     const board=empty();
-    setup={board,...deal(board,difficulty,seed+':0')};
+    setup={board,...progressiveDeal(board,difficulty,0,seed+':0')};
   } else if(mode==='tutorial') {
     setup=tutorialSetup();
   } else {
-    setup=mode==='stage'?stagePuzzle(id):puzzle(difficulty,seed);
-    if(!verify(setup.board,setup.pieces,setup.proof,{fullClear:true})) throw new Error('Invalid puzzle');
+    setup=mode==='stage'?stagePuzzle(id):id>='2026-12-10'?stagePuzzle('1-'+(Array.from(id).reduce((a,c)=>a+c.charCodeAt(0),0)%3+1)):puzzle(difficulty,seed);
+    if(!(setup.hands?verifyChallenge(setup):verify(setup.board,setup.pieces,setup.proof,{fullClear:true}))) throw new Error('Invalid puzzle');
     if(mode==='stage') selectStagePage(id);
   }
   const state={...setup,mode,difficulty,id,seed,round:0,score:0,combo:0,played:[]};
   snapshot(state);
   if(mode==='normal') { data.normal=state; save(); }
+  else if(saveSlot){data[saveSlot]=state;save();}
   enter(state);
 }
 function snapshot(state) {
@@ -164,10 +172,14 @@ function render(scoreChanged=false) {
   score.append(el('small','',puzzleMode?'目標':'スコア'),
     el('strong',animateScore&&!puzzleMode?'score-pop':'',puzzleMode?'盤面を全消し':game.score.toLocaleString()));
   const status=el('div','meter-right');
-  status.append(el('small','',game.mode==='normal'?'ベスト '+data.best[game.difficulty].toLocaleString():
-    puzzleMode?'残り '+game.pieces.filter(Boolean).length+' ピース · '+game.board.filter(Boolean).length+' マス':
+  if(game.mode==='normal'){
+    const lv=levelAt(game.difficulty,game.round), left=nextLevelIn(game.difficulty,game.round);
+    status.append(el('strong','level-label','Lv.'+lv+' · ×'+multiplier(lv).toFixed(1)),
+      el('small','',left?'次まで '+left+' 組':'MAX · 最高レベル'));
+    score.append(el('small','best-inline','ベスト '+data.best[game.difficulty].toLocaleString()+(game.combo>1?' · '+game.combo+'コンボ':'')));
+  } else status.append(el('small','',puzzleMode?'残り '+(game.pieces.filter(Boolean).length+(game.hands?3*(game.hands.length-game.round-1):0))+' ピース · '+game.board.filter(Boolean).length+' マス':
     game.mode==='replay'?'ベスト '+data.replay.toLocaleString():'練習'),
-    el('strong','combo',game.combo>1?game.combo+' コンボ':''));
+    el('strong','combo',game.hands?'配布 '+(game.round+1)+' / '+game.hands.length:game.combo>1?game.combo+' コンボ':''));
   const meter=slot('game-status');
   meter.replaceChildren(score,status);
   squares.forEach((square,i)=>{
@@ -336,7 +348,10 @@ function commit(i,x,y) {
   }
   resetDrag();
   const color=game.pieces[i].color;
-  const {board,combo,points}=result;
+  const {board,combo}=result;
+  const priorLevel=game.mode==='normal'?levelAt(game.difficulty,game.round):game.mode==='replay'?game.replayLevel||1:1;
+  const points=game.mode==='normal'||game.mode==='replay'&&game.replayLevel?pointsAt(result.points,priorLevel):result.points;
+  result.points=points;
   game.board=board;
   game.combo=combo;
   game.score+=points;
@@ -353,7 +368,7 @@ function commit(i,x,y) {
   } else if(game.mode==='normal') {
     data.best[game.difficulty]=Math.max(data.best[game.difficulty],game.score);
     if(usedAll) {
-      const next=deal(board,game.difficulty,game.seed+':'+String(++game.round));
+      const next=progressiveDeal(board,game.difficulty,++game.round,game.seed+':'+String(game.round));
       if(next) {
         Object.assign(game,next,{played:[]});
         snapshot(game);
@@ -361,15 +376,25 @@ function commit(i,x,y) {
     } else if(!hasMove(board,game.pieces)) game.end='blocked';
     data.normal=game.end?null:game;
   } else {
-    if(usedAll) game.end=game.goal==='hand'||result.allClear?'clear':'remaining';
+    if(usedAll&&game.hands&&game.round+1<game.hands.length){
+      game.round++;
+      game.pieces=game.hands[game.round].slice();
+      game.proof=game.route[game.round];
+      game.played=[];
+      snapshot(game);
+      if(!hasMove(board,game.pieces)) game.end='blocked';
+    } else if(usedAll) game.end=game.goal==='hand'||result.allClear?'clear':'remaining';
     else if(!hasMove(board,game.pieces)) game.end='blocked';
     if(game.end==='clear' && game.mode==='stage') data.stages[game.id]=Math.max(game.score,data.stages[game.id]||0);
     if(game.end==='clear' && game.mode==='daily') data.daily[game.id]=Math.max(game.score,data.daily[game.id]||0);
     if(game.mode==='replay') data.replay=Math.max(game.score,data.replay);
+    if(game.mode==='stage') data.challenge=game.end?null:game;
+    if(game.mode==='daily') data.dailyGame=game.end?null:game;
   }
   if(!target) save();
   selected=-1;
   notice=result.allClear?'全消し！ +'+points:result.lines?result.lines+' ライン消去 · +'+points:'+'+points+' 点';
+  if(game.mode==='normal'&&levelAt(game.difficulty,game.round)>priorLevel&&!game.end) notice='LEVEL UP! Lv.'+levelAt(game.difficulty,game.round)+' · ×'+multiplier(levelAt(game.difficulty,game.round)).toFixed(1);
   if(target) notice=result.allClear?'全消し！ 盤面が空になりました。':
     combo>1?'縦一列が消えて、'+combo+'コンボ！':result.rows.length?'横一列が消えました！':'空きマスに置けました。';
   render(true);
@@ -412,9 +437,9 @@ function outcome() {
     return;
   }
   const fullClear=current.mode!=='normal'&&current.goal!=='hand';
-  const prior=current.end!=='clear'&&alternative(current.snapshot,current.played,fullClear);
+  const prior=current.end!=='clear'&&!current.hands&&alternative(current.snapshot,current.played,fullClear);
   const reason={
-    clear:current.goal==='hand'?'3つすべてのピースを配置しました。':'盤面のクリスタルをすべて消しました。',
+    clear:current.goal==='hand'?'3つすべてのピースを配置しました。':'全ピースを使用して、盤面のクリスタルをすべて消しました。',
     blocked:'残ったピースを置ける空きがありません。',
     'no-deal':'3つのピースを置ける新しい組み合わせがありません。',
     remaining:current.board.filter(Boolean).length+' マス残りました。'
@@ -430,10 +455,10 @@ function outcome() {
     if(next) buttons.push(choice('次のステージ',()=>start('stage',stageAddress(next).difficulty,next),true));
   }
   if(current.mode==='stage'||current.mode==='daily') {
-    buttons.push(choice('最初から',()=>start(current.mode,current.difficulty,current.id),!buttons.length));
+    buttons.push(choice('最初から',()=>start(current.mode,current.difficulty,current.id,true),!buttons.length));
   }
   if(prior) buttons.push(choice('同じ場面を再挑戦',()=>enter({
-    ...current,...prior,mode:'replay',score:0,played:[],end:null,goal:fullClear?'clear':'hand'
+    ...current,...prior,mode:'replay',score:0,played:[],end:null,goal:fullClear?'clear':'hand',replayLevel:current.mode==='normal'?levelAt(current.difficulty,prior.round):current.replayLevel
   }),!buttons.length));
   buttons.push(choice('ホームへ',home,!buttons.length));
   dialog(current.end==='clear'?'クリア！':'プレイ終了',content,buttons,home);
@@ -500,11 +525,13 @@ function stages(focus) {
     const id=stageId(d,n), complete=isCleared(id);
     const button=control('',()=>start('stage',d,id),complete?'stage-complete':'');
     button.dataset.stageId=id;
-    button.append(el('strong','','ステージ '+n),el('small','',complete?'✓ クリア':'○ 未クリア'));
+    button.append(el('strong','','ステージ '+n),el('small','',stagePuzzle(id).hands.length*3+' ピース'),el('small','',complete?'✓ クリア':data.challenge?.id===id?'続きあり':'○ 未クリア'));
     cards.append(button);
   }
   group.append(heading,nav,cards);
-  body.append(tabs,jump,group);
+  body.append(el('p','detail-intro','新方式の試遊9問 · 3つずつ出るピースで最後に全消し'),tabs);
+  if(data.challenge) body.append(control('続きから · '+difficulties[data.challenge.difficulty]+' '+data.challenge.id.split('-')[1],()=>start('stage',data.challenge.difficulty,data.challenge.id)));
+  body.append(jump,group);
   detail('全消しチャレンジ',body);
   if(focus) (body.querySelector(focus)||pageLabel).focus();
 }
@@ -579,7 +606,7 @@ function preferences() {
 }
 function chooseDifficulty() {
   dialog('通常プレイ','難易度を選んでスタート。',
-    difficulties.map((label,d)=>choice(label,()=>{
+    difficulties.map((label,d)=>choice(label+' · Lv.'+levelAt(d,0)+' / ×'+multiplier(levelAt(d,0)).toFixed(1),()=>{
       const begin=()=>{
         settings.difficulty=d;
         start('normal',d);
@@ -611,7 +638,7 @@ function action(name) {
       if(game.end) break;
       if(game.tutorialBusy) silence();
       else stopFeedback();
-      dialog('一時停止',game.mode==='normal'?'通常プレイの盤面は保存されます。':'ホームに戻ると、このプレイは終了します。',
+      dialog('一時停止',['normal','stage','daily'].includes(game.mode)?'途中の盤面は保存されます。':'ホームに戻ると、このプレイは終了します。',
         [choice('続ける',close,true),choice(game.mode==='tutorial'?'スキップしてホームへ':'ホームへ',home)]);
       break;
     case 'back':
@@ -629,4 +656,3 @@ else {
       [choice('あそびかたを試す',()=>start('tutorial'),true),choice('あとで',close)]);
   }
 }
-
