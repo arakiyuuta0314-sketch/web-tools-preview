@@ -44,7 +44,7 @@ export function place(board, piece, x, y, combo=0) {
   });
   const lines = rows.length+cols.length, streak = lines ? combo+1 : 0;
   const allClear = !next.some(Boolean);
-  return {board:next,cells,cleared,lines,combo:streak,allClear,
+  return {board:next,cells,cleared,rows,cols,lines,combo:streak,allClear,
     points:cells.length+10*lines*lines+5*lines*Math.max(0,streak-1)+(allClear?60:0)};
 }
 
