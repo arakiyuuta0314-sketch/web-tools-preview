@@ -223,6 +223,7 @@
 .tutorial-intro p {font-size:.88rem}
 .coach-layer {position:fixed;inset:0;z-index:9;pointer-events:none;overflow:hidden}
 .coach-hole {position:absolute;border-radius:6px;box-shadow:0 0 0 150vmax #070b14c4}
+body[data-screen="game"] .coach-hole {box-shadow:0 0 0 150vmax #070b1438}
 .coach-note {
   position:absolute;transform:translateX(-50%);width:min(276px,calc(100vw - 16px));
   background:#202a37;color:#edf1f5;border:1px solid #627183;border-radius:9px;
