@@ -85,8 +85,14 @@
 .meter-right {display:grid;text-align:right;align-content:center}
 .combo {font-size:.95rem;color:var(--kit-gold)}
 .tray {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.kit-template .tray,.kit-template .tray * {
+  touch-action:none;
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+}
 .kit-template .piece {
-  display:grid;place-items:center;min-height:84px;padding:4px;touch-action:none;user-select:none;
+  display:grid;place-items:center;min-height:84px;padding:4px;
   background:linear-gradient(160deg,#24345c,#111a32);border-color:#35466d;
 }
 .kit-template .piece:is([aria-pressed=true],.held) {
@@ -99,16 +105,23 @@
 }
 .mini {display:grid;grid-auto-rows:clamp(11px,3.9vw,15px);grid-auto-columns:clamp(11px,3.9vw,15px);gap:1px;pointer-events:none}
 .mini .gem {border-radius:3px}
+.floating-piece {
+  position:fixed;left:0;top:0;z-index:10;
+  filter:drop-shadow(0 3px 5px #020819) brightness(1.1);
+}
+.floating-piece.invalid-drop .gem {outline:2px solid #ff96ae;outline-offset:-2px}
 .vacancy {color:#7486b0}
 .kit-template .kit-message {min-height:2.2em;display:grid;place-items:center;color:#d7e8ff}
 .kit-template .tutorial .kit-message {display:none}
+.kit-template .tutorial .kit-game-header [data-action=home] {font-size:.65rem;padding:0}
+.kit-template .tutorial .kit-meter {min-height:3.6rem}
 .tutorial .crystal-board,.tutorial .tray {position:relative}
 .tutorial :is(.crystal-board,.tray)::after {
   content:"";position:absolute;inset:0;z-index:1;border-radius:14px;
   background:#030714a6;pointer-events:none;
 }
 .kit-template .tutorial .square:disabled {opacity:1}
-.kit-template .tutorial :is(.target,.target-piece) {position:relative;z-index:2}
+.kit-template .tutorial :is(.target,.target-piece,.invalid) {position:relative;z-index:2}
 .kit-template .tutorial .target:not(:disabled) {border-style:solid}
 .kit-template .tutorial .target-piece {border-color:#c8fbff;box-shadow:0 0 12px #79d9ff65}
 .kit-template .coach {
@@ -116,6 +129,9 @@
   background:#151f38;color:#f6f8ff;font-size:.82rem;line-height:1.4;
 }
 .coach-count {display:block;color:var(--kit-muted);font-size:.74rem}
+.coach-text {display:grid}
+.coach-text > p {grid-area:1 / 1}
+.coach-sizing {visibility:hidden}
 .tutorial-summary {display:grid;gap:8px}
 .effects {
   position:absolute;inset:0;z-index:2;pointer-events:none;

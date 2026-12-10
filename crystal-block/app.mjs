@@ -3,7 +3,7 @@ import {localDay,shiftDay,consecutiveDays} from './calendar.mjs';
 import {createGameAudio,motionEnabled,vibrate} from './game-feedback.mjs';
 import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?v=4';
 import {empty,difficulties,cellsAt,place,hasMove,deal,puzzle,verify,alternative} from './engine.mjs';
-import {tutorialVersion,tutorialSteps,tutorialSetup,tutorialNextHand} from './tutorial.mjs?v=4';
+import {tutorialVersion,tutorialSteps,tutorialSetup,tutorialNextHand,tutorialOnLaunch} from './tutorial.mjs?v=5';
 
 const key='app016-crystal-preview-v1';
 let stored;
@@ -61,25 +61,38 @@ const guide=el('div','coach');
 guide.setAttribute('role','status');
 const stepCount=el('strong','coach-count');
 const instruction=el('p');
-guide.append(stepCount,instruction);
+const guideText=el('div','coach-text');
+for(const {guide} of tutorialSteps) {
+  const sizingText=el('p','coach-sizing',guide);
+  sizingText.setAttribute('aria-hidden','true');
+  guideText.append(sizingText);
+}
+guideText.append(instruction);
+guide.append(stepCount,guideText);
 const gameArea=el('div','game-area');
 gameArea.append(tray,guide);
 shell.set('game-extra',gameArea);
 slot('board').append(board,fx);
 const effects=mountCrystalEffects(fx,settings,el);
 function stopFeedback() { effects.reset(); silence(); }
-document.addEventListener('visibilitychange',()=>{if(document.hidden) stopFeedback();});
-window.addEventListener('pagehide',stopFeedback);
+function suspendInput() { resetDrag(); stopFeedback(); }
+document.addEventListener('visibilitychange',()=>{if(document.hidden) suspendInput();});
+window.addEventListener('pagehide',suspendInput);
 let game, selected=-1, drag=null, completion, screen, notice='';
 const gameScreen=board.closest('[data-screen=game]');
 const resumeButton=slot('play-detail').closest('button');
-const learned=()=>data.tutorialVersion>=tutorialVersion;
+const homeButton=gameScreen.querySelector('[data-action=home]');
+const learned=()=>data.tutorialVersion>=tutorialVersion||data.onboardingDisposition==='completed';
 const tutorialTarget=()=>game.mode==='tutorial'&&!game.tutorialBusy&&!game.end?
   tutorialSteps[game.played.length]:null;
 const canUsePiece=i=>screen==='game'&&!game.end&&!!game.pieces[i]&&
   (game.mode!=='tutorial'||tutorialTarget()?.slot===i);
 
 function home() {
+  if(screen==='game'&&game.mode==='tutorial'&&!learned()&&data.onboardingDisposition!=='skipped') {
+    data.onboardingDisposition='skipped';
+    save();
+  }
   leaveGame();
   resumeButton.hidden=!data.normal;
   shell.set('play-detail',data.normal?difficulties[data.normal.difficulty]+' · '+data.normal.score.toLocaleString()+' 点':
@@ -87,12 +100,6 @@ function home() {
   slot('tutorial-detail').hidden=learned();
   screen='home';
   shell.show(screen);
-  if(!learned()&&(data.tutorial||data.normal)&&data.tutorialPromptVersion<tutorialVersion) {
-    data.tutorialPromptVersion=tutorialVersion;
-    save();
-    dialog('あそびかたが新しくなりました','6ステップで置き方やコンボを練習できます。あとからホームでも試せます。',
-      [choice('あそびかたを試す',()=>start('tutorial'),true),choice('あとで',close)]);
-  }
 }
 
 function leaveGame() {
@@ -137,6 +144,8 @@ function enter(state) {
   notice='';
   screen='game';
   gameScreen.classList.toggle('tutorial',game.mode==='tutorial');
+  homeButton.textContent=game.mode==='tutorial'?'スキップ':'‹';
+  homeButton.setAttribute('aria-label',game.mode==='tutorial'?'練習をスキップしてホームへ':'ホーム');
   shell.set('game-title',({
     normal:'通常 · '+difficulties[game.difficulty],stage:'全消し '+game.id.split('-')[1],
     daily:game.id.replaceAll('-',' / '),replay:'再挑戦',tutorial:'あそびかた'
@@ -207,54 +216,100 @@ function select(i) {
 
 function beginDrag(event,i) {
   if(!canUsePiece(i)||drag||!event.isPrimary||event.button!==0) return;
-  drag={i,id:event.pointerId,startX:event.clientX,startY:event.clientY};
-  event.currentTarget.classList.add('held');
-  event.currentTarget.setPointerCapture(event.pointerId);
+  event.preventDefault();
+  suppressClick=true;
+  const source=event.currentTarget, piece=game.pieces[i];
+  const floating=mini(piece);
+  floating.classList.add('floating-piece');
+  floating.setAttribute('aria-hidden','true');
+  const {left,top,width,height}=squares[0].getBoundingClientRect();
+  const stepX=squares[1].getBoundingClientRect().left-left;
+  const stepY=squares[8].getBoundingClientRect().top-top;
+  const pieceWidth=Math.max(...piece.shape.map(([x])=>x))*stepX+width;
+  const pieceHeight=Math.max(...piece.shape.map(([,y])=>y))*stepY+height;
+  drag={i,id:event.pointerId,source,floating,startX:event.clientX,startY:event.clientY,
+    left,top,stepX,stepY,halfWidth:pieceWidth/2,halfHeight:pieceHeight/2,
+    lift:event.pointerType==='mouse'?0:Math.max(height*1.4,pieceHeight/2+height*.3)};
+  Object.assign(floating.style,{gridAutoColumns:width+'px',gridAutoRows:height+'px',
+    columnGap:(stepX-width)+'px',rowGap:(stepY-height)+'px'});
+  source.classList.add('held');
+  document.body.append(floating);
+  positionFloat(event);
+  try { source.setPointerCapture(event.pointerId); } catch {}
+}
+
+function floatOrigin(event) {
+  return [event.clientX-drag.halfWidth,event.clientY-drag.lift-drag.halfHeight];
+}
+function positionFloat(event) {
+  const [x,y]=floatOrigin(event);
+  drag.floating.style.transform=`translate3d(${x}px,${y}px,0)`;
 }
 function getAim(event) {
-  const {left,top,width,height}=squares[0].getBoundingClientRect();
-  const step=squares[1].getBoundingClientRect().left-left;
-  const piece=game.pieces[drag.i];
-  const w=1+Math.max(...piece.shape.map(([x])=>x));
-  const h=1+Math.max(...piece.shape.map(([,y])=>y));
-  const lift=event.pointerType==='mouse'?0:height*1.4;
-  const x=Math.round((event.clientX-left-width/2)/step-(w-1)/2);
-  const y=Math.round((event.clientY-top-height/2-lift)/step-(h-1)/2);
-  const cells=cellsAt(piece.shape,x,y);
-  return {x,y,cells,valid:cells.every(i=>i>=0&&!game.board[i])};
+  const [left,top]=floatOrigin(event);
+  const rawX=(left-drag.left)/drag.stepX, rawY=(top-drag.top)/drag.stepY;
+  const target=tutorialTarget();
+  const snapped=target&&Math.hypot(rawX-target.x,rawY-target.y)<=.75;
+  const x=snapped?target.x:Math.round(rawX), y=snapped?target.y:Math.round(rawY);
+  const cells=cellsAt(game.pieces[drag.i].shape,x,y);
+  return {x,y,cells,valid:(!target||snapped)&&cells.every(i=>i>=0&&!game.board[i])};
 }
 function clearGhost() {
   squares.forEach(s=>s.classList.remove('ghost','invalid'));
 }
 function resetDrag() {
-  if(drag) tray.children[drag.i]?.classList.remove('held');
+  if(!drag) return;
+  const {source,id,floating}=drag;
   drag=null;
+  floating.remove();
+  source.classList.remove('held');
   clearGhost();
+  try { if(source.hasPointerCapture(id)) source.releasePointerCapture(id); } catch {}
 }
 let suppressClick=false;
-tray.addEventListener('click',event=>{
-  if(suppressClick && event.detail!==0) { event.stopImmediatePropagation(); suppressClick=false; }
+window.addEventListener('pointerdown',event=>{
+  if(event.isPrimary&&!drag) suppressClick=false;
 },true);
-tray.addEventListener('pointermove',event=>{
+window.addEventListener('click',event=>{
+  if(!suppressClick||event.detail===0) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+},true);
+const movedEnough=event=>Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)>=7;
+const inViewport=event=>event.clientX>=0&&event.clientY>=0&&
+  event.clientX<window.innerWidth&&event.clientY<window.innerHeight;
+// Window listeners also receive the gesture when pointer capture is unavailable.
+window.addEventListener('pointermove',event=>{
   if(drag?.id!==event.pointerId) return;
-  if(!drag.moved && Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)<7) return;
-  drag.moved=true;
+  if(!inViewport(event)||(event.pointerType==='mouse'&&!(event.buttons&1))) { resetDrag(); return; }
+  positionFloat(event);
+  drag.moved||=movedEnough(event);
+  if(!drag.moved) return;
   const {cells,valid}=getAim(event);
   clearGhost();
-  if(game.mode==='tutorial'&&(!valid||!cells.every(i=>squares[i].classList.contains('target')))) return;
+  drag.floating.classList.toggle('invalid-drop',!valid);
   cells.forEach(i=>{ if(i>=0) squares[i].classList.add(valid?'ghost':'invalid'); });
-});
-tray.addEventListener('pointerup',event=>{
+},true);
+window.addEventListener('pointerup',event=>{
   if(drag?.id!==event.pointerId) return;
-  if(!drag.moved) { resetDrag(); return; }
-  const i=drag.i, aim=getAim(event);
+  if(!inViewport(event)) { resetDrag(); return; }
+  const {i,source}=drag;
+  const moved=drag.moved||movedEnough(event);
+  const aim=moved?getAim(event):null;
   resetDrag();
-  suppressClick=true;
-  setTimeout(()=>{suppressClick=false;},0);
-  commit(i,aim.x,aim.y);
-});
-tray.addEventListener('pointercancel',resetDrag);
-tray.addEventListener('lostpointercapture',event=>{ if(drag?.id===event.pointerId) resetDrag(); });
+  if(aim?.valid) commit(i,aim.x,aim.y);
+  else if(moved&&game.mode!=='tutorial') {
+    notice='ここには置けません。';
+    updateMessage();
+  } else if(!moved&&source.contains(document.elementFromPoint(event.clientX,event.clientY))) select(i);
+},true);
+function cancelPointer(event) { if(drag?.id===event.pointerId) resetDrag(); }
+window.addEventListener('pointercancel',cancelPointer,true);
+window.addEventListener('lostpointercapture',cancelPointer,true);
+window.addEventListener('pointerout',event=>{ if(!event.relatedTarget) cancelPointer(event); },true);
+window.addEventListener('blur',resetDrag);
+window.addEventListener('resize',resetDrag);
+tray.addEventListener('contextmenu',event=>event.preventDefault());
 
 function commit(i,x,y) {
   if(!canUsePiece(i)) return;
@@ -266,6 +321,7 @@ function commit(i,x,y) {
     updateMessage();
     return;
   }
+  resetDrag();
   const color=game.pieces[i].color;
   const {board,combo,points}=result;
   game.board=board;
@@ -276,6 +332,11 @@ function commit(i,x,y) {
   const usedAll=!game.pieces.some(Boolean);
   if(target) {
     game.tutorialBusy=true;
+    if(game.played.length===tutorialSteps.length) {
+      data.tutorialVersion=tutorialVersion;
+      data.onboardingDisposition='completed';
+      save();
+    }
   } else if(game.mode==='normal') {
     data.best[game.difficulty]=Math.max(data.best[game.difficulty],game.score);
     if(usedAll) {
@@ -313,8 +374,6 @@ function advanceTutorial(usedAll) {
   game.tutorialBusy=false;
   if(game.played.length===tutorialSteps.length) {
     game.end='clear';
-    data.tutorialVersion=tutorialVersion;
-    save();
     outcome();
     return;
   }
@@ -455,11 +514,21 @@ function action(name) {
       if(game.tutorialBusy) silence();
       else stopFeedback();
       dialog('一時停止',game.mode==='normal'?'通常プレイの盤面は保存されます。':'ホームに戻ると、このプレイは終了します。',
-        [choice('続ける',close,true),choice('ホームへ',home)]);
+        [choice('続ける',close,true),choice(game.mode==='tutorial'?'スキップしてホームへ':'ホームへ',home)]);
       break;
     case 'back':
     case 'home': home(); break;
   }
 }
-home();
+const onboarding=tutorialOnLaunch(data);
+if(onboarding==='start') start('tutorial');
+else {
+  home();
+  if(onboarding==='offer') {
+    data.tutorialPromptVersion=tutorialVersion;
+    save();
+    dialog('あそびかたが新しくなりました','6ステップで置き方やコンボを練習できます。あとからホームでも試せます。',
+      [choice('あそびかたを試す',()=>start('tutorial'),true),choice('あとで',close)]);
+  }
+}
 
