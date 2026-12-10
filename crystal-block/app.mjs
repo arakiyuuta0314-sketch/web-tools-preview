@@ -3,7 +3,7 @@ import {localDay,shiftDay,consecutiveDays} from './calendar.mjs';
 import {createGameAudio,motionEnabled,vibrate} from './game-feedback.mjs';
 import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?v=4';
 import {empty,difficulties,cellsAt,place,hasMove,deal,puzzle,verify,alternative} from './engine.mjs';
-import {tutorialVersion,tutorialSteps,tutorialSetup,tutorialNextHand,tutorialOnLaunch} from './tutorial.mjs?v=5';
+import {tutorialVersion,tutorialSteps,tutorialSetup,tutorialNextHand,tutorialOnLaunch} from './tutorial.mjs?v=6';
 
 const key='app016-crystal-preview-v1';
 let stored;
@@ -60,15 +60,9 @@ tray.setAttribute('aria-label','ピース');
 const guide=el('div','coach');
 guide.setAttribute('role','status');
 const stepCount=el('strong','coach-count');
+const coachTitle=el('strong','coach-title');
 const instruction=el('p');
-const guideText=el('div','coach-text');
-for(const {guide} of tutorialSteps) {
-  const sizingText=el('p','coach-sizing',guide);
-  sizingText.setAttribute('aria-hidden','true');
-  guideText.append(sizingText);
-}
-guideText.append(instruction);
-guide.append(stepCount,guideText);
+guide.append(coachTitle,stepCount,instruction);
 const gameArea=el('div','game-area');
 gameArea.append(tray,guide);
 shell.set('game-extra',gameArea);
@@ -147,7 +141,8 @@ function enter(state) {
   homeButton.textContent=game.mode==='tutorial'?'スキップ':'‹';
   homeButton.setAttribute('aria-label',game.mode==='tutorial'?'練習をスキップしてホームへ':'ホーム');
   shell.set('game-title',({
-    normal:'通常 · '+difficulties[game.difficulty],stage:'全消し '+game.id.split('-')[1],
+    normal:'通常プレイ · '+difficulties[game.difficulty],
+    stage:difficulties[game.difficulty]+' · ステージ '+game.id.split('-')[1],
     daily:game.id.replaceAll('-',' / '),replay:'再挑戦',tutorial:'あそびかた'
   })[game.mode]);
   render();
@@ -158,18 +153,24 @@ function render(scoreChanged=false) {
   const tutorial=game.mode==='tutorial';
   const target=tutorialTarget();
   const highlights=target?cellsAt(game.pieces[target.slot].shape,target.x,target.y):[];
-  const score=el('div',scoreChanged&&!document.hidden&&motionEnabled(settings)?'score-pop':'',game.score.toLocaleString());
-  score.prepend(el('small','','スコア'));
+  const puzzleMode=game.mode==='stage'||game.mode==='daily'||game.mode==='replay'&&game.goal==='clear';
+  const animateScore=scoreChanged&&!document.hidden&&motionEnabled(settings);
+  const score=el('div','meter-score');
+  score.append(el('small','',puzzleMode?'目標':'スコア'),
+    el('strong',animateScore&&!puzzleMode?'score-pop':'',puzzleMode?'盤面を全消し':game.score.toLocaleString()));
   const status=el('div','meter-right');
-  if(game.combo>1) status.append(el('strong','combo',game.combo+' コンボ'));
   status.append(el('small','',game.mode==='normal'?'ベスト '+data.best[game.difficulty].toLocaleString():
-    game.mode==='replay'?'再挑戦ベスト '+data.replay.toLocaleString():'残り '+game.board.filter(Boolean).length+' マス'));
+    puzzleMode?'残り '+game.pieces.filter(Boolean).length+' ピース · '+game.board.filter(Boolean).length+' マス':
+    game.mode==='replay'?'ベスト '+data.replay.toLocaleString():'練習'),
+    el('strong','combo',game.combo>1?game.combo+' コンボ':''));
   const meter=slot('game-status');
   meter.replaceChildren(score,status);
   squares.forEach((square,i)=>{
     const color=game.board[i];
+    const context=target&&(target.line==='row'&&(i>>3)===target.y||
+      target.line==='column'&&i%8===target.x);
     square.className='square'+(color?' gem c'+color:'')+
-      (highlights.includes(i)?' target':'');
+      (highlights.includes(i)?' target':context?' line-context':'');
     square.disabled=tutorial&&i!==highlights[0];
     square.setAttribute('aria-label',(i>>3)+1+'行 '+(i%8+1)+'列 '+(color?'配置済み':'空き'));
   });
@@ -181,16 +182,23 @@ function render(scoreChanged=false) {
     button.disabled=!canUsePiece(i);
     if(target?.slot===i) button.classList.add('target-piece');
     if(piece) {
-      button.append(mini(piece));
+      const preview=mini(piece);
+      preview.style.setProperty('--piece-width',1+Math.max(...piece.shape.map(([x])=>x)));
+      preview.style.setProperty('--piece-height',1+Math.max(...piece.shape.map(([,y])=>y)));
+      button.append(preview);
       button.onpointerdown=e=>beginDrag(e,i);
-    } else button.append(el('span','vacancy','·'));
+    } else {
+      button.classList.add('used');
+      button.append(el('span','vacancy','✓'));
+    }
     return button;
   }));
   guide.hidden=!tutorial;
   if(tutorial) {
     const index=game.played.length-(game.tutorialBusy||game.end?1:0);
     stepCount.textContent=(index+1)+' / '+tutorialSteps.length;
-    instruction.textContent=target?target.guide:notice;
+    coachTitle.textContent=target?target.title:'✓ '+notice;
+    instruction.textContent=target?.guide||'';
   }
   updateMessage();
 }
@@ -204,7 +212,7 @@ function mini(piece) {
   return element;
 }
 function updateMessage() {
-  slot('message').textContent=notice||(selected<0?'ピースをドラッグ、またはタップで選択':'盤面をタップして配置（ピースの左上が基準）');
+  slot('message').textContent=notice||(selected<0?'ドラッグで配置 · タップで選択':'ピースの左上を置くマスをタップ');
 }
 function select(i) {
   if(!canUsePiece(i)) return;
@@ -409,23 +417,47 @@ function outcome() {
   const content=el('div','result',reason);
   content.append(el('strong','result-score',current.score.toLocaleString()+' 点'));
   if(prior) content.append(el('p','analysis',fullClear?'今回の3ピースには、全消しできる別の置き方がありました。':'最後の配布には、3つすべてを置ける別の置き方がありました。'));
-  const buttons=[choice('ホームへ',home,!prior)];
-  if(prior) buttons.unshift(choice('同じ場面を再挑戦',()=>enter({
+  const buttons=[];
+  if(current.mode==='normal') buttons.push(choice('新しく始める · '+difficulties[current.difficulty],
+    ()=>start('normal',current.difficulty),true));
+  if(current.mode==='stage'&&current.end==='clear') {
+    const stage=Number(current.id.split('-')[1]);
+    const nextDifficulty=current.difficulty+(stage===3?1:0);
+    if(nextDifficulty<difficulties.length) {
+      const nextStage=stage===3?1:stage+1;
+      buttons.push(choice('次のステージ',()=>start('stage',nextDifficulty,nextDifficulty+'-'+nextStage),true));
+    }
+  }
+  if(current.mode==='stage'||current.mode==='daily') {
+    buttons.push(choice('最初から',()=>start(current.mode,current.difficulty,current.id),!buttons.length));
+  }
+  if(prior) buttons.push(choice('同じ場面を再挑戦',()=>enter({
     ...current,...prior,mode:'replay',score:0,played:[],end:null,goal:fullClear?'clear':'hand'
-  }),true));
-  if(current.mode==='stage'||current.mode==='daily') buttons.push(choice('最初から',()=>start(current.mode,current.difficulty,current.id)));
+  }),!buttons.length));
+  buttons.push(choice('ホームへ',home,!buttons.length));
   dialog(current.end==='clear'?'クリア！':'プレイ終了',content,buttons,home);
 }
 
 function list() { return el('div','detail-list'); }
 function stages() {
-  const body=list();
+  const body=el('div','detail-list stage-list');
+  body.append(el('p','detail-intro','3つのピースで、盤面のクリスタルをすべて消そう。'));
   difficulties.forEach((name,d)=>{
-    body.append(el('h2','',name));
+    const group=el('section','kit-panel stage-group');
+    const heading=el('div','stage-heading');
+    const cards=el('div','stage-cards');
+    let cleared=0;
     for(let n=1;n<=3;n++) {
       const id=d+'-'+n;
-      body.append(control('ステージ '+n+(data.stages[id]?' · ✓ '+data.stages[id]+' 点':''),()=>start('stage',d,id)));
+      const complete=Boolean(data.stages[id]);
+      cleared+=Number(complete);
+      const button=control('',()=>start('stage',d,id),complete?'stage-complete':'');
+      button.append(el('strong','','ステージ '+n),el('small','',complete?'✓ クリア':'○ 未クリア'));
+      cards.append(button);
     }
+    heading.append(el('h2','',name),el('small','',cleared+' / 3 クリア'));
+    group.append(heading,cards);
+    body.append(group);
   });
   detail('全消しチャレンジ',body);
 }
@@ -444,38 +476,57 @@ function calendar(offset=0) {
   for(let day=0;day<31;day++) {
     const date=shiftDay(first,day);
     if(date.slice(0,7)!==first.slice(0,7)) break;
-    const button=control(String(day+1)+(data.daily[date]?' ✓':''),()=>start('daily',1,date));
+    const complete=Boolean(data.daily[date]);
+    const button=control('',()=>start('daily',1,date),complete?'day-complete':'');
+    button.append(el('span','',String(day+1)));
+    if(complete) button.append(el('small','','✓'));
     button.disabled=date>today;
     button.setAttribute('aria-label',date+(data.daily[date]?' クリア済み':''));
     if(date===today) button.setAttribute('aria-current','date');
     grid.append(button);
   }
-  body.append(nav,grid);
+  const legend=el('div','calendar-legend');
+  legend.append(el('small','','○ 今日'),el('small','','✓ クリア済み'));
+  body.append(nav,grid,legend);
   detail('デイリーカレンダー',body);
 }
 function records() {
   const body=list();
-  body.append(el('h2','','通常プレイ'));
-  difficulties.forEach((name,i)=>body.append(el('p','kit-panel',name+' · '+data.best[i].toLocaleString()+' 点')));
-  body.append(el('h2','','達成状況'),
-    el('p','kit-panel','全消しチャレンジ · '+Object.keys(data.stages).length+' / 9'),
-    el('p','kit-panel','デイリー · '+Object.keys(data.daily).length+' 日クリア'),
-    el('p','kit-panel','デイリー連続 · '+consecutiveDays(localDay(),date=>!!data.daily[date])+' 日'),
-    el('p','kit-panel','再挑戦ベスト · '+data.replay.toLocaleString()+' 点'));
+  const group=(title,entries)=>{
+    const panel=el('section','kit-panel record-group');
+    panel.append(el('h2','',title));
+    for(const [label,value] of entries) {
+      const row=el('p','record-row');
+      row.append(el('span','',label),el('strong','',value));
+      panel.append(row);
+    }
+    return panel;
+  };
+  body.append(group('通常プレイのベスト',difficulties.map((name,i)=>[name,data.best[i].toLocaleString()+' 点'])),
+    group('達成状況',[
+      ['全消しチャレンジ',Object.keys(data.stages).length+' / 9'],
+      ['デイリー',Object.keys(data.daily).length+' 日クリア'],
+      ['デイリー連続',consecutiveDays(localDay(),date=>!!data.daily[date])+' 日'],
+      ['再挑戦ベスト',data.replay.toLocaleString()+' 点']
+    ]));
   if(storageError) body.append(el('p','kit-panel','このブラウザーでは記録を保存できません。'));
   detail('自己記録',body);
 }
 function preferences() {
   const body=list();
+  const panel=el('div','kit-panel settings-group');
   for(const [id,label] of [['sound','効果音'],['vibration','振動'],['motion','アニメーション']]) {
-    const row=el('label','kit-panel preference'), input=el('input');
+    const row=el('label','preference'), input=el('input');
     input.type='checkbox';
+    input.setAttribute('role','switch');
     input.checked=settings[id];
     input.onchange=()=>{ if(!input.checked) silence(); settings[id]=input.checked; save(); };
-    row.append(label,input);
-    body.append(row);
+    const track=el('span','switch-track');
+    track.setAttribute('aria-hidden','true');
+    row.append(el('span','',label),input,track);
+    panel.append(row);
   }
-  body.append(el('small','','効果音と振動は、対応する端末で動作します。'),
+  body.append(panel,el('small','detail-intro','効果音と振動は、対応する端末で動作します。'),
     control('あそびかたを試す',()=>start('tutorial')));
   detail('設定',body);
 }
