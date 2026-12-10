@@ -29,8 +29,10 @@ export function createCoach() {
   function position(reveal=false) {
     if(!target) return;
     let rect=target.getBoundingClientRect();
+    const controls=document.querySelector('.practice-game:not([hidden]) .mine-controls');
+    const noteEdge=()=>Math.max(rect.bottom,controls?.getBoundingClientRect().bottom??0);
     const bottom=document.querySelector('#kit-banner').getBoundingClientRect().top;
-    const overflow=rect.bottom+16+note.offsetHeight-bottom;
+    const overflow=noteEdge()+16+note.offsetHeight-bottom;
     if(reveal) {
       const adjustment=overflow>0?overflow:Math.min(0,rect.top-8);
       const desired=Math.max(0,Math.ceil(window.scrollY+adjustment));
@@ -42,7 +44,7 @@ export function createCoach() {
     Object.assign(hole.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});
     const half=note.offsetWidth/2;
     note.style.left=Math.max(half+8,Math.min(innerWidth-half-8,rect.left+rect.width/2))+'px';
-    note.style.top=rect.bottom+8+'px';
+    note.style.top=noteEdge()+8+'px';
   }
   function clear() {
     if(!target) return;
@@ -78,10 +80,10 @@ export function createCoach() {
 export function ruleDiagrams() {
   const diagrams=element('div','rule-diagrams');
   for(const [label,highlight,gem,adjacency] of [
-    ['各行に1個',[3,4,5],4],
-    ['各列に1個',[1,4,7],4],
-    ['各エリアに1個',[0,1,3],1],
-    ['縦・横・斜めに隣接しない',[],4,true]
+    ['横の行に1個ずつ',[3,4,5],4],
+    ['縦の列に1個ずつ',[1,4,7],4],
+    ['色で分かれた区画に1個',[0,1,3],1],
+    ['斜めを含めて隣に置けない',[],4,true]
   ]) {
     const figure=element('figure','rule-figure');
     const grid=element('div','rule-grid');
