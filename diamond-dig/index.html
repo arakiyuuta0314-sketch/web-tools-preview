@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ja">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#141821"><title>ダイヤを掘れ！ - ロジックパズル</title><link rel="stylesheet" href="./game-overlay.css"><link rel="stylesheet" href="./layout.css"><link rel="stylesheet" href="./mine.css?v=0.3.1"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#141821"><title>ダイヤを掘れ！ - ロジックパズル</title><link rel="stylesheet" href="./game-overlay.css"><link rel="stylesheet" href="./layout.css"><link rel="stylesheet" href="./mine.css?v=0.3.3"></head>
 <body class="kit-template">
 <main id="shell">
  <section data-screen="home" class="kit-screen kit-centered">
@@ -28,6 +28,7 @@
   <header class="kit-header kit-game-header"><button data-action="home" aria-label="ホーム">‹</button><h1 data-slot="game-title" tabindex="-1"></h1><button data-action="pause" aria-label="メニュー">☰</button></header>
   <div class="kit-panel kit-meter" data-slot="game-status"></div>
   <div class="kit-board" data-slot="board"></div>
+  <div class="hint-card" data-slot="hint-card" role="status" aria-atomic="true" hidden></div>
   <p class="kit-message" data-slot="message" role="status"></p>
   <div class="kit-controls mine-controls" data-group="controls"><button data-action="mark" aria-pressed="true">× 除外</button><button data-action="dig" aria-pressed="false">⛏ 掘る</button><button data-action="hint">✧ ヒント</button></div>
  </section>
@@ -37,5 +38,5 @@
  </section>
 </main>
 <div id="kit-banner" aria-hidden="true" hidden>広告スペース · プレビュー</div>
-<script type="module" src="./mine.mjs?v=0.3"></script>
+<script type="module" src="./mine.mjs?v=0.3.3"></script>
 </body></html>
