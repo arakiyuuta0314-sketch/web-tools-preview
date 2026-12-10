@@ -1,4 +1,4 @@
-import {bank} from './bank.mjs';
+import {bank} from './bank.mjs?v=0.5';
 import {solve} from './engine.mjs';
 
 export const practicePuzzle=bank.find(p=>p.id==='mine-6-615');
