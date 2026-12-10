@@ -441,3 +441,10 @@
 @media(max-height:580px) and (orientation:landscape) {
   .kit-template [data-screen=game] {justify-content:flex-start}
 }
+
+/* Redesign prototype: compact progress without moving the board. */
+.level-label {color:var(--kit-gold);font-size:clamp(.83rem,3.9vw,1.1rem);white-space:nowrap;line-height:1.15}
+.kit-template .kit-meter .best-inline {display:block;font-size:.68rem;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kit-template .kit-meter .meter-score>small:first-child {line-height:1.05}
+.kit-template .stage-cards button {min-height:76px}
+@media(max-width:360px){.kit-template .kit-meter{padding-inline:6px}.kit-template .kit-meter small{font-size:.66rem}.kit-template .kit-meter .best-inline{font-size:.62rem}.meter-score strong{font-size:1.1rem}}
