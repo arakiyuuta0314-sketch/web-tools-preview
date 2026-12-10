@@ -495266,11 +495266,11 @@
     void platform?.visitHome();
   }
   var homeCoachSteps = [
-    { actions: ["start"], title: ["\u30B2\u30FC\u30E0\u30B9\u30BF\u30FC\u30C8", "Start game"], body: ["\u3059\u3050\u306B\u6B21\u306E\u554F\u984C\u3092\u904A\u3079\u307E\u3059\u3002\u9014\u4E2D\u306E\u554F\u984C\u304C\u3042\u308C\u3070\u7D9A\u304D\u304B\u3089\u3002", "Play the next puzzle, or resume an unfinished one."] },
-    { actions: ["tiers"], title: ["\u30B9\u30C6\u30FC\u30B8\u9078\u629E", "Stage selection"], body: ["\u597D\u304D\u306A\u96E3\u6613\u5EA6\u3092\u9078\u307C\u3046\u3002\u5404\u96E3\u6613\u5EA6\u306B1,000\u554F\uFF01", "Choose any difficulty, with 1,000 stages in each."] },
-    { actions: ["today", "daily"], title: ["\u30C7\u30A4\u30EA\u30FC\u30FB\u30AB\u30EC\u30F3\u30C0\u30FC", "Daily & calendar"], body: ["\u4ECA\u65E5\u306E\u554F\u984C\u306B\u6311\u6226\u3002\u30AB\u30EC\u30F3\u30C0\u30FC\u304B\u3089\u904E\u53BB\u306E\u554F\u984C\u3082\u904A\u3079\u307E\u3059\u3002", "Try today\u2019s puzzle or revisit earlier days in the calendar."] },
-    { actions: ["stats", "themes"], title: ["\u79F0\u53F7\u30FB\u8A18\u9332\u30FB\u30C6\u30FC\u30DE", "Records & themes"], body: ["\u6210\u7E3E\u3084\u79F0\u53F7\u3092\u78BA\u8A8D\u3002\u30AF\u30EA\u30A2\u3092\u91CD\u306D\u3066\u65B0\u3057\u3044\u30C6\u30FC\u30DE\u3092\u89E3\u653E\uFF01", "Check your records and ranks. Clear puzzles to unlock themes!"] },
-    { actions: ["settings"], title: ["\u8A2D\u5B9A", "Settings"], body: ["\u97F3\u3084\u6F14\u51FA\u3092\u5909\u66F4\u3067\u304D\u307E\u3059\u3002\u904A\u3073\u65B9\u3082\u3044\u3064\u3067\u3082\u7DF4\u7FD2\u3067\u304D\u307E\u3059\u3002", "Change sound and animations, or practice the tutorial again."] }
+    { actions: ["start"], title: ["\u30B2\u30FC\u30E0\u30B9\u30BF\u30FC\u30C8", "Start game"], body: ["\u6B21\u306E\u554F\u984C\u3084\u7D9A\u304D\u304B\u3089\u904A\u3079\u307E\u3059\u3002", "Play the next puzzle or resume."] },
+    { actions: ["tiers"], title: ["\u30B9\u30C6\u30FC\u30B8\u9078\u629E", "Stage selection"], body: ["\u597D\u304D\u306A\u96E3\u6613\u5EA6\u304B\u3089\u904A\u3079\u307E\u3059\u3002", "Choose your difficulty."] },
+    { actions: ["today", "daily"], title: ["\u30C7\u30A4\u30EA\u30FC\u30FB\u30AB\u30EC\u30F3\u30C0\u30FC", "Daily & calendar"], body: ["\u4ECA\u65E5\u3084\u904E\u53BB\u306E\u554F\u984C\u3067\u904A\u3079\u307E\u3059\u3002", "Play today\u2019s or past daily puzzles."] },
+    { actions: ["stats", "themes"], title: ["\u79F0\u53F7\u30FB\u8A18\u9332\u30FB\u30C6\u30FC\u30DE", "Records & themes"], body: ["\u8A18\u9332\u3092\u898B\u305F\u308A\u30C6\u30FC\u30DE\u3092\u5909\u3048\u3089\u308C\u307E\u3059\u3002", "View records or change themes."] },
+    { actions: ["settings"], title: ["\u8A2D\u5B9A", "Settings"], body: ["\u97F3\u30FB\u6F14\u51FA\u306E\u5909\u66F4\u3084\u904A\u3073\u65B9\u306E\u78BA\u8A8D\u3002", "Change sound, effects or practice."] }
   ];
   function closeHomeCoach() {
     if (!homeCoach) return;
@@ -495281,6 +495281,8 @@
     if (old.frame) cancelAnimationFrame(old.frame);
     old.element.remove();
     app.inert = false;
+    app.classList.remove("home-coach-shift");
+    app.style.removeProperty("--home-coach-shift");
   }
   function finishHomeCoach() {
     if (!homeCoach) return;
@@ -495302,7 +495304,7 @@
     element.innerHTML = '<div class="home-coach-hole" aria-hidden="true"></div><section class="home-coach-card"><small id="home-coach-step"></small><h2 id="home-coach-title"></h2><p id="home-coach-body"></p><div class="home-coach-actions"><button type="button" data-coach-nav="skip">' + t("\u30B9\u30AD\u30C3\u30D7", "Skip") + '</button><button type="button" data-coach-nav="next" class="primary"></button></div></section>';
     document.body.append(element);
     app.inert = true;
-    const state = { element, index: 0, listeners: new AbortController(), frame: 0 };
+    const state = { element, index: 0, listeners: new AbortController(), frame: 0, shift: 0 };
     homeCoach = state;
     const card = element.querySelector(".home-coach-card"), hole = element.querySelector(".home-coach-hole"), next = element.querySelector("[data-coach-nav=next]");
     const layout = () => {
@@ -495312,15 +495314,23 @@
         finishHomeCoach();
         return;
       }
-      const rects = targets.map((n) => n.getBoundingClientRect());
       const viewport = element.getBoundingClientRect(), css = getComputedStyle(element);
-      const top = parseFloat(css.paddingTop) || 12, bottom = viewport.height - (parseFloat(css.paddingBottom) || 12);
-      const l = Math.max(4, Math.min(...rects.map((r2) => r2.left)) - 4), r = Math.min(viewport.width - 4, Math.max(...rects.map((r2) => r2.right)) + 4);
-      const y = Math.max(top, Math.min(...rects.map((r2) => r2.top)) - 4), z = Math.min(bottom, Math.max(...rects.map((r2) => r2.bottom)) + 4);
-      hole.style.cssText = "left:" + l + "px;top:" + y + "px;width:" + Math.max(0, r - l) + "px;height:" + Math.max(0, z - y) + "px;";
-      const h = card.getBoundingClientRect().height, above = y - top - 12, below = bottom - z - 12;
-      const want = below >= h ? z + 12 : above >= h ? y - h - 12 : below > above ? z + 12 : y - h - 12;
-      card.style.top = Math.max(top, Math.min(bottom - h, want)) + "px";
+      const top = parseFloat(css.paddingTop) || 10, bottom = viewport.height - (parseFloat(css.paddingBottom) || 10);
+      const gap = 12, pad = 4, h = card.getBoundingClientRect().height;
+      const base = targets.map((n) => {
+        const r2 = n.getBoundingClientRect();
+        return { left: r2.left, right: r2.right, top: r2.top + state.shift, bottom: r2.bottom + state.shift };
+      });
+      const rawTop = Math.min(...base.map((r2) => r2.top)), rawBottom = Math.max(...base.map((r2) => r2.bottom));
+      state.shift = Math.max(0, Math.min(Math.max(0, rawTop - pad - top), Math.ceil(rawBottom + pad + gap + h - bottom)));
+      app.classList.toggle("home-coach-shift", state.shift > 0);
+      app.style.setProperty("--home-coach-shift", state.shift + "px");
+      const l = Math.max(4, Math.min(...base.map((r2) => r2.left)) - pad), r = Math.min(viewport.width - 4, Math.max(...base.map((r2) => r2.right)) + pad);
+      const y = rawTop - state.shift - pad, z = rawBottom - state.shift + pad;
+      hole.style.cssText = "left:" + l + "px;top:" + y + "px;width:" + Math.max(0, r - l) + "px;height:" + (z - y) + "px;";
+      card.style.top = z + gap + "px";
+      const cardBounds = card.getBoundingClientRect();
+      card.style.setProperty("--coach-anchor", Math.max(14, Math.min(cardBounds.width - 14, (l + r) / 2 - cardBounds.left)) + "px");
       element.dataset.target = homeCoachSteps[state.index].actions.join(",");
     };
     const schedule = () => {
