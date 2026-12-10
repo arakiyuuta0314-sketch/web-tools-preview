@@ -5,7 +5,7 @@ import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?v=4';
 import {empty,difficulties,cellsAt,place,hasMove,deal,puzzle,verify,alternative} from './engine.mjs';
 import {tutorialVersion,tutorialSteps,tutorialSetup,tutorialNextHand,tutorialOnLaunch} from './tutorial.mjs?v=6';
 import {stagePuzzle as oldDailyPuzzle} from './prototype-bank.mjs?v=redesign1';
-import {nextStage,stageAddress,stageCounts,stageId,stageProgress,stagePuzzle,stageTotal} from './open-stage-bank.mjs?v=open1';
+import {nextStage,stageAddress,stageCounts,stageId,stageProgress,stagePuzzle,stageTotal} from './open-stage-bank.mjs?v=open2';
 import {levelAt,nextLevelIn,multiplier,pointsAt,progressiveDeal,verifyChallenge} from './prototype-rules.mjs?v=redesign1';
 
 const key='app016-crystal-redesign-prototype-v1';
@@ -14,7 +14,7 @@ try { stored=JSON.parse(localStorage.getItem(key)); if(!stored){const old=JSON.p
 const defaults={difficulty:1,sound:true,vibration:true,motion:true};
 const data={normal:null,challenge:null,dailyGame:null,best:[0,0,0],replay:0,stages:{},daily:{},tutorialVersion:0,tutorialPromptVersion:0,...stored,
   settings:{...defaults,...stored?.settings}};
-if(data.openStageVersion!==1){
+if(!data.openStageVersion){
   data.archiveFixedHand={stages:{...data.stages},challenge:data.challenge?JSON.parse(JSON.stringify(data.challenge)):null};
   data.stages=data.stages['0-1']?{'0-1':data.stages['0-1']}:{};
   if(data.challenge?.id==='0-1'){
@@ -22,6 +22,12 @@ if(data.openStageVersion!==1){
     data.challenge.openTray=true;
   }else data.challenge=null;
   data.openStageVersion=1;
+}
+if(data.openStageVersion===1){
+  data.archiveOpenV1={stages:{...data.stages},challenge:data.challenge?JSON.parse(JSON.stringify(data.challenge)):null};
+  data.stages=data.stages['0-1']?{'0-1':data.stages['0-1']}:{};
+  if(data.challenge?.id!=='0-1')data.challenge=null;
+  data.openStageVersion=2;
 }
 const settings=data.settings;
 let storageError=false;

@@ -1,4 +1,4 @@
-import {samples} from './open-stage-samples.mjs?v=open1';
+import {samples} from './open-ease-samples.mjs?v=open2';
 export const stageCounts=samples.map(a=>a.length);
 export const stageTotal=stageCounts.reduce((a,b)=>a+b,0);
 export const stageId=(d,n)=>d+'-'+n;
