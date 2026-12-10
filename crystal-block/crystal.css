@@ -448,3 +448,17 @@
 .kit-template .kit-meter .meter-score>small:first-child {line-height:1.05}
 .kit-template .stage-cards button {min-height:76px}
 @media(max-width:360px){.kit-template .kit-meter{padding-inline:6px}.kit-template .kit-meter small{font-size:.66rem}.kit-template .kit-meter .best-inline{font-size:.62rem}.meter-score strong{font-size:1.1rem}}
+
+/* All pieces remain visible in their original slots; only previews shrink. */
+.kit-template [data-screen=game].dense-tray {--tray-height:46px;--game-chrome:calc(186px + var(--open-rows)*var(--tray-height) + (var(--open-rows) - 1)*4px)}
+.kit-template .dense-tray .tray {grid-template-columns:repeat(var(--open-cols),minmax(0,1fr));gap:4px}
+.kit-template .dense-tray .piece {min-height:0;padding:2px;border-radius:8px}
+.dense-tray .piece .mini {--mini-cell:min(18px,calc((100cqi + 1px) / var(--piece-width) - 1px),calc((var(--tray-height) - 7px) / var(--piece-height) - 1px))}
+.dense-tray .mini .gem {border-radius:2px}
+.kit-template .dense-tray .piece.used {opacity:.65}
+.kit-template .dense-tray .kit-message {font-size:.81rem}
+@media(min-height:750px){.kit-template [data-screen=game].dense-tray {--tray-height:50px}}
+@media(max-height:700px) and (orientation:portrait){
+  .kit-template [data-screen=game].dense-tray {--tray-height:40px;--game-chrome:calc(162px + var(--open-rows)*var(--tray-height) + (var(--open-rows) - 1)*4px)}
+  .dense-tray .piece .mini {--mini-cell:min(15px,calc((100cqi + 1px) / var(--piece-width) - 1px),calc((var(--tray-height) - 7px) / var(--piece-height) - 1px))}
+}
