@@ -540,3 +540,15 @@ html.app-viewport .page[data-screen="detail"]{min-height:100dvh;display:flex;fle
 .screen-tutorial.coach-active .cell:disabled{opacity:1;}
 .screen-tutorial.coach-active .game-message{position:relative;z-index:16;color:var(--reward);}
 @media(max-height:640px){.screen-tutorial .tutorial-guide{min-height:105px;}.screen-tutorial .board-shell{width:min(100%,max(132px,calc(100dvh - 350px - var(--game-kit-banner-reserve) - env(safe-area-inset-top) - env(safe-area-inset-bottom))));}}
+
+/* Home coach mark: actual buttons remain visible through the cutout, but only guide controls act. */
+.home-coach{position:fixed;inset:0;z-index:35;overflow:hidden;padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom) + var(--game-kit-banner-reserve));touch-action:none;isolation:isolate;}
+.home-coach-hole{position:absolute;border:2px solid var(--reward);border-radius:15px;box-shadow:0 0 0 200vmax rgba(0,0,0,.76),0 0 20px var(--reward);pointer-events:none;}
+.home-coach-card{position:absolute;left:50%;transform:translateX(-50%);width:min(calc(100% - 24px),400px);padding:14px 16px;border:1px solid var(--reward);border-radius:16px;background:var(--panel);color:var(--text);text-align:center;display:grid;gap:6px;box-shadow:0 8px 28px #0008;}
+.home-coach-card small{color:var(--reward);font-size:.8rem;font-weight:800;letter-spacing:.1em;}
+.home-coach-card h2{font-size:1.125rem;line-height:1.3;}
+.home-coach-card p{font-size:1rem;line-height:1.4;}
+.home-coach-actions{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:4px;}
+.home-coach-actions button{min-height:44px;padding:6px 8px;}
+.home-coach-actions [data-coach-nav=next]{color:white;background:#4559d5;border-color:#8f9aff;}
+@media(max-height:640px){.home-coach-card{padding:9px 12px;gap:4px;}.home-coach-actions{margin-top:2px;}}

@@ -494614,7 +494614,7 @@
     }
     if (store2.latestDay != null && !Number.isFinite(dayIndex2(store2.latestDay))) fail();
     const { settings, hintLedger } = store2;
-    if (!Object.hasOwn(themes, settings.theme) || !["ja", "en"].includes(settings.language) || Object.keys(initialSettings).some((key) => typeof initialSettings[key] === "boolean" && typeof settings[key] !== "boolean") || typeof store2.tutorialState.done !== "boolean") fail();
+    if (!Object.hasOwn(themes, settings.theme) || !["ja", "en"].includes(settings.language) || Object.keys(initialSettings).some((key) => typeof initialSettings[key] === "boolean" && typeof settings[key] !== "boolean") || typeof store2.tutorialState.done !== "boolean" || store2.tutorialState.homeGuideDone !== void 0 && typeof store2.tutorialState.homeGuideDone !== "boolean") fail();
     if (hintLedger.day !== null && !Number.isFinite(dayIndex2(hintLedger.day)) || hintLedger.rewarded !== void 0 && hintLedger.rewarded !== true || !nonnegative(hintLedger.used) || hintLedger.used > (hintLedger.rewarded ? 7 : 3) || hintLedger.day === null && (hintLedger.used || hintLedger.rewarded) || hintLedger.rewarded && hintLedger.used < 3) fail();
     const frequency = store2.adState.interstitial;
     if (frequency !== void 0 && (!record(frequency) || !nonnegative(frequency.count) || !nonnegative(frequency.lastShown) || frequency.lastShown > 864e13 || frequency.count > Math.max(0, Object.keys(store2.clearedKeys).filter((key) => key.startsWith("classic/")).length - 3))) fail();
@@ -494751,8 +494751,8 @@
   var puzzle;
   var board;
   var result;
-  var tutorialReturn = "home";
   var startedAt = null;
+  var homeCoach = null;
   var dialogOpener;
   var observedDay = dayKey();
   var t = (ja, en) => store.settings.language === "en" ? en : ja;
@@ -494809,8 +494809,8 @@
     save,
     t,
     canSave: () => writable && !storageIssue,
-    stableHome: () => route === "home" && !dialog.open && !document.hidden,
-    active: () => !document.hidden && (route !== "play" || session?.mode !== "tutorial"),
+    stableHome: () => route === "home" && !homeCoach && !dialog.open && !document.hidden,
+    active: () => !document.hidden && !homeCoach && (route !== "play" || session?.mode !== "tutorial"),
     refresh() {
       if (dialog.open) updateNativeSettings();
       if (route === "play" && !result) board?.paint();
@@ -495073,6 +495073,7 @@
       }
       if (session.mode === "tutorial") {
         store.tutorialState.done = true;
+        store.tutorialState.homeGuideDone = false;
       }
       save();
       celebrateClear();
@@ -495203,7 +495204,7 @@
     const content = document.createElement("section");
     content.className = "clear-card";
     content.innerHTML = '<span class="rank-icon" aria-hidden="true">\u2726</span>' + (!learning ? '<div class="stars" aria-label="' + result.stars + t("\u3064\u661F", " stars") + '">' + Array.from({ length: 3 }, (_, i) => '<span class="clear-star' + (i < result.stars ? " earned" : "") + '" aria-hidden="true" style="--star-index:' + i + '">' + (i < result.stars ? "\u2605" : "\u2606") + "</span>").join("") + "</div><p>" + (result.xp ? "+" + result.xp + " XP\u3000" : t("\u518D\u30AF\u30EA\u30A2\u3000", "Replay clear\u3000")) + (result.levelUp ? t("\u30EC\u30D9\u30EB\u30A2\u30C3\u30D7\uFF01", "Level up!") : result.unlocked ? t("\u6B21\u306E\u30B9\u30C6\u30FC\u30B8\u89E3\u653E", "Next stage unlocked") : "") + "</p>" : "");
-    const items = learning ? [["tutorial-finish", t("\u59CB\u3081\u308B", "Continue") + " \u2192", finishTutorial, true]] : [
+    const items = learning ? [["tutorial-finish", t("\u30DB\u30FC\u30E0\u3078", "Go to Home") + " \u2192", finishTutorial, true]] : [
       ...next ? [["next", t("\u6B21\u306E\u30B9\u30C6\u30FC\u30B8", "Next stage") + " \u2192", () => openSession(next, "classic", void 0, returnRoute), true]] : [],
       [classic ? "stages" : "daily", classic ? t("\u30B9\u30C6\u30FC\u30B8\u4E00\u89A7", "Stage list") : t("\u30AB\u30EC\u30F3\u30C0\u30FC", "Calendar"), () => go(classic ? "stages" : "daily"), !next],
       ["home", t("\u30DB\u30FC\u30E0", "Home"), () => go("home")]
@@ -495247,8 +495248,10 @@
     }
     if (route === "play") mountPlay();
     if (focus) app.querySelector("h1")?.focus({ preventScroll: true });
+    if (route === "home") showHomeCoach();
   }
   function go(next) {
+    closeHomeCoach();
     closeGameOverlay();
     if (route === "play") {
       checkpoint();
@@ -495262,19 +495265,120 @@
     platform?.syncBanner();
     void platform?.visitHome();
   }
-  var afterTutorial = null;
-  function openTutorial(callback, destination) {
-    afterTutorial = callback;
-    tutorialReturn = destination;
+  var homeCoachSteps = [
+    { actions: ["start"], title: ["\u30B2\u30FC\u30E0\u30B9\u30BF\u30FC\u30C8", "Start game"], body: ["\u3059\u3050\u306B\u6B21\u306E\u554F\u984C\u3092\u904A\u3079\u307E\u3059\u3002\u9014\u4E2D\u306E\u554F\u984C\u304C\u3042\u308C\u3070\u7D9A\u304D\u304B\u3089\u3002", "Play the next puzzle, or resume an unfinished one."] },
+    { actions: ["tiers"], title: ["\u30B9\u30C6\u30FC\u30B8\u9078\u629E", "Stage selection"], body: ["\u597D\u304D\u306A\u96E3\u6613\u5EA6\u3092\u9078\u307C\u3046\u3002\u5404\u96E3\u6613\u5EA6\u306B1,000\u554F\uFF01", "Choose any difficulty, with 1,000 stages in each."] },
+    { actions: ["today", "daily"], title: ["\u30C7\u30A4\u30EA\u30FC\u30FB\u30AB\u30EC\u30F3\u30C0\u30FC", "Daily & calendar"], body: ["\u4ECA\u65E5\u306E\u554F\u984C\u306B\u6311\u6226\u3002\u30AB\u30EC\u30F3\u30C0\u30FC\u304B\u3089\u904E\u53BB\u306E\u554F\u984C\u3082\u904A\u3079\u307E\u3059\u3002", "Try today\u2019s puzzle or revisit earlier days in the calendar."] },
+    { actions: ["stats", "themes"], title: ["\u79F0\u53F7\u30FB\u8A18\u9332\u30FB\u30C6\u30FC\u30DE", "Records & themes"], body: ["\u6210\u7E3E\u3084\u79F0\u53F7\u3092\u78BA\u8A8D\u3002\u30AF\u30EA\u30A2\u3092\u91CD\u306D\u3066\u65B0\u3057\u3044\u30C6\u30FC\u30DE\u3092\u89E3\u653E\uFF01", "Check your records and ranks. Clear puzzles to unlock themes!"] },
+    { actions: ["settings"], title: ["\u8A2D\u5B9A", "Settings"], body: ["\u97F3\u3084\u6F14\u51FA\u3092\u5909\u66F4\u3067\u304D\u307E\u3059\u3002\u904A\u3073\u65B9\u3082\u3044\u3064\u3067\u3082\u7DF4\u7FD2\u3067\u304D\u307E\u3059\u3002", "Change sound and animations, or practice the tutorial again."] }
+  ];
+  function closeHomeCoach() {
+    if (!homeCoach) return;
+    const old = homeCoach;
+    homeCoach = null;
+    old.observer?.disconnect();
+    old.listeners.abort();
+    if (old.frame) cancelAnimationFrame(old.frame);
+    old.element.remove();
+    app.inert = false;
+  }
+  function finishHomeCoach() {
+    if (!homeCoach) return;
+    store.tutorialState.homeGuideDone = true;
+    save();
+    closeHomeCoach();
+    app.querySelector("#start-game")?.focus({ preventScroll: true });
+    platform?.syncBanner();
+    void platform?.visitHome();
+  }
+  function showHomeCoach() {
+    if (homeCoach || route !== "home" || !store.tutorialState.done || store.tutorialState.homeGuideDone !== false) return;
+    const element = document.createElement("div");
+    element.className = "home-coach";
+    element.setAttribute("role", "dialog");
+    element.setAttribute("aria-modal", "true");
+    element.setAttribute("aria-labelledby", "home-coach-title");
+    element.setAttribute("aria-describedby", "home-coach-body");
+    element.innerHTML = '<div class="home-coach-hole" aria-hidden="true"></div><section class="home-coach-card"><small id="home-coach-step"></small><h2 id="home-coach-title"></h2><p id="home-coach-body"></p><div class="home-coach-actions"><button type="button" data-coach-nav="skip">' + t("\u30B9\u30AD\u30C3\u30D7", "Skip") + '</button><button type="button" data-coach-nav="next" class="primary"></button></div></section>';
+    document.body.append(element);
+    app.inert = true;
+    const state = { element, index: 0, listeners: new AbortController(), frame: 0 };
+    homeCoach = state;
+    const card = element.querySelector(".home-coach-card"), hole = element.querySelector(".home-coach-hole"), next = element.querySelector("[data-coach-nav=next]");
+    const layout = () => {
+      if (homeCoach !== state) return;
+      const targets = homeCoachSteps[state.index].actions.map((a) => app.querySelector('[data-action="' + a + '"]'));
+      if (targets.some((n) => !n)) {
+        finishHomeCoach();
+        return;
+      }
+      const rects = targets.map((n) => n.getBoundingClientRect());
+      const viewport = element.getBoundingClientRect(), css = getComputedStyle(element);
+      const top = parseFloat(css.paddingTop) || 12, bottom = viewport.height - (parseFloat(css.paddingBottom) || 12);
+      const l = Math.max(4, Math.min(...rects.map((r2) => r2.left)) - 4), r = Math.min(viewport.width - 4, Math.max(...rects.map((r2) => r2.right)) + 4);
+      const y = Math.max(top, Math.min(...rects.map((r2) => r2.top)) - 4), z = Math.min(bottom, Math.max(...rects.map((r2) => r2.bottom)) + 4);
+      hole.style.cssText = "left:" + l + "px;top:" + y + "px;width:" + Math.max(0, r - l) + "px;height:" + Math.max(0, z - y) + "px;";
+      const h = card.getBoundingClientRect().height, above = y - top - 12, below = bottom - z - 12;
+      const want = below >= h ? z + 12 : above >= h ? y - h - 12 : below > above ? z + 12 : y - h - 12;
+      card.style.top = Math.max(top, Math.min(bottom - h, want)) + "px";
+      element.dataset.target = homeCoachSteps[state.index].actions.join(",");
+    };
+    const schedule = () => {
+      if (homeCoach !== state || state.frame) return;
+      state.frame = requestAnimationFrame(() => {
+        state.frame = 0;
+        layout();
+      });
+    };
+    const update = () => {
+      const step = homeCoachSteps[state.index];
+      element.querySelector("#home-coach-step").textContent = "HOME " + (state.index + 1) + " / " + homeCoachSteps.length;
+      element.querySelector("#home-coach-title").textContent = t(...step.title);
+      element.querySelector("#home-coach-body").textContent = t(...step.body);
+      next.textContent = state.index === homeCoachSteps.length - 1 ? t("\u6848\u5185\u3092\u7D42\u4E86", "Finish guide") : t("\u6B21\u3078", "Next") + " \u2192";
+      layout();
+      next.focus({ preventScroll: true });
+    };
+    const advance = () => {
+      if (state.index === homeCoachSteps.length - 1) finishHomeCoach();
+      else {
+        state.index++;
+        update();
+      }
+    };
+    element.addEventListener("click", (e) => {
+      const nav = e.target.closest("[data-coach-nav]")?.dataset.coachNav;
+      if (nav === "skip") finishHomeCoach();
+      else if (nav === "next") advance();
+    }, { signal: state.listeners.signal });
+    element.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        finishHomeCoach();
+      }
+      if (e.key === "Tab") {
+        const controls = [...element.querySelectorAll("button")], i = controls.indexOf(document.activeElement);
+        e.preventDefault();
+        controls[(i + (e.shiftKey ? -1 : 1) + controls.length) % controls.length].focus({ preventScroll: true });
+      }
+    }, { signal: state.listeners.signal });
+    window.addEventListener("resize", schedule, { signal: state.listeners.signal });
+    window.addEventListener("scroll", schedule, { signal: state.listeners.signal, passive: true });
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", schedule, { signal: state.listeners.signal });
+    state.observer = new ResizeObserver(schedule);
+    state.observer.observe(app);
+    state.observer.observe(card);
+    update();
+    platform?.syncBanner();
+  }
+  function openTutorial() {
     openSession(tutorial, "tutorial");
   }
   function finishTutorial() {
     store.tutorialState.done = true;
+    store.tutorialState.homeGuideDone = false;
     save();
-    const callback = afterTutorial;
-    afterTutorial = null;
-    if (callback) callback();
-    else go(tutorialReturn);
+    go("home");
   }
   function openSession(item, mode, date, destination) {
     closeGameOverlay();
@@ -495305,7 +495409,7 @@
   function startItem(item, mode, date) {
     if (!item) return;
     const destination = route === "home" ? "home" : mode === "daily" ? "daily" : "stages";
-    if (!store.tutorialState.done) openTutorial(() => openSession(item, mode, date, destination), route);
+    if (!store.tutorialState.done) openTutorial();
     else openSession(item, mode, date, destination);
   }
   function showSettings() {
@@ -495424,8 +495528,7 @@
     pause: showPauseOverlay,
     leave() {
       if (session.mode === "tutorial") {
-        afterTutorial = null;
-        go(tutorialReturn);
+        go("home");
       } else go(returnRoute);
     },
     theme(button2) {
@@ -495445,7 +495548,7 @@
     },
     tutorial() {
       dialog.close();
-      openTutorial(null, "home");
+      openTutorial();
     },
     "tutorial-finish": finishTutorial,
     "tutorial-skip": finishTutorial,
@@ -495516,7 +495619,7 @@
   });
   document.addEventListener("click", (event) => {
     const button2 = event.target.closest("[data-action]");
-    if (!button2 || button2.disabled || button2.closest(".game-kit-overlay") || platform?.busy()) return;
+    if (!button2 || button2.disabled || homeCoach || button2.closest(".game-kit-overlay") || platform?.busy()) return;
     const action = button2.dataset.action;
     if (route === "play" && session.mode === "tutorial" && !result && action !== "tutorial-skip") return;
     if (platform && action.startsWith("native-")) void platform.settingsAction(action.slice(7));
@@ -495527,7 +495630,7 @@
   void platform?.visitHome();
   if (!platform && window.isSecureContext && "serviceWorker" in navigator) {
     let applyUpdate = function() {
-      if (!updatePending || reloading || route !== "home" || dialog.open || document.hidden) return;
+      if (!updatePending || reloading || route !== "home" || homeCoach || dialog.open || document.hidden) return;
       reloading = true;
       checkpoint();
       location.reload();
