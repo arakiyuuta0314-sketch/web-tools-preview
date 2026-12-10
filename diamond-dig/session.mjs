@@ -1,13 +1,17 @@
-import {bank} from './bank.mjs';
+import {bank} from './bank.mjs?v=0.5';
 import {dayIndex} from './calendar.mjs';
 import {conflicts,solve} from './engine.mjs';
 
 export const byId=new Map(bank.map(p=>[p.id,p]));
 export const tiers=['初級','中級','上級'];
 export const jstDay=(date=new Date())=>new Date(+date+9*3600000).toISOString().slice(0,10);
+const expandedDailyStart=dayIndex('2026-12-11');
 export function dailyPuzzle(day) {
-  const index=dayIndex(day), size=bank.length;
-  return bank[((index*13)%size+size)%size];
+  const index=dayIndex(day);
+  // The first 36 entries retain the original daily order.
+  if(index<expandedDailyStart) return bank[((index*13)%36+36)%36];
+  // 13 is coprime with 1000, so every board appears once per cycle.
+  return bank[((index-expandedDailyStart)*13)%bank.length];
 }
 export function start(puzzle,kind='normal',day=null) {
   return {version:1,puzzleId:puzzle.id,seed:puzzle.seed,kind,day,mode:'mark',

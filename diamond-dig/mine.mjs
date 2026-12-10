@@ -1,12 +1,12 @@
 import {mountShell} from './shell.mjs';
-import {bank} from './bank.mjs';
+import {bank} from './bank.mjs?v=0.5';
 import {row,column,touches} from './engine.mjs';
 import {shiftDay,consecutiveDays} from './calendar.mjs';
-import {byId,tiers,jstDay,dailyPuzzle,start,operate,autoCross,validSession,hintFor} from './session.mjs?v=0.3.3';
+import {byId,tiers,jstDay,dailyPuzzle,start,operate,autoCross,validSession,hintFor} from './session.mjs?v=0.5';
 import {createGameAudio,motionEnabled,vibrate} from './game-feedback.mjs';
 import {excavate,celebrate} from './mine-effects.mjs';
 
-import {practicePuzzle,practiceMark,practiceMiss,practiceSingle,createCoach,ruleDiagrams} from './tutorial.mjs?v=0.4';
+import {practicePuzzle,practiceMark,practiceMiss,practiceSingle,createCoach,ruleDiagrams} from './tutorial.mjs?v=0.5';
 
 const key='app017.mine.v1';
 const root=document.querySelector('#shell');
@@ -443,20 +443,63 @@ function metrics(items) {
 function detail(id,back=home) {
   const panel=el('div','detail-list');
   if(id==='stages') {
+    panel.classList.add('stage-picker');
     for(const [i,name] of tiers.entries()) {
       const group=el('section','kit-panel stage-group');
       group.append(el('h2','',name+' · '+(i+6)+'×'+(i+6)));
       group.append(el('small','',['ダイヤが入る岩を1つずつ見つけよう','行と列を見比べて岩を絞ろう','複数の候補を見比べて道を開こう'][i]));
       const grid=el('div','stage-grid');
-      bank.filter(p=>p.tier===i+1).forEach((p,k)=>{
-        const b=button(String(k+1),()=>selectStage(p));
-        const current=db.normal?.result==='playing'&&db.normal.puzzleId===p.id;
-        b.setAttribute('aria-label',name+' '+(k+1)+(current?' 続きから':''));
-        if(current) b.setAttribute('aria-current','true');
-        grid.append(b);
+      grid.id='stage-grid-'+(i+1);
+      const pool=bank.filter(p=>p.tier===i+1);
+      const active=pool.findIndex(p=>db.normal?.result==='playing'&&db.normal.puzzleId===p.id);
+      const pageSize=12, pageCount=Math.ceil(pool.length/pageSize);
+      let page=Math.floor(Math.max(0,active)/pageSize);
+      const pager=el('div','stage-pager');
+      const pageControl=el('div','stage-page-control');
+      const status=el('small');
+      status.setAttribute('role','status');
+      const jump=el('select','stage-jump');
+      jump.setAttribute('aria-label',name+' ページを選ぶ');
+      jump.setAttribute('aria-controls',grid.id);
+      for(let index=0;index<pageCount;index++) {
+        const option=el('option','',(index+1)+' / '+pageCount+' ページ');
+        option.value=String(index);
+        jump.append(option);
+      }
+      jump.addEventListener('change',()=>{
+        page=jump.selectedIndex;
+        render();
       });
-      group.append(grid);
-      if(grid.querySelector('[aria-current]')) group.append(el('small','stage-current','金枠の採掘場は途中から再開できます'));
+      pageControl.append(jump,status);
+      const prev=button('前へ',()=>move(-1,prev,next),'stage-prev');
+      const next=button('次へ',()=>move(1,next,prev),'stage-next');
+      for(const b of [prev,next]) {
+        b.setAttribute('aria-label',name+' '+b.textContent);
+        b.setAttribute('aria-controls',grid.id);
+      }
+      function render() {
+        const offset=page*pageSize;
+        grid.replaceChildren(...pool.slice(offset,offset+pageSize).map((p,k)=>{
+          const number=offset+k+1, current=offset+k===active;
+          const b=button(String(number),()=>selectStage(p));
+          b.setAttribute('aria-label',name+' '+number+(current?' 続きから':''));
+          if(current) b.setAttribute('aria-current','true');
+          return b;
+        }));
+        status.textContent=(offset+1)+'–'+Math.min(offset+pageSize,pool.length)+' / '+pool.length;
+        jump.selectedIndex=page;
+        prev.disabled=page===0;
+        next.disabled=page===pageCount-1;
+      }
+      function move(delta,from,to) {
+        page+=delta;
+        render();
+        if(from.disabled) to.focus({preventScroll:true});
+      }
+      render();
+      pager.append(prev,pageControl,next);
+      group.append(grid,pager);
+      if(active>=0) group.append(el('small','stage-current','金枠の採掘場は途中から再開できます'));
       panel.append(group);
     }
   }
@@ -498,6 +541,7 @@ function detail(id,back=home) {
     panel.append(item);
   }
   detailPage({stages:'採掘場を選ぶ',classic:'遊び方',records:'発掘記録',settings:'設定'}[id],panel,back);
+  if(id==='stages') panel.querySelector('[aria-current]')?.closest('.stage-group').scrollIntoView({block:'nearest'});
 }
 function tutorialIntro(first=false) {
   const panel=el('div','detail-list tutorial-intro');

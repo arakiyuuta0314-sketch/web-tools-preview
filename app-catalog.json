@@ -154,9 +154,9 @@
         "emoji":  "💎",
         "stage":  "Webプレビュー",
         "kind":  "game",
-        "description":  "初級・中級・上級の検証済み36問、デイリー、理由付きヒント、発掘演出。",
+        "description":  "初級・中級・上級の検証済み1,000問、デイリー、理由付きヒント、発掘演出。",
         "url":  "./diamond-dig/",
-        "version":  "Web試遊版 v0.4 · 62cf561",
+        "version":  "Web試遊版 v0.5 · a4a3778",
         "cta":  "ゲームを開く"
     }
   ]
