@@ -206,3 +206,28 @@
   .dig-effect,.victory-glint,.clear-halo {display:none}
   .lift .diamond,.shake {animation:none}
 }
+.kit-template[data-screen=home] {
+  background:#0d131e url('./home-cavern.svg?v=0.3') center / min(100%, 960px) 100dvh fixed no-repeat;
+}
+.kit-template [data-screen=home].kit-centered {gap:14px}
+.kit-template [data-screen=home] .kit-hero {flex:none;padding-block:0}
+.kit-template [data-screen=home] .kit-header {margin-bottom:-6px}
+.kit-template [data-screen=home] .kit-duo button {background-color:#1b202a}
+.kit-template [data-screen=detail] .tutorial-intro {max-width:370px;margin-inline:auto}
+.rule-diagrams {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rule-figure {display:grid;justify-items:center;align-content:start;gap:5px;margin:0;padding:8px 4px;background:#222a36;border:1px solid #49505a;border-radius:10px;text-align:center;font-size:.8rem}
+.rule-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#121720;padding:2px;border-radius:4px}
+.rule-grid span {width:19px;height:19px;display:grid;place-items:center;background:#333a4a;color:#e9b3a1;font-size:.76rem}
+.rule-grid .rule-highlight {background:#446e70}
+.rule-grid .rule-gem {color:#b8f6ff}
+.tutorial-intro p {font-size:.88rem}
+.coach-layer {position:fixed;inset:0;z-index:9;pointer-events:none;overflow:hidden}
+.coach-hole {position:absolute;border-radius:6px;box-shadow:0 0 0 150vmax #070b14c4}
+.coach-note {
+  position:absolute;transform:translateX(-50%);width:min(276px,calc(100vw - 16px));
+  background:#202a37;color:#edf1f5;border:1px solid #627183;border-radius:9px;
+  padding:7px 9px;font-size:.8rem;line-height:1.4;box-shadow:0 3px 12px #0008;
+}
+.kit-template [data-screen=detail] .kit-game-header > [data-action=back] {grid-column:1;grid-row:1}
+.kit-template [data-screen=detail] .kit-game-header > h1 {grid-column:2;grid-row:1}
+.kit-template [data-screen=detail] .kit-game-header > span {grid-column:3;grid-row:1}
