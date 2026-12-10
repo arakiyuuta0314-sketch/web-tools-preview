@@ -134,6 +134,18 @@
       "url": "./app-030/",
       "version": "Web機能確認版 v0.3.3",
       "cta": "ブラウザで試す"
+    },
+    {
+        "id":  "crystal-block",
+        "name":  "クリスタルブロックパズル",
+        "subtitle":  "輝く、砕ける、気持ちいい。",
+        "emoji":  "💎",
+        "stage":  "Webプレビュー",
+        "kind":  "game",
+        "description":  "8×8のクリスタル配置パズル。通常・全消し・デイリーの試遊版。",
+        "url":  "./crystal-block/",
+        "version":  "Web試遊版 v0.1 · b7a78fa",
+        "cta":  "ゲームを開く"
     }
   ]
 }
