@@ -382,6 +382,12 @@
 .detail-intro {color:var(--kit-muted);font-size:.85rem;font-weight:500;padding:5px 2px}
 .stage-heading,.month-nav,.record-row,.preference {display:flex;align-items:center;justify-content:space-between;gap:8px}
 .stage-heading {margin-bottom:9px}
+.stage-tabs,.stage-pagination {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.kit-template .stage-tabs button {padding:6px 2px;font-size:.8rem}
+.stage-tabs small {display:block;font-size:.7rem}
+.kit-template .stage-tabs [aria-pressed=true] {border-color:#448c88;background:#16383f}
+.stage-pagination {align-items:center;text-align:center;margin-bottom:8px;font-size:.8rem}
+.kit-template .stage-pagination button {min-height:38px;padding:4px}
 .stage-cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .kit-template .stage-cards button {min-height:58px;padding:5px 2px;box-shadow:none}
 .stage-cards strong {font-size:.81rem}
