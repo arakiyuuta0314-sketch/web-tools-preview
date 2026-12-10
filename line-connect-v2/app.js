@@ -435,6 +435,8 @@
     const contacts = /* @__PURE__ */ new Set();
     const paths = () => gesture?.draft.paths ?? options.paths();
     const head = (path) => path?.at(-1);
+    const allows = (cell) => options.allowCell?.(cell) ?? true;
+    const edge = (draft, cell) => options.allowEdge?.(draft.color, head(draft.paths[draft.color]), cell) ?? true;
     function cursorTo(cell, focus = false) {
       cells[cursor].tabIndex = -1;
       cursor = cell;
@@ -454,7 +456,12 @@
         svg.append(line);
       }
       const active = gesture?.draft.color ?? selected;
+      if (!allows(cursor)) {
+        const first = cells.findIndex((_, i) => allows(i));
+        if (first >= 0) cursorTo(first, board2.contains(document.activeElement));
+      }
       cells.forEach((cell, i) => {
+        cell.disabled = !allows(i);
         const color = status.owners[i];
         const tip = active >= 0 && head(live[active]) === i;
         const marked = hint?.conflict ? color === hint.color : hint?.start === i || hint?.next === i;
@@ -472,12 +479,12 @@
       options.blocked(cell, color);
     }
     function tap(cell) {
-      if (gesture || options.locked()) return;
+      if (gesture || options.locked() || !allows(cell)) return;
       const base = options.paths();
       if (selected >= 0 && head(base[selected]) !== void 0 && head(base[selected]) !== cell && (!endpoints.has(cell) || endpoints.get(cell) === selected)) {
         const draft2 = { color: selected, paths: base.slice(), locked: false };
         draft2.paths[selected] = base[selected].slice();
-        if (extend(puzzle2, draft2, cell)) {
+        if (edge(draft2, cell) && extend(puzzle2, draft2, cell)) {
           selected = draft2.locked ? -1 : selected;
           hint = blocked = null;
           options.commit(draft2.paths);
@@ -518,7 +525,7 @@
       if (Math.floor(end.x) !== Math.floor(from.x) || Math.floor(end.y) !== Math.floor(from.y)) current.moved = true;
       const result2 = trace(size, from, end, current.axis, (cell) => {
         if (current.draft.locked) return false;
-        if (extend(puzzle2, current.draft, cell)) {
+        if (edge(current.draft, cell) && extend(puzzle2, current.draft, cell)) {
           blocked = null;
           return true;
         }
@@ -550,6 +557,7 @@
       const target = event.target.closest("[data-cell]");
       if (!target) return;
       const cell = Number(target.dataset.cell);
+      if (!allows(cell)) return;
       const draft = begin(puzzle2, options.paths(), cell);
       cursorTo(cell, event.pointerType === "mouse");
       if (!draft) return;
@@ -611,7 +619,7 @@
       if (!delta) return;
       event.preventDefault();
       const next = cursor + delta;
-      if (next >= 0 && next < cells.length && (Math.abs(delta) === size || Math.floor(next / size) === Math.floor(cursor / size))) cursorTo(next, true);
+      if (next >= 0 && next < cells.length && allows(next) && (Math.abs(delta) === size || Math.floor(next / size) === Math.floor(cursor / size))) cursorTo(next, true);
     });
     board2.addEventListener("contextmenu", (event) => event.preventDefault());
     const listeners = new AbortController();
@@ -646,6 +654,23 @@
         return selected;
       }
     };
+  }
+
+  // app:src\game\tutorial-coach.mjs
+  function coachState(puzzle2, paths) {
+    const status = inspect(puzzle2, paths);
+    const color = status.won ? null : status.connected === 0 ? 0 : 1;
+    const path = color === null ? [] : puzzle2.solutionPaths[color];
+    const current = color === null ? [] : paths[color];
+    const ordered = current[0] === path.at(-1) ? [...path].reverse() : path;
+    const remaining = current.length ? ordered.slice(Math.max(0, current.length - 1)) : ordered;
+    return { color, step: color === null ? 3 : color + 1, path, remaining };
+  }
+  function coachCell(state, cell) {
+    return state.color === null || state.path.includes(cell);
+  }
+  function coachEdge(state, color, from, to) {
+    return state.color === null || state.color === color && state.path.includes(from) && state.path.includes(to) && Math.abs(state.path.indexOf(from) - state.path.indexOf(to)) === 1;
   }
 
   // app:src\game\catalog-v3.json
@@ -494944,40 +494969,70 @@
     ).join("") + "</div>";
   }
   var tutorialGuide = [
-    [["\u540C\u3058\u8272\u306E\u70B9\u3092\u3064\u306A\u3054\u3046", "Connect matching dots"], ["\u70B9\u304B\u3089\u70B9\u3078\u6307\u3092\u52D5\u304B\u305D\u3046\u3002\u7DDA\u306F\u4EA4\u5DEE\u3067\u304D\u307E\u305B\u3093\u3002", "Drag from dot to dot. Lines cannot cross."]],
-    [["\u6B8B\u308A\u306E\u8272\u3082\u3064\u306A\u3054\u3046", "Connect the other color"], ["\u7A7A\u304D\u30DE\u30B9\u3092\u6B8B\u3055\u306A\u3044\u3088\u3046\u306B\u3001\u9060\u56DE\u308A\u3057\u3066OK\uFF01", "Take a detour to fill every square."]],
-    [["\u7A7A\u304D\u30DE\u30B9\u3082\u3059\u3079\u3066\u57CB\u3081\u3088\u3046", "Fill the remaining squares"], ["\u7DDA\u306F\u5F15\u304D\u76F4\u305B\u307E\u3059\u3002\u5168\u30DE\u30B9\u3092\u57CB\u3081\u308C\u3070\u30AF\u30EA\u30A2\uFF01", "Redraw a path to fill all squares and win!"]]
+    [["\u540C\u3058\u8272\u306E\u70B9\u3092\u3064\u306A\u3054\u3046", "Connect matching dots"], ["\u5149\u3063\u3066\u3044\u308B\u9053\u306B\u6CBF\u3063\u3066\u3001\u6307\u3092\u6ED1\u3089\u305B\u3088\u3046\u3002", "Slide your finger along the highlighted path."]],
+    [["\u7A7A\u3044\u3066\u3044\u308B\u30DE\u30B9\u3092\u5168\u90E8\u901A\u308D\u3046", "Fill all empty squares"], ["\u7DDA\u306F\u4EA4\u5DEE\u3067\u304D\u307E\u305B\u3093\u3002\u5149\u308B\u9053\u3092\u305F\u3069\u308D\u3046\uFF01", "Lines cannot cross. Follow the highlighted route!"]],
+    [["\u5168\u30DE\u30B9\u3092\u57CB\u3081\u3066\u30AF\u30EA\u30A2\uFF01", "Every square filled!"], ["\u3059\u3079\u3066\u306E\u30DA\u30A2\u3068\u30DE\u30B9\u304C\u57CB\u307E\u308C\u3070\u30AF\u30EA\u30A2\u3067\u3059\u3002", "Connect every pair and fill every square to win."]]
   ];
-  function tutorialInstruction(status = inspect(puzzle, session.paths)) {
-    return tutorialGuide[status.connected === 0 ? 0 : status.connected < puzzle.endpoints.length ? 1 : 2];
+  var tutorialState = () => coachState(puzzle, session.paths);
+  function tutorialInstruction(state = tutorialState()) {
+    return tutorialGuide[state.step - 1];
   }
   function tutorialMarkup() {
     const [title, body] = tutorialInstruction();
-    return '<section id="play-help" class="tutorial-guide" aria-live="polite"><strong id="tutorial-title">' + t(...title) + '</strong><p id="tutorial-body">' + t(...body) + "</p></section>";
+    return '<section id="play-help" class="tutorial-guide" aria-live="polite"><small id="coach-step">STEP 1 / 3</small><strong id="tutorial-title">' + t(...title) + '</strong><p id="tutorial-body">' + t(...body) + "</p></section>";
+  }
+  function updateCoachVisual(state) {
+    const node = document.querySelector("#board");
+    if (!node) return;
+    const key = JSON.stringify([state.step, state.remaining]);
+    if (node.dataset.coachKey === key) return;
+    node.dataset.coachKey = key;
+    node.querySelector(".coach-board-mask")?.remove();
+    app.classList.toggle("coach-active", state.color !== null);
+    if (state.color === null) return;
+    const ns = "http://www.w3.org/2000/svg";
+    const mask = document.createElementNS(ns, "svg");
+    mask.setAttribute("class", "coach-board-mask");
+    mask.setAttribute("viewBox", "0 0 3 3");
+    mask.setAttribute("aria-hidden", "true");
+    const rects = Array.from({ length: 9 }, (_, i) => state.path.includes(i) ? "" : '<rect x="' + i % 3 + '" y="' + Math.floor(i / 3) + '" width="1" height="1" fill="rgba(0,0,0,.78)"/>').join("");
+    const center = (i) => i % 3 + 0.5 + " " + (Math.floor(i / 3) + 0.5);
+    const d = state.remaining.map((i, n) => (n ? "L" : "M") + center(i)).join(" ");
+    const color = state.color;
+    const motion = motionEnabled(store.settings) && state.remaining.length > 1;
+    const hand = '<g class="coach-hand" ' + (!motion ? 'transform="translate(' + center(state.remaining[0]) + ')"' : "") + ">" + (motion ? '<animateMotion path="' + d + '" dur="' + (state.remaining.length * 0.65 + 1) + 's" repeatCount="indefinite" calcMode="paced"/>' : "") + '<circle cx="0" cy="0" r=".15" fill="white" fill-opacity=".20" stroke="white" stroke-width=".025"/><path d="M .05 .04 L .05 .26 L .12 .36 L .27 .36 L .32 .24 L .30 .14 L .25 .12 L .21 .15 L .18 .10 L .13 .13 L .10 .09 L .10 .04 Q .075 -.005 .05 .04 Z" fill="white" stroke="#172033" stroke-width=".022" stroke-linejoin="round"/></g>';
+    mask.innerHTML = rects + '<path class="coach-route c' + color + '" d="' + d + '"/>' + hand;
+    node.append(mask);
   }
   function playMarkup() {
     const learning = session.mode === "tutorial";
     const title = learning ? t("\u904A\u3073\u65B9", "Tutorial") : session.mode === "daily" ? t("\u30C7\u30A4\u30EA\u30FC", "Daily challenge") : tierName(puzzle.difficulty);
     const subtitle = learning ? t("\u7DF4\u7FD2\u30E2\u30FC\u30C9", "PRACTICE") : session.mode === "daily" ? session.dayKey : "STAGE " + number(puzzle.stage);
-    return '<div class="play-top">' + back("leave") + '<div><p class="eyebrow">' + subtitle + '</p><h1 tabindex="-1">' + title + "</h1></div>" + (learning ? '<span class="size-chip">' + puzzle.size + "\xD7" + puzzle.size + "</span>" : button("pause", "\u2161", "icon", 'aria-label="' + t("\u4E00\u6642\u505C\u6B62", "Pause") + '"')) + "</div>" + (learning ? tutorialMarkup() : "") + '<div class="metrics"><div><span>' + t("\u30DA\u30A2", "Pairs") + '</span><strong id="pairs"></strong></div><div><span>' + t("\u30DE\u30B9", "Filled") + '</span><strong id="filled"></strong></div></div><div class="board-shell"><div id="board" class="board" role="group" aria-label="' + t("\u30D1\u30BA\u30EB\u76E4", "Puzzle board") + '" aria-describedby="play-help"></div></div><div class="play-tools">' + button("undo", '<span class="button-glyph" aria-hidden="true">\u21B6</span><span class="tool-label">' + t("\u623B\u3059", "Undo") + "</span>", "", 'id="undo"') + (learning ? button("tutorial-skip", t("\u30B9\u30AD\u30C3\u30D7", "Skip")) : button("hint", '<span class="button-glyph" aria-hidden="true">\u2726</span><span class="tool-label">' + t("\u30D2\u30F3\u30C8", "Hint") + '</span><small id="hint-count"></small>', "", 'id="hint"')) + button("reset", '<span class="button-glyph" aria-hidden="true">\u27F3</span><span class="tool-label">' + t("\u30EA\u30BB\u30C3\u30C8", "Reset") + "</span>", "", 'id="reset"') + "</div>" + (learning ? "" : '<p id="play-help" class="play-help">' + t("\u540C\u3058\u8272\u3092\u4EA4\u5DEE\u305B\u305A\u306B\u3064\u306A\u304E\u3001\u5168\u30DE\u30B9\u3092\u57CB\u3081\u308B\u3068\u30AF\u30EA\u30A2\u3002", "Connect matching colors without crossing. Fill every square to clear.") + "</p>") + '<p id="game-message" class="game-message" role="status"></p>';
+    return '<div class="play-top">' + back("leave") + '<div><p class="eyebrow">' + subtitle + '</p><h1 tabindex="-1">' + title + "</h1></div>" + (learning ? '<span class="size-chip">' + puzzle.size + "\xD7" + puzzle.size + "</span>" : button("pause", "\u2161", "icon", 'aria-label="' + t("\u4E00\u6642\u505C\u6B62", "Pause") + '"')) + "</div>" + (learning ? '<div class="coach-scrim" aria-hidden="true"></div>' + tutorialMarkup() : "") + '<div class="metrics"><div><span>' + t("\u30DA\u30A2", "Pairs") + '</span><strong id="pairs"></strong></div><div><span>' + t("\u30DE\u30B9", "Filled") + '</span><strong id="filled"></strong></div></div><div class="board-shell"><div id="board" class="board" role="group" aria-label="' + t("\u30D1\u30BA\u30EB\u76E4", "Puzzle board") + '" aria-describedby="play-help"></div></div><div class="play-tools">' + button("undo", '<span class="button-glyph" aria-hidden="true">\u21B6</span><span class="tool-label">' + t("\u623B\u3059", "Undo") + "</span>", "", 'id="undo"') + (learning ? button("tutorial-skip", t("\u30B9\u30AD\u30C3\u30D7", "Skip")) : button("hint", '<span class="button-glyph" aria-hidden="true">\u2726</span><span class="tool-label">' + t("\u30D2\u30F3\u30C8", "Hint") + '</span><small id="hint-count"></small>', "", 'id="hint"')) + button("reset", '<span class="button-glyph" aria-hidden="true">\u27F3</span><span class="tool-label">' + t("\u30EA\u30BB\u30C3\u30C8", "Reset") + "</span>", "", 'id="reset"') + "</div>" + (learning ? "" : '<p id="play-help" class="play-help">' + t("\u540C\u3058\u8272\u3092\u4EA4\u5DEE\u305B\u305A\u306B\u3064\u306A\u304E\u3001\u5168\u30DE\u30B9\u3092\u57CB\u3081\u308B\u3068\u30AF\u30EA\u30A2\u3002", "Connect matching colors without crossing. Fill every square to clear.") + "</p>") + '<p id="game-message" class="game-message" role="status"></p>';
   }
   function setMessage(message) {
     const node = document.querySelector("#game-message");
     if (node && node.textContent !== message) node.textContent = message;
   }
-  function updateTutorial(status = inspect(puzzle, session.paths)) {
-    if (session.mode !== "tutorial" || status.won) return;
-    const [title, body] = tutorialInstruction(status);
-    const heading2 = document.querySelector("#tutorial-title"), description = document.querySelector("#tutorial-body");
+  function updateTutorial() {
+    if (session.mode !== "tutorial") return;
+    const state = tutorialState(), [title, body] = tutorialInstruction(state);
+    const heading2 = document.querySelector("#tutorial-title"), description = document.querySelector("#tutorial-body"), step = document.querySelector("#coach-step");
     if (heading2 && heading2.textContent !== t(...title)) heading2.textContent = t(...title);
     if (description && description.textContent !== t(...body)) description.textContent = t(...body);
+    if (step) step.textContent = "STEP " + state.step + " / 3";
+    updateCoachVisual(state);
   }
   function playStatus(status) {
     if (route !== "play") return;
     document.querySelector("#pairs").textContent = status.connected + " / " + puzzle.endpoints.length;
     document.querySelector("#filled").textContent = Math.floor(status.filled * 100 / (puzzle.size * puzzle.size)) + "%";
-    document.querySelector("#undo").disabled = !session.undoLog.length || Boolean(result);
-    document.querySelector("#reset").disabled = !session.paths.some((path) => path.length) || Boolean(result);
+    const coaching = session.mode === "tutorial" && !result;
+    document.querySelector("#undo").disabled = coaching || !session.undoLog.length || Boolean(result);
+    document.querySelector("#reset").disabled = coaching || !session.paths.some((path) => path.length) || Boolean(result);
+    if (session.mode === "tutorial") document.querySelector("[data-action=leave]").disabled = coaching;
+    const skip = document.querySelector("[data-action=tutorial-skip]");
+    if (skip) skip.disabled = Boolean(result);
     const pause = document.querySelector('[data-action="pause"]');
     if (pause) pause.disabled = Boolean(result);
     const remaining = document.querySelector("#hint-count");
@@ -495063,14 +495118,17 @@
       locked: () => Boolean(result || overlayMode || platform?.busy()),
       status: playStatus,
       commit,
+      allowCell: session.mode === "tutorial" ? (cell) => coachCell(tutorialState(), cell) : void 0,
+      allowEdge: session.mode === "tutorial" ? (color, from, to) => coachEdge(tutorialState(), color, from, to) : void 0,
       blocked() {
-        setMessage(session.mode === "tutorial" ? t("\u7DDA\u306F\u4EA4\u5DEE\u3067\u304D\u307E\u305B\u3093\u3002\u5225\u306E\u30DE\u30B9\u3078\u9032\u3082\u3046\u3002", "Lines cannot cross. Try another square.") : t("\u3053\u306E\u30DE\u30B9\u306B\u306F\u9032\u3081\u307E\u305B\u3093\u3002", "This square is blocked."));
+        setMessage(session.mode === "tutorial" ? t("\u5149\u3063\u3066\u3044\u308B\u9053\u306B\u6CBF\u3063\u3066\u9032\u3082\u3046\u3002", "Follow the highlighted route.") : t("\u3053\u306E\u30DE\u30B9\u306B\u306F\u9032\u3081\u307E\u305B\u3093\u3002", "This square is blocked."));
       },
       label(row, col, color, endpoint, done, tip, hinted) {
         return t(row + "\u884C " + col + "\u5217", "Row " + row + ", column " + col) + ", " + (color < 0 ? t("\u7A7A\u304D", "empty") : symbols[color] + " " + t(endpoint ? "\u7AEF\u70B9" : "\u7D4C\u8DEF", endpoint ? "endpoint" : "path")) + (done ? ", " + t("\u63A5\u7D9A\u6E08\u307F", "connected") : "") + (tip ? ", " + t("\u9078\u629E\u4E2D", "selected") : "") + (hinted ? ", " + t("\u30D2\u30F3\u30C8", "hint") : "");
       }
     });
     board.paint();
+    if (session.mode === "tutorial") updateTutorial();
   }
   function closeGameOverlay() {
     gameOverlay.close();
@@ -495460,6 +495518,7 @@
     const button2 = event.target.closest("[data-action]");
     if (!button2 || button2.disabled || button2.closest(".game-kit-overlay") || platform?.busy()) return;
     const action = button2.dataset.action;
+    if (route === "play" && session.mode === "tutorial" && !result && action !== "tutorial-skip") return;
     if (platform && action.startsWith("native-")) void platform.settingsAction(action.slice(7));
     else actions[action]?.(button2);
   });
