@@ -1,4 +1,4 @@
-﻿.kit-template {
+.kit-template {
   color-scheme:dark;
   --kit-bg:#080e22; --kit-fg:#f1f6ff; --kit-muted:#a9bbdb;
   --kit-surface:#111b36; --kit-surface-hi:#1b2b4b; --kit-edge:#354875;
@@ -32,7 +32,7 @@
 }
 .kit-template button.square {min-height:0;padding:0;border-radius:5px;border:1px solid #162440;background:#111b31;box-shadow:none}
 .square:focus-visible {z-index:1}
-.gem,.breaking {
+.gem,.breaking,.impact {
   --light:#c5f8ff; --mid:#4fc6ed; --low:#146293;
 }
 .c2 {--light:#f1d8ff;--mid:#ac7cf5;--low:#5e32ad}
@@ -91,17 +91,46 @@
 }
 .effect-grid {
   position:absolute;inset:0;border-color:transparent;
-  --glint:#b9faff;--spectrum:#73dcff;--halo:#617bff;--beam-inset:42%;
+  --glint:#bbfaff;--spectrum:#57d9ff;--halo:#506ef5;--beam-inset:36%;--rim-scale:1.02;
 }
-.effect-grid[data-tier=multi] {--glint:#f2ceff;--spectrum:#e496ff;--halo:#9272ff;--beam-inset:36%}
-.effect-grid[data-tier=combo] {--glint:#fff0c3;--spectrum:#ffb369;--halo:#f46de5;--beam-inset:30%}
-.effect-grid[data-tier=all-clear] {--glint:#fff4c7;--spectrum:#ffdc92;--halo:#93b6ff;--beam-inset:35%}
-.effects .impact {
-  background:radial-gradient(ellipse at 34% 30%,#ffffffe0,transparent 70%),var(--mid);
-  animation:crystal-impact 290ms ease-out both;
+.placement-effects {z-index:2}
+.impact {
+  position:relative;
+  animation:crystal-impact-light 240ms ease-out both;
+}
+.impact::before,.impact::after {
+  content:"";position:absolute;inset:-20%;
+  animation:crystal-impact-wave 360ms cubic-bezier(.13,.66,.32,1) both;
+}
+.impact::before {
+  background:radial-gradient(circle,transparent 51%,var(--light) 57%,var(--mid) 62%,transparent 70%);
+}
+.impact::after {
+  background:linear-gradient(150deg,var(--light),var(--mid) 43%,#e9b7ff 74%,var(--light));
+  clip-path:polygon(50% 0,84% 12%,100% 50%,84% 88%,50% 100%,16% 88%,0 50%,16% 12%,50% 0,
+    50% 8%,21% 19%,8% 50%,21% 81%,50% 92%,79% 81%,92% 50%,79% 19%,50% 8%);
+  animation-delay:38ms;animation-duration:320ms;
+}
+.effect-grid[data-tier=multi] {--glint:#f2d6ff;--spectrum:#e396ff;--halo:#8c63ff;--beam-inset:32%}
+.effect-grid[data-tier=combo-2] {
+  --glint:#cdfff4;--spectrum:#55f4c8;--halo:#38a6e8;--beam-inset:31%;--rim-scale:1.05;
+}
+.effect-grid[data-tier=combo-3] {
+  --glint:#ffdcff;--spectrum:#ff86eb;--halo:#9754fc;--beam-inset:26%;--rim-scale:1.08;--rim-width:3px;
+}
+.effect-grid[data-tier=combo-5] {
+  --glint:#fff0b1;--spectrum:#ffaa57;--halo:#ff57bb;--beam-inset:20%;--rim-scale:1.13;--rim-width:4px;
+}
+.effect-grid[data-tier=all-clear] {
+  --glint:#fff2c7;--spectrum:#ffcf7d;--halo:#ac88ff;--beam-inset:22%;--rim-scale:1.15;--rim-width:4px;
+}
+.rim-wave {
+  position:absolute;z-index:1;inset:2%;border:var(--rim-width,2px) solid var(--spectrum);border-radius:13px;
+  box-shadow:0 0 12px var(--halo),inset 0 0 9px var(--glint);
+  animation:crystal-rim 620ms 140ms ease-out both;
 }
 .beam {
-  position:relative;z-index:1;overflow:hidden;
+  position:relative;z-index:2;overflow:hidden;
   --direction:90deg;--from-x:-50%;--to-x:50%;--from-y:0%;--to-y:0%;
 }
 .beam.column {
@@ -112,93 +141,170 @@
   animation:crystal-sweep 360ms var(--lag) linear both;
 }
 .beam::before {
-  background:linear-gradient(var(--direction),transparent 14%,var(--halo) 34%,var(--spectrum) 45%,#fff 50%,transparent 52%);
-  --beam-opacity:.64;
+  background:linear-gradient(var(--direction),transparent 3%,var(--halo) 35%,var(--spectrum) 48%,transparent 54%);
+  --beam-opacity:.55;
 }
 .beam::after {
-  background:linear-gradient(var(--direction),transparent 18%,var(--spectrum) 38%,var(--glint) 48%,white 50%,transparent 52%);
+  background:linear-gradient(var(--direction),transparent 5%,var(--halo) 20%,var(--spectrum) 43%,var(--glint) 50%,transparent 55%);
 }
-.beam.row::after {inset-block:var(--beam-inset);border-radius:50%}
-.beam.column::after {inset-inline:var(--beam-inset);border-radius:50%}
-.breaking {position:relative}
-.breaking .gem {position:absolute;inset:0;animation:crystal-flash 205ms var(--lag) ease-in both}
+.beam.row::after {inset-block:var(--beam-inset);clip-path:polygon(0 42%,48% 0,54% 50%,48% 100%,0 58%)}
+.beam.column::after {inset-inline:var(--beam-inset);clip-path:polygon(42% 0,58% 0,100% 48%,50% 54%,0 48%)}
+.breaking {position:relative;min-width:0;min-height:0}
+.charge,.charge .gem,.crack {position:absolute;inset:0}
+.charge {
+  border-radius:5px;
+  animation:crystal-charge var(--charge) calc(var(--lag) - var(--charge)) ease-in both,
+    crystal-break 70ms var(--lag) ease-out forwards;
+}
+.crack {
+  background:center / 100% 100% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath id='cracks' fill='none' d='M5 0l9 10-3 7 10 5-3 7 5 11 M40 9l-11 6-3 6-5 1 7 8 10 3 M14 10l9-2 4-8 M11 17l-5 7-6 2 M26 21l8 0 6-5 M18 29l-8 4-3 7 M28 30l1 7 6 3 M6 24l-4-6'/%3E%3Cuse href='%23cracks' stroke='%230c143e' stroke-width='3'/%3E%3Cuse href='%23cracks' stroke='%23defaff' stroke-width='1.25'/%3E%3C/svg%3E");
+  animation:crystal-crack var(--charge) calc(var(--lag) - var(--charge)) ease-out both;
+}
+.intersection::after {
+  content:"";position:absolute;z-index:4;inset:-45%;
+  background:radial-gradient(circle,var(--glint),var(--spectrum) 30%,transparent 69%);
+  clip-path:polygon(50% 0,59% 38%,79% 21%,65% 42%,100% 50%,65% 59%,79% 79%,59% 64%,50% 100%,41% 64%,21% 79%,35% 59%,0 50%,35% 42%,21% 21%,41% 38%);
+  animation:crystal-impact-wave 330ms var(--cross-lag) ease-out both;
+}
 .fragment,.sparkle,.starlight {
-  position:absolute;z-index:2;left:50%;top:50%;width:var(--size);height:var(--size);
-  transform:translate(-50%,-50%);
+  position:absolute;z-index:3;left:50%;top:50%;width:var(--size);height:var(--size);
 }
-.fragment,.sparkle {animation:crystal-scatter 395ms calc(var(--lag) + 45ms) cubic-bezier(.13,.65,.36,1) both}
+.fragment,.sparkle {animation:crystal-arc 470ms var(--lag) linear both}
 .fragment {
   clip-path:var(--shape);
-  background:linear-gradient(137deg,#fff 0%,var(--light) 29%,var(--mid) 32%,var(--low) 57%,var(--light) 84%);
+  background:conic-gradient(from 18deg at 46% 42%,var(--light) 0deg 56deg,#eef6ff 56deg 82deg,
+    var(--mid) 82deg 142deg,var(--low) 142deg 205deg,#9da9ff 205deg 251deg,
+    var(--mid) 251deg 300deg,var(--light) 300deg);
 }
-.sparkle,.starlight {
+.fragment::after {
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(125deg,#fff 8%,transparent 22% 58%,#ffe5ad 70%,#9a60fa 93%);
+  clip-path:polygon(0 16%,84% 12%,49% 43%,85% 92%,31% 53%);
+}
+.sparkle {
+  width:calc(var(--size) * .8);height:calc(var(--size) * .24);
+  --fragment-opacity:.7;
+  border-radius:50%;background:linear-gradient(90deg,transparent,var(--spectrum) 75%,var(--glint));
+}
+.starlight {
   clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
-  background:radial-gradient(#fff 13%,var(--glint) 38%,var(--spectrum));
+  background:radial-gradient(#fff 10%,var(--glint) 28%,var(--spectrum) 60%,var(--halo));
+  animation:crystal-star 640ms var(--lag) ease-out both;
 }
-.starlight {width:13px;height:13px;animation:crystal-star 550ms var(--lag) ease-out both}
+.nova,.starburst {position:absolute;z-index:2;inset:1%}
 .nova {
-  position:absolute;inset:5%;border-radius:50%;border:2px solid var(--glint);
-  box-shadow:0 0 22px var(--halo),inset 0 0 16px var(--spectrum);
-  animation:crystal-ring 1040ms 330ms cubic-bezier(.12,.55,.26,1) both;
+  border-radius:50%;
+  background:conic-gradient(from 18deg,#fed18b,#ff86be,#a891ff,#78e9ff,#9effc5,#fed18b);
+  -webkit-mask-image:radial-gradient(circle closest-side,transparent 81%,#000 87% 91%,transparent 98%);
+  mask-image:radial-gradient(circle closest-side,transparent 81%,#000 87% 91%,transparent 98%);
+  animation:crystal-nova 1060ms 360ms ease-out both;
 }
-.nova.echo {inset:14%;border-width:1px;animation-delay:510ms}
+.nova.echo {inset:5%;animation-delay:510ms;--rotation:36deg}
+.nova.overtone {inset:10%;animation-delay:655ms;--rotation:-54deg}
+.starburst {
+  background:repeating-conic-gradient(from 7deg,transparent 0deg 11deg,#bb8cff 12deg,#ffe4a5 14deg,transparent 16deg 24deg);
+  -webkit-mask-image:radial-gradient(transparent 13%,#000 37%,transparent 70%);
+  mask-image:radial-gradient(transparent 13%,#000 37%,transparent 70%);
+  animation:crystal-nova 1220ms 380ms ease-out both;
+}
 .burst {
-  position:absolute;z-index:3;inset:39% 3% auto;justify-self:center;
-  display:grid;gap:1px;text-align:center;padding:6px clamp(8px,4vw,22px);
-  border-block:1px solid var(--glint);border-radius:12px;
-  color:var(--glint);background:linear-gradient(90deg,#101c3be8,#182849f8,#101c3be8);
-  box-shadow:0 0 22px color-mix(in srgb,var(--halo),transparent 30%);
-  font-size:clamp(1rem,5vw,1.42rem);font-weight:900;line-height:1.15;
-  text-shadow:0 0 10px var(--halo);
-  animation:crystal-title calc(var(--effect-time) - 260ms) 260ms ease-out both;
+  position:absolute;z-index:4;inset:37% 0 auto;text-align:center;
+  display:grid;justify-items:center;gap:2px;
+  color:var(--glint);font-weight:900;line-height:1;
+  text-shadow:0 2px 3px #090e29,0 0 8px #090e29,0 0 16px var(--halo);
+  animation:crystal-title calc(var(--effect-time) - 285ms) 285ms ease-out both;
 }
-.burst small {color:var(--glint);font-size:clamp(.72rem,3.4vw,.94rem);font-variant-numeric:tabular-nums}
-.burst.combo {box-shadow:0 0 24px var(--halo),inset 0 0 14px #fbd8a02e}
+.burst strong {font-size:clamp(1.18rem,5.2vw,1.65rem)}
+.burst .score-gain {
+  color:#f5f9ff;font-size:clamp(.78rem,3.5vw,1.1rem);font-variant-numeric:tabular-nums;
+  padding:.22em .58em;border-radius:1em;background:#101a37de;
+}
+.burst:is(.combo-2,.combo-3,.combo-5) {inset:26% 0 auto;gap:3px}
+.burst .combo-count {
+  font:950 clamp(2.45rem,12vw,4.2rem)/.86 system-ui,sans-serif;
+  letter-spacing:-.055em;
+  animation:crystal-count 480ms 285ms cubic-bezier(.15,.8,.25,1) both;
+}
+.combo-label {font:900 clamp(.85rem,4.5vw,1.3rem)/1 system-ui,sans-serif;letter-spacing:.19em}
+.combo-3 .combo-count {font-size:clamp(2.8rem,15vw,5rem);--entry-angle:-13deg;--entry-scale:1.65}
+.combo-5 .combo-count {font-size:clamp(3.2rem,17vw,5.6rem);--entry-angle:15deg;--entry-scale:1.85}
+.combo-5 .combo-label {letter-spacing:.26em}
 .burst.all-clear {
-  background:radial-gradient(ellipse,#302959,#141c3de8 85%);color:#fff8dd;
-  text-shadow:0 0 8px #fff2bb,0 0 22px #d697fa;
-  font-size:clamp(1.5rem,7vw,2.4rem);letter-spacing:.12em;
-  animation-duration:calc(var(--effect-time) - 490ms);animation-delay:490ms;
+  inset:38% 0 auto;gap:7px;
+  text-shadow:0 2px 5px #211443,0 0 14px #7a397e,0 0 28px #f4aaff;
+  animation-duration:calc(var(--effect-time) - 465ms);animation-delay:465ms;
 }
-.burst.all-clear small {letter-spacing:normal}
-@keyframes crystal-impact {
-  0% {opacity:.95;transform:scale(.86)}
-  32% {opacity:.7;transform:scale(1.06);box-shadow:0 0 14px var(--light)}
-  100% {opacity:0;transform:scale(1)}
+.burst.all-clear strong {font-size:clamp(1.7rem,8.5vw,2.7rem);letter-spacing:.12em}
+.score-pop {animation:crystal-score 420ms ease-out both}
+@keyframes crystal-score {
+  0% {color:#afffff;text-shadow:0 0 12px #64d9ff}
+  100% {color:inherit;text-shadow:none}
+}
+@keyframes crystal-impact-light {
+  0% {box-shadow:inset 0 0 14px var(--mid)}
+  100% {box-shadow:inset 0 0 0 transparent}
+}
+@keyframes crystal-impact-wave {
+  0% {opacity:.92;transform:scale(.38)}
+  30% {opacity:.76}
+  100% {opacity:0;transform:scale(1.67)}
+}
+@keyframes crystal-rim {
+  0% {opacity:0;transform:scale(.79)}
+  32% {opacity:.85}
+  66% {opacity:.65;transform:scale(1)}
+  100% {opacity:0;transform:scale(var(--rim-scale))}
 }
 @keyframes crystal-sweep {
   0% {opacity:0;transform:translate(var(--from-x),var(--from-y))}
   8%,86% {opacity:var(--beam-opacity,1)}
   100% {opacity:0;transform:translate(var(--to-x),var(--to-y))}
 }
-@keyframes crystal-flash {
-  0% {opacity:1}
-  28% {filter:brightness(1.85) saturate(.85);box-shadow:0 0 10px var(--spectrum)}
-  66% {filter:brightness(1.35) hue-rotate(32deg)}
-  100% {opacity:0;transform:scale(.58)}
+@keyframes crystal-charge {
+  0% {filter:brightness(.99) saturate(1)}
+  100% {filter:brightness(1.3) saturate(1.38);box-shadow:0 0 9px var(--mid)}
 }
-@keyframes crystal-scatter {
-  0% {opacity:0;transform:translate(-50%,-50%) scale(.6)}
+@keyframes crystal-crack {
+  0% {opacity:0;clip-path:circle(0 at 53% 55%)}
   20% {opacity:1}
-  100% {opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--turn)) scale(.22)}
+  72%,100% {opacity:1;clip-path:circle(75% at 53% 55%)}
 }
-@keyframes crystal-ring {
-  0% {opacity:0;transform:scale(.18)}
-  25% {opacity:.8}
-  100% {opacity:0;transform:scale(1.07)}
+@keyframes crystal-break {
+  0% {opacity:1;transform:scale(1)}
+  100% {opacity:0;transform:scale(.76)}
+}
+@keyframes crystal-arc {
+  0% {opacity:0;transform:translate(-50%,-50%) scale(.74)}
+  2% {opacity:var(--fragment-opacity,1)}
+  22% {transform:translate(calc(-50% + var(--dx) * .55),calc(-50% + var(--dy) * .5 - 18px)) rotate(calc(var(--turn) * .33)) scale(1)}
+  54% {transform:translate(calc(-50% + var(--dx) * .83),calc(-50% + var(--dy) * .82 - 13px)) rotate(calc(var(--turn) * .68)) scale(.9)}
+  68% {opacity:var(--fragment-opacity,1)}
+  100% {opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy) + 37px)) rotate(var(--turn)) scale(.55)}
+}
+@keyframes crystal-nova {
+  0% {opacity:0;transform:scale(.19) rotate(0)}
+  28% {opacity:.9}
+  67% {opacity:.65}
+  100% {opacity:0;transform:scale(1.13) rotate(var(--rotation,18deg))}
 }
 @keyframes crystal-star {
-  0% {opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(-22deg)}
-  30% {opacity:1;transform:translate(-50%,-50%) scale(1)}
-  100% {opacity:0;transform:translate(-50%,-75%) scale(.4) rotate(25deg)}
+  0% {opacity:0;transform:translate(-50%,-24%) scale(.25) rotate(-22deg)}
+  27% {opacity:1;transform:translate(-50%,-70%) scale(1.15)}
+  100% {opacity:0;transform:translate(-50%,-145%) scale(.43) rotate(28deg)}
 }
 @keyframes crystal-title {
-  0% {opacity:0;transform:translateY(7px) scale(.94)}
-  23%,72% {opacity:1;transform:none}
-  100% {opacity:0;transform:translateY(-7px)}
+  0% {opacity:0;transform:translateY(8px) scale(.94)}
+  18%,76% {opacity:1;transform:none}
+  100% {opacity:0;transform:translateY(-9px)}
+}
+@keyframes crystal-count {
+  0% {transform:scale(var(--entry-scale,1.36)) rotate(var(--entry-angle,-7deg))}
+  42% {transform:scale(.94) rotate(2deg)}
+  100% {transform:none}
 }
 @media(prefers-reduced-motion:reduce) {
   .effects {display:none}
+  .score-pop {animation:none}
 }
 .detail-list {display:grid;gap:8px}
 .detail-list h2 {font-size:1.04rem;margin:10px 0 0;color:var(--kit-mint)}

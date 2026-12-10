@@ -1,7 +1,7 @@
 ﻿import {mountShell} from './shell.mjs';
 import {localDay,shiftDay,consecutiveDays} from './calendar.mjs';
-import {createGameAudio,vibrate} from './game-feedback.mjs';
-import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs';
+import {createGameAudio,motionEnabled,vibrate} from './game-feedback.mjs';
+import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?v=3';
 import {empty,shapes,difficulties,cellsAt,place,hasMove,deal,puzzle,verify,alternative} from './engine.mjs';
 
 const key='app016-crystal-preview-v1';
@@ -130,8 +130,8 @@ function enter(state) {
   shell.show(screen);
 }
 
-function render() {
-  const score=el('div','',game.score.toLocaleString());
+function render(scoreChanged=false) {
+  const score=el('div',scoreChanged&&!document.hidden&&motionEnabled(settings)?'score-pop':'',game.score.toLocaleString());
   score.prepend(el('small','','スコア'));
   const status=el('div','meter-right');
   if(game.combo>1) status.append(el('strong','combo',game.combo+' コンボ'));
@@ -268,7 +268,7 @@ function commit(i,x,y) {
   save();
   selected=-1;
   notice=result.allClear?'全消し！ +'+points:result.lines?result.lines+' ライン消去 · +'+points:'+'+points+' 点';
-  render();
+  render(true);
   const feedback=feedbackFor(result);
   if(!document.hidden) {
     void audio.play(settings,feedback.notes,{gap:feedback.gap,duration:feedback.tail,volume:feedback.volume});
