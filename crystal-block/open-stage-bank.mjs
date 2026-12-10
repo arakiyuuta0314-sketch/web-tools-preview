@@ -1,4 +1,4 @@
-import {samples} from './open-progressive-samples.mjs?v=open3';
+import {samples} from './open-small-step-samples.mjs?v=open4';
 export const stageCounts=samples.map(a=>a.length);
 export const stageTotal=stageCounts.reduce((a,b)=>a+b,0);
 export const stageId=(d,n)=>d+'-'+n;

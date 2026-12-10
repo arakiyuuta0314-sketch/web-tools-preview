@@ -5,7 +5,7 @@ import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?v=4';
 import {empty,difficulties,cellsAt,place,hasMove,deal,puzzle,verify,alternative} from './engine.mjs';
 import {tutorialVersion,tutorialSteps,tutorialSetup,tutorialNextHand,tutorialOnLaunch} from './tutorial.mjs?v=6';
 import {stagePuzzle as oldDailyPuzzle} from './prototype-bank.mjs?v=redesign1';
-import {nextStage,stageAddress,stageCounts,stageId,stageProgress,stagePuzzle,stageTotal} from './open-stage-bank.mjs?v=open3';
+import {nextStage,stageAddress,stageCounts,stageId,stageProgress,stagePuzzle,stageTotal} from './open-stage-bank.mjs?v=open4';
 import {levelAt,nextLevelIn,multiplier,pointsAt,progressiveDeal,verifyChallenge} from './prototype-rules.mjs?v=redesign1';
 
 const key='app016-crystal-redesign-prototype-v1';
@@ -34,6 +34,12 @@ if(data.openStageVersion===2){
   data.stages=data.stages['0-1']?{'0-1':data.stages['0-1']}:{};
   if(data.challenge?.id!=='0-1')data.challenge=null;
   data.openStageVersion=3;
+}
+if(data.openStageVersion===3){
+  data.archiveOpenV3={stages:{...data.stages},challenge:data.challenge?JSON.parse(JSON.stringify(data.challenge)):null};
+  data.stages=data.stages['0-1']?{'0-1':data.stages['0-1']}:{};
+  if(data.challenge?.id!=='0-1')data.challenge=null;
+  data.openStageVersion=4;
 }
 const settings=data.settings;
 let storageError=false;
