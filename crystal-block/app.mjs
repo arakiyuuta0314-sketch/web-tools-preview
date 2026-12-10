@@ -4,6 +4,7 @@ import {createGameAudio,motionEnabled,vibrate} from './game-feedback.mjs';
 import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?v=4';
 import {empty,difficulties,cellsAt,place,hasMove,deal,puzzle,verify,alternative} from './engine.mjs';
 import {tutorialVersion,tutorialSteps,tutorialSetup,tutorialNextHand,tutorialOnLaunch} from './tutorial.mjs?v=6';
+import {nextStage,stageAddress,stageCounts,stageId,stageProgress,stagePuzzle,stageTotal} from './stage-bank.mjs?v=7';
 
 const key='app016-crystal-preview-v1';
 let stored;
@@ -73,6 +74,9 @@ function suspendInput() { resetDrag(); stopFeedback(); }
 document.addEventListener('visibilitychange',()=>{if(document.hidden) suspendInput();});
 window.addEventListener('pagehide',suspendInput);
 let game, selected=-1, drag=null, completion, screen, notice='';
+const stagePageSize=30;
+const stagePages=stageCounts.map(()=>0);
+let stageTier=0;
 const gameScreen=board.closest('[data-screen=game]');
 const resumeButton=slot('play-detail').closest('button');
 const homeButton=gameScreen.querySelector('[data-action=home]');
@@ -119,8 +123,9 @@ function start(mode,difficulty=settings.difficulty,id='') {
   } else if(mode==='tutorial') {
     setup=tutorialSetup();
   } else {
-    setup=puzzle(difficulty,seed);
+    setup=mode==='stage'?stagePuzzle(id):puzzle(difficulty,seed);
     if(!verify(setup.board,setup.pieces,setup.proof,{fullClear:true})) throw new Error('Invalid puzzle');
+    if(mode==='stage') selectStagePage(id);
   }
   const state={...setup,mode,difficulty,id,seed,round:0,score:0,combo:0,played:[]};
   snapshot(state);
@@ -421,12 +426,8 @@ function outcome() {
   if(current.mode==='normal') buttons.push(choice('新しく始める · '+difficulties[current.difficulty],
     ()=>start('normal',current.difficulty),true));
   if(current.mode==='stage'&&current.end==='clear') {
-    const stage=Number(current.id.split('-')[1]);
-    const nextDifficulty=current.difficulty+(stage===3?1:0);
-    if(nextDifficulty<difficulties.length) {
-      const nextStage=stage===3?1:stage+1;
-      buttons.push(choice('次のステージ',()=>start('stage',nextDifficulty,nextDifficulty+'-'+nextStage),true));
-    }
+    const next=nextStage(current.id);
+    if(next) buttons.push(choice('次のステージ',()=>start('stage',stageAddress(next).difficulty,next),true));
   }
   if(current.mode==='stage'||current.mode==='daily') {
     buttons.push(choice('最初から',()=>start(current.mode,current.difficulty,current.id),!buttons.length));
@@ -439,27 +440,73 @@ function outcome() {
 }
 
 function list() { return el('div','detail-list'); }
-function stages() {
+function selectStagePage(id) {
+  const {difficulty,number}=stageAddress(id);
+  stageTier=difficulty;
+  stagePages[difficulty]=Math.floor((number-1)/stagePageSize);
+}
+
+function stages(focus) {
   const body=el('div','detail-list stage-list');
-  body.append(el('p','detail-intro','3つのピースで、盤面のクリスタルをすべて消そう。'));
-  difficulties.forEach((name,d)=>{
-    const group=el('section','kit-panel stage-group');
-    const heading=el('div','stage-heading');
-    const cards=el('div','stage-cards');
-    let cleared=0;
-    for(let n=1;n<=3;n++) {
-      const id=d+'-'+n;
-      const complete=Boolean(data.stages[id]);
-      cleared+=Number(complete);
-      const button=control('',()=>start('stage',d,id),complete?'stage-complete':'');
-      button.append(el('strong','','ステージ '+n),el('small','',complete?'✓ クリア':'○ 未クリア'));
-      cards.append(button);
+  const tabs=el('div','stage-tabs');
+  tabs.setAttribute('role','group');
+  tabs.setAttribute('aria-label','難易度');
+  const progress=stageProgress(data.stages);
+  const isCleared=id=>Number.isFinite(data.stages[id])&&data.stages[id]>0;
+  const d=stageTier, count=stageCounts[d], page=stagePages[d];
+  const first=page*stagePageSize+1, last=Math.min(count,first+stagePageSize-1);
+  const pageCount=Math.ceil(count/stagePageSize);
+  let nextUncleared=null;
+  for(let id='0-1';id;id=nextStage(id)) {
+    if(!isCleared(id)) {
+      nextUncleared=id;
+      break;
     }
-    heading.append(el('h2','',name),el('small','',cleared+' / 3 クリア'));
-    group.append(heading,cards);
-    body.append(group);
+  }
+  difficulties.forEach((name,tier)=>{
+    const button=control(name,()=>{
+      stageTier=tier;
+      stages('[aria-pressed=true]');
+    });
+    button.append(el('small','',String(stageCounts[tier])+' ステージ'));
+    button.setAttribute('aria-pressed',String(d===tier));
+    button.dataset.stageTier=tier;
+    tabs.append(button);
   });
+  const jump=control('次の未クリアへ',()=>{
+    selectStagePage(nextUncleared);
+    stages('[data-stage-id="'+nextUncleared+'"]');
+  });
+  jump.disabled=!nextUncleared;
+  jump.dataset.stageJump='';
+  const group=el('section','kit-panel stage-group');
+  const heading=el('div','stage-heading');
+  heading.append(el('h2','',difficulties[d]),el('small','',progress[d]+' / '+count+' クリア'));
+  const nav=el('div','stage-pagination');
+  const pageButton=(label,direction,disabled)=>{
+    const button=control(label,()=>{
+      stagePages[d]+=direction;
+      stages('[data-stage-page="'+direction+'"]:enabled');
+    });
+    button.disabled=disabled;
+    button.dataset.stagePage=direction;
+    return button;
+  };
+  const pageLabel=el('strong','',page+1+' / '+pageCount+' ページ');
+  pageLabel.tabIndex=-1;
+  nav.append(pageButton('前へ',-1,page===0),pageLabel,pageButton('次へ',1,page===pageCount-1));
+  const cards=el('div','stage-cards');
+  for(let n=first;n<=last;n++) {
+    const id=stageId(d,n), complete=isCleared(id);
+    const button=control('',()=>start('stage',d,id),complete?'stage-complete':'');
+    button.dataset.stageId=id;
+    button.append(el('strong','','ステージ '+n),el('small','',complete?'✓ クリア':'○ 未クリア'));
+    cards.append(button);
+  }
+  group.append(heading,nav,cards);
+  body.append(tabs,jump,group);
   detail('全消しチャレンジ',body);
+  if(focus) (body.querySelector(focus)||pageLabel).focus();
 }
 function calendar(offset=0) {
   const today=localDay(), now=new Date();
@@ -504,7 +551,7 @@ function records() {
   };
   body.append(group('通常プレイのベスト',difficulties.map((name,i)=>[name,data.best[i].toLocaleString()+' 点'])),
     group('達成状況',[
-      ['全消しチャレンジ',Object.keys(data.stages).length+' / 9'],
+      ['全消しチャレンジ',stageProgress(data.stages).reduce((sum,count)=>sum+count,0)+' / '+stageTotal],
       ['デイリー',Object.keys(data.daily).length+' 日クリア'],
       ['デイリー連続',consecutiveDays(localDay(),date=>!!data.daily[date])+' 日'],
       ['再挑戦ベスト',data.replay.toLocaleString()+' 点']
