@@ -19,7 +19,9 @@ const db={normal:validSession(stored?.normal,'normal')?stored.normal:null,
     const saved=stored?.records?.[i];
     return Object.fromEntries(['clears','perfect','hints'].map(k=>[k,
       Number.isSafeInteger(saved?.[k])&&saved[k]>=0?saved[k]:0]));
-  }), settings};
+  }), settings,
+  clearedStages:[...new Set(Array.isArray(stored?.clearedStages)?stored.clearedStages.filter(id=>byId.has(id)):[])]};
+if(db.normal?.result==='clear') recordStageClear(db.normal.puzzleId);
 if(stored?.tutorialCompleted===true) db.tutorialCompleted=true;
 for(const [day,value] of Object.entries(stored?.daily??{})) if(validSession(value,'daily',day)) db.daily[day]=value;
 
@@ -42,8 +44,18 @@ function button(label,run,cls) {
   return b;
 }
 shell.set('subtitle','地層を読み解く、発掘ロジックパズル');
+const stagePools=tiers.map((_,i)=>bank.filter(p=>p.tier===i+1));
+const difficultyLabel=i=>tiers[i]+' '+(i+6)+'×'+(i+6);
+for(const [i,pool] of stagePools.entries()) {
+  const choice=el('button','kit-primary');
+  choice.type='button';
+  choice.dataset.action='difficulty-'+i;
+  const count=pool.length+' ステージ';
+  choice.setAttribute('aria-label',difficultyLabel(i)+'、'+count);
+  choice.append(el('strong','',tiers[i]),el('span','',(i+6)+'×'+(i+6)),el('small','',count));
+  slot('difficulties').append(choice);
+}
 for(const [name,label] of Object.entries({
-  'stages-title':'別の採掘場を選ぶ','stages-description':'初級・中級・上級',
   'classic-title':'遊び方','classic-description':'ルールと練習','classic-icon':'⛏',
   'daily-title':'今日の発掘','daily-description':'毎日ひとつの採掘場',
   'records-title':'発掘記録','records-description':'クリアとデイリー連続日数'
@@ -53,6 +65,9 @@ let screen, session, puzzle, board, tiles=[], clock=0, resultTimer, guide=-1, ho
 let hint, lastHint, detailReturn, coachBusy=false;
 const coach=createCoach();
 const motion=()=>motionEnabled(settings)&&!document.hidden;
+function recordStageClear(id) {
+  if(!db.clearedStages.includes(id)) db.clearedStages.push(id);
+}
 function save() {
   if(clock&&session?.result==='playing') {
     session.elapsed+=Math.max(0,Date.now()-clock);
@@ -79,10 +94,9 @@ function home(walk=false) {
   leave();
   guide=-1;
   const active=db.normal?.result==='playing';
-  control('stages').hidden=!active;
-  shell.set('play-label',active?'続きから':'採掘場を選ぶ');
-  shell.set('play-detail',active?
-    tiers[byId.get(db.normal.puzzleId).tier-1]+' · '+db.normal.found.length+'個 発掘済み':'初級・中級・上級から');
+  control('resume').hidden=!active;
+  shell.set('resume-detail',active?
+    tiers[byId.get(db.normal.puzzleId).tier-1]+' · '+db.normal.found.length+'個 発掘済み':'');
   const today=db.daily[jstDay()];
   shell.set('daily-description',today?.result==='clear'?'今日は発掘済み':today?.result==='playing'?'今日の続きから':'毎日ひとつの採掘場');
   shell.set('rank',storageFailed?el('p','coach','この端末では進み具合を保存できません。'):null);
@@ -91,8 +105,8 @@ function home(walk=false) {
   drawHomeCoach();
 }
 const walkItems=[
-  ['play','ここから通常の採掘場を開けます。'],
-  ['stages','難易度や採掘場を変えるときはここ。'],
+  ['difficulty-0','初級・中級・上級から難易度を選ぶと、採掘場の一覧が開きます。'],
+  ['resume','中断した通常の発掘を再開できます。'],
   ['daily','ここから今日の採掘場へ。デイリーの進み具合は日付ごとに保存されます。'],
   ['classic','ルールを読み返したり、練習をもう一度遊んだりできます。'],
   ['calendar','過去のデイリーや中断した発掘を開けます。'],
@@ -114,7 +128,7 @@ function drawHomeCoach() {
   if(target) coach.show(target,active[1]+' ボタンを押して'+(homeGuide===items.length-1?'終了。':'次へ。'));
   else {
     coach.clear();
-    control('play').focus({preventScroll:true});
+    control('difficulty-0').focus({preventScroll:true});
   }
 }
 function newGame(p,kind='normal',day=null) {
@@ -238,6 +252,7 @@ function tap(i) {
   hint=null;
   if(outcome!=='marked') lastHint=null;
   if(s.result==='clear'&&s.kind!=='practice') {
+    if(s.kind==='normal') recordStageClear(s.puzzleId);
     const record=db.records[puzzle.tier-1];
     record.clears++;
     if(!s.misses.length) record.perfect++;
@@ -441,69 +456,69 @@ function metrics(items) {
   }
   return card;
 }
+function stagePage(i) {
+  const name=tiers[i];
+  const panel=el('div','stage-picker');
+  const grid=el('div','stage-grid');
+  grid.id='stage-grid-'+(i+1);
+  const pool=stagePools[i];
+  const cleared=new Set(db.clearedStages);
+  const clearedCount=pool.filter(p=>cleared.has(p.id)).length;
+  const active=pool.findIndex(p=>db.normal?.result==='playing'&&db.normal.puzzleId===p.id);
+  const pageSize=20, pageCount=Math.ceil(pool.length/pageSize);
+  let page=Math.floor(Math.max(0,active)/pageSize);
+  const pager=el('div','stage-pager');
+  const summary=el('div','stage-summary');
+  const status=el('p','stage-range');
+  status.setAttribute('role','status');
+  const jump=el('select','stage-jump');
+  jump.setAttribute('aria-label',name+' ページを選ぶ');
+  jump.setAttribute('aria-controls',grid.id);
+  for(let index=0;index<pageCount;index++) {
+    const option=el('option','',(index+1)+' / '+pageCount+' ページ');
+    option.value=String(index);
+    jump.append(option);
+  }
+  jump.addEventListener('change',()=>{
+    page=jump.selectedIndex;
+    render();
+  });
+  const prev=button('前へ',()=>move(-1,prev,next),'stage-prev');
+  const next=button('次へ',()=>move(1,next,prev),'stage-next');
+  for(const b of [prev,next]) {
+    b.setAttribute('aria-label',name+' '+b.textContent);
+    b.setAttribute('aria-controls',grid.id);
+  }
+  function render() {
+    const offset=page*pageSize;
+    grid.replaceChildren(...pool.slice(offset,offset+pageSize).map((p,k)=>{
+      const number=offset+k+1, current=offset+k===active;
+      const complete=cleared.has(p.id);
+      const b=button(String(number),()=>selectStage(p),complete?'stage-cleared':'');
+      b.setAttribute('aria-label',name+' '+number+(complete?' クリア済み':'')+(current?' 続きから':''));
+      if(current) b.setAttribute('aria-current','true');
+      return b;
+    }));
+    status.textContent=(offset+1)+'–'+Math.min(offset+pageSize,pool.length)+' / '+pool.length;
+    marker.hidden=active<offset||active>=offset+pageSize;
+    jump.selectedIndex=page;
+    prev.disabled=page===0;
+    next.disabled=page===pageCount-1;
+  }
+  function move(delta,from,to) {
+    page+=delta;
+    render();
+    if(from.disabled) to.focus({preventScroll:true});
+  }
+  const marker=el('small','stage-current','金枠は続きから');
+  render();
+  summary.append(status,el('small','stage-cleared-count','✓ クリア '+clearedCount+' / '+pool.length),marker);
+  pager.append(prev,jump,next);
+  panel.append(summary,grid,pager);
+  detailPage(difficultyLabel(i),panel);
+}
 function detail(id,back=home) {
   const panel=el('div','detail-list');
-  if(id==='stages') {
-    panel.classList.add('stage-picker');
-    for(const [i,name] of tiers.entries()) {
-      const group=el('section','kit-panel stage-group');
-      group.append(el('h2','',name+' · '+(i+6)+'×'+(i+6)));
-      group.append(el('small','',['ダイヤが入る岩を1つずつ見つけよう','行と列を見比べて岩を絞ろう','複数の候補を見比べて道を開こう'][i]));
-      const grid=el('div','stage-grid');
-      grid.id='stage-grid-'+(i+1);
-      const pool=bank.filter(p=>p.tier===i+1);
-      const active=pool.findIndex(p=>db.normal?.result==='playing'&&db.normal.puzzleId===p.id);
-      const pageSize=12, pageCount=Math.ceil(pool.length/pageSize);
-      let page=Math.floor(Math.max(0,active)/pageSize);
-      const pager=el('div','stage-pager');
-      const pageControl=el('div','stage-page-control');
-      const status=el('small');
-      status.setAttribute('role','status');
-      const jump=el('select','stage-jump');
-      jump.setAttribute('aria-label',name+' ページを選ぶ');
-      jump.setAttribute('aria-controls',grid.id);
-      for(let index=0;index<pageCount;index++) {
-        const option=el('option','',(index+1)+' / '+pageCount+' ページ');
-        option.value=String(index);
-        jump.append(option);
-      }
-      jump.addEventListener('change',()=>{
-        page=jump.selectedIndex;
-        render();
-      });
-      pageControl.append(jump,status);
-      const prev=button('前へ',()=>move(-1,prev,next),'stage-prev');
-      const next=button('次へ',()=>move(1,next,prev),'stage-next');
-      for(const b of [prev,next]) {
-        b.setAttribute('aria-label',name+' '+b.textContent);
-        b.setAttribute('aria-controls',grid.id);
-      }
-      function render() {
-        const offset=page*pageSize;
-        grid.replaceChildren(...pool.slice(offset,offset+pageSize).map((p,k)=>{
-          const number=offset+k+1, current=offset+k===active;
-          const b=button(String(number),()=>selectStage(p));
-          b.setAttribute('aria-label',name+' '+number+(current?' 続きから':''));
-          if(current) b.setAttribute('aria-current','true');
-          return b;
-        }));
-        status.textContent=(offset+1)+'–'+Math.min(offset+pageSize,pool.length)+' / '+pool.length;
-        jump.selectedIndex=page;
-        prev.disabled=page===0;
-        next.disabled=page===pageCount-1;
-      }
-      function move(delta,from,to) {
-        page+=delta;
-        render();
-        if(from.disabled) to.focus({preventScroll:true});
-      }
-      render();
-      pager.append(prev,pageControl,next);
-      group.append(grid,pager);
-      if(active>=0) group.append(el('small','stage-current','金枠の採掘場は途中から再開できます'));
-      panel.append(group);
-    }
-  }
   if(id==='classic') { tutorialIntro(); return; }
   if(id==='records') {
     const cleared=day=>db.daily[day]?.result==='clear';
@@ -541,8 +556,7 @@ function detail(id,back=home) {
     item.append(copy,input);
     panel.append(item);
   }
-  detailPage({stages:'採掘場を選ぶ',classic:'遊び方',records:'発掘記録',settings:'設定'}[id],panel,back);
-  if(id==='stages') panel.querySelector('[aria-current]')?.closest('.stage-group').scrollIntoView({block:'nearest'});
+  detailPage({records:'発掘記録',settings:'設定'}[id],panel,back);
 }
 function tutorialIntro(first=false) {
   const panel=el('div','detail-list tutorial-intro');
@@ -571,7 +585,10 @@ function action(id,target) {
   switch(id) {
     case 'home': home(); break;
     case 'back': detailReturn?.(); break;
-    case 'play': if(db.normal?.result==='playing') play(db.normal); else detail('stages'); break;
+    case 'difficulty-0': case 'difficulty-1': case 'difficulty-2':
+      stagePage(Number(id.at(-1)));
+      break;
+    case 'resume': if(db.normal?.result==='playing') play(db.normal); break;
     case 'daily': daily(); break;
     case 'calendar': calendar(); break;
     case 'pause': pause(); break;

@@ -63,7 +63,18 @@ body.kit-template {
 .kit-template .kit-primary,.kit-template .game-kit-primary {
   box-shadow:inset 0 1px #fff8,0 4px 0 #695035,0 8px 25px #15162072;
 }
-.kit-template .kit-feature {background:linear-gradient(125deg,#344543,#262b34 70%)}
+.mine-difficulties {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.kit-template .mine-difficulties button {
+  display:grid;place-content:center;gap:2px;min-height:76px;padding:6px 2px;text-align:center;
+}
+.mine-difficulties strong {font-size:1.15rem;line-height:1.2}
+.mine-difficulties span {font-size:.9rem}
+.kit-template .mine-difficulties small {color:inherit;font-size:.68rem}
+.kit-template .mine-resume {
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px;
+  background:var(--kit-surface);text-align:start;font-size:.9rem;
+}
+.mine-resume small {text-align:end}
 .kit-template .kit-header button {background:#252933}
 .kit-template [data-slot=brand]:empty {display:block}
 .diamond {
@@ -187,30 +198,37 @@ body.kit-template {
 .detail-list,.rules {display:grid;gap:10px}
 .detail-list h2 {font-size:1.04rem;color:var(--kit-mint);margin:9px 0 0}
 .detail-list .kit-panel {padding:12px}
-.detail-list :is(.stage-group,.preference,.record-metrics) {
+.detail-list :is(.preference,.record-metrics) {
   background:linear-gradient(145deg,#2b3640,#222732 75%);
 }
-.stage-group {display:grid;gap:8px}
+.stage-picker {display:grid;gap:12px;padding:4px 3px 5px}
+.stage-summary {display:flex;align-items:center;justify-content:center;gap:8px}
+.stage-range {color:var(--kit-muted);text-align:center;font-variant-numeric:tabular-nums}
+.stage-summary small {white-space:nowrap}
+.kit-template .stage-cleared-count {color:var(--kit-mint);font-variant-numeric:tabular-nums}
+.kit-template .stage-grid .stage-cleared {position:relative;background:#203c3c}
+.kit-template .stage-grid .stage-cleared::after {
+  content:"✓" / "";position:absolute;top:2px;inset-inline-end:5px;
+  color:var(--kit-mint);font-size:.85rem;line-height:1;pointer-events:none;
+}
 .kit-template [data-screen=detail] {height:100dvh}
 .kit-template [data-screen=detail] > .kit-header {flex:none}
 .kit-template [data-slot=detail-body] {min-height:0;overflow:auto;overscroll-behavior:contain}
-.stage-group h2 {margin:0}
 .kit-template .stage-grid [aria-current=true] {
   border-color:var(--kit-gold);color:var(--kit-gold);background:#554531;
 }
-.stage-current {color:var(--kit-gold)}
-.stage-group:not(:has([aria-current])) .stage-current {visibility:hidden}
+.kit-template .stage-current {color:var(--kit-gold);text-align:center}
 .record-metrics {
   display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);text-align:center;gap:6px;
 }
 .record-metrics > div + div {border-inline-start:1px solid var(--kit-edge)}
 .record-metrics strong {display:block;font-size:1.38rem;color:var(--kit-mint);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .stage-grid,.calendar {display:grid;gap:5px;text-align:center}
-.stage-grid {grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(2,44px)}
+.stage-grid {grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,48px);gap:8px}
 .stage-pager {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);align-items:start;gap:6px;text-align:center}
-.stage-page-control {display:grid;gap:3px;min-width:0;font-variant-numeric:tabular-nums}
 .stage-jump {min-width:0;width:100%;min-height:44px;padding-inline:4px;font:inherit;font-size:.82rem;
   color:inherit;background:var(--kit-surface);border:1px solid var(--kit-edge);border-radius:8px}
+.stage-jump:focus-visible {outline:3px solid var(--kit-gold);outline-offset:2px}
 .calendar {grid-template-columns:repeat(7,minmax(0,1fr))}
 .kit-template :is(.calendar,.stage-grid) button {padding:4px 0;border-radius:8px}
 .calendar > small {padding-block:4px;font-weight:750}
