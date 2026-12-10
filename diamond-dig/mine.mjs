@@ -38,10 +38,6 @@ function button(label,run,cls) {
   b.addEventListener('click',run);
   return b;
 }
-const hero=el('div','hero-rock');
-hero.append(el('i','diamond'),el('i','glint'),el('i','glint echo'));
-shell.set('logo',hero);
-shell.set('title','ダイヤを掘れ！');
 shell.set('subtitle','地層を読み解く、発掘ロジックパズル');
 for(const [name,label] of Object.entries({
   'stages-title':'新しく発掘','stages-description':'初級・中級・上級から選ぶ',
