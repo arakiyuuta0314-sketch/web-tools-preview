@@ -1,34 +1,41 @@
 ﻿const profiles = {
-  place: {duration:290, notes:[330,660], gap:.025, tail:.13, volume:.026, buzz:12},
-  single: {duration:850, notes:[523,784,1047], gap:.067, tail:.21, volume:.035, buzz:[23,30,12]},
-  multi: {duration:940, notes:[392,587,784,1175], gap:.072, tail:.23, volume:.042, buzz:[32,32,22]},
-  combo: {duration:1020, notes:[440,659,880,1109,1319], gap:.065, tail:.22, volume:.043, buzz:[35,28,23,32,15]},
-  'all-clear': {duration:1680, notes:[392,523,659,784,1047,1319,1568], gap:.105, tail:.34, volume:.042, buzz:[45,42,30,48,24]}
+  place: {duration:360, notes:[262,523,784], gap:.031, tail:.13, volume:.026, buzz:12},
+  single: {duration:930, notes:[392,587,988,784], gap:.078, tail:.19, volume:.034, buzz:[23,30,12]},
+  multi: {duration:1000, notes:[330,494,740,988,1175], gap:.078, tail:.22, volume:.037, buzz:[32,32,22]},
+  'combo-2': {duration:1020, notes:[349,523,698,1047,1319], gap:.076, tail:.22, volume:.037, buzz:[28,27,20]},
+  'combo-3': {duration:1080, notes:[330,494,659,988,1175,1480], gap:.076, tail:.23, volume:.039, buzz:[32,28,23,32,15]},
+  'combo-5': {duration:1140, notes:[294,440,587,880,1175,1479,1760], gap:.077, tail:.24, volume:.041, buzz:[38,28,28,32,20]},
+  'all-clear': {duration:1840, notes:[262,392,523,659,784,1047,1319,1568,1047], gap:.115, tail:.35, volume:.041, buzz:[45,42,30,48,24]}
 };
 
 export function feedbackFor({allClear,lines,combo}) {
-  const tier=allClear?'all-clear':combo>=3?'combo':lines>1?'multi':lines?'single':'place';
+  const tier=allClear?'all-clear':!lines?'place':combo>=5?'combo-5':combo>=3?'combo-3':
+    combo===2?'combo-2':lines>1?'multi':'single';
   const profile=profiles[tier];
   const pitch=2**(Math.min(6,Math.max(0,combo-1))/12);
   return {...profile,tier,notes:profile.notes.map(note=>Math.round(note*pitch))};
 }
 
 const cellArea=i=>((i>>3)+1)+' / '+(i%8+1);
+const chargeTime=110;
 
-// The beam head crosses the board in 360ms. At an intersection the first
-// arriving beam owns the fracture, while both sweeps remain visible.
+// Charge builds before the 360 ms sweep reaches each jewel.
+// Both heads light an intersection, but the first arrival breaks the jewel.
 export function clearSweep({rows,cols}) {
   const schedule=new Map();
+  const intersections=new Map();
   const beams=[...rows.map(index=>({axis:'row',index})),...cols.map(index=>({axis:'column',index}))];
   beams.forEach((beam,n)=>{
-    beam.delay=Math.min(n*24,96);
+    beam.delay=chargeTime+Math.min(n*20,80);
     for(let step=0;step<8;step++) {
       const cell=beam.axis==='row'?beam.index*8+step:step*8+beam.index;
       const lag=beam.delay+Math.round((step+.5)*45);
-      schedule.set(cell,Math.min(lag,schedule.get(cell)??Infinity));
+      const first=schedule.get(cell);
+      if(first!==undefined) intersections.set(cell,Math.max(first,lag));
+      schedule.set(cell,Math.min(lag,first??Infinity));
     }
   });
-  return {beams,schedule};
+  return {beams,schedule,intersections};
 }
 
 const shardShapes=[
@@ -38,21 +45,28 @@ const shardShapes=[
   'polygon(55% 0,100% 67%,26% 100%,0 49%)'
 ];
 const particleLimit=96;
+const densities={single:4,multi:5,'combo-2':5,'combo-3':6,'combo-5':8,'all-clear':8};
 
 export function mountCrystalEffects(root,settings,el) {
-  const placement=el('div','effect-grid');
-  const clear=el('div','effect-grid');
+  const placement=el('div','effect-grid placement-effects');
+  const clear=el('div','effect-grid clear-effects');
   root.append(placement,clear);
   const document=root.ownerDocument;
   const preference=document.defaultView.matchMedia('(prefers-reduced-motion: reduce)');
+  const charges=new Map();
   let impactTimer, clearTimer, clearUntil=0;
+
+  function clearOverlay() {
+    clear.replaceChildren();
+    charges.clear();
+    clearUntil=0;
+  }
 
   function reset() {
     clearTimeout(impactTimer);
     clearTimeout(clearTimer);
     placement.replaceChildren();
-    clear.replaceChildren();
-    clearUntil=0;
+    clearOverlay();
   }
   preference.addEventListener('change',()=>{if(preference.matches) reset();});
 
@@ -61,7 +75,9 @@ export function mountCrystalEffects(root,settings,el) {
     clearTimeout(impactTimer);
     placement.replaceChildren();
     for(const i of result.cells) {
-      const impact=el('i','impact gem c'+color);
+      const charge=charges.get(i);
+      if(charge) charge.hidden=true;
+      const impact=el('i','impact c'+color);
       impact.style.gridArea=cellArea(i);
       placement.append(impact);
     }
@@ -69,10 +85,11 @@ export function mountCrystalEffects(root,settings,el) {
     if(!result.lines) return Math.max(profile.duration,clearUntil-performance.now());
 
     clearTimeout(clearTimer);
-    clear.replaceChildren();
+    clearOverlay();
     clear.dataset.tier=profile.tier;
     clear.style.setProperty('--effect-time',profile.duration+'ms');
-    const {beams,schedule}=clearSweep(result);
+    const {beams,schedule,intersections}=clearSweep(result);
+    clear.append(el('i','rim-wave'));
     for(const {axis,index,delay} of beams) {
       const beam=el('i','beam '+axis);
       beam.style.gridArea=axis==='row'?(index+1)+' / 1 / span 1 / -1':'1 / '+(index+1)+' / -1 / span 1';
@@ -81,54 +98,60 @@ export function mountCrystalEffects(root,settings,el) {
     }
 
     const count=result.cleared.length;
-    // Spend the budget evenly across the board, including dense clears.
-    const density={single:4,multi:5,combo:6,'all-clear':6}[profile.tier];
-    const stars=result.allClear?16:0;
+    const density=densities[profile.tier];
+    const stars=result.allClear?24:0;
     const budget=Math.min(particleLimit-stars,count*density);
     result.cleared.forEach(({i,color},index)=>{
       const group=el('span','breaking c'+color);
       group.style.gridArea=cellArea(i);
-      group.style.setProperty('--lag',schedule.get(i)+'ms');
-      group.append(el('i','gem flash'));
+      const lag=schedule.get(i);
+      group.style.setProperty('--lag',lag+'ms');
+      const charge=el('span','charge');
+      charge.style.setProperty('--charge',Math.min(lag,165)+'ms');
+      charge.append(el('i','gem'),el('i','crack'));
+      charges.set(i,charge);
+      group.append(charge);
+      if(intersections.has(i)) {
+        group.className+=' intersection';
+        group.style.setProperty('--cross-lag',intersections.get(i)+'ms');
+      }
       const amount=Math.floor((index+1)*budget/count)-Math.floor(index*budget/count);
       for(let n=0;n<amount;n++) {
-        const sparkle=n===amount-1&&amount>1;
-        const fragment=el('i',sparkle?'sparkle':'fragment');
+        const dust=n===amount-1&&amount>=3;
+        const fragment=el('i',dust?'sparkle':'fragment');
         const angle=i*2.4+n*2.4;
-        const distance=14+(i*7+n*13)%23+(density-4)*5;
+        const distance=24+(i*7+n*13)%32+(density-4)*6;
         fragment.style.setProperty('--dx',Math.round(Math.cos(angle)*distance)+'px');
         fragment.style.setProperty('--dy',Math.round(Math.sin(angle)*distance)+'px');
-        fragment.style.setProperty('--turn',((i+n)%2?1:-1)*(65+n*41)+'deg');
+        fragment.style.setProperty('--turn',((i+n)%2?1:-1)*(95+n*53)+'deg');
         fragment.style.setProperty('--shape',shardShapes[(i+n)%shardShapes.length]);
-        fragment.style.setProperty('--size',(22+(i*3+n*11)%24)+'%');
+        fragment.style.setProperty('--size',(34+(i*3+n*11)%33)+'%');
         group.append(fragment);
       }
       clear.append(group);
     });
 
     if(result.allClear) {
-      clear.append(el('i','nova'),el('i','nova echo'));
+      clear.append(el('i','starburst'),el('i','nova'),el('i','nova echo'),el('i','nova overtone'));
       for(let n=0;n<stars;n++) {
         const star=el('i','starlight');
-        const angle=n*2.4, radius=22+(n*13)%24;
+        const angle=Math.PI+n*2.4, radius=27+(n*13)%22;
         star.style.left=(50+Math.cos(angle)*radius)+'%';
-        star.style.top=(50+Math.sin(angle)*radius)+'%';
-        star.style.setProperty('--lag',(360+n*28)+'ms');
+        star.style.top=(47+(n<16?-Math.abs(Math.sin(angle)):Math.abs(Math.sin(angle)))*radius*.82)+'%';
+        star.style.setProperty('--lag',(380+n*29)+'ms');
+        star.style.setProperty('--size',(8+n*7%12)+'px');
         clear.append(star);
       }
     }
 
-    const title=result.allClear?'全消し':result.lines+' ライン';
     const text=el('div','burst '+profile.tier);
-    text.append(el('strong','',title));
-    const detail=(result.combo>1?result.combo+' コンボ · ':'')+'+'+result.points+' 点';
-    text.append(el('small','',detail));
+    if(result.allClear) text.append(el('strong','','全消し！'));
+    else if(result.combo>1) text.append(el('strong','combo-count',String(result.combo)),el('span','combo-label','COMBO'));
+    else text.append(el('strong','',result.lines+' ライン'));
+    text.append(el('small','score-gain','+'+result.points.toLocaleString()+' 点'));
     clear.append(text);
     clearUntil=performance.now()+profile.duration;
-    clearTimer=setTimeout(()=>{
-      clear.replaceChildren();
-      clearUntil=0;
-    },profile.duration);
+    clearTimer=setTimeout(clearOverlay,profile.duration);
     return profile.duration;
   }
   return {show,reset};
