@@ -5,7 +5,7 @@ import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?v=4';
 import {empty,difficulties,cellsAt,place,hasMove,deal,puzzle,verify,alternative} from './engine.mjs';
 import {tutorialVersion,tutorialSteps,tutorialSetup,tutorialNextHand,tutorialOnLaunch} from './tutorial.mjs?v=6';
 import {stagePuzzle as oldDailyPuzzle} from './prototype-bank.mjs?v=redesign1';
-import {nextStage,stageAddress,stageCounts,stageId,stageProgress,stagePuzzle,stageTotal} from './open-stage-bank.mjs?v=open2';
+import {nextStage,stageAddress,stageCounts,stageId,stageProgress,stagePuzzle,stageTotal} from './open-stage-bank.mjs?v=open3';
 import {levelAt,nextLevelIn,multiplier,pointsAt,progressiveDeal,verifyChallenge} from './prototype-rules.mjs?v=redesign1';
 
 const key='app016-crystal-redesign-prototype-v1';
@@ -28,6 +28,12 @@ if(data.openStageVersion===1){
   data.stages=data.stages['0-1']?{'0-1':data.stages['0-1']}:{};
   if(data.challenge?.id!=='0-1')data.challenge=null;
   data.openStageVersion=2;
+}
+if(data.openStageVersion===2){
+  data.archiveOpenV2={stages:{...data.stages},challenge:data.challenge?JSON.parse(JSON.stringify(data.challenge)):null};
+  data.stages=data.stages['0-1']?{'0-1':data.stages['0-1']}:{};
+  if(data.challenge?.id!=='0-1')data.challenge=null;
+  data.openStageVersion=3;
 }
 const settings=data.settings;
 let storageError=false;
@@ -550,7 +556,7 @@ function stages(focus) {
     cards.append(button);
   }
   group.append(heading,nav,cards);
-  body.append(el('p','detail-intro','試遊9問 · すべてのピースを好きな順番で配置'),tabs);
+  body.append(el('p','detail-intro','試遊15問 · 少しずつ難しくなる序盤ステージ'),tabs);
   if(data.challenge) body.append(control('続きから · '+difficulties[data.challenge.difficulty]+' '+data.challenge.id.split('-')[1],()=>start('stage',data.challenge.difficulty,data.challenge.id)));
   body.append(jump,group);
   detail('全消しチャレンジ',body);
