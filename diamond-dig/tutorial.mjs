@@ -53,6 +53,7 @@ export function createCoach() {
     target=undefined;
     layer.hidden=true;
     scrollSpace.style.height='0';
+    window.scrollTo(0,0);
   }
   window.addEventListener('scroll',()=>position(),{passive:true});
   window.addEventListener('resize',()=>position(true));

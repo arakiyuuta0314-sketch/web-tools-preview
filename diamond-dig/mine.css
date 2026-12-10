@@ -1,5 +1,15 @@
-.kit-template {
+html {
+  background:#141821;
   color-scheme: dark;
+  /* Hidden keeps user scrolling locked while the coach can still use scrollTo. */
+  overflow:hidden;
+  overscroll-behavior:none;
+}
+body.kit-template {
+  overflow:hidden;
+  overscroll-behavior:none;
+}
+.kit-template {
   --kit-bg:#141821; --kit-fg:#fff2dd; --kit-muted:#c7c1b3;
   --kit-surface:#222732; --kit-surface-hi:#303642; --kit-edge:#49505a;
   --kit-accent:#eac37a; --kit-accent-end:#bf8a48; --kit-accent-text:#221b18;
@@ -138,7 +148,7 @@
 }
 .kit-template .mine-controls [aria-pressed=true]::before {content:"✓";margin-inline-end:4px}
 .kit-template [data-screen=game] .kit-meter {padding-block:4px}
-.mine-feedback {block-size:110px;overflow:auto;scrollbar-width:thin}
+.mine-feedback {block-size:110px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
 .practice-game .mine-feedback {order:1}
 .kit-template .kit-message {color:#f0d9b7;padding-block:6px}
 .kit-template button.coach-target {
@@ -181,8 +191,9 @@
   background:linear-gradient(145deg,#2b3640,#222732 75%);
 }
 .stage-group {display:grid;gap:8px}
-.kit-template [data-screen=detail]:has(.stage-picker) {height:100dvh}
-.kit-template [data-slot=detail-body]:has(.stage-picker) {min-height:0;overflow:auto;overscroll-behavior:contain}
+.kit-template [data-screen=detail] {height:100dvh}
+.kit-template [data-screen=detail] > .kit-header {flex:none}
+.kit-template [data-slot=detail-body] {min-height:0;overflow:auto;overscroll-behavior:contain}
 .stage-group h2 {margin:0}
 .kit-template .stage-grid [aria-current=true] {
   border-color:var(--kit-gold);color:var(--kit-gold);background:#554531;

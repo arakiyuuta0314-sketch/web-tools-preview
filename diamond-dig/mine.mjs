@@ -6,7 +6,7 @@ import {byId,tiers,jstDay,dailyPuzzle,start,operate,autoCross,validSession,hintF
 import {createGameAudio,motionEnabled,vibrate} from './game-feedback.mjs';
 import {excavate,celebrate} from './mine-effects.mjs';
 
-import {practicePuzzle,practiceMark,practiceMiss,practiceSingle,createCoach,ruleDiagrams} from './tutorial.mjs?v=0.5';
+import {practicePuzzle,practiceMark,practiceMiss,practiceSingle,createCoach,ruleDiagrams} from './tutorial.mjs?v=0.5.1';
 
 const key='app017.mine.v1';
 const root=document.querySelector('#shell');
@@ -388,8 +388,9 @@ function detailPage(title,content,back=home) {
   detailReturn=back;
   control('back').hidden=!back;
   shell.set('detail-title',title);
-  shell.set('detail-body',content);
+  const body=shell.set('detail-body',content);
   show('detail');
+  body.scrollTop=0;
 }
 function selectStage(p) {
   if(db.normal?.result==='playing'&&db.normal.puzzleId===p.id) { play(db.normal); return; }
