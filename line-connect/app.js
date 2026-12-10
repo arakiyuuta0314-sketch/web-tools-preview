@@ -70,6 +70,9 @@
     } };
   }
 
+  // app:src\platform.mjs
+  var createPlatform = () => null;
+
   // app:src\game-kit\game-feedback.mjs
   function motionEnabled(settings, env = globalThis) {
     return settings?.motion !== false && !env.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
@@ -102,7 +105,7 @@
         toastTimer = void 0;
       }, durationMs) : void 0;
     };
-    const confirmAction = ({ title = "\u78BA\u8A8D", message, acceptLabel = "\u7D9A\u3051\u308B", cancelLabel = "\u30AD\u30E3\u30F3\u30BB\u30EB", danger = false }) => {
+    const confirmAction = ({ title = "\u78BA\u8A8D", message, acceptLabel = "\u7D9A\u3051\u308B", cancelLabel = "\u30AD\u30E3\u30F3\u30BB\u30EB", danger = false, host = doc.body }) => {
       if (confirmationOpen) return Promise.reject(new Error("Feedback: a confirmation is already open"));
       if (typeof message !== "string" || !message.trim()) return Promise.reject(new Error("Feedback: confirmation message required"));
       confirmationOpen = true;
@@ -119,7 +122,7 @@
         accept.textContent = acceptLabel;
         if (danger) accept.classList.add("danger");
         const hiddenPrior = [];
-        for (const element of doc.body.children) {
+        for (const element of host.children) {
           if (element !== panel) {
             hiddenPrior.push([element, element.inert]);
             element.inert = true;
@@ -157,7 +160,7 @@
         panel.addEventListener("click", (event) => {
           if (event.target === panel) finish(false);
         });
-        doc.body.appendChild(panel);
+        host.appendChild(panel);
         doc.addEventListener("keydown", onKey, true);
         cancel.focus();
       });
@@ -494587,7 +494590,9 @@
     if (store2.latestDay != null && !Number.isFinite(dayIndex2(store2.latestDay))) fail();
     const { settings, hintLedger } = store2;
     if (!Object.hasOwn(themes, settings.theme) || !["ja", "en"].includes(settings.language) || Object.keys(initialSettings).some((key) => typeof initialSettings[key] === "boolean" && typeof settings[key] !== "boolean") || typeof store2.tutorialState.done !== "boolean") fail();
-    if (hintLedger.day !== null && !Number.isFinite(dayIndex2(hintLedger.day)) || !nonnegative(hintLedger.used) || hintLedger.used > 3) fail();
+    if (hintLedger.day !== null && !Number.isFinite(dayIndex2(hintLedger.day)) || hintLedger.rewarded !== void 0 && hintLedger.rewarded !== true || !nonnegative(hintLedger.used) || hintLedger.used > (hintLedger.rewarded ? 7 : 3) || hintLedger.day === null && (hintLedger.used || hintLedger.rewarded) || hintLedger.rewarded && hintLedger.used < 3) fail();
+    const frequency = store2.adState.interstitial;
+    if (frequency !== void 0 && (!record(frequency) || !nonnegative(frequency.count) || !nonnegative(frequency.lastShown) || frequency.lastShown > 864e13 || frequency.count > Math.max(0, Object.keys(store2.clearedKeys).filter((key) => key.startsWith("classic/")).length - 3))) fail();
     for (const [key, session2] of Object.entries(store2.sessions)) {
       const puzzle2 = puzzleForKey(key);
       if (!puzzle2 || !record(session2) || session2.id !== key || session2.mode !== key.split("/")[0] || session2.puzzleId !== puzzle2.id || session2.dayKey !== key.split("/")[2] || !nonnegative(session2.hintsUsed) || !nonnegative(session2.activeMs) || !nonnegative(session2.updatedAt) || !["playing", "cleared"].includes(session2.status)) fail();
@@ -494661,18 +494666,18 @@
     }
     return { stars, xp };
   }
-  function hintsLeft(store2, today) {
+  function hintsLeft(store2, today, owned = false) {
+    if (owned) return Infinity;
     const ledger = store2.hintLedger;
-    return ledger.day && today <= ledger.day ? 3 - ledger.used : 3;
+    return ledger.day && today <= ledger.day ? (ledger.rewarded ? 7 : 3) - ledger.used : 3;
   }
-  function spendHint(store2, session2, today) {
-    if (session2.status !== "playing" || !hintsLeft(store2, today)) return false;
+  function spendHint(store2, session2, today, owned = false) {
+    if (session2.status !== "playing" || !hintsLeft(store2, today, owned)) return false;
     const ledger = store2.hintLedger;
-    if (!ledger.day || today > ledger.day) {
-      ledger.day = today;
-      ledger.used = 0;
+    if (!owned) {
+      if (!ledger.day || today > ledger.day) store2.hintLedger = { day: today, used: 0 };
+      store2.hintLedger.used++;
     }
-    ledger.used++;
     session2.hintsUsed++;
     return true;
   }
@@ -494721,7 +494726,6 @@
   var puzzle;
   var board;
   var result;
-  var tutorialStep = 0;
   var tutorialReturn = "home";
   var startedAt = null;
   var dialogOpener;
@@ -494753,7 +494757,7 @@
     ));
   }
   function save() {
-    if (!writable) return;
+    if (!writable) return false;
     try {
       if (localStorage.getItem(storageKey) !== raw) {
         writable = false;
@@ -494769,10 +494773,32 @@
         storageIssue = "";
         document.querySelector("#storage-warning").hidden = true;
       }
+      return true;
     } catch {
       showStorageIssue(t("\u4FDD\u5B58\u3067\u304D\u307E\u305B\u3093\u3002\u7A7A\u304D\u5BB9\u91CF\u3084\u30D6\u30E9\u30A6\u30B6\u30FC\u306E\u8A2D\u5B9A\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\u3002", "Unable to save. Check storage space or browser settings."));
     }
+    return false;
   }
+  var platform = createPlatform({
+    store,
+    save,
+    t,
+    canSave: () => writable && !storageIssue,
+    stableHome: () => route === "home" && !dialog.open && !document.hidden,
+    active: () => !document.hidden && (route !== "play" || session?.mode !== "tutorial"),
+    refresh() {
+      if (dialog.open) updateNativeSettings();
+      if (route === "play" && !result) board?.paint();
+    },
+    confirm: (options) => feedback.confirmAction({ ...options, host: dialog.open ? dialog : document.body }),
+    notify(message) {
+      const status = dialog.open && dialog.querySelector("#native-notice");
+      if (status) status.textContent = message;
+      else feedback.notify(message);
+    }
+  });
+  var hintDay = () => platform?.hintDay(dayKey()) ?? dayKey();
+  var remainingHints = () => hintsLeft(store, hintDay(), platform?.owned());
   function stopClock() {
     if (startedAt === null) return;
     const elapsed = Math.max(0, Math.round(performance.now() - startedAt));
@@ -494789,15 +494815,22 @@
     save();
   }
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) checkpoint();
-    else {
+    if (document.hidden) {
+      checkpoint();
+      platform?.stopSound();
+    } else {
       startClock();
       if (observeDay(store, dayKey())) save();
       if (route === "play" && !result) board?.paint();
       if (route === "daily") render(false);
     }
+    platform?.syncBanner();
+    void platform?.visitHome();
   });
-  window.addEventListener("pagehide", checkpoint);
+  window.addEventListener("pagehide", () => {
+    checkpoint();
+    platform?.stopSound();
+  });
   window.addEventListener("pageshow", startClock);
   setInterval(() => {
     const today = dayKey();
@@ -494827,7 +494860,7 @@
     const p = recent ? puzzles.get(recent.puzzleId) : homeNextPuzzle();
     const detail = recent?.mode === "daily" ? t("\u30C7\u30A4\u30EA\u30FC", "Daily") + " \xB7 " + recent.dayKey : tierName(p.difficulty) + " \xB7 STAGE " + number(p.stage);
     const card = (action, icon, title, description) => button(action, '<span class="kit-card-heading"><span class="kit-card-icon" aria-hidden="true">' + icon + "</span><strong>" + title + '</strong></span><small class="kit-card-description">' + description + "</small>");
-    return '<header class="kit-header"><span aria-hidden="true"></span>' + button("settings", "\u2699", "", 'id="settings-button" aria-label="' + t("\u8A2D\u5B9A", "Settings") + '"') + '</header><div class="kit-rank-card"><span class="kit-rank-icon" aria-hidden="true">\u2726</span><div><div class="kit-rank-title"><strong>Lv. ' + level + "</strong><span>" + t(...ranks[rank]) + '</span></div><progress max="' + (next - 50 * (level - 1) * level) + '" value="' + (xp - 50 * (level - 1) * level) + '" aria-label="XP"></progress></div><small class="kit-rank-xp">' + xp + " / " + next + ' XP</small></div><section class="kit-hero"><div class="kit-logo">' + emblem() + '</div><h1 tabindex="-1">' + t("\u7DDA\u3064\u306A\u304E\u30D1\u30BA\u30EB", "Line Connect Puzzle") + "</h1><p>" + t("\u540C\u3058\u8272\u3092\u3064\u306A\u304E\u3001\u5168\u30DE\u30B9\u3092\u57CB\u3081\u3088\u3046\u3002", "Connect matching colors and fill every square.") + '</p></section><div class="kit-home-actions">' + button("start", '<span class="kit-play-heading"><span class="kit-play-icon" aria-hidden="true">\u25B6</span><strong>' + (recent ? t("\u7D9A\u304D\u304B\u3089", "Resume") : t("\u30B2\u30FC\u30E0\u30B9\u30BF\u30FC\u30C8", "Start game")) + "</strong></span><small>" + detail + "</small>", "kit-primary kit-play", 'id="start-game"') + button("tiers", '<span class="kit-feature-icon" aria-hidden="true">\u25A6</span><span><strong>' + t("\u30B9\u30C6\u30FC\u30B8\u9078\u629E", "Stage selection") + "</strong><small>" + t("\u96E3\u6613\u5EA6\u304B\u3089\u9078\u3076", "Choose difficulty") + '</small></span><span class="kit-feature-arrow" aria-hidden="true">\u203A</span>', "kit-feature") + '<nav class="home-nav kit-duo" aria-label="' + t("\u30B2\u30FC\u30E0\u30E2\u30FC\u30C9", "Game modes") + '">' + card("today", "\u25C7", t("\u30C7\u30A4\u30EA\u30FC", "Daily"), dailyDone ? t("\u4ECA\u65E5\u306E\u554F\u984C \u2713", "Today \u2713") : t("\u4ECA\u65E5\u306E\u554F\u984C", "Today\u2019s puzzle")) + card("daily", "\u25A6", t("\u30AB\u30EC\u30F3\u30C0\u30FC", "Calendar"), t("\u904E\u53BB\u306E\u30C7\u30A4\u30EA\u30FC", "Past daily puzzles")) + '</nav><nav class="home-nav kit-duo" aria-label="' + t("\u305D\u306E\u4ED6", "More") + '">' + card("stats", "\u2726", t("\u79F0\u53F7\u30FB\u8A18\u9332", "Ranks & records"), t("\u6210\u7E3E\u3068\u9054\u6210\u72B6\u6CC1", "Stats and progress")) + card("themes", "\u25C8", t("\u30C6\u30FC\u30DE", "Themes"), t("\u597D\u304D\u306A\u914D\u8272\u306B\u5909\u66F4", "Choose your colors")) + "</nav></div>";
+    return '<header class="kit-header"><span aria-hidden="true"></span>' + button("settings", "\u2699", "", 'id="settings-button" aria-label="' + t("\u8A2D\u5B9A", "Settings") + '"') + '</header><div class="kit-rank-card"><span class="kit-rank-icon" aria-hidden="true">\u2726</span><div><div class="kit-rank-title"><strong>Lv. ' + level + "</strong><span>" + t(...ranks[rank]) + '</span></div><progress max="' + (next - 50 * (level - 1) * level) + '" value="' + (xp - 50 * (level - 1) * level) + '" aria-label="XP"></progress></div><small class="kit-rank-xp">' + xp + " / " + next + ' XP</small></div><section class="kit-hero"><div class="kit-logo">' + emblem() + '</div><h1 tabindex="-1">' + t(platform ? "\u7DDA\u3064\u306A\u304E" : "\u7DDA\u3064\u306A\u304E\u30D1\u30BA\u30EB", "Line Connect Puzzle") + "</h1><p>" + t(platform ? "\u540C\u3058\u8272\u3092\u3064\u306A\u3050\u8133\u30C8\u30EC\u30FB\u982D\u306E\u4F53\u64CD" : "\u540C\u3058\u8272\u3092\u3064\u306A\u304E\u3001\u5168\u30DE\u30B9\u3092\u57CB\u3081\u3088\u3046\u3002", "Connect matching colors and fill every square.") + '</p></section><div class="kit-home-actions">' + button("start", '<span class="kit-play-heading"><span class="kit-play-icon" aria-hidden="true">\u25B6</span><strong>' + (recent ? t("\u7D9A\u304D\u304B\u3089", "Resume") : t("\u30B2\u30FC\u30E0\u30B9\u30BF\u30FC\u30C8", "Start game")) + "</strong></span><small>" + detail + "</small>", "kit-primary kit-play", 'id="start-game"') + button("tiers", '<span class="kit-feature-icon" aria-hidden="true">\u25A6</span><span><strong>' + t("\u30B9\u30C6\u30FC\u30B8\u9078\u629E", "Stage selection") + "</strong><small>" + t("\u96E3\u6613\u5EA6\u304B\u3089\u9078\u3076", "Choose difficulty") + '</small></span><span class="kit-feature-arrow" aria-hidden="true">\u203A</span>', "kit-feature") + '<nav class="home-nav kit-duo" aria-label="' + t("\u30B2\u30FC\u30E0\u30E2\u30FC\u30C9", "Game modes") + '">' + card("today", "\u25C7", t("\u30C7\u30A4\u30EA\u30FC", "Daily"), dailyDone ? t("\u4ECA\u65E5\u306E\u554F\u984C \u2713", "Today \u2713") : t("\u4ECA\u65E5\u306E\u554F\u984C", "Today\u2019s puzzle")) + card("daily", "\u25A6", t("\u30AB\u30EC\u30F3\u30C0\u30FC", "Calendar"), t("\u904E\u53BB\u306E\u30C7\u30A4\u30EA\u30FC", "Past daily puzzles")) + '</nav><nav class="home-nav kit-duo" aria-label="' + t("\u305D\u306E\u4ED6", "More") + '">' + card("stats", "\u2726", t("\u79F0\u53F7\u30FB\u8A18\u9332", "Ranks & records"), t("\u6210\u7E3E\u3068\u9054\u6210\u72B6\u6CC1", "Stats and progress")) + card("themes", "\u25C8", t("\u30C6\u30FC\u30DE", "Themes"), t("\u597D\u304D\u306A\u914D\u8272\u306B\u5909\u66F4", "Choose your colors")) + "</nav></div>";
   }
   var progressFor = (key) => catalog.filter((item) => item.difficulty === key);
   function homeNextPuzzle() {
@@ -494910,25 +494943,34 @@
       ([theme, threshold]) => button("theme", '<span class="theme-sample ' + theme + '"><i></i><i></i><i></i></span><strong>' + t(...themeLabels[theme]) + "</strong><small>" + (store.settings.theme === theme ? t("\u4F7F\u7528\u4E2D", "Active") : total >= threshold ? t("\u9078\u629E\u3059\u308B", "Select") : total + " / " + threshold + t(" \u30AF\u30EA\u30A2", " clears")) + "</small>", "theme-card", 'data-theme-id="' + theme + '" aria-pressed="' + (store.settings.theme === theme) + '" ' + (total < threshold ? "disabled" : ""))
     ).join("") + "</div>";
   }
-  var tutorialMessages = [
-    ["\u25CF \u306E\u7AEF\u304B\u3089\u540C\u3058\u8A18\u53F7\u307E\u3067\u30011\u884C\u76EE\u3092\u3064\u306A\u304E\u307E\u3057\u3087\u3046\u3002", "Connect the two \u25CF endpoints across the first row."],
-    ["\u25C6 \u304B\u3089\u4E2D\u592E\u3078\u9032\u307F\u3001\u305D\u306E\u307E\u307E\u4E0A\u306E\u7DDA\u306B\u89E6\u308C\u3066\u307F\u307E\u3057\u3087\u3046\u3002", "Move \u25C6 to the center, then try moving up into the other line."],
-    ["\u5168\u30DA\u30A2\u3092\u3064\u306A\u3044\u3067\u3082\u7A7A\u304D\u30DE\u30B9\u304C\u3042\u308C\u3070\u672A\u30AF\u30EA\u30A2\u3002\u25C6 \u306E\u7DDA\u3092\u9060\u56DE\u308A\u3055\u305B\u3001\u5168\u30DE\u30B9\u3092\u57CB\u3081\u307E\u3057\u3087\u3046\u3002", "Connecting every pair is not enough. Take a detour with \u25C6 to fill every square."]
+  var tutorialGuide = [
+    [["\u540C\u3058\u8272\u306E\u70B9\u3092\u3064\u306A\u3054\u3046", "Connect matching dots"], ["\u70B9\u304B\u3089\u70B9\u3078\u6307\u3092\u52D5\u304B\u305D\u3046\u3002\u7DDA\u306F\u4EA4\u5DEE\u3067\u304D\u307E\u305B\u3093\u3002", "Drag from dot to dot. Lines cannot cross."]],
+    [["\u6B8B\u308A\u306E\u8272\u3082\u3064\u306A\u3054\u3046", "Connect the other color"], ["\u7A7A\u304D\u30DE\u30B9\u3092\u6B8B\u3055\u306A\u3044\u3088\u3046\u306B\u3001\u9060\u56DE\u308A\u3057\u3066OK\uFF01", "Take a detour to fill every square."]],
+    [["\u7A7A\u304D\u30DE\u30B9\u3082\u3059\u3079\u3066\u57CB\u3081\u3088\u3046", "Fill the remaining squares"], ["\u7DDA\u306F\u5F15\u304D\u76F4\u305B\u307E\u3059\u3002\u5168\u30DE\u30B9\u3092\u57CB\u3081\u308C\u3070\u30AF\u30EA\u30A2\uFF01", "Redraw a path to fill all squares and win!"]]
   ];
+  function tutorialInstruction(status = inspect(puzzle, session.paths)) {
+    return tutorialGuide[status.connected === 0 ? 0 : status.connected < puzzle.endpoints.length ? 1 : 2];
+  }
+  function tutorialMarkup() {
+    const [title, body] = tutorialInstruction();
+    return '<section id="play-help" class="tutorial-guide" aria-live="polite"><strong id="tutorial-title">' + t(...title) + '</strong><p id="tutorial-body">' + t(...body) + "</p></section>";
+  }
   function playMarkup() {
     const learning = session.mode === "tutorial";
     const title = learning ? t("\u904A\u3073\u65B9", "Tutorial") : session.mode === "daily" ? t("\u30C7\u30A4\u30EA\u30FC", "Daily challenge") : tierName(puzzle.difficulty);
-    const subtitle = learning ? tutorialStep + 1 + " / 3" : session.mode === "daily" ? session.dayKey : "STAGE " + number(puzzle.stage);
-    return '<div class="play-top">' + back("leave") + '<div><p class="eyebrow">' + subtitle + '</p><h1 tabindex="-1">' + title + "</h1></div>" + (learning ? '<span class="size-chip">' + puzzle.size + "\xD7" + puzzle.size + "</span>" : button("pause", "\u2161", "icon", 'aria-label="' + t("\u4E00\u6642\u505C\u6B62", "Pause") + '"')) + '</div><div class="metrics"><div><span>' + t("\u30DA\u30A2", "Pairs") + '</span><strong id="pairs"></strong></div><div><span>' + t("\u30DE\u30B9", "Filled") + '</span><strong id="filled"></strong></div></div><div class="board-shell"><div id="board" class="board" role="group" aria-label="' + t("\u30D1\u30BA\u30EB\u76E4", "Puzzle board") + '" aria-describedby="play-help"></div></div><div class="play-tools">' + button("undo", '<span class="button-glyph" aria-hidden="true">\u21B6</span><span class="tool-label">' + t("\u623B\u3059", "Undo") + "</span>", "", 'id="undo"') + (learning ? button("tutorial-skip", t("\u30B9\u30AD\u30C3\u30D7", "Skip")) : button("hint", '<span class="button-glyph" aria-hidden="true">\u2726</span><span class="tool-label">' + t("\u30D2\u30F3\u30C8", "Hint") + '</span><small id="hint-count"></small>', "", 'id="hint"')) + button("reset", '<span class="button-glyph" aria-hidden="true">\u27F3</span><span class="tool-label">' + t("\u30EA\u30BB\u30C3\u30C8", "Reset") + "</span>", "", 'id="reset"') + '</div><p id="play-help" class="play-help">' + (learning ? t(...tutorialMessages[tutorialStep]) : t("\u540C\u3058\u8272\u3092\u4EA4\u5DEE\u305B\u305A\u306B\u3064\u306A\u304E\u3001\u5168\u30DE\u30B9\u3092\u57CB\u3081\u308B\u3068\u30AF\u30EA\u30A2\u3002", "Connect matching colors without crossing. Fill every square to clear.")) + '</p><p id="game-message" class="game-message" role="status"></p>';
+    const subtitle = learning ? t("\u7DF4\u7FD2\u30E2\u30FC\u30C9", "PRACTICE") : session.mode === "daily" ? session.dayKey : "STAGE " + number(puzzle.stage);
+    return '<div class="play-top">' + back("leave") + '<div><p class="eyebrow">' + subtitle + '</p><h1 tabindex="-1">' + title + "</h1></div>" + (learning ? '<span class="size-chip">' + puzzle.size + "\xD7" + puzzle.size + "</span>" : button("pause", "\u2161", "icon", 'aria-label="' + t("\u4E00\u6642\u505C\u6B62", "Pause") + '"')) + "</div>" + (learning ? tutorialMarkup() : "") + '<div class="metrics"><div><span>' + t("\u30DA\u30A2", "Pairs") + '</span><strong id="pairs"></strong></div><div><span>' + t("\u30DE\u30B9", "Filled") + '</span><strong id="filled"></strong></div></div><div class="board-shell"><div id="board" class="board" role="group" aria-label="' + t("\u30D1\u30BA\u30EB\u76E4", "Puzzle board") + '" aria-describedby="play-help"></div></div><div class="play-tools">' + button("undo", '<span class="button-glyph" aria-hidden="true">\u21B6</span><span class="tool-label">' + t("\u623B\u3059", "Undo") + "</span>", "", 'id="undo"') + (learning ? button("tutorial-skip", t("\u30B9\u30AD\u30C3\u30D7", "Skip")) : button("hint", '<span class="button-glyph" aria-hidden="true">\u2726</span><span class="tool-label">' + t("\u30D2\u30F3\u30C8", "Hint") + '</span><small id="hint-count"></small>', "", 'id="hint"')) + button("reset", '<span class="button-glyph" aria-hidden="true">\u27F3</span><span class="tool-label">' + t("\u30EA\u30BB\u30C3\u30C8", "Reset") + "</span>", "", 'id="reset"') + "</div>" + (learning ? "" : '<p id="play-help" class="play-help">' + t("\u540C\u3058\u8272\u3092\u4EA4\u5DEE\u305B\u305A\u306B\u3064\u306A\u304E\u3001\u5168\u30DE\u30B9\u3092\u57CB\u3081\u308B\u3068\u30AF\u30EA\u30A2\u3002", "Connect matching colors without crossing. Fill every square to clear.") + "</p>") + '<p id="game-message" class="game-message" role="status"></p>';
   }
   function setMessage(message) {
     const node = document.querySelector("#game-message");
     if (node && node.textContent !== message) node.textContent = message;
   }
-  function updateTutorial() {
-    if (session.mode !== "tutorial") return;
-    document.querySelector(".play-top .eyebrow").textContent = tutorialStep + 1 + " / 3";
-    document.querySelector("#play-help").textContent = t(...tutorialMessages[tutorialStep]);
+  function updateTutorial(status = inspect(puzzle, session.paths)) {
+    if (session.mode !== "tutorial" || status.won) return;
+    const [title, body] = tutorialInstruction(status);
+    const heading2 = document.querySelector("#tutorial-title"), description = document.querySelector("#tutorial-body");
+    if (heading2 && heading2.textContent !== t(...title)) heading2.textContent = t(...title);
+    if (description && description.textContent !== t(...body)) description.textContent = t(...body);
   }
   function playStatus(status) {
     if (route !== "play") return;
@@ -494940,7 +494982,8 @@
     if (pause) pause.disabled = Boolean(result);
     const remaining = document.querySelector("#hint-count");
     if (remaining) {
-      remaining.textContent = hintsLeft(store, dayKey());
+      const count = remainingHints();
+      remaining.textContent = count === Infinity ? "\u221E" : count;
       document.querySelector("#hint").disabled = Boolean(result);
     }
   }
@@ -494949,12 +494992,11 @@
     const review = inspect(puzzle, session.paths);
     const previous = inspect(puzzle, session.undoLog.at(-1));
     session.updatedAt = Date.now();
-    if (session.mode === "tutorial" && tutorialStep === 0 && puzzle.endpoints[0].includes(paths[0].at(-1)) && paths[0].length > 1) {
-      tutorialStep = 1;
-      updateTutorial();
-    }
+    if (session.mode === "tutorial") updateTutorial(review);
     if (review.connected > previous.connected) {
-      vibrate(store.settings, 25);
+      if (platform) {
+        if (!review.won) platform.sound("match");
+      } else vibrate(store.settings, 25);
       const element = document.querySelector("#board");
       element.classList.remove("connected-pulse");
       if (motionEnabled(store.settings)) {
@@ -494966,15 +495008,14 @@
     const firstClear = !store.clearedKeys[session.id];
     stopClock();
     if (review.won) {
-      if (session.mode === "tutorial" && tutorialStep < 2) {
-        session.paths = session.undoLog.pop();
-        setMessage(t("\u4E2D\u592E\u304B\u3089\u4E0A\u306B\u9032\u307F\u3001\u7DDA\u306B\u5165\u308C\u306A\u3044\u3053\u3068\u3092\u78BA\u304B\u3081\u307E\u3057\u3087\u3046\u3002", "Try moving up from the center into the occupied line."));
-        startClock();
-        return;
-      }
       result = complete(store, puzzle, session, dayKey());
       result.levelUp = achievement(store).level > before;
       result.unlocked = firstClear && session.mode === "classic" && Boolean(nextClassic(puzzle));
+      if (platform) {
+        result.firstClassic = firstClear && session.mode === "classic";
+        platform.clear(puzzle, result.firstClassic);
+        platform.sound("clear");
+      }
       if (session.mode === "tutorial") {
         store.tutorialState.done = true;
       }
@@ -495019,15 +495060,11 @@
   function mountPlay() {
     board = mountBoard(document.querySelector("#board"), puzzle, {
       paths: () => session.paths,
-      locked: () => Boolean(result || overlayMode),
+      locked: () => Boolean(result || overlayMode || platform?.busy()),
       status: playStatus,
       commit,
-      blocked(cell, color) {
-        if (session.mode === "tutorial" && tutorialStep === 1 && cell === 1 && color === 1) {
-          tutorialStep = 2;
-          updateTutorial();
-        }
-        setMessage(t("\u3053\u306E\u30DE\u30B9\u306B\u306F\u9032\u3081\u307E\u305B\u3093\u3002", "This square is blocked."));
+      blocked() {
+        setMessage(session.mode === "tutorial" ? t("\u7DDA\u306F\u4EA4\u5DEE\u3067\u304D\u307E\u305B\u3093\u3002\u5225\u306E\u30DE\u30B9\u3078\u9032\u3082\u3046\u3002", "Lines cannot cross. Try another square.") : t("\u3053\u306E\u30DE\u30B9\u306B\u306F\u9032\u3081\u307E\u305B\u3093\u3002", "This square is blocked."));
       },
       label(row, col, color, endpoint, done, tip, hinted) {
         return t(row + "\u884C " + col + "\u5217", "Row " + row + ", column " + col) + ", " + (color < 0 ? t("\u7A7A\u304D", "empty") : symbols[color] + " " + t(endpoint ? "\u7AEF\u70B9" : "\u7D4C\u8DEF", endpoint ? "endpoint" : "path")) + (done ? ", " + t("\u63A5\u7D9A\u6E08\u307F", "connected") : "") + (tip ? ", " + t("\u9078\u629E\u4E2D", "selected") : "") + (hinted ? ", " + t("\u30D2\u30F3\u30C8", "hint") : "");
@@ -495044,7 +495081,9 @@
   function showGameOverlay(mode, title, content, items, onEscape) {
     closeGameOverlay();
     overlayMode = mode;
-    gameOverlay.open({ title, content, buttons: items.map(([action, label, run, primary]) => ({ label, primary, run })), preview: { view: t("\u76E4\u9762\u3092\u898B\u308B", "View board"), back: t("\u30E1\u30CB\u30E5\u30FC\u306B\u623B\u308B", "Show menu") }, onEscape });
+    gameOverlay.open({ title, content, buttons: items.map(([action, label, run, primary]) => ({ label, primary, run: () => {
+      if (!platform?.busy()) run();
+    } })), preview: { view: t("\u76E4\u9762\u3092\u898B\u308B", "View board"), back: t("\u30E1\u30CB\u30E5\u30FC\u306B\u623B\u308B", "Show menu") }, onEscape });
     document.querySelectorAll(".game-kit-actions button").forEach((b, i) => b.dataset.action = items[i][0]);
     document.querySelector(".game-kit-overlay")?.setAttribute("data-mode", mode);
   }
@@ -495113,6 +495152,10 @@
     ];
     showGameOverlay("clear", learning ? t("\u904A\u3073\u65B9\u3092\u30DE\u30B9\u30BF\u30FC\uFF01", "Tutorial complete!") : t("\u30AF\u30EA\u30A2\uFF01", "Puzzle complete!"), content, items, () => {
     });
+    if (result.firstClassic && !document.hidden) {
+      const cleared2 = session;
+      void platform.resultBoundary(() => route === "play" && overlayMode === "clear" && session === cleared2 && document.querySelector(".game-kit-overlay[open]:not(.game-kit-preview)") !== null);
+    }
   }
   function applySettings() {
     const root = document.documentElement;
@@ -495133,7 +495176,7 @@
       themes: themesMarkup,
       play: playMarkup
     };
-    app.className = "page screen-" + route + (route === "home" ? " kit-screen kit-centered" : "");
+    app.className = "page screen-" + route + (route === "home" ? " kit-screen kit-centered" : route === "play" && session.mode === "tutorial" ? " screen-tutorial" : "");
     app.dataset.screen = route === "home" ? "home" : route === "play" ? "game" : "detail";
     document.body.classList.toggle("kit-template", route === "home");
     app.innerHTML = screens[route]();
@@ -495158,12 +495201,13 @@
     window.scrollTo(0, 0);
     render();
     startClock();
+    platform?.syncBanner();
+    void platform?.visitHome();
   }
   var afterTutorial = null;
   function openTutorial(callback, destination) {
     afterTutorial = callback;
     tutorialReturn = destination;
-    tutorialStep = 0;
     openSession(tutorial, "tutorial");
   }
   function finishTutorial() {
@@ -495211,17 +495255,51 @@
       ["symbols", t("\u7AEF\u70B9\u306E\u8A18\u53F7", "Endpoint symbols")],
       ["motion", t("\u5149\u306E\u6F14\u51FA", "Animations")],
       ["vibration", t("\u632F\u52D5\uFF08\u5BFE\u5FDC\u7AEF\u672B\uFF09", "Vibration (supported devices)")],
-      ["sound", t("\u52B9\u679C\u97F3\uFF08Web\u8A66\u904A\u3067\u306F\u7121\u52B9\uFF09", "Sound (disabled in web trial)")]
+      ["sound", platform ? t("\u52B9\u679C\u97F3", "Sound") : t("\u52B9\u679C\u97F3\uFF08Web\u8A66\u904A\u3067\u306F\u7121\u52B9\uFF09", "Sound (disabled in web trial)")]
     ];
-    document.querySelector("#settings-body").innerHTML = '<header><h2 id="settings-title">' + t("\u8A2D\u5B9A", "Settings") + "</h2>" + button("close-settings", "\xD7", "icon", 'aria-label="' + t("\u9589\u3058\u308B", "Close") + '" autofocus') + "</header>" + options.map(([key, label]) => '<label class="setting"><span>' + label + '</span><input type="checkbox" name="' + key + '" ' + (store.settings[key] ? "checked " : "") + (key === "sound" ? "disabled" : "") + "></label>").join("") + '<label class="setting"><span>' + t("\u8A00\u8A9E", "Language") + '</span><select name="language"><option value="ja" ' + (store.settings.language === "ja" ? "selected" : "") + '>\u65E5\u672C\u8A9E</option><option value="en" ' + (store.settings.language === "en" ? "selected" : "") + '>English</option></select></label><p class="section-note">' + t("\u30EB\u30FC\u30EB\uFF1A\u540C\u3058\u8272\u306E\u70B9\u3092\u4E0A\u4E0B\u5DE6\u53F3\u306B\u3064\u306A\u3050\u3002\u7DDA\u306F\u4EA4\u5DEE\u4E0D\u53EF\u3002\u5168\u30DA\u30A2\u63A5\u7D9A\u30FB\u5168\u30DE\u30B9100%\u3067\u30AF\u30EA\u30A2\u3002", "Rules: connect matching dots horizontally or vertically without crossing. Connect every pair and fill 100% of the board.") + "</p>" + button("tutorial", t("\u904A\u3073\u65B9\u3092\u7DF4\u7FD2", "Practice tutorial"), "wide") + '<p class="section-note">' + t("Web\u8A66\u904A\u7248 \xB7 \u5E83\u544A\u30FB\u8CFC\u5165\u306A\u3057", "Web trial \xB7 No ads or purchases") + " \xB7 2.0</p>";
+    document.querySelector("#settings-body").innerHTML = '<header><h2 id="settings-title">' + t("\u8A2D\u5B9A", "Settings") + "</h2>" + button("close-settings", "\xD7", "icon", 'aria-label="' + t("\u9589\u3058\u308B", "Close") + '" autofocus') + "</header>" + options.map(([key, label]) => '<label class="setting"><span>' + label + '</span><input type="checkbox" name="' + key + '" ' + (store.settings[key] ? "checked " : "") + (key === "sound" && !platform ? "disabled" : "") + "></label>").join("") + '<label class="setting"><span>' + t("\u8A00\u8A9E", "Language") + '</span><select name="language"><option value="ja" ' + (store.settings.language === "ja" ? "selected" : "") + '>\u65E5\u672C\u8A9E</option><option value="en" ' + (store.settings.language === "en" ? "selected" : "") + '>English</option></select></label><p class="section-note">' + t("\u30EB\u30FC\u30EB\uFF1A\u540C\u3058\u8272\u306E\u70B9\u3092\u4E0A\u4E0B\u5DE6\u53F3\u306B\u3064\u306A\u3050\u3002\u7DDA\u306F\u4EA4\u5DEE\u4E0D\u53EF\u3002\u5168\u30DA\u30A2\u63A5\u7D9A\u30FB\u5168\u30DE\u30B9100%\u3067\u30AF\u30EA\u30A2\u3002", "Rules: connect matching dots horizontally or vertically without crossing. Connect every pair and fill 100% of the board.") + "</p>" + button("tutorial", t("\u904A\u3073\u65B9\u3092\u7DF4\u7FD2", "Practice tutorial"), "wide") + (platform ? '<section id="native-settings"></section><div id="native-notice" role="status"></div>' : '<p class="section-note">' + t("Web\u8A66\u904A\u7248 \xB7 \u5E83\u544A\u30FB\u8CFC\u5165\u306A\u3057", "Web trial \xB7 No ads or purchases") + " \xB7 2.0</p>");
+    if (platform) updateNativeSettings();
     document.querySelector("#privacy-link").textContent = t("\u30D7\u30E9\u30A4\u30D0\u30B7\u30FC", "Privacy");
     document.querySelector("#support-link").textContent = t("\u30B5\u30DD\u30FC\u30C8", "Support");
     if (!dialog.open) dialog.showModal();
+  }
+  function updateNativeSettings() {
+    const panel = document.querySelector("#native-settings");
+    if (!panel) return;
+    const status = platform.settingsStatus();
+    const { owned, pendingPurchase, purchaseReady, purchaseFailed, privacyOptionsRequired, consentFailure, price } = status;
+    const message = owned ? t("\u5E83\u544A\u524A\u9664\u3092\u78BA\u8A8D\u6E08\u307F", "Ad removal verified") : pendingPurchase ? t("\u8CFC\u5165\u306E\u78BA\u5B9A\u3092\u5F85\u3063\u3066\u3044\u307E\u3059\u3002", "Purchase pending.") : purchaseFailed ? t("\u8CFC\u5165\u60C5\u5831\u3092\u78BA\u8A8D\u3067\u304D\u307E\u305B\u3093\u3002", "Purchase status unavailable.") : purchaseReady && price ? t("\u5E83\u544A\u524A\u9664\u3092\u8CFC\u5165\u3067\u304D\u307E\u3059\u3002", "Ad removal is available.") : t("\u8CFC\u5165\u60C5\u5831\u3092\u78BA\u8A8D\u4E2D\u3067\u3059\u3002", "Checking purchase status.");
+    const fingerprint = JSON.stringify([message, owned, pendingPurchase, purchaseReady, purchaseFailed, privacyOptionsRequired, consentFailure, price, platform.busy()]);
+    if (panel.dataset.state === fingerprint) return;
+    panel.dataset.state = fingerprint;
+    const focused = panel.contains(document.activeElement) && document.activeElement.dataset.action;
+    const line = document.createElement("p");
+    line.className = "section-note";
+    const phase = ["initialization", "initialization-timeout", "products", "receipts"].indexOf(status.purchaseDiagnostic);
+    line.textContent = message + (purchaseFailed && phase >= 0 ? " (P0" + (phase + 1) + ")" : "");
+    panel.replaceChildren(line);
+    const control = (action, label, disabled) => {
+      const item = document.createElement("button");
+      item.type = "button";
+      item.dataset.action = "native-" + action;
+      item.textContent = label;
+      item.disabled = disabled || platform.busy();
+      panel.append(item);
+      if (item.dataset.action === focused && !item.disabled) item.focus();
+    };
+    if (!owned) control("buy", t("\u5E83\u544A\u3092\u524A\u9664", "Remove ads") + (price ? " \xB7 " + price : ""), !purchaseReady || !price || pendingPurchase);
+    control("restore", t("\u8CFC\u5165\u3092\u5FA9\u5143", "Restore purchases"), !purchaseReady);
+    if (purchaseFailed || consentFailure) control("retry", t("\u63A5\u7D9A\u3092\u518D\u78BA\u8A8D", "Check again"), false);
+    if (privacyOptionsRequired) control("privacy", t("\u5E83\u544A\u306E\u30D7\u30E9\u30A4\u30D0\u30B7\u30FC\u8A2D\u5B9A", "Ad privacy options"), false);
   }
   dialog.addEventListener("change", (event) => {
     const { name, value, checked } = event.target;
     if (name === "language") store.settings.language = value;
     else if (["symbols", "motion", "vibration"].includes(name)) store.settings[name] = checked;
+    else if (name === "sound" && platform) {
+      store.settings.sound = checked;
+      if (!checked) platform.stopSound();
+    }
     save();
     applySettings();
     if (name === "language") {
@@ -495233,6 +495311,7 @@
   });
   dialog.addEventListener("close", () => {
     if (route === "home") dialogOpener?.focus();
+    void platform?.visitHome();
   });
   var actions = {
     home: () => go("home"),
@@ -495317,14 +495396,22 @@
       board.cancel();
       session.paths = session.undoLog.pop();
       board.clearSelection();
+      if (session.mode === "tutorial") updateTutorial();
       setMessage(t("\u3072\u3068\u3064\u524D\u306E\u64CD\u4F5C\u306B\u623B\u3057\u307E\u3057\u305F\u3002", "Last action undone."));
       if (session.mode !== "tutorial") save();
     },
-    hint() {
+    async hint() {
       if (result || board === null) return;
       board.cancel();
+      if (platform && remainingHints() === 0) {
+        const current = session;
+        const granted = await platform.reward(dayKey(), () => route === "play" && !overlayMode && !result && session === current, dayKey);
+        if (session === current && route === "play" && !result)
+          setMessage(granted ? t("\u30D2\u30F3\u30C8\u30924\u56DE\u8FFD\u52A0\u3057\u307E\u3057\u305F\u3002", "4 extra hints added.") : t("\u4ECA\u65E5\u306E\u7121\u6599\u30D2\u30F3\u30C8\u306F\u4F7F\u3044\u5207\u308A\u307E\u3057\u305F\u3002", "Today\u2019s free hints have been used."));
+        return;
+      }
       const hint = getHint(puzzle, session.paths, board.selected);
-      if (!hint || !spendHint(store, session, dayKey())) {
+      if (!hint || !spendHint(store, session, hintDay(), platform?.owned())) {
         setMessage(t("\u4ECA\u65E5\u306E\u7121\u6599\u30D2\u30F3\u30C8\u306F\u4F7F\u3044\u5207\u308A\u307E\u3057\u305F\u3002", "Today\u2019s free hints have been used."));
         return;
       }
@@ -495347,10 +495434,7 @@
       if (approved) {
         session.paths = emptyPaths(puzzle);
         session.undoLog = [];
-        if (session.mode === "tutorial") {
-          tutorialStep = 0;
-          updateTutorial();
-        }
+        if (session.mode === "tutorial") updateTutorial();
         board.clearSelection();
         setMessage(t("\u76E4\u9762\u3092\u30EA\u30BB\u30C3\u30C8\u3057\u307E\u3057\u305F\u3002", "Board reset."));
         save();
@@ -495374,11 +495458,15 @@
   });
   document.addEventListener("click", (event) => {
     const button2 = event.target.closest("[data-action]");
-    if (button2 && !button2.disabled && !button2.closest(".game-kit-overlay")) actions[button2.dataset.action]?.(button2);
+    if (!button2 || button2.disabled || button2.closest(".game-kit-overlay") || platform?.busy()) return;
+    const action = button2.dataset.action;
+    if (platform && action.startsWith("native-")) void platform.settingsAction(action.slice(7));
+    else actions[action]?.(button2);
   });
   if (observeDay(store, dayKey())) save();
   render(false);
-  if (window.isSecureContext && "serviceWorker" in navigator) {
+  void platform?.visitHome();
+  if (!platform && window.isSecureContext && "serviceWorker" in navigator) {
     let applyUpdate = function() {
       if (!updatePending || reloading || route !== "home" || dialog.open || document.hidden) return;
       reloading = true;
