@@ -4,7 +4,7 @@ import {row,column,touches} from './engine.mjs';
 import {shiftDay,consecutiveDays} from './calendar.mjs';
 import {byId,tiers,jstDay,dailyPuzzle,start,operate,autoCross,validSession,hintFor} from './session.mjs?v=0.7';
 import {createGameAudio,motionEnabled,vibrate} from './game-feedback.mjs';
-import {excavate,celebrate} from './mine-effects.mjs';
+import {excavate,celebrate,cancelEffects,DIG_MS,MISS_MS,CLEAR_MS} from './mine-effects.mjs?v=0.8';
 
 import {practicePuzzle,practiceMark,practiceMiss,practiceSingle,createCoach,ruleDiagrams} from './tutorial.mjs?v=0.7';
 
@@ -64,9 +64,23 @@ for(const [name,label] of Object.entries({
 })) shell.set(name,label);
 
 let screen, session, puzzle, board, tiles=[], clock=0, resultTimer, guide=-1, homeGuide=-1;
-let hint, lastHint, detailReturn, coachBusy=false;
+let hint, lastHint, detailReturn, coachBusy=false, practiceAdvance;
 const coach=createCoach();
 const motion=()=>motionEnabled(settings)&&!document.hidden;
+function afterEffect(finish,duration) {
+  resultTimer=setTimeout(()=>{
+    resultTimer=undefined;
+    finish();
+  },duration);
+}
+function stopEffects(complete=false) {
+  const pending=resultTimer!==undefined;
+  clearTimeout(resultTimer);
+  resultTimer=undefined;
+  cancelEffects();
+  if(practiceAdvance) practiceAdvance(complete);
+  else if(complete&&pending) result();
+}
 function recordStageClear(id) {
   if(!db.clearedStages.includes(id)) db.clearedStages.push(id);
 }
@@ -81,7 +95,7 @@ function save() {
 function leave() {
   save();
   clock=0;
-  clearTimeout(resultTimer);
+  stopEffects();
   audio.stop();
   vibrate(settings,0);
 }
@@ -267,11 +281,15 @@ function tap(i) {
     const clear=s.result==='clear';
     audio.play(settings,clear?[392,523,659,784,1047]:outcome==='diamond'?[523,784,1047]:[165,110]);
     vibrate(settings,outcome==='diamond'?16:32);
-    if(motion()) {
+    const animate=motion();
+    if(animate) {
       excavate(tiles[i],outcome);
       if(clear) celebrate(board,s.found,tiles);
     }
-    if(s.result!=='playing') resultTimer=setTimeout(result,motion()?(clear?1840:620):0);
+    if(s.result!=='playing') {
+      if(animate) afterEffect(result,clear?CLEAR_MS:MISS_MS);
+      else result();
+    }
   }
 }
 function advancePractice(i,outcome) {
@@ -289,16 +307,17 @@ function advancePractice(i,outcome) {
     excavate(target,outcome);
     if(clear) celebrate(board,session.found,tiles);
   }
-  const advance=()=>{
+  practiceAdvance=(showResult=true)=>{
+    practiceAdvance=undefined;
     target.removeAttribute('aria-disabled');
     coachBusy=false;
     if(guide===3||guide===4) guide++;
     if(clear) { guide=-1; clock=0; }
     draw();
-    if(clear) result();
+    if(clear&&showResult) result();
   };
-  if(animate) setTimeout(advance,clear?1840:outcome==='diamond'?740:620);
-  else advance();
+  if(animate) afterEffect(practiceAdvance,clear?CLEAR_MS:outcome==='diamond'?DIG_MS:MISS_MS);
+  else practiceAdvance();
 }
 const houseLabel=({t,k})=>t===2?'明るいエリア':(k+1)+['行','列'][t];
 function groupLabel(houses) {
@@ -370,7 +389,10 @@ function result() {
   const s=session, clear=s.result==='clear';
   const walkHome=s.kind==='practice'&&!db.tutorialCompleted;
   const count=el('div','result-content');
-  count.append(el('i',clear?'diamond':'bomb'),el('strong','',s.found.length+' / '+puzzle.n+' 個 発掘'),
+  const icon=el(clear?'span':'i',clear?'result-gem':'bomb');
+  icon.setAttribute('aria-hidden','true');
+  if(clear) icon.append(el('i','diamond'));
+  count.append(icon,el('strong','',s.found.length+' / '+puzzle.n+' 個 発掘'),
     el('p','', 'ミス '+s.misses.length+' · ヒント '+s.hints));
   const normalClear=clear&&s.kind==='normal';
   const cleared=new Set(db.clearedStages);
@@ -576,6 +598,7 @@ function detail(id,back=home) {
     input.addEventListener('change',()=>{
       settings[k]=input.checked;
       if(k==='sound'&&!input.checked) audio.stop();
+      if(k==='motion'&&!input.checked) stopEffects(true);
       if(k==='vibration'&&!input.checked) vibrate({vibration:true},0);
       if(k==='auto') for(const s of [db.normal,...Object.values(db.daily),session].filter(Boolean)) autoCross(s,byId.get(s.puzzleId),input.checked);
       save();
@@ -628,14 +651,19 @@ function action(id,target) {
     default: detail(id);
   }
 }
+function restoreVisibleGame() {
+  if(document.hidden||screen!=='game'||document.querySelector('dialog[open]')) return;
+  if(session.result==='playing') clock=Date.now();
+  else if(resultTimer===undefined) result();
+}
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden) leave();
-  else if(screen==='game'&&session.result==='playing'&&!document.querySelector('dialog[open]')) clock=Date.now();
-  else if(screen==='game'&&session.result!=='playing'&&!document.querySelector('dialog[open]')) result();
+  else restoreVisibleGame();
 });
 window.addEventListener('pagehide',leave);
-window.addEventListener('pageshow',()=>{
-  if(screen==='game'&&session.result==='playing'&&!document.querySelector('dialog[open]')) clock=Date.now();
+window.addEventListener('pageshow',restoreVisibleGame);
+window.matchMedia?.('(prefers-reduced-motion: reduce)')?.addEventListener?.('change',event=>{
+  if(event.matches) stopEffects(!document.hidden);
 });
 if(db.tutorialCompleted) home();
 else tutorialIntro(true);
