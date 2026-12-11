@@ -4,7 +4,7 @@ import {row,column,touches} from './engine.mjs';
 import {shiftDay,consecutiveDays} from './calendar.mjs';
 import {byId,tiers,jstDay,dailyPuzzle,start,operate,autoCross,validSession,hintFor} from './session.mjs?v=0.7';
 import {createGameAudio,motionEnabled,vibrate} from './game-feedback.mjs';
-import {excavate,celebrate,cancelEffects,DIG_MS,MISS_MS,CLEAR_MS} from './mine-effects.mjs?v=0.8';
+import {excavate,collectHaul,resultPile,cancelEffects,DIG_MS,MISS_MS,CLEAR_MS} from './mine-effects.mjs?v=0.9';
 
 import {practicePuzzle,practiceMark,practiceMiss,practiceSingle,createCoach,ruleDiagrams} from './tutorial.mjs?v=0.7';
 
@@ -284,7 +284,7 @@ function tap(i) {
     const animate=motion();
     if(animate) {
       excavate(tiles[i],outcome);
-      if(clear) celebrate(board,s.found,tiles);
+      if(clear) collectHaul(board,s.found,tiles);
     }
     if(s.result!=='playing') {
       if(animate) afterEffect(result,clear?CLEAR_MS:MISS_MS);
@@ -305,7 +305,7 @@ function advancePractice(i,outcome) {
   target.firstChild.setAttribute('aria-hidden','true');
   if(animate) {
     excavate(target,outcome);
-    if(clear) celebrate(board,session.found,tiles);
+    if(clear) collectHaul(board,session.found,tiles);
   }
   practiceAdvance=(showResult=true)=>{
     practiceAdvance=undefined;
@@ -386,12 +386,12 @@ function popup(title,content,buttons,preview=false,onEscape) {
 }
 function result() {
   if(screen!=='game'||session.result==='playing'||coachBusy) return;
+  cancelEffects();
   const s=session, clear=s.result==='clear';
   const walkHome=s.kind==='practice'&&!db.tutorialCompleted;
   const count=el('div','result-content');
-  const icon=el(clear?'span':'i',clear?'result-gem':'bomb');
+  const icon=clear?resultPile(s.found.length):el('i','bomb');
   icon.setAttribute('aria-hidden','true');
-  if(clear) icon.append(el('i','diamond'));
   count.append(icon,el('strong','',s.found.length+' / '+puzzle.n+' 個 発掘'),
     el('p','', 'ミス '+s.misses.length+' · ヒント '+s.hints));
   const normalClear=clear&&s.kind==='normal';
@@ -408,7 +408,7 @@ function result() {
   };
   if(campaignComplete) count.append(el('p','',stageTotal+' / '+stageTotal+' ステージ達成'));
   const title=campaignComplete?'全ステージ制覇！':tierComplete?tiers[puzzle.tier-1]+' 全ステージクリア！':
-    clear?'採掘完了！':'ライフがなくなった';
+    clear?'採掘成功！':'ライフがなくなった';
   const primary=s.kind==='practice'?(walkHome?'ホームの案内へ':'ホームに戻る'):
     tierComplete?'ステージ一覧':clear?(s.kind==='daily'?'カレンダー':'次の問題'):'同じ問題に再挑戦';
   popup(title,count,[
