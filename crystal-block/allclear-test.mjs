@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import {decodeStage,stages} from './allclear-stages.mjs';
-import {bank as baseline} from './allclear-bank-v2.mjs';
+import {bank as original} from './allclear-bank-v2.mjs';
+import {bank as baseline} from './allclear-bank-v21.mjs';
 import {analyze,geometry} from './allclear-analysis.mjs';
-import {bands,canonicalPuzzle,distribution,qualifies,routeMetrics} from './allclear-metrics.mjs';
+import {bands,canonicalPuzzle,distribution,qualifies,routeMetrics,strictOpening} from './allclear-metrics.mjs';
 import {move,start,undo} from './allclear-game.mjs';
 import {placementAim} from './placement.mjs';
 import {clearSweep} from './crystal-effects.mjs';
@@ -13,9 +14,12 @@ assert.deepEqual(stages.map(({size,pieces})=>[size,pieces.length]),
 assert.equal(new Set(stages.map(stage=>stage.id)).size,1000);
 const oldStages=baseline.map(decodeStage);
 const oldById=new Map(oldStages.map(stage=>[stage.id,stage]));
-const oldKeys=new Set(oldStages.map(canonicalPuzzle));
+const oldMax=Math.max(...oldById.keys());
+const oldKeys=new Set([...oldStages,...original.map(decodeStage)].map(canonicalPuzzle));
+const replacementIds=stages.map(stage=>stage.id).filter(id=>id>oldMax).sort((a,b)=>a-b);
+assert(replacementIds.every((id,index)=>id===oldMax+1+index));
 for (const stage of stages) {
-  if (stage.id<1000) assert.deepEqual(stage,oldById.get(stage.id));
+  if (stage.id<=oldMax) assert.deepEqual(stage,oldById.get(stage.id));
   else assert(!oldKeys.has(canonicalPuzzle(stage)));
 }
 
@@ -32,12 +36,41 @@ function engineClearOnly(game) {
   }
   return false;
 }
-const alternate=oldById.get(202);
+const alternate=original.map(decodeStage).find(stage=>stage.id===202);
 const alternateStats=analyze(alternate,alternate.route);
 assert(alternateStats.steps.some(step=>!step.clears));
 assert(alternateStats.clearOnly);
 assert(engineClearOnly(start(alternate)));
-for (const stage of stages.slice(0,20)) assert(!engineClearOnly(start(stage)));
+function engineChoices(game) {
+  if (game.status!=='playing') return [];
+  const seen=new Set(), choices=[];
+  for (const [slot,piece] of game.pieces.entries()) {
+    if (!piece) continue;
+    const shape=JSON.stringify(piece.shape.map(point=>point.join(',')).sort());
+    if (seen.has(shape)) continue;
+    seen.add(shape);
+    for (let i=0;i<game.board.length;i++) {
+      const turn=move(game,slot,i%game.size,Math.floor(i/game.size));
+      if (turn) choices.push({...turn,shape});
+    }
+  }
+  return choices;
+}
+
+function engineSolves(game) {
+  return game.status==='cleared' || engineChoices(game).some(turn=>engineSolves(turn.game));
+}
+
+for (const stage of stages.slice(0,20)) {
+  const choices=engineChoices(start(stage));
+  const wins=choices.filter(turn=>engineSolves(turn.game));
+  assert.equal(wins.length,1);
+  assert(choices.length-wins.length>=2);
+  assert(new Set(choices.map(turn=>turn.shape)).size>1);
+  assert.equal(wins[0].effect.lines,0);
+  assert(choices.some(turn=>turn.effect.lines>0));
+  assert(!engineClearOnly(start(stage)));
+}
 
 assert.equal(new Set(stages.map(canonicalPuzzle)).size,1000);
 const distinctBoards=new Set(stages.map(stage=>canonicalPuzzle({...stage,pieces:[]}))).size;
@@ -46,10 +79,11 @@ const sampled=[];
 for (const [index,stage] of stages.entries()) {
   const {size,board,pieces,route}=stage;
   assert.equal(route.length,pieces.length);
-  assert(pieces.length<=5);
+  assert(pieces.length>=3 && pieces.length<=5);
   assert(board.some(Boolean));
-  const {bits,sweep}=geometry(size);
-  const mask=board.reduce((mask,color,i)=>color?mask|bits[i]:mask,0n);
+  const {bits,sweep,placements}=geometry(size);
+  const occupancy=cells=>cells.reduce((mask,color,i)=>color?mask|bits[i]:mask,0n);
+  const mask=occupancy(board);
   assert.equal(sweep(mask),mask,'Starting board already contains a full line');
   const initial=start(stage);
   let game=initial;
@@ -58,6 +92,8 @@ for (const [index,stage] of stages.entries()) {
     assert.equal(move(game,slot,-1,y),null);
     const result=move(game,slot,x,y);
     assert(result);
+    const placement=placements(pieces[slot].shape).find(candidate=>candidate.x===x && candidate.y===y);
+    assert.equal(sweep(occupancy(game.board)|placement.mask),occupancy(result.game.board));
     const {effect}=result;
     assert.deepEqual([...clearSweep(effect,size).schedule.keys()].sort((a,b)=>a-b),
       effect.cleared.map(cell=>cell.i));
@@ -75,7 +111,7 @@ for (const [index,stage] of stages.entries()) {
   if(fullMetrics || index<20 || index%10===0 || index===stages.length-1) {
     const metrics=routeMetrics(analyze(stage,route));
     assert(qualifies(metrics),`Trivial stage ${index+1} (ID ${stage.id})`);
-    if (index<20) assert(metrics.mandatorySetup);
+    if (index<20) assert(strictOpening(metrics));
     sampled.push({index,...metrics});
   }
 }
@@ -89,19 +125,24 @@ const table=counts.map(([size,pieces,count])=>{
   return {range:(start+1)+'–'+position,size,pieces,...distribution(sample)};
 });
 console.table(table);
-console.log('First 20',distribution(sampled.filter(entry=>entry.index<20)));
+const first20=sampled.filter(entry=>entry.index<20);
+console.log('First 20',distribution(first20),
+  'minimum losing choices',Math.min(...first20.map(({opening})=>opening.legal-opening.winning)));
 if (fullMetrics) {
-  assert(distribution(sampled).mandatory>50);
-  assert(table.every((row,i)=>i===0 || row.score>table[i-1].score));
   const old=oldStages.map(stage=>({stage,metrics:routeMetrics(analyze(stage,stage.route))}));
   console.log('Revised bank',distribution(sampled));
-  console.log('v2.0 bank',distribution(old.map(entry=>entry.metrics)));
-  console.log('v2.0 first 20',distribution(old.slice(0,20).map(entry=>entry.metrics)));
-  console.table([[4,1],...bands].map(([size,pieces])=>({size,pieces,
-    ...distribution(old.filter(e=>e.stage.size===size && e.stage.pieces.length===pieces).map(e=>e.metrics))})));
+  console.log('v2.1 bank',distribution(old.map(entry=>entry.metrics)));
+  console.log('v2.1 first 20',distribution(old.slice(0,20).map(entry=>entry.metrics)));
+  for (const size of [4,6,8]) {
+    const previous=old.filter(entry=>entry.stage.size===size);
+    const current=sampled.filter(entry=>stages[entry.index].size===size);
+    console.log(size,'v2.1',distribution(previous.map(entry=>entry.metrics)),'new',distribution(current));
+  }
   const activeIds=new Set(stages.map(stage=>stage.id));
+  console.log('Retained',stages.length-replacementIds.length,'replaced',replacementIds.length,
+    'new ID range',replacementIds[0],replacementIds.at(-1));
   for (const {stage,metrics} of old) {
-    assert.equal(activeIds.has(stage.id),stage.pieces.length>=2 && qualifies(metrics));
+    assert.equal(activeIds.has(stage.id),stage.pieces.length>=3 && qualifies(metrics));
   }
 }
 

@@ -3,7 +3,7 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {decodeStage,stages} from './allclear-stages.mjs';
-import {bank as baseline} from './allclear-bank-v2.mjs';
+import {bank as baseline} from './allclear-bank-v21.mjs';
 import {move,start} from './allclear-game.mjs';
 import {clearSweep} from './crystal-effects.mjs';
 import {dragOffset,pieceGeometry} from './placement.mjs';
@@ -13,26 +13,28 @@ const {chromium}=require('C:/Users/User/source/repos/number-match-puzzle-ios/nod
 const executablePath='C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
 const activeIds=new Set(stages.map(stage=>stage.id));
 const oldIds=baseline.map(record=>decodeStage(record).id);
-const archivedId=oldIds.find(id=>!activeIds.has(id));
+const archivedId=oldIds.find(id=>id>=1000 && !activeIds.has(id));
 const retainedStage=stages.find(stage=>stage.size===4 && oldIds.includes(stage.id));
 assert(retainedStage && archivedId!==undefined);
 const first=stages[0];
-function findLeftover(game) {
+function findFailure(game,status) {
   for (let slot=0;slot<game.pieces.length;slot++) {
     for (let i=0;i<game.board.length;i++) {
       const x=i%game.size,y=Math.floor(i/game.size);
       const turn=move(game,slot,x,y);
       if (!turn) continue;
       const step={slot,x,y};
-      if (turn.game.status==='leftover') return [step];
+      if (turn.game.status===status) return [step];
       if (turn.game.status==='playing') {
-        const tail=findLeftover(turn.game);
+        const tail=findFailure(turn.game,status);
         if (tail) return [step,...tail];
       }
     }
   }
 }
-const failureRoute=findLeftover(start(first));
+const leftoverRoute=findFailure(start(first),'leftover');
+const failureStatus=leftoverRoute?'leftover':'blocked';
+const failureRoute=leftoverRoute ?? findFailure(start(first),failureStatus);
 assert(failureRoute);
 let witnessGame=start(first), finalEffect;
 for (const {slot,x,y} of first.route) {
@@ -82,7 +84,8 @@ try {
       await visibleFit('#home');
     };
     const choose=async number=>{
-      await returnHome();
+      if (await play.isVisible()) await returnHome();
+      await visibleFit('#home');
       await tier(stages[number-1].size).tap();
       while(!await stageButton(number).count()) {
         const first=Number(await page.locator('button[data-stage]').first().getAttribute('data-stage'));
@@ -192,15 +195,15 @@ try {
     assert.equal(await play.getAttribute('data-stage'),'1');
     await page.evaluate(()=>localStorage.setItem('app016-crystal-endless-v1','legacy'));
     for (const turn of failureRoute) await tapMove(first,turn);
-    assert.equal(await play.getAttribute('data-status'),'leftover');
+    assert.equal(await play.getAttribute('data-status'),failureStatus);
     const boardBeforeHome=await page.locator('.square').evaluateAll(cells=>cells.map(cell=>cell.className));
     await button('stages').tap();
     await stageButton(1).tap();
-    assert.equal(await play.getAttribute('data-status'),'leftover');
+    assert.equal(await play.getAttribute('data-status'),failureStatus);
     await returnHome();
     await button('resume').tap();
     assert.equal(await play.getAttribute('data-stage'),'1');
-    assert.equal(await play.getAttribute('data-status'),'leftover');
+    assert.equal(await play.getAttribute('data-status'),failureStatus);
     assert.deepEqual(await page.locator('.square').evaluateAll(cells=>cells.map(cell=>cell.className)),boardBeforeHome);
     for (const _ of failureRoute) await button('undo').tap();
     assert.equal(await play.getAttribute('data-status'),'playing');
@@ -346,16 +349,26 @@ try {
         assert(await stageButton(number+1).evaluate(node=>node===document.activeElement));
       }
     }
-    await page.evaluate(ids=>localStorage.setItem('app016-crystal-allclear-v1',JSON.stringify(ids)),
-      [archivedId,retainedStage.id]);
+    const oldSave=viewport.width===320
+      ? {completed:[archivedId,retainedStage.id],archived:[]}
+      : [archivedId,retainedStage.id];
+    await page.evaluate(saved=>localStorage.setItem('app016-crystal-allclear-v1',JSON.stringify(saved)),oldSave);
     await page.reload();
     assert.equal(await page.locator('[data-slot=challenge-progress]').textContent(),'1 / 1000 クリア');
     assert.equal(await tier(4).locator('progress').getAttribute('value'),'1');
-    assert.deepEqual(await readProgress(),{completed:[retainedStage.id],archived:[archivedId]});
+    assert.deepEqual(await readProgress(),Array.isArray(oldSave)
+      ? {completed:[retainedStage.id],archived:[archivedId]}
+      : oldSave);
+    if (viewport.width===320) {
+      const retainedNumber=stages.indexOf(retainedStage)+1;
+      await choose(retainedNumber);
+      await button('stages').tap();
+      assert.equal(await stageButton(retainedNumber).getAttribute('data-cleared'),'true');
+    }
     await page.evaluate(completed=>{
       const key='app016-crystal-allclear-v1';
       localStorage.setItem(key,JSON.stringify({...JSON.parse(localStorage.getItem(key)),completed}));
-    },stages.slice(0,-1).map(stage=>stage.id));
+    },stages.slice(0,-1).map(stage=>stage.id).concat(Array.isArray(oldSave)?[]:[archivedId]));
     await page.reload();
     await tier(8).tap();
     assert.equal(await page.locator('#stage-pages span').textContent(),'981–1000');
