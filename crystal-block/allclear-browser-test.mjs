@@ -8,7 +8,7 @@ import {dragOffset,pieceGeometry} from './placement.mjs';
 const require=createRequire(import.meta.url);
 const {chromium}=require('C:/Users/User/source/repos/number-match-puzzle-ios/node_modules/playwright-core');
 const executablePath='C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
-const types={html:'text/html',css:'text/css',mjs:'text/javascript'};
+const types={html:'text/html',css:'text/css',mjs:'text/javascript',svg:'image/svg+xml'};
 const server=createServer(async (req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname;
   const file=path==='/crystal-block/'?'index.html':path.match(/^\/crystal-block\/([\w.-]+)$/)?.[1];
@@ -42,7 +42,7 @@ try {
     const visibleFit=async selector=>{
       assert(await page.locator(selector).isVisible());
       const fitting=await page.locator(selector).evaluate(root=>{
-        const nodes=[root,...root.querySelectorAll('button,.crystal-board')].filter(node=>node.getClientRects().length);
+        const nodes=[root,...(root.shadowRoot||root).querySelectorAll('button,.crystal-board')].filter(node=>node.getClientRects().length);
         return document.documentElement.scrollHeight<=innerHeight &&
           document.documentElement.scrollWidth<=innerWidth && scrollY===0 && nodes.every(node=>{
             const rect=node.getBoundingClientRect();
@@ -81,11 +81,28 @@ try {
     };
 
     await page.goto(url);
+    await visibleFit('#home');
+    assert(await play.isHidden());
+    assert.equal(await page.locator('#home img').evaluate(img=>img.naturalWidth>0),true);
+    await button('stage-select').tap();
+    await visibleFit('#stage-picker');
+    await button('back').tap();
+    await visibleFit('#home');
+    await button('play').tap();
     await visibleFit('#play');
     assert.equal(await play.getAttribute('data-stage'),'1');
     await page.evaluate(()=>localStorage.setItem('app016-crystal-endless-v1','legacy'));
     await tapMove(stages[0],{slot:0,x:0,y:0});
     assert.equal(await play.getAttribute('data-status'),'leftover');
+    const boardBeforeHome=await page.locator('.square').evaluateAll(cells=>cells.map(cell=>cell.className));
+    await button('home').tap();
+    await visibleFit('#home');
+    await button('stage-select').tap();
+    await button('back').tap();
+    await button('play').tap();
+    assert.equal(await play.getAttribute('data-stage'),'1');
+    assert.equal(await play.getAttribute('data-status'),'leftover');
+    assert.deepEqual(await page.locator('.square').evaluateAll(cells=>cells.map(cell=>cell.className)),boardBeforeHome);
     await button('undo').tap();
     assert.equal(await play.getAttribute('data-status'),'playing');
     assert(await piece(0).isEnabled());
@@ -102,6 +119,9 @@ try {
     assert.equal(await play.getAttribute('data-status'),'playing');
     assert(await button('undo').isDisabled());
     await page.reload();
+    await visibleFit('#home');
+    assert.equal(await page.locator('[data-slot=stages-description]').textContent(),'2 / 15 クリア');
+    await button('play').tap();
     assert.equal(await play.getAttribute('data-stage'),'3');
     assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('app016-crystal-allclear-v1'))),[0,1]);
     assert.equal(await page.evaluate(()=>localStorage.getItem('app016-crystal-endless-v1')),'legacy');
@@ -113,6 +133,13 @@ try {
     await visibleFit('#play');
     for (const turn of stages[5].route) await tapMove(stages[5],turn);
     assert.equal(await play.getAttribute('data-status'),'cleared');
+    await button('home').tap();
+    await button('play').tap();
+    assert.equal(await play.getAttribute('data-stage'),'3');
+    await button('home').tap();
+    await button('stage-select').tap();
+    await page.locator('button[data-stage="4"]').tap();
+    assert.equal(await play.getAttribute('data-stage'),'4');
     await choose(15);
     const final=stages.at(-1);
     assert.equal(await page.locator('.square').count(),64);
@@ -131,12 +158,17 @@ try {
     await page.evaluate(()=>localStorage.setItem('app016-crystal-allclear-v1',
       JSON.stringify(Array.from({length:15},(_,i)=>i))));
     await page.reload();
+    await visibleFit('#home');
+    assert.equal(await page.locator('[data-slot=stages-description]').textContent(),'15 / 15 クリア');
+    await button('play').tap();
     await visibleFit('#stage-picker');
     assert.equal(await page.locator('button[data-cleared=true]').count(),15);
+    await button('back').tap();
+    await visibleFit('#home');
     assert.deepEqual(errors,[]);
     await context.close();
     console.log(viewport.width+'x'+viewport.height+': viewport fit, tap, '+(viewport.width===320?'touch':'mouse')+
-      ' drag, clear effects, Next, selection, failure recovery, undo, restart and saved progress passed.');
+      ' drag, clear effects, Next, home navigation, board resumption, selection, failure recovery, undo, restart and saved progress passed.');
   }
 } finally {
   await browser?.close();

@@ -1,9 +1,11 @@
 # Crystal Block Puzzle Web preview
 
 Open `crystal-block/` from a local static server. The ALL-CLEAR playtest
-has 15 stages, with five boards each at 4×4, 6×6, and 8×8. The first
-uncompleted stage opens on load. After clearing all 15, the stage picker
-opens instead. Each stage can be replayed from the picker.
+has 15 stages, with five boards each at 4×4, 6×6, and 8×8. The preview
+opens on Home. Play resumes the current unfinished board within the
+page session or starts the first uncompleted stage. After all 15 are
+cleared, the primary button opens the stage picker. Each stage can be
+replayed from the picker.
 
 Every required piece is in the starting tray. Drag a piece or select it
 and tap the board to align its ◇. With a keyboard, select a piece, move
@@ -15,6 +17,17 @@ pick any stage.
 
 The browser saves completed stages under `app016-crystal-allclear-v1`.
 The earlier preview's storage is preserved.
+
+## APP-014 home template adoption
+
+Home uses the hero, primary Play button, and stage selection feature
+from `game-app-starter/templates/app014-layout/index.html` at v0.5.0,
+commit `fad714be4a3fb07b05fb27c5bab81575b436863c`.
+The existing `layout.css` matches the template source after normalizing
+line endings and loads inside the Home shadow root. Home uses the
+Crystal Block logo and saved stage clear count. Optional brand and
+settings header, rank, classic and daily modes, calendar, records and
+scores, and the banner are omitted.
 
 ## Stage construction and verification
 
