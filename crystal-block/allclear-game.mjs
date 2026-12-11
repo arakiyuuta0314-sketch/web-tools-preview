@@ -28,3 +28,15 @@ export function move(game,slot,x,y) {
 }
 
 export const undo=game=>game.previous ?? game;
+
+export function replay(stage,moves) {
+  if (!Array.isArray(moves) || moves.length>stage.pieces.length) return null;
+  let game=start(stage);
+  for (const turn of moves) {
+    if (!Array.isArray(turn) || turn.length!==3 || !turn.every(Number.isSafeInteger)) return null;
+    const result=move(game,...turn);
+    if (!result) return null;
+    game=result.game;
+  }
+  return game;
+}

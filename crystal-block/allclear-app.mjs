@@ -1,5 +1,5 @@
 import {stages} from './allclear-stages.mjs?_previewAsset=11';
-import {move,start,undo} from './allclear-game.mjs?_previewAsset=11';
+import {move,replay,start,undo} from './allclear-game.mjs?_previewAsset=11';
 import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?_previewAsset=11';
 import {placementAim,pieceGeometry,tapOrigin,dragOffset,pointerAim,releasePlacement,
   bindPointerCancellation} from './placement.mjs?_previewAsset=11';
@@ -13,7 +13,14 @@ const board=get('.crystal-board'), tray=get('.tray'), message=get('.message'), f
 const restartButton=control('restart'), nextButton=control('next'), undoButton=control('undo');
 const resultDialog=get('#clear-result'), stageListButton=control('result-stages');
 const progressKey='app016-crystal-allclear-v1';
-const stageIds=new Set(stages.map(stage=>stage.id));
+const stageIndices=new Map(stages.map((stage,index)=>[stage.id,index]));
+const tutorialKey='app016-crystal-tutorial-v1';
+const practiceStage={
+  size:4,board:[5,5,5,0, 5,5,5,0, 0,0,0,0, 0,0,0,0],
+  pieces:[{shape:[[0,0]],color:1},{shape:[[0,0]],color:2}]
+};
+const coach=get('#home-coach'), coachTarget=get('#coach-target');
+let practice=null, coachStep=-1, practiceBoard=false;
 const pageSize=20;
 const endings={
   cleared:'',
@@ -30,7 +37,7 @@ function el(tag,className='',label='') {
 
 function saveProgress() {
   try {
-    localStorage.setItem(progressKey,JSON.stringify({completed:[...completed],archived:[...archived]}));
+    localStorage.setItem(progressKey,JSON.stringify({completed:[...completed],archived:[...archived],...(current && {current})}));
   } catch {}
 }
 
@@ -41,24 +48,37 @@ function readProgress() {
     const lists=Array.isArray(saved)?[saved]:[saved?.completed,saved?.archived];
     for (const list of lists) if (Array.isArray(list)) {
       for (const id of list) if (Number.isSafeInteger(id) && id>=0) {
-        (stageIds.has(id)?completed:archived).add(id);
+        (stageIndices.has(id)?completed:archived).add(id);
       }
     }
     const migrate=Array.isArray(saved) || (Array.isArray(saved?.completed) &&
       saved.completed.some(id=>archived.has(id))) || (Array.isArray(saved?.archived) &&
       saved.archived.some(id=>completed.has(id)));
-    return {completed,archived,migrate};
+    const entry=saved?.current;
+    const index=stageIndices.get(entry?.stageId);
+    const restored=index===undefined?null:replay(stages[index],entry.moves);
+    const current=restored && restored.status!=='cleared' &&
+      (entry.moves.length || !completed.has(entry.stageId)) ? entry : null;
+    return {completed,archived,current,migrate:migrate || (entry!=null && !current)};
   } catch { return {completed,archived,migrate:false}; }
 }
 
-const {completed,archived,migrate}=readProgress();
+let {completed,archived,current,migrate}=readProgress();
 if (migrate) saveProgress();
 const tiers=[{size:4,name:'初級'},{size:6,name:'中級'},{size:8,name:'上級'}]
   .map(tier=>({...tier,entries:stages.flatMap((stage,index)=>stage.size===tier.size?[index]:[])}));
 let stageIndex,stage,game,squares,effects;
 let resultTimer, nextTouch=null;
 let selected=-1, drag=null, notice='';
-const canUsePiece=i=>game.status==='playing' && Boolean(game.pieces[i]);
+const canUsePiece=i=>game.status==='playing' && Boolean(game.pieces[i]) &&
+  (!practice || i===practice.step);
+let moves=[];
+function persistBoard() {
+  if(practice) return;
+  current=game.status==='cleared' || (completed.has(stage.id) && !moves.length)
+    ? null : {stageId:stage.id,moves};
+  saveProgress();
+}
 const isCleared=index=>completed.has(stages[index].id);
 const firstUncompleted=()=>stages.findIndex((_,index)=>!isCleared(index));
 const clearedIn=tier=>tier.entries.filter(isCleared).length;
@@ -168,24 +188,27 @@ function showRecords() {
 
 function resumeStage() {
   const first=firstUncompleted();
+  if(current) return stageIndices.get(current.stageId);
   return first>=0 && game && game.status!=='cleared' ? stageIndex : first;
 }
 
 function selectStage(index) {
-  if(index===stageIndex && game.status!=='cleared') showScreen(play);
-  else openStage(index);
+  if(index===stageIndex && game.status!=='cleared' && !practiceBoard) showScreen(play);
+  else openStage(index,current?.stageId===stages[index].id?current.moves:[]);
   (tray.querySelector('button:enabled')||restartButton).focus({preventScroll:true});
 }
 
-function openStage(index) {
+function openStage(index,history=[]) {
   resetDrag();
   effects?.dispose();
   stageIndex=index;
-  stage=stages[index];
-  game=start(stage);
+  practiceBoard=Boolean(practice);
+  stage=practice?practiceStage:stages[index];
+  moves=history;
+  game=history.length?replay(stage,history):start(stage);
   selected=-1;
   notice='';
-  get('#stage-label').textContent='ステージ '+(index+1);
+  get('#stage-label').textContent=practice?'遊び方':'ステージ '+(index+1);
   get('#stage-size').textContent=stage.size+' × '+stage.size;
   boardFrame.style.setProperty('--size',stage.size);
   const effectRoot=get('.effects');
@@ -205,6 +228,7 @@ function openStage(index) {
   tray.dataset.rows=pieceCount>5?'2':'1';
   tray.style.setProperty('--slots',pieceCount>5?Math.ceil(pieceCount/2):pieceCount);
   showScreen(play);
+  persistBoard();
   render();
 }
 
@@ -240,7 +264,12 @@ function showStages(tier,page=initialPage(tier),focusStage=true) {
 
 function render() {
   play.dataset.status=game.status;
-  play.dataset.stage=stageIndex+1;
+  play.dataset.stage=practice?'practice':stageIndex+1;
+  play.classList.toggle('practice',Boolean(practice));
+  get('#practice-actions').hidden=!practice;
+  get('#play .controls:not(#practice-actions)').inert=Boolean(practice);
+  control('stages').inert=Boolean(practice);
+  control('practice-home').hidden=!practice || game.status!=='cleared';
   const cleared=game.status==='cleared';
   undoButton.disabled=cleared||!game.previous;
   restartButton.disabled=control('stages').disabled=cleared;
@@ -248,7 +277,10 @@ function render() {
     const color=game.board[i];
     square.className=color?'square gem c'+color:'square';
     square.dataset.filled=Boolean(color);
-    square.tabIndex=selected<0?-1:0;
+    const target=practice && game.status==='playing' && i===practice.step*4+3;
+    square.classList.toggle('practice-target',Boolean(target));
+    square.disabled=Boolean(practice && !target);
+    square.tabIndex=selected<0 || square.disabled?-1:0;
     square.setAttribute('aria-label',(Math.floor(i/stage.size)+1)+'行 '+(i%stage.size+1)+'列 '+(color?'宝石':'空き'));
   }
   tray.replaceChildren(...game.pieces.map((piece,i)=>{
@@ -273,6 +305,7 @@ function render() {
 }
 
 function commit(slot,x,y) {
+  if(!canUsePiece(slot) || (practice && (x!==3 || y!==practice.step))) return;
   const result=move(game,slot,x,y);
   if(!result) {
     notice='ここには置けません。';
@@ -283,13 +316,19 @@ function commit(slot,x,y) {
   game=result.game;
   selected=-1;
   notice='';
-  if(game.status==='cleared') {
-    completed.add(stage.id);
-    saveProgress();
+  if(practice) practice.step++;
+  else {
+    moves=[...moves,[slot,x,y]];
+    if(game.status==='cleared') completed.add(stage.id);
+    persistBoard();
   }
   render();
   const feedback=feedbackFor(result.effect);
   const duration=effects.show(result.effect,feedback,color);
+  if(practice) {
+    if(game.status==='cleared') control('practice-home').focus({preventScroll:true});
+    return;
+  }
   if(game.status==='cleared') {
     if(duration>0) resultTimer=setTimeout(showClearResult,duration);
     else showClearResult();
@@ -321,6 +360,8 @@ undoButton.onclick=()=>{
   resetDrag();
   effects.reset();
   game=undo(game);
+  moves=moves.slice(0,-1);
+  persistBoard();
   selected=-1;
   notice='';
   render();
@@ -377,7 +418,11 @@ function mini(piece) {
   return element;
 }
 function updateMessage(aim) {
-  const label=aim?(aim.valid?'離して置く':'ここには置けません'):
+  const label=practice ? [
+    '光るピースを右上の枠へドラッグ。ピースと枠を順にタップしても置けます。',
+    '横一列が消えました。次のピースを光る枠に置き、残りの列も消しましょう。',
+    '全消し！すべてのピースを使い、盤面を空にするとクリアです。'
+  ][practice.step] : aim?(aim.valid?'離して置く':'ここには置けません'):
     endings[game.status]??(notice||(selected<0?'ドラッグ、またはピースを選ぶ':'◇を合わせて盤面をタップ'));
   if(message.textContent!==label) message.textContent=label;
 }
@@ -386,7 +431,7 @@ function select(i,keyboard=false) {
   selected=selected===i?-1:i;
   notice='';
   [...tray.children].forEach((b,index)=>b.setAttribute('aria-pressed',String(index===selected)));
-  squares.forEach(square=>square.tabIndex=selected<0?-1:0);
+  squares.forEach(square=>square.tabIndex=selected<0 || square.disabled?-1:0);
   updateMessage();
   if(keyboard&&selected>=0) board.querySelector('button:enabled')?.focus({preventScroll:true});
 }
@@ -460,7 +505,8 @@ board.addEventListener('keydown',event=>{
 function getAim(event) {
   const piece=game.pieces[drag.i];
   const origin=pointerAim(event.clientX,event.clientY,drag.grid,piece.shape,drag.offset);
-  return origin?placementAim(game.board,piece,origin.x,origin.y,null,stage.size):null;
+  const target=practice?{x:3,y:practice.step}:null;
+  return origin?placementAim(game.board,piece,origin.x,origin.y,target,stage.size):null;
 }
 function resetDrag() {
   if(!drag) return;
@@ -517,4 +563,74 @@ window.addEventListener('pointerup',event=>{
 bindPointerCancellation(window,()=>drag,resetDrag);
 
 for(const surface of [tray,board]) surface.addEventListener('contextmenu',event=>event.preventDefault());
+function markTutorialDone() {
+  try { localStorage.setItem(tutorialKey,'done'); } catch {}
+}
+
+function startPractice() {
+  get('#how-to').close();
+  practice={step:0,previous:{stageIndex,stage,game,moves}};
+  openStage(-1);
+  tray.querySelector('button:enabled').focus({preventScroll:true});
+}
+
+function leavePractice(showCoach) {
+  resetDrag();
+  ({stageIndex,stage,game,moves}=practice.previous);
+  practice=null;
+  showHome();
+  if(showCoach) showHomeCoach(0);
+  else {
+    markTutorialDone();
+    control('how-to').focus({preventScroll:true});
+  }
+}
+
+function positionCoach() {
+  if(coach.hidden) return;
+  const target=[difficultyOptions,control('resume'),control('records')][coachStep];
+  const rect=target.getBoundingClientRect();
+  Object.assign(coachTarget.style,{left:rect.left+'px',top:rect.top+'px',
+    width:rect.width+'px',height:rect.height+'px'});
+  const below=rect.bottom+8;
+  coach.style.top=(below+coach.offsetHeight<=innerHeight-8
+    ? below : Math.max(8,rect.top-8-coach.offsetHeight))+'px';
+}
+
+function showHomeCoach(step) {
+  if(step===1 && control('resume').hidden) step++;
+  coachStep=step;
+  get('#coach-text').textContent=[
+    '難易度を選ぶと、その難易度のステージが表示されます。',
+    '「つづきから」で、途中の盤面や次の未クリアステージを開けます。',
+    '「クリア記録」で、難易度ごとのクリア済みステージを確認できます。'
+  ][step];
+  control('coach-next').textContent=step===2?'はじめる':'次へ';
+  home.inert=true;
+  coach.hidden=coachTarget.hidden=false;
+  positionCoach();
+  control('coach-next').focus({preventScroll:true});
+}
+
+function closeCoach() {
+  coach.hidden=coachTarget.hidden=true;
+  home.inert=false;
+  markTutorialDone();
+  (control('resume').hidden?difficultyOptions.firstElementChild:control('resume')).focus({preventScroll:true});
+}
+
+control('practice-start').onclick=startPractice;
+control('practice-skip').onclick=()=>leavePractice(false);
+control('practice-home').onclick=()=>leavePractice(true);
+control('coach-next').onclick=()=>coachStep===2?closeCoach():showHomeCoach(coachStep+1);
+control('coach-close').onclick=closeCoach;
+window.addEventListener('resize',positionCoach);
+window.addEventListener('keydown',event=>{
+  if(event.key!=='Escape') return;
+  if(practice) leavePractice(false);
+  else if(!coach.hidden) closeCoach();
+});
 showHome();
+let tutorialDone=false;
+try { tutorialDone=localStorage.getItem(tutorialKey)==='done'; } catch {}
+if(!tutorialDone && !completed.size && !archived.size && !current) startPractice();

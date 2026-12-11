@@ -65,6 +65,10 @@
       </div>
       <p class="message" role="status"></p>
       <div class="tray" aria-label="ピース"></div>
+      <nav id="practice-actions" class="controls" aria-label="チュートリアル操作" hidden>
+        <button data-action="practice-skip" type="button">スキップ</button>
+        <button data-action="practice-home" type="button" hidden>ホームへ</button>
+      </nav>
       <nav class="controls" aria-label="操作">
         <button data-action="undo" type="button">一手戻す</button>
         <button data-action="restart" type="button">やり直す</button>
@@ -97,6 +101,7 @@
       <li>すべてのピースを使い、盤面を空にするとクリアです。</li>
     </ol>
     <form method="dialog"><button type="submit">ホームに戻る</button></form>
+    <button data-action="practice-start" type="button">練習する</button>
   </dialog>
   <dialog id="records" class="home-detail" aria-labelledby="records-title">
     <h2 id="records-title">クリア記録</h2>
@@ -105,6 +110,14 @@
     <nav id="record-pages" class="bank-pages" aria-label="クリア記録のページ"></nav>
     <form method="dialog"><button type="submit">ホームに戻る</button></form>
   </dialog>
+  <div id="coach-target" aria-hidden="true" hidden></div>
+  <section id="home-coach" aria-label="ホームの案内" hidden>
+    <p id="coach-text" role="status"></p>
+    <div class="controls">
+      <button data-action="coach-close" type="button">閉じる</button>
+      <button data-action="coach-next" type="button">次へ</button>
+    </div>
+  </section>
   <script type="module" src="./allclear-app.mjs?_previewAsset=11"></script>
 </body>
 </html>
