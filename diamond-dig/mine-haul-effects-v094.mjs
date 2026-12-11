@@ -87,6 +87,7 @@ export function resultPile(count) {
 export function collectHaul(board,found,tiles) {
   const order=[...found].sort((a,b)=>a-b);
   const sources=order.map(i=>tiles[i]?.querySelector('.diamond'));
+  for(const source of sources) source?.classList.add('haul-tremble');
   const duration=clearDuration(sources.length);
   const start=haulStart(sources.length);
   const glints=effect(board,'haul-overlay haul-source-glints');
@@ -102,7 +103,7 @@ export function collectHaul(board,found,tiles) {
   track(()=>{
     for(const timer of timers) clearTimeout(timer);
     for(const flight of flights) flight.cancel();
-    for(const source of sources) source?.classList.remove('haul-departed');
+    for(const source of sources) source?.classList.remove('haul-tremble','haul-departed');
     glints.remove();
     overlay.remove();
   },duration);
@@ -112,6 +113,7 @@ export function collectHaul(board,found,tiles) {
     timers.push(setTimeout(()=>{
       if(!source) return;
       const bounds=glints.getBoundingClientRect();
+      source.classList.remove('haul-tremble');
       const diamond=source.getBoundingClientRect();
       glint=effect(glints,'haul-star haul-source-glint');
       glint.dataset.source=order[index];
