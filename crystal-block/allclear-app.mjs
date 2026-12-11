@@ -1,8 +1,8 @@
-import {stages} from './allclear-stages.mjs?_previewAsset=9';
-import {move,start,undo} from './allclear-game.mjs?_previewAsset=9';
-import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?_previewAsset=9';
+import {stages} from './allclear-stages.mjs?_previewAsset=10';
+import {move,start,undo} from './allclear-game.mjs?_previewAsset=10';
+import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?_previewAsset=10';
 import {placementAim,pieceGeometry,tapOrigin,dragOffset,pointerAim,releasePlacement,
-  bindPointerCancellation} from './placement.mjs?_previewAsset=9';
+  bindPointerCancellation} from './placement.mjs?_previewAsset=10';
 
 const get=selector=>document.querySelector(selector);
 const control=action=>get('[data-action='+action+']');
@@ -44,7 +44,10 @@ function readProgress() {
         (stageIds.has(id)?completed:archived).add(id);
       }
     }
-    return {completed,archived,migrate:Array.isArray(saved)};
+    const migrate=Array.isArray(saved) || (Array.isArray(saved?.completed) &&
+      saved.completed.some(id=>archived.has(id))) || (Array.isArray(saved?.archived) &&
+      saved.archived.some(id=>completed.has(id)));
+    return {completed,archived,migrate};
   } catch { return {completed,archived,migrate:false}; }
 }
 
@@ -198,7 +201,9 @@ function openStage(index) {
     return square;
   });
   board.replaceChildren(...squares);
-  tray.style.setProperty('--slots',game.pieces.length);
+  const pieceCount=game.pieces.length;
+  tray.dataset.rows=pieceCount>5?'2':'1';
+  tray.style.setProperty('--slots',pieceCount>5?Math.ceil(pieceCount/2):pieceCount);
   showScreen(play);
   render();
 }

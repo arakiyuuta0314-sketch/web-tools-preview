@@ -1,21 +1,22 @@
 import assert from 'node:assert/strict';
 import {decodeStage,stages} from './allclear-stages.mjs';
 import {bank as original} from './allclear-bank-v2.mjs';
-import {bank as baseline} from './allclear-bank-v21.mjs';
+import {bank as v21} from './allclear-bank-v21.mjs';
+import {bank as baseline} from './allclear-bank-v22.mjs';
 import {analyze,geometry} from './allclear-analysis.mjs';
-import {bands,canonicalPuzzle,distribution,qualifies,routeMetrics,strictOpening} from './allclear-metrics.mjs';
+import {canonicalPuzzle,distribution,progressionMetrics,qualifies,strictOpening} from './allclear-metrics.mjs';
 import {move,start,undo} from './allclear-game.mjs';
 import {placementAim} from './placement.mjs';
 import {clearSweep} from './crystal-effects.mjs';
 
-const counts=bands;
-assert.deepEqual(stages.map(({size,pieces})=>[size,pieces.length]),
-  counts.flatMap(([size,pieces,count])=>Array.from({length:count},()=>[size,pieces])));
+const counts=[[4,250],[6,350],[8,400]];
+assert.deepEqual(stages.map(({size})=>size),
+  counts.flatMap(([size,count])=>Array(count).fill(size)));
 assert.equal(new Set(stages.map(stage=>stage.id)).size,1000);
 const oldStages=baseline.map(decodeStage);
 const oldById=new Map(oldStages.map(stage=>[stage.id,stage]));
 const oldMax=Math.max(...oldById.keys());
-const oldKeys=new Set([...oldStages,...original.map(decodeStage)].map(canonicalPuzzle));
+const oldKeys=new Set([...oldStages,...[...original,...v21].map(decodeStage)].map(canonicalPuzzle));
 const replacementIds=stages.map(stage=>stage.id).filter(id=>id>oldMax).sort((a,b)=>a-b);
 assert(replacementIds.every((id,index)=>id===oldMax+1+index));
 for (const stage of stages) {
@@ -79,7 +80,7 @@ const sampled=[];
 for (const [index,stage] of stages.entries()) {
   const {size,board,pieces,route}=stage;
   assert.equal(route.length,pieces.length);
-  assert(pieces.length>=3 && pieces.length<=5);
+  assert(pieces.length>=3 && pieces.length<=8);
   assert(board.some(Boolean));
   const {bits,sweep,placements}=geometry(size);
   const occupancy=cells=>cells.reduce((mask,color,i)=>color?mask|bits[i]:mask,0n);
@@ -109,43 +110,65 @@ for (const [index,stage] of stages.entries()) {
   assert.deepEqual(start(stage),initial);
 
   if(fullMetrics || index<20 || index%10===0 || index===stages.length-1) {
-    const metrics=routeMetrics(analyze(stage,route));
+    const metrics=progressionMetrics(analyze(stage,route,250000,undefined,stage.pieces.length));
     assert(qualifies(metrics),`Trivial stage ${index+1} (ID ${stage.id})`);
     if (index<20) assert(strictOpening(metrics));
+    if (stage.id>oldMax) {
+      const {decisions}=metrics;
+      assert(metrics.opening.wrongClear>0 && decisions.contestedTurns===3);
+      assert(decisions.forcedShapes>=2 && decisions.forcedPositions>=1 && decisions.trapTurns>=2);
+    }
     sampled.push({index,...metrics});
   }
 }
 
 let position=0;
-const table=counts.map(([size,pieces,count])=>{
+for (const [size,count] of counts) {
   const start=position;
   position+=count;
   const sample=sampled.filter(stats=>stats.index>=start && stats.index<position);
-  assert(sample.every((stats,i)=>i===0 || stats.index===20 || stats.score>=sample[i-1].score));
-  return {range:(start+1)+'–'+position,size,pieces,...distribution(sample)};
-});
-console.table(table);
-const first20=sampled.filter(entry=>entry.index<20);
-console.log('First 20',distribution(first20),
-  'minimum losing choices',Math.min(...first20.map(({opening})=>opening.legal-opening.winning)));
+  if (size===4 && fullMetrics) {
+    const means=Array.from({length:10},(_,i)=>sample.slice(20+i*23,43+i*23)
+      .reduce((sum,entry)=>sum+entry.progressionScore/23,0));
+    assert(means.every((mean,i)=>i===0 || mean>=means[i-1]));
+  }
+  if (size!==4) {
+    assert(sample.every((stats,i)=>i===0 || stats.progressionScore>=sample[i-1].progressionScore));
+  }
+  console.log(size,distribution(sample));
+}
+assert.deepEqual(stages.slice(0,20),oldStages.slice(0,20));
+assert.deepEqual(stages.slice(0,250).map(stage=>stage.id).sort(),oldStages.slice(0,250).map(stage=>stage.id).sort());
+
 if (fullMetrics) {
-  const old=oldStages.map(stage=>({stage,metrics:routeMetrics(analyze(stage,stage.route))}));
-  console.log('Revised bank',distribution(sampled));
-  console.log('v2.1 bank',distribution(old.map(entry=>entry.metrics)));
-  console.log('v2.1 first 20',distribution(old.slice(0,20).map(entry=>entry.metrics)));
-  for (const size of [4,6,8]) {
-    const previous=old.filter(entry=>entry.stage.size===size);
-    const current=sampled.filter(entry=>stages[entry.index].size===size);
-    console.log(size,'v2.1',distribution(previous.map(entry=>entry.metrics)),'new',distribution(current));
+  const old=oldStages.map(stage=>progressionMetrics(analyze(stage,stage.route,250000,undefined,stage.pieces.length)));
+  const fields=[
+    e=>e.progressionScore,e=>e.score,e=>e.pieceCount,e=>100*e.ratio,e=>e.opening.wrongClear,
+    e=>e.decisions.contestedTurns,e=>e.decisions.forcedShapes,e=>e.decisions.forcedPositions,
+    e=>e.decisions.trapTurns,e=>100*e.mandatorySetup,e=>e.decisions.laterContestedTurns,e=>e.decisions.laterForcedShapes,
+  ];
+  function summary(entries) {
+    return fields.map(metric=>(entries.reduce((sum,entry)=>sum+metric(entry),0)/entries.length).toFixed(2)).join('/');
+  }
+  console.log('Range | OLD / NEW (pressure, v2.2 score, pieces, win%, wrong opener clears, contested, forced shape, forced position, trap turns, setup%, later contested, later forced shape)');
+  function report(start,end) {
+    console.log(`${start+1}-${end} | ${summary(old.slice(start,end))} | ${summary(sampled.slice(start,end))}`);
+  }
+  report(0,20);
+  for (const [start,end] of [[20,250],[250,600],[600,1000]]) {
+    const width=start===20?23:25;
+    for (let i=start;i<end;i+=width) report(i,Math.min(end,i+width));
+    for (let i=0;i<3;i++) report(start+Math.floor(i*(end-start)/3),start+Math.floor((i+1)*(end-start)/3));
   }
   const activeIds=new Set(stages.map(stage=>stage.id));
   console.log('Retained',stages.length-replacementIds.length,'replaced',replacementIds.length,
     'new ID range',replacementIds[0],replacementIds.at(-1));
-  for (const {stage,metrics} of old) {
-    assert.equal(activeIds.has(stage.id),stage.pieces.length>=3 && qualifies(metrics));
+  console.log('Retired IDs:',oldStages.filter(stage=>!activeIds.has(stage.id)).map(stage=>stage.id).join(','));
+  for (const [size] of counts) {
+    console.log(size,'piece counts',Object.fromEntries([3,4,5,6,7,8].map(length=>
+      [length,stages.filter(stage=>stage.size===size && stage.pieces.length===length).length])));
   }
 }
-
 const first=start({size:4,board:Array(16).fill(0),pieces:[{color:1,shape:[[0,0]]}]});
 const leftover=move(first,0,0,0).game;
 assert.equal(leftover.status,'leftover');

@@ -45,7 +45,8 @@ On load, the old ID array migrates to `{completed, archived}` under the
 same key. Clears for retained IDs still count and follow the puzzle to
 its new display number. Removed IDs stay in the archive. Archived clears
 do not count on Home, in the stage list, or in clear records, and they
-remain stored after subsequent clears. Replacement IDs start at 1094.
+remain stored after subsequent clears. This revision assigns replacement
+IDs 1937–2122.
 Preserve the ID-to-puzzle mapping in future edits and allocate fresh IDs
 for any replacement.
 
@@ -53,7 +54,13 @@ This preview uses the [standard preview updater](../docs/PREVIEW_UPDATES.md).
 Home shows the catalog version and generated build number. From the
 repository root, run `python build-portal.py` before publishing.
 
-## Stage construction and verification
+## Current stage bank
+
+The [progression audit](PROGRESSION.md) documents the solver, generation
+limits, stage counts and measured difficulty for the current bank.
+`allclear-bank-v22.mjs` freezes the v2.2 bank, including all retired IDs.
+
+## Historical v2.2 stage construction and verification
 
 `allclear-bank-v21.mjs` freezes v2.1 Build 8. `allclear-bank-v2.mjs` retains
 the v2.0 snapshot. The live bank retains every eligible v2.1 puzzle with
