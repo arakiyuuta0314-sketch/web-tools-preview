@@ -484,3 +484,7 @@ html.app-viewport,body.kit-template {overscroll-behavior:none}
 .kit-template .dense-tray .piece {padding:2px;border-radius:8px}
 .dense-tray .piece .mini {--mini-cell:min(24px,calc((100cqi + 1px) / var(--piece-width) - 1px),calc((var(--tray-height) - 5px) / var(--piece-height) - 1px))}
 .dense-tray .mini .gem {border-radius:2px}
+
+/* Resume belongs to each mode's difficulty menu, not the home screen. */
+.kit-template .difficulty-list .menu-resume {min-height:52px;margin-top:8px;font-size:1rem}
+.kit-template .difficulty-list .menu-resume small {font-size:.84rem}
