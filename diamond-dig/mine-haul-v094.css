@@ -269,6 +269,7 @@ body.kit-template {
 .result-content {display:grid;justify-items:center;gap:8px;text-align:center}
 .result-content .bomb {width:60px;position:relative;inset:auto}
 .haul-overlay {position:absolute;inset:0;z-index:4;pointer-events:none;font-style:normal}
+.haul-source-glints {z-index:5}
 .haul-overlay .haul-pile {
   position:absolute;left:50%;top:50%;width:54%;max-width:156px;translate:-50% -50%;
 }
@@ -288,7 +289,7 @@ body.kit-template {
   background:radial-gradient(ellipse at 50% 46%,#ecffff 4%,#9df7ff 23%,#35caff9e 42%,#267cff3b 59%,transparent 73%);
 }
 .haul-finale {
-  animation:haul-lift 650ms cubic-bezier(.2,.75,.3,1) both;
+  animation:haul-lift 480ms cubic-bezier(.2,.75,.3,1) both;
 }
 .haul-finale .haul-gem,.haul-result .haul-gem {
   filter:drop-shadow(0 0 3px #eaffff) drop-shadow(0 0 6px #62dfff);
@@ -303,7 +304,7 @@ body.kit-template {
   background:radial-gradient(#fff 24%,#e1faff 54%,#80dfff);
 }
 .haul-source-glint {animation:haul-sparkle ease-in-out both}
-.haul-shine-star {animation:haul-sparkle 440ms ease-in-out both}
+.haul-shine-star {animation:haul-sparkle 310ms ease-in-out both}
 @keyframes haul-lift {
   to {transform:translateY(-5px) scale(1.08)}
 }
@@ -313,12 +314,6 @@ body.kit-template {
   100% {opacity:0;scale:.68}
 }
 .tile > .haul-departed {visibility:hidden}
-.haul-count {
-  position:absolute;left:50%;top:71%;translate:-50% 0;white-space:nowrap;
-  padding:3px 10px;border:1px solid #55717d;border-radius:12px;background:#141c27;
-  color:#c9f5ff;font:700 .85rem/1.3 system-ui;font-variant-numeric:tabular-nums;
-}
-.result-content strong {color:var(--kit-mint);font-size:1.2rem}
 .kit-template .game-kit-panel {border:1px solid #776853}
 .dig-effect {position:absolute;inset:0;z-index:3;pointer-events:none}
 .dig-effect.misfire {background:radial-gradient(circle,#ffac5bad,transparent 73%);animation:impact 620ms ease-out both}
@@ -402,7 +397,7 @@ body.kit-template {
   .haul-star,.haul-finale {animation:none}
 }
 .kit-template[data-screen=home] {
-  background:#0d131e url('./home-cavern.svg?_previewAsset=2') center / min(100%, 960px) 100dvh fixed no-repeat;
+  background:#0d131e url('./home-cavern.svg?_previewAsset=3') center / min(100%, 960px) 100dvh fixed no-repeat;
 }
 .kit-template [data-screen=home].kit-centered {gap:14px}
 .kit-template [data-screen=home] .kit-hero {flex:none;padding-block:0}

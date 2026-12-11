@@ -1,13 +1,13 @@
-import {mountShell} from './shell.mjs?_previewAsset=2';
-import {nextUncleared,stageTotal} from './campaign.mjs?_previewAsset=2';
-import {progressionOrder,stageOrderVersion} from './campaign-progression-v094.mjs?_previewAsset=2';
-import {row,column,touches} from './engine.mjs?_previewAsset=2';
-import {shiftDay,consecutiveDays} from './calendar.mjs?_previewAsset=2';
-import {byId,tiers,jstDay,dailyPuzzle,start,operate,autoCross,validSession,hintFor} from './session.mjs?_previewAsset=2';
-import {createGameAudio,motionEnabled,vibrate} from './game-feedback.mjs?_previewAsset=2';
-import {excavate,collectHaul,resultPile,cancelEffects,DIG_MS,MISS_MS} from './mine-haul-effects-v094.mjs?_previewAsset=2';
+import {mountShell} from './shell.mjs?_previewAsset=3';
+import {nextUncleared,stageTotal} from './campaign.mjs?_previewAsset=3';
+import {progressionOrder,stageOrderVersion} from './campaign-progression-v094.mjs?_previewAsset=3';
+import {row,column,touches} from './engine.mjs?_previewAsset=3';
+import {shiftDay,consecutiveDays} from './calendar.mjs?_previewAsset=3';
+import {byId,tiers,jstDay,dailyPuzzle,start,operate,autoCross,validSession,hintFor} from './session.mjs?_previewAsset=3';
+import {createGameAudio,motionEnabled,vibrate} from './game-feedback.mjs?_previewAsset=3';
+import {excavate,collectHaul,resultPile,cancelEffects,DIG_MS,MISS_MS} from './mine-haul-effects-v094.mjs?_previewAsset=3';
 
-import {practicePuzzle,practiceMark,practiceMiss,practiceSingle,createCoach,ruleDiagrams} from './tutorial.mjs?_previewAsset=2';
+import {practicePuzzle,practiceMark,practiceMiss,practiceSingle,createCoach,ruleDiagrams} from './tutorial.mjs?_previewAsset=3';
 
 const key='app017.mine.v1';
 const root=document.querySelector('#shell');
@@ -393,11 +393,10 @@ function result() {
   cancelEffects();
   const s=session, clear=s.result==='clear';
   const walkHome=s.kind==='practice'&&!db.tutorialCompleted;
-  const count=el('div','result-content');
+  const content=el('div','result-content');
   const icon=clear?resultPile(s.found.length):el('i','bomb');
   icon.setAttribute('aria-hidden','true');
-  count.append(icon,el('strong','',s.found.length+' / '+puzzle.n+' 個 発掘'),
-    el('p','', 'ミス '+s.misses.length+' · ヒント '+s.hints));
+  content.append(icon,el('p','', 'ミス '+s.misses.length+' · ヒント '+s.hints));
   const normalClear=clear&&s.kind==='normal';
   const cleared=new Set(db.clearedStages);
   const nextStage=normalClear?nextUncleared(stagePools[puzzle.tier-1],puzzle.id,cleared):null;
@@ -410,12 +409,12 @@ function result() {
     else if(clear) calendar(s.day);
     else newGame(puzzle,s.kind,s.day);
   };
-  if(campaignComplete) count.append(el('p','',stageTotal+' / '+stageTotal+' ステージ達成'));
+  if(campaignComplete) content.append(el('p','',stageTotal+' / '+stageTotal+' ステージ達成'));
   const title=campaignComplete?'全ステージ制覇！':tierComplete?tiers[puzzle.tier-1]+' 全ステージクリア！':
     clear?'採掘成功！':'ライフがなくなった';
   const primary=s.kind==='practice'?(walkHome?'ホームの案内へ':'ホームに戻る'):
     tierComplete?'ステージ一覧':clear?(s.kind==='daily'?'カレンダー':'次の問題'):'同じ問題に再挑戦';
-  popup(title,count,[
+  popup(title,content,[
     {label:primary,primary:true,run:next},
     ...(s.kind==='practice'?[]:[{label:'ホーム',run:()=>home()}])
   ],true);

@@ -1,9 +1,8 @@
 // Adapted APP-016's angular shards, delayed arcs, fracture mask and reflected glints.
 export const DIG_MS=1050, MISS_MS=620;
-export const SOURCE_STEP_MS=115, SOURCE_GLINT_MS=300;
-export const HAUL_STEP_MS=155, HAUL_FLIGHT_MS=700, HAUL_HOLD_MS=750;
-export const haulStart=count=>DIG_MS+(count-1)*SOURCE_STEP_MS+SOURCE_GLINT_MS;
-export const clearDuration=count=>haulStart(count)+(count-1)*HAUL_STEP_MS+HAUL_FLIGHT_MS+HAUL_HOLD_MS;
+export const SOURCE_START_MS=420, SOURCE_STEP_MS=85, SOURCE_GLINT_MS=240;
+export const HAUL_START_MS=SOURCE_START_MS+SOURCE_GLINT_MS, HAUL_FLIGHT_MS=560, HAUL_HOLD_MS=480;
+export const clearDuration=count=>HAUL_START_MS+(count-1)*SOURCE_STEP_MS+HAUL_FLIGHT_MS+HAUL_HOLD_MS;
 const pileSlots=[[33,33,-17],[51,24,9],[68,34,19],[23,52,-24],[76,55,21],[42,48,-8],[60,55,12],[48,69,-12]];
 const active=new Set();
 function track(remove,duration) {
@@ -89,17 +88,13 @@ export function collectHaul(board,found,tiles) {
   const sources=order.map(i=>tiles[i]?.querySelector('.diamond'));
   for(const source of sources) source?.classList.add('haul-tremble');
   const duration=clearDuration(sources.length);
-  const start=haulStart(sources.length);
-  const glints=effect(board,'haul-overlay haul-source-glints');
   const overlay=effect(board,'haul-overlay');
+  const glints=effect(board,'haul-overlay haul-source-glints');
   const pile=createPile();
   overlay.append(pile);
-  const counter=effect(overlay,'haul-count');
   const timers=[], flights=new Set();
   let arrived=0;
-  const updateCount=()=>{ counter.textContent='回収 '+arrived+' / '+sources.length; };
   overlay.hidden=true;
-  updateCount();
   track(()=>{
     for(const timer of timers) clearTimeout(timer);
     for(const flight of flights) flight.cancel();
@@ -109,7 +104,7 @@ export function collectHaul(board,found,tiles) {
   },duration);
   sources.forEach((source,index)=>{
     let glint;
-    const glintAt=DIG_MS+index*SOURCE_STEP_MS;
+    const glintAt=SOURCE_START_MS+index*SOURCE_STEP_MS;
     timers.push(setTimeout(()=>{
       if(!source) return;
       const bounds=glints.getBoundingClientRect();
@@ -122,14 +117,12 @@ export function collectHaul(board,found,tiles) {
       glint.style.width=diamond.width*.58+'px';
       glint.style.animationDuration=SOURCE_GLINT_MS+'ms';
     },glintAt));
-    timers.push(setTimeout(()=>glint?.remove(),glintAt+SOURCE_GLINT_MS));
-    const departAt=start+index*HAUL_STEP_MS;
+    const departAt=glintAt+SOURCE_GLINT_MS;
     let gem, flight;
     timers.push(setTimeout(()=>{
-      if(index===0) {
-        glints.remove();
-        overlay.hidden=false;
-      }
+      glint?.remove();
+      if(index===sources.length-1) glints.remove();
+      if(index===0) overlay.hidden=false;
       if(!source) return;
       const from=source.getBoundingClientRect();
       gem=pileGem(pile,index);
@@ -156,7 +149,6 @@ export function collectHaul(board,found,tiles) {
       gem??=pileGem(pile,index);
       gem.classList.remove('haul-flight');
       arrived++;
-      updateCount();
       if(arrived===sources.length) {
         pile.classList.add('haul-finale');
         shine(pile);
