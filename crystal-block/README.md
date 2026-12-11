@@ -45,8 +45,8 @@ On load, the old ID array migrates to `{completed, archived}` under the
 same key. Clears for retained IDs still count and follow the puzzle to
 its new display number. Removed IDs stay in the archive. Archived clears
 do not count on Home, in the stage list, or in clear records, and they
-remain stored after subsequent clears. This revision assigns replacement
-IDs 1937–2122.
+remain stored after subsequent clears. The v2.4 replacements use IDs above
+the v2.3 maximum of 2122.
 Preserve the ID-to-puzzle mapping in future edits and allocate fresh IDs
 for any replacement.
 
@@ -58,7 +58,17 @@ repository root, run `python build-portal.py` before publishing.
 
 The [progression audit](PROGRESSION.md) documents the solver, generation
 limits, stage counts and measured difficulty for the current bank.
-`allclear-bank-v22.mjs` freezes the v2.2 bank, including all retired IDs.
+`allclear-bank-v23.mjs` freezes the complete v2.3 Build 10 bank. The
+first 600 stages carry forward in the same order with their original
+IDs, boards, trays and routes. The 400 advanced stages use up to seven
+pieces, with rising 25-stage rolling averages of full-route pressure.
+Each finale stage has
+three forced-shape turns and three losing-clear traps in its first
+three moves, plus at least two later contested and forced-shape turns,
+across all winning continuations.
+
+`allclear-bank-v22.mjs` preserves the v2.2 bank, including IDs retired
+in v2.3.
 
 ## Historical v2.2 stage construction and verification
 

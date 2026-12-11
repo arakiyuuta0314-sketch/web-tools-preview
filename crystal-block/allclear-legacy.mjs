@@ -1,4 +1,4 @@
-import {shapes} from './engine.mjs?_previewAsset=10';
+import {shapes} from './engine.mjs?_previewAsset=11';
 
 export const shapePool = [...shapes, [[1,0],[0,1],[1,1]], [[0,0],[1,0],[0,1]],
   [[0,0],[0,1],[1,1],[1,2]], [[1,0],[2,0],[0,1],[1,1]]];

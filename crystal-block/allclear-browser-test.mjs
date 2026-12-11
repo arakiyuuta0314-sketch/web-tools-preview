@@ -3,7 +3,7 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {decodeStage,stages} from './allclear-stages.mjs';
-import {bank as baseline} from './allclear-bank-v22.mjs';
+import {bank as baseline} from './allclear-bank-v23.mjs';
 import {move,start} from './allclear-game.mjs';
 import {clearSweep} from './crystal-effects.mjs';
 import {dragOffset,pieceGeometry} from './placement.mjs';
@@ -14,7 +14,8 @@ const executablePath='C:/Program Files (x86)/Microsoft/Edge/Application/msedge.e
 const activeIds=new Set(stages.map(stage=>stage.id));
 const oldIds=baseline.map(record=>decodeStage(record).id);
 const archivedId=oldIds.find(id=>id>=1000 && !activeIds.has(id));
-const retainedStage=stages.find(stage=>stage.size===4 && oldIds.includes(stage.id));
+const retainedStage=stages.find((stage,index)=>stage.size===8 && oldIds.includes(stage.id) &&
+  oldIds.indexOf(stage.id)!==index);
 assert(retainedStage && archivedId!==undefined);
 const first=stages[0];
 function findFailure(game,status) {
@@ -311,31 +312,34 @@ try {
     assert.equal(await play.getAttribute('data-stage'),'3');
     await choose(4);
     assert.equal(await play.getAttribute('data-stage'),'4');
-    const dense=stages.reduce((largest,stage)=>stage.pieces.length>largest.pieces.length?stage:largest);
-    assert(dense.pieces.length>=6);
-    await choose(stages.indexOf(dense)+1);
-    await visibleFit('#play');
-    const trayGeometry=await page.locator('.tray').evaluate(tray=>({
-      columns:getComputedStyle(tray).gridTemplateColumns.split(' ').length,
-      rows:new Set([...tray.children].map(piece=>piece.getBoundingClientRect().top)).size,
-      hitAreas:[...tray.children].every(piece=>piece.offsetHeight>=44 && piece.offsetWidth>=44),
-      boardBeforeTray:document.querySelector('.crystal-board').getBoundingClientRect().bottom<=
-        tray.getBoundingClientRect().top,
-    }));
-    assert.deepEqual(trayGeometry,{columns:Math.ceil(dense.pieces.length/2),rows:2,
-      hitAreas:true,boardBeforeTray:true});
-    const dragIndex=dense.route.findIndex(({slot})=>slot>=trayGeometry.columns);
-    for (const [index,turn] of dense.route.entries()) {
-      if (index===dragIndex) await dragMove(dense,turn,viewport.width===320);
-      else await tapMove(dense,turn);
-    }
-    await result.waitFor();
-    assert.equal(await play.getAttribute('data-status'),'cleared');
-    await visibleFit('#clear-result');
-    await button('result-home').tap();
-    const hardClears=dense.size===8?1:0;
-    await choose(1000);
     const final=stages.at(-1);
+    let hardClears=0;
+    for (const length of [6,7]) {
+      const dense=stages.find(stage=>stage.size===8 && stage!==final && stage.pieces.length===length);
+      assert(dense);
+      await choose(stages.indexOf(dense)+1);
+      await visibleFit('#play');
+      const trayGeometry=await page.locator('.tray').evaluate(tray=>({
+        columns:getComputedStyle(tray).gridTemplateColumns.split(' ').length,
+        rows:new Set([...tray.children].map(piece=>piece.getBoundingClientRect().top)).size,
+        hitAreas:[...tray.children].every(piece=>piece.offsetHeight>=44 && piece.offsetWidth>=44),
+        boardBeforeTray:document.querySelector('.crystal-board').getBoundingClientRect().bottom<=
+          tray.getBoundingClientRect().top,
+      }));
+      assert.deepEqual(trayGeometry,{columns:Math.ceil(length/2),rows:2,
+        hitAreas:true,boardBeforeTray:true});
+      const dragIndex=dense.route.findIndex(({slot})=>slot>=trayGeometry.columns);
+      for (const [index,turn] of dense.route.entries()) {
+        if (index===dragIndex) await dragMove(dense,turn,viewport.width===320);
+        else await tapMove(dense,turn);
+      }
+      await result.waitFor();
+      assert.equal(await play.getAttribute('data-status'),'cleared');
+      await visibleFit('#clear-result');
+      await button('result-home').tap();
+      hardClears++;
+    }
+    await choose(1000);
     assert.equal(await page.locator('.square').count(),64);
     assert.equal(await page.locator('.piece:enabled').count(),final.pieces.length);
     await visibleFit('#play');
@@ -348,7 +352,7 @@ try {
     await result.waitFor();
     assert.equal(await button('next').textContent(),'ステージ一覧へ');
     assert.equal(await result.locator('#result-pieces').textContent(),'使用ピース '+final.pieces.length+' / '+final.pieces.length);
-    assert.equal(await result.locator('#result-tier').textContent(),'上級 '+(hardClears+Number(dense!==final))+' / 400 クリア');
+    assert.equal(await result.locator('#result-tier').textContent(),'上級 '+(hardClears+1)+' / 400 クリア');
     assert(await result.locator('#result-complete').isHidden());
     await page.keyboard.press('Enter');
     await visibleFit('#stage-picker');
@@ -378,7 +382,7 @@ try {
     await page.evaluate(saved=>localStorage.setItem('app016-crystal-allclear-v1',JSON.stringify(saved)),oldSave);
     await page.reload();
     assert.equal(await page.locator('[data-slot=challenge-progress]').textContent(),'1 / 1000 クリア');
-    assert.equal(await tier(4).locator('progress').getAttribute('value'),'1');
+    assert.equal(await tier(8).locator('progress').getAttribute('value'),'1');
     assert.deepEqual(await readProgress(),{completed:[retainedStage.id],archived:[archivedId]});
     if (viewport.width===320) {
       const retainedNumber=stages.indexOf(retainedStage)+1;
@@ -438,7 +442,8 @@ try {
     assert.deepEqual(errors,[]);
     await context.close();
     console.log(viewport.width+'x'+viewport.height+': viewport fit, tap, '+(viewport.width===320?'touch':'mouse')+
-      ' drag, clear effects, Next, home navigation, board resumption, selection, failure recovery, undo, restart and saved progress passed.');
+      ' drag, six- and seven-piece trays, clear effects, Next, home navigation, board resumption, '+
+      'selection, failure recovery, undo, restart and saved progress passed.');
   }
 
   const context=await browser.newContext();

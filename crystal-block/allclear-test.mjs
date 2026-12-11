@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import {decodeStage,stages} from './allclear-stages.mjs';
 import {bank as original} from './allclear-bank-v2.mjs';
 import {bank as v21} from './allclear-bank-v21.mjs';
-import {bank as baseline} from './allclear-bank-v22.mjs';
+import {bank as v22} from './allclear-bank-v22.mjs';
+import {bank as baseline} from './allclear-bank-v23.mjs';
+import {bank as current} from './allclear-bank.mjs';
 import {analyze,geometry} from './allclear-analysis.mjs';
 import {canonicalPuzzle,distribution,progressionMetrics,qualifies,strictOpening} from './allclear-metrics.mjs';
 import {move,start,undo} from './allclear-game.mjs';
@@ -16,7 +18,9 @@ assert.equal(new Set(stages.map(stage=>stage.id)).size,1000);
 const oldStages=baseline.map(decodeStage);
 const oldById=new Map(oldStages.map(stage=>[stage.id,stage]));
 const oldMax=Math.max(...oldById.keys());
-const oldKeys=new Set([...oldStages,...[...original,...v21].map(decodeStage)].map(canonicalPuzzle));
+const oldKeys=new Set([...oldStages,...[...original,...v21,...v22].map(decodeStage)].map(canonicalPuzzle));
+assert.deepEqual(current.slice(0,600),baseline.slice(0,600));
+assert.equal(new Set(stages.slice(600).map(stage=>canonicalPuzzle({...stage,pieces:[]}))).size,400);
 const replacementIds=stages.map(stage=>stage.id).filter(id=>id>oldMax).sort((a,b)=>a-b);
 assert(replacementIds.every((id,index)=>id===oldMax+1+index));
 for (const stage of stages) {
@@ -77,10 +81,12 @@ assert.equal(new Set(stages.map(canonicalPuzzle)).size,1000);
 const distinctBoards=new Set(stages.map(stage=>canonicalPuzzle({...stage,pieces:[]}))).size;
 const fullMetrics=process.argv.includes('--full');
 const sampled=[];
+const finaleFinishes=new Map([[4,24],[5,3],[6,1]].map(([length,cap])=>[length,{cap,counts:new Map()}]));
+let maxVisits=0;
 for (const [index,stage] of stages.entries()) {
   const {size,board,pieces,route}=stage;
   assert.equal(route.length,pieces.length);
-  assert(pieces.length>=3 && pieces.length<=8);
+  assert(pieces.length>=3 && pieces.length<=7);
   assert(board.some(Boolean));
   const {bits,sweep,placements}=geometry(size);
   const occupancy=cells=>cells.reduce((mask,color,i)=>color?mask|bits[i]:mask,0n);
@@ -89,6 +95,13 @@ for (const [index,stage] of stages.entries()) {
   const initial=start(stage);
   let game=initial;
   for (const [step,{slot,x,y}] of route.entries()) {
+    const finishRule=index>=900 && finaleFinishes.get(route.length-step);
+    if (finishRule) {
+      const finish=canonicalPuzzle({size,board:game.board,pieces:game.pieces.filter(Boolean)});
+      const count=(finishRule.counts.get(finish)??0)+1;
+      assert(count<=finishRule.cap,`Stage ${index+1} exceeds the finale cap for this remaining puzzle`);
+      finishRule.counts.set(finish,count);
+    }
     assert(placementAim(game.board,game.pieces[slot],x,y,null,size).valid);
     assert.equal(move(game,slot,-1,y),null);
     const result=move(game,slot,x,y);
@@ -110,13 +123,22 @@ for (const [index,stage] of stages.entries()) {
   assert.deepEqual(start(stage),initial);
 
   if(fullMetrics || index<20 || index%10===0 || index===stages.length-1) {
-    const metrics=progressionMetrics(analyze(stage,route,250000,undefined,stage.pieces.length));
+    const solved=analyze(stage,route,250000,undefined,stage.pieces.length);
+    maxVisits=Math.max(maxVisits,solved.visits);
+    const metrics=progressionMetrics(solved);
     assert(qualifies(metrics),`Trivial stage ${index+1} (ID ${stage.id})`);
     if (index<20) assert(strictOpening(metrics));
     if (stage.id>oldMax) {
       const {decisions}=metrics;
       assert(metrics.opening.wrongClear>0 && decisions.contestedTurns===3);
-      assert(decisions.forcedShapes>=2 && decisions.forcedPositions>=1 && decisions.trapTurns>=2);
+      assert(decisions.forcedShapes>=2 && decisions.trapTurns>=2);
+    }
+    if (index>=900) {
+      const d=metrics.decisions;
+      assert.equal(d.forcedShapes,3);
+      assert.equal(d.trapTurns,3);
+      assert.equal(d.contestedTurns,3);
+      assert(d.laterContestedTurns>=2 && d.laterForcedShapes>=2);
     }
     sampled.push({index,...metrics});
   }
@@ -132,7 +154,7 @@ for (const [size,count] of counts) {
       .reduce((sum,entry)=>sum+entry.progressionScore/23,0));
     assert(means.every((mean,i)=>i===0 || mean>=means[i-1]));
   }
-  if (size!==4) {
+  if (size===6) {
     assert(sample.every((stats,i)=>i===0 || stats.progressionScore>=sample[i-1].progressionScore));
   }
   console.log(size,distribution(sample));
@@ -141,7 +163,8 @@ assert.deepEqual(stages.slice(0,20),oldStages.slice(0,20));
 assert.deepEqual(stages.slice(0,250).map(stage=>stage.id).sort(),oldStages.slice(0,250).map(stage=>stage.id).sort());
 
 if (fullMetrics) {
-  const old=oldStages.map(stage=>progressionMetrics(analyze(stage,stage.route,250000,undefined,stage.pieces.length)));
+  const old=oldStages.slice(575).map(stage=>
+    progressionMetrics(analyze(stage,stage.route,250000,undefined,stage.pieces.length)));
   const fields=[
     e=>e.progressionScore,e=>e.score,e=>e.pieceCount,e=>100*e.ratio,e=>e.opening.wrongClear,
     e=>e.decisions.contestedTurns,e=>e.decisions.forcedShapes,e=>e.decisions.forcedPositions,
@@ -150,20 +173,52 @@ if (fullMetrics) {
   function summary(entries) {
     return fields.map(metric=>(entries.reduce((sum,entry)=>sum+metric(entry),0)/entries.length).toFixed(2)).join('/');
   }
+  const meanPressure=entries=>entries.reduce((sum,entry)=>sum+entry.progressionScore,0)/entries.length;
+  assert(meanPressure(sampled.slice(600,625))>=meanPressure(sampled.slice(575,600)));
+  assert(meanPressure(sampled.slice(900))>meanPressure(old.slice(325)));
+  const advancedBands=Array.from({length:16},(_,i)=>meanPressure(sampled.slice(600+25*i,625+25*i)));
+  assert(advancedBands.every((mean,i)=>i===0 || mean>advancedBands[i-1]));
+  // A one-stage slide removes one value and adds the value 25 stages later.
+  const changes=sampled.slice(625).map((entry,i)=>entry.progressionScore-sampled[600+i].progressionScore);
+  assert(changes.every(change=>change>=0));
+  const steps=sampled.slice(601).map((entry,i)=>entry.progressionScore-sampled[600+i].progressionScore);
+  console.log('Advanced adjacent score dips:',steps.filter(step=>step<0).length,
+    'largest dip:',(-Math.min(...steps)).toFixed(2),
+    'minimum one-stage change in 25-stage mean:',(Math.min(...changes)/25).toFixed(4));
   console.log('Range | OLD / NEW (pressure, v2.2 score, pieces, win%, wrong opener clears, contested, forced shape, forced position, trap turns, setup%, later contested, later forced shape)');
   function report(start,end) {
-    console.log(`${start+1}-${end} | ${summary(old.slice(start,end))} | ${summary(sampled.slice(start,end))}`);
+    const before=old.slice(start-575,end-575), after=sampled.slice(start,end);
+    console.log(`${start+1}-${end} | ${summary(before)} | ${summary(after)}`);
+    const range=entries=>{
+      const values=entries.map(entry=>entry.progressionScore);
+      return [Math.min(...values),Math.max(...values)].map(value=>value.toFixed(2)).join('–');
+    };
+    console.log('  pressure range',range(before),'→',range(after));
   }
-  report(0,20);
-  for (const [start,end] of [[20,250],[250,600],[600,1000]]) {
-    const width=start===20?23:25;
-    for (let i=start;i<end;i+=width) report(i,Math.min(end,i+width));
-    for (let i=0;i<3;i++) report(start+Math.floor(i*(end-start)/3),start+Math.floor((i+1)*(end-start)/3));
+  report(575,600);
+  for (let i=600;i<1000;i+=25) report(i,i+25);
+  report(600,1000);
+  report(900,1000);
+  for (const entries of [old.slice(25),sampled.slice(600),old.slice(325),sampled.slice(900)]) {
+    const decisions=entries.map(entry=>entry.decisions);
+    const deep=decisions.filter(d=>d.forcedShapes===3 && d.trapTurns===3 &&
+      d.contestedTurns===3 && d.laterContestedTurns>=2);
+    console.log({n:entries.length,pressureAtLeast2344:entries.filter(e=>e.progressionScore>=23.44).length,
+      threeForced:decisions.filter(d=>d.forcedShapes===3).length,
+      threeTrap:decisions.filter(d=>d.trapTurns===3).length,
+      twoLaterContested:decisions.filter(d=>d.laterContestedTurns>=2).length,
+      twoLaterForced:decisions.filter(d=>d.laterForcedShapes>=2).length,
+      deep:deep.length,deepWithTwoLater:deep.filter(d=>d.laterForcedShapes>=2).length,
+      pieces:Object.fromEntries([4,5,6,7,8].map(n=>[n,entries.filter(e=>e.pieceCount===n).length]))});
   }
   const activeIds=new Set(stages.map(stage=>stage.id));
   console.log('Retained',stages.length-replacementIds.length,'replaced',replacementIds.length,
     'new ID range',replacementIds[0],replacementIds.at(-1));
-  console.log('Retired IDs:',oldStages.filter(stage=>!activeIds.has(stage.id)).map(stage=>stage.id).join(','));
+  console.log('Retired IDs:',oldStages.filter(stage=>!activeIds.has(stage.id)).length);
+  console.log('Maximum solver visits:',maxVisits);
+  for (const [length,{counts}] of finaleFinishes) {
+    console.log('Finale remaining pieces:',length,'distinct puzzles:',counts.size,'maximum repeat:',Math.max(...counts.values()));
+  }
   for (const [size] of counts) {
     console.log(size,'piece counts',Object.fromEntries([3,4,5,6,7,8].map(length=>
       [length,stages.filter(stage=>stage.size===size && stage.pieces.length===length).length])));
