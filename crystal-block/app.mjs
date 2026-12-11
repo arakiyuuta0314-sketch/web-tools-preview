@@ -1,4 +1,4 @@
-﻿import {mountShell} from './shell.mjs';
+import {mountShell} from './shell.mjs';
 import {localDay,shiftDay,consecutiveDays} from './calendar.mjs';
 import {createGameAudio,motionEnabled,vibrate} from './game-feedback.mjs';
 import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?v=4';
@@ -118,7 +118,6 @@ let game, selected=-1, drag=null, completion, screen, notice='', detailBack=home
 const stagePages=stageCounts.map(()=>0);
 let stageTier=0;
 const gameScreen=board.closest('[data-screen=game]');
-const resumeButton=slot('play-detail').closest('button');
 const homeButton=gameScreen.querySelector('[data-action=home]');
 const learned=()=>data.tutorialVersion>=tutorialVersion||data.onboardingDisposition==='completed';
 const tutorialTarget=()=>game.mode==='tutorial'&&!game.tutorialBusy&&!game.end?
@@ -132,15 +131,6 @@ function home(focus) {
     save();
   }
   leaveGame();
-  resumeButton.hidden=!data.normal;
-
-  shell.set('play-detail',data.normal?difficulties[data.normal.difficulty]+' · Lv.'+levelAt(data.normal.difficulty,data.normal.round):'');
-  const saved=data.challenge;
-  const challengeResume=slot('challenge-detail').closest('button');
-  challengeResume.hidden=!saved;
-  shell.set('challenge-detail',saved?difficulties[saved.difficulty]+' · ステージ '+stageAddress(saved.id).number:'');
-  if(data.normal) resumeButton.setAttribute('aria-label','通常プレイの続きから '+slot('play-detail').textContent);
-  if(saved) challengeResume.setAttribute('aria-label','全消しチャレンジの続きから '+slot('challenge-detail').textContent);
   slot('tutorial-detail').hidden=learned();
   screen='home';
   shell.show(screen);
@@ -570,6 +560,19 @@ function selectStagePage(id) {
   stagePages[difficulty]=Math.floor((number-1)/stagePageSize);
 }
 
+function appendResume(body,mode) {
+  const saved=mode==='normal'?data.normal:data.challenge;
+  if(!saved) return;
+  const description=difficulties[saved.difficulty]+' · '+(mode==='normal'?'Lv.'+levelAt(saved.difficulty,saved.round):'ステージ '+stageAddress(saved.id).number);
+  const button=control('',()=>{
+    if(mode==='stage') selectStagePage(saved.id);
+    enter(saved);
+  },'home-resume menu-resume');
+  button.dataset.resumeMode=mode;
+  button.setAttribute('aria-label','続きから '+description);
+  button.append(el('strong','','続きから'),el('small','',description));
+  body.append(button);
+}
 function challengeMenu(restoreTier=false) {
   const body=el('div','detail-list difficulty-list');
   const progress=stageProgress(data.stages);
@@ -585,6 +588,7 @@ function challengeMenu(restoreTier=false) {
     card.append(el('strong','',name),el('small','',progress[tier]+' / '+stageCounts[tier]+' クリア'),meter);
     body.append(card);
   });
+  appendResume(body,'stage');
   detail('全消しチャレンジ',body,()=>home('stages'));
   if(restoreTier) body.children[stageTier].focus({preventScroll:true});
 }
@@ -733,21 +737,13 @@ function chooseDifficulty() {
     card.append(el('strong','',label),el('small','','Lv.'+level+' から · ×'+multiplier(level).toFixed(1)));
     body.append(card);
   });
+  appendResume(body,'normal');
   detail('通常プレイ',body,()=>home('classic'));
 }
 
 function action(name) {
   if(screen==='game'&&game.mode==='tutorial'&&name!=='home'&&name!=='pause') return;
   switch(name) {
-    case 'play':
-      if(data.normal) enter(data.normal);
-      break;
-    case 'challenge-resume':
-      if(data.challenge) {
-        selectStagePage(data.challenge.id);
-        enter(data.challenge);
-      }
-      break;
     case 'classic': chooseDifficulty(); break;
     case 'tutorial': start('tutorial'); break;
     case 'stages': challengeMenu(); break;
