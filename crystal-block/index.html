@@ -4,37 +4,50 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="preview-build" content="1">
-  <script src="../preview-updater.js?_previewAsset=1-c2a758f21c4d7b87"></script>
+  <meta name="preview-build" content="4">
+  <script src="../preview-updater.js?_previewAsset=4-c2a758f21c4d7b87"></script>
   <title>クリスタルブロックパズル</title>
-  <link rel="stylesheet" href="./crystal.css?_previewAsset=1">
-  <link rel="stylesheet" href="./allclear.css?_previewAsset=1">
+  <link rel="stylesheet" href="./crystal.css?_previewAsset=4">
+  <link rel="stylesheet" href="./allclear.css?_previewAsset=4">
 </head>
 <body class="kit-template">
-  <div id="home">
-    <template shadowrootmode="open">
-      <link rel="stylesheet" href="./layout.css?_previewAsset=1">
-      <div class="kit-template">
-        <main id="shell">
-          <section data-screen="home" class="kit-screen kit-centered">
-            <div class="kit-hero"><div class="kit-logo" data-slot="logo"><img src="./logo.svg?_previewAsset=1" alt=""></div><h1 data-slot="title" tabindex="-1">クリスタルブロック</h1><p data-slot="subtitle">ピースをすべて使って、宝石を全消し</p></div>
-            <div class="kit-home-actions">
-              <button class="kit-primary kit-play" data-action="play" type="button"><span class="kit-play-heading"><span class="kit-play-icon" aria-hidden="true">▶</span><strong data-slot="play-label">プレイ</strong></span><small data-slot="play-detail"></small></button>
-              <button class="kit-feature" data-action="stage-select" type="button"><span class="kit-feature-icon" data-slot="stages-icon" aria-hidden="true">▦</span><span><strong data-slot="stages-title">ステージ選択</strong><small data-slot="stages-description"></small></span><span class="kit-feature-arrow" aria-hidden="true">›</span></button>
-            </div>
-            <small data-preview-version>Web試遊版 v1.6 · 共通ホーム採用 · Build 1</small>
-          </section>
-        </main>
+  <main id="home" data-screen="home">
+    <div class="home-content">
+      <div class="kit-hero">
+        <div class="kit-logo"><img src="./logo.svg?_previewAsset=4" alt=""></div>
+        <h1>クリスタルブロック</h1>
       </div>
-    </template>
-  </div>
+      <div class="kit-home-actions home-modes">
+        <button class="kit-primary home-mode" data-action="challenge" type="button">
+          <span class="kit-feature-icon" aria-hidden="true">◆</span>
+          <span><strong>全消しチャレンジ</strong><small data-slot="challenge-progress"></small></span>
+          <span class="chevron" aria-hidden="true">›</span>
+        </button>
+      </div>
+    </div>
+    <small data-preview-version>Web試遊版 v1.7 · 全消し専用UI · Build 4</small>
+  </main>
   <main id="allclear" hidden>
-    <header class="heading">
-      <h1>クリスタルブロック</h1>
-      <p>ピースをすべて使って、宝石を全消し</p>
-    </header>
+    <section id="difficulty" class="menu" aria-labelledby="difficulty-title" hidden>
+      <header class="screen-header">
+        <button data-action="home" type="button" aria-label="ホームに戻る">‹</button>
+        <h2 id="difficulty-title">難易度を選ぶ</h2>
+      </header>
+      <div id="difficulty-options" class="menu-options"></div>
+      <button class="kit-primary menu-resume" data-action="resume" type="button">つづきから<small id="resume-stage"></small></button>
+    </section>
+    <section id="stage-picker" class="menu" aria-labelledby="tier-title" hidden>
+      <header class="screen-header">
+        <button data-action="difficulty" type="button" aria-label="難易度選択に戻る">‹</button>
+        <h2 id="tier-title"></h2>
+      </header>
+      <div id="stage-buttons" class="menu-options"></div>
+    </section>
     <section id="play" aria-label="パズル" hidden>
-      <div class="stage-line"><button data-action="home" type="button">ホーム</button><strong id="stage-label"></strong><span id="stage-size"></span></div>
+      <header class="screen-header">
+        <button data-action="stages" type="button" aria-label="ステージ選択に戻る">‹</button>
+        <h2><span id="stage-label"></span> <small id="stage-size"></small></h2>
+      </header>
       <div class="puzzle-board">
         <div class="board-frame">
           <div class="crystal-board" aria-label="盤面"></div>
@@ -47,16 +60,10 @@
       <nav class="controls" aria-label="操作">
         <button data-action="undo" type="button">一手戻す</button>
         <button data-action="restart" type="button">やり直す</button>
-        <button data-action="stages" type="button">ステージ選択</button>
         <button data-action="next" type="button" hidden>次へ</button>
       </nav>
     </section>
-    <section id="stage-picker" aria-label="ステージ選択" hidden>
-      <div id="stage-groups"></div>
-      <button data-action="resume" type="button">パズルに戻る</button>
-      <button data-action="back" type="button">ホームに戻る</button>
-    </section>
   </main>
-  <script type="module" src="./allclear-app.mjs?_previewAsset=1"></script>
+  <script type="module" src="./allclear-app.mjs?_previewAsset=4"></script>
 </body>
 </html>
