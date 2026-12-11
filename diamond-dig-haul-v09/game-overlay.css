@@ -1,0 +1,22 @@
+/* Layout mechanism only. The app owns all visual styling and effects.
+   Set --game-kit-banner-reserve to the actual reserved banner height, or 0px. */
+.game-kit-overlay{
+ --_kit-bottom:calc(var(--game-kit-banner-reserve,0px) + var(--game-kit-safe-bottom,env(safe-area-inset-bottom,0px)));
+ --_kit-block:max(12px,var(--game-kit-safe-top,env(safe-area-inset-top,0px)),var(--game-kit-safe-bottom,env(safe-area-inset-bottom,0px)));
+ --_kit-inline:max(12px,var(--game-kit-safe-left,env(safe-area-inset-left,0px)),var(--game-kit-safe-right,env(safe-area-inset-right,0px)));
+ position:fixed;inset:var(--_kit-block) var(--_kit-inline) calc(var(--_kit-bottom) + var(--_kit-block));margin:auto;
+ box-sizing:border-box;border:0;padding:0;background:transparent;color:inherit;
+ width:min(calc(100% - 2 * var(--_kit-inline)),var(--game-kit-max-width,26rem));
+ max-height:calc(100dvh - var(--_kit-bottom) - 2 * var(--_kit-block));overflow:auto;overscroll-behavior:contain;
+}
+.game-kit-overlay [hidden]{display:none!important}
+.game-kit-overlay button{min-height:44px;touch-action:manipulation}
+.game-kit-overlay.game-kit-preview{top:auto;bottom:calc(var(--_kit-bottom) + 8px);margin:0 auto}
+.game-kit-overlay.game-kit-preview::backdrop{background:transparent}
+/* Optional reference appearance: override or omit these rules in each game. */
+.game-kit-overlay::backdrop{background:rgba(0,0,0,.46)}
+.game-kit-panel{box-sizing:border-box;background:var(--game-kit-panel-bg,#fff);color:var(--game-kit-panel-fg,#222);padding:1rem;border-radius:1rem;text-align:center}
+.game-kit-actions{display:grid;gap:.5rem;margin-top:1rem}
+.game-kit-overlay button{font:inherit;border-radius:.6rem;padding:.5rem .75rem;border:1px solid currentColor}
+.game-kit-primary{background:var(--game-kit-accent,#245aaa);color:var(--game-kit-accent-text,#fff)}
+.game-kit-peek{display:block;margin:0 0 .5rem auto;background:var(--game-kit-panel-bg,#fff);color:var(--game-kit-panel-fg,#222)}
