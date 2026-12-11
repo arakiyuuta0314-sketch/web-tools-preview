@@ -16,19 +16,19 @@ export function feedbackFor({allClear,lines,combo}) {
   return {...profile,tier,notes:profile.notes.map(note=>Math.round(note*pitch))};
 }
 
-const cellArea=i=>((i>>3)+1)+' / '+(i%8+1);
+const cellArea=(i,size)=>(Math.floor(i/size)+1)+' / '+(i%size+1);
 const chargeTime=35;
 
 // Charge builds before the sweep reaches each jewel.
 // Both heads light an intersection, but the first arrival breaks the jewel.
-export function clearSweep({rows,cols}) {
+export function clearSweep({rows,cols},size=8) {
   const schedule=new Map();
   const intersections=new Map();
   const beams=[...rows.map(index=>({axis:'row',index})),...cols.map(index=>({axis:'column',index}))];
   beams.forEach((beam,n)=>{
     beam.delay=chargeTime+Math.min(n*10,40);
-    for(let step=0;step<8;step++) {
-      const cell=beam.axis==='row'?beam.index*8+step:step*8+beam.index;
+    for(let step=0;step<size;step++) {
+      const cell=beam.axis==='row'?beam.index*size+step:step*size+beam.index;
       const lag=beam.delay+Math.round((step+.5)*20);
       const first=schedule.get(cell);
       if(first!==undefined) intersections.set(cell,Math.max(first,lag));
@@ -47,7 +47,7 @@ const shardShapes=[
 const particleLimit=96;
 const densities={single:4,multi:5,'combo-2':5,'combo-3':6,'combo-5':8,'all-clear':8};
 
-export function mountCrystalEffects(root,settings,el) {
+export function mountCrystalEffects(root,settings,el,size=8) {
   const placement=el('div','effect-grid placement-effects');
   const clear=el('div','effect-grid clear-effects');
   root.append(placement,clear);
@@ -68,7 +68,15 @@ export function mountCrystalEffects(root,settings,el) {
     placement.replaceChildren();
     clearOverlay();
   }
-  preference.addEventListener('change',()=>{if(preference.matches) reset();});
+  const onPreference = ()=>{if(preference.matches) reset();};
+  preference.addEventListener('change',onPreference);
+
+  function dispose() {
+    reset();
+    preference.removeEventListener('change',onPreference);
+    placement.remove();
+    clear.remove();
+  }
 
   function show(result,profile,color) {
     if(document.hidden||settings.motion===false||preference.matches) { reset(); return 0; }
@@ -78,7 +86,7 @@ export function mountCrystalEffects(root,settings,el) {
       const charge=charges.get(i);
       if(charge) charge.hidden=true;
       const impact=el('i','impact c'+color);
-      impact.style.gridArea=cellArea(i);
+      impact.style.gridArea=cellArea(i,size);
       placement.append(impact);
     }
     impactTimer=setTimeout(()=>placement.replaceChildren(),profiles.place.duration);
@@ -88,7 +96,7 @@ export function mountCrystalEffects(root,settings,el) {
     clearOverlay();
     clear.dataset.tier=profile.tier;
     clear.style.setProperty('--effect-time',profile.duration+'ms');
-    const {beams,schedule,intersections}=clearSweep(result);
+    const {beams,schedule,intersections}=clearSweep(result,size);
     clear.append(el('i','rim-wave'));
     for(const {axis,index,delay} of beams) {
       const beam=el('i','beam '+axis);
@@ -103,7 +111,7 @@ export function mountCrystalEffects(root,settings,el) {
     const budget=Math.min(particleLimit-stars,count*density);
     result.cleared.forEach(({i,color},index)=>{
       const group=el('span','breaking c'+color);
-      group.style.gridArea=cellArea(i);
+      group.style.gridArea=cellArea(i,size);
       const lag=schedule.get(i);
       group.style.setProperty('--lag',lag+'ms');
       const charge=el('span','charge');
@@ -148,11 +156,11 @@ export function mountCrystalEffects(root,settings,el) {
     if(result.allClear) text.append(el('strong','','全消し！'));
     else if(result.combo>1&&result.lines===1) text.append(el('strong','combo-count',String(result.combo)),el('span','combo-label','COMBO'));
     else text.append(el('strong','',result.lines+' ライン'));
-    text.append(el('small','score-gain','+'+result.points.toLocaleString()+' 点'));
+    if(settings.score!==false) text.append(el('small','score-gain','+'+result.points.toLocaleString()+' 点'));
     clear.append(text);
     clearUntil=performance.now()+profile.duration;
     clearTimer=setTimeout(clearOverlay,profile.duration);
     return profile.duration;
   }
-  return {show,reset};
+  return {show,reset,dispose};
 }

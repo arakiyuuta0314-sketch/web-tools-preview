@@ -1,4 +1,4 @@
-import {cellsAt} from './engine.mjs';
+import {cellsAt} from './engine.mjs?v=allclear1';
 
 export function pieceGeometry(shape) {
   const cols=1+Math.max(...shape.map(([x])=>x));
@@ -10,9 +10,9 @@ export function pieceGeometry(shape) {
   return {cols,rows,anchorX};
 }
 
-export function placementAim(board,piece,x,y,target=null) {
+export function placementAim(board,piece,x,y,target=null,size=8) {
   const valid=(!target||x===target.x&&y===target.y)&&
-    cellsAt(piece.shape,x,y).every(cell=>cell>=0&&!board[cell]);
+    cellsAt(piece.shape,x,y,size).every(cell=>cell>=0&&!board[cell]);
   return {x,y,valid};
 }
 
@@ -30,12 +30,12 @@ export function dragOffset(grid,shape,touch) {
 }
 
 export function pointerAim(clientX,clientY,grid,shape,offset=null) {
-  const {left,top,right,bottom,width,height,stepX,stepY}=grid;
+  const {left,top,right,bottom,width,height,stepX,stepY,size=8}=grid;
   if(clientX<left||clientX>=right||clientY<top||clientY>=bottom) return null;
   if(!offset) {
     const col=Math.round((clientX-left-width/2)/stepX);
     const row=Math.round((clientY-top-height/2)/stepY);
-    if(col<0||col>=8||row<0||row>=8) return null;
+    if(col<0||col>=size||row<0||row>=size) return null;
     return tapOrigin(col,row,shape);
   }
   return {x:Math.floor((clientX-left-offset.x)/stepX+.5),

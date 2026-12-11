@@ -142,9 +142,9 @@
         "emoji":  "💎",
         "stage":  "Webプレビュー",
         "kind":  "game",
-        "description":  "8×8のクリスタル配置パズル。通常・全消し・デイリーの試遊版。",
+        "description":  "全消し専用のクリスタル配置パズル。4×4・6×6・8×8の全15問。",
         "url":  "./crystal-block/",
-        "version":  "Web試遊版 v1.4 · 基本プレイ試作",
+        "version":  "Web試遊版 v1.5 · 全消し専用試作",
         "cta":  "ゲームを開く"
     },
     {
