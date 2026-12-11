@@ -3,7 +3,7 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {decodeStage,stages} from './allclear-stages.mjs';
-import {bank as baseline} from './allclear-bank-v21.mjs';
+import {bank as baseline} from './allclear-bank-v22.mjs';
 import {move,start} from './allclear-game.mjs';
 import {clearSweep} from './crystal-effects.mjs';
 import {dragOffset,pieceGeometry} from './placement.mjs';
@@ -311,21 +311,44 @@ try {
     assert.equal(await play.getAttribute('data-stage'),'3');
     await choose(4);
     assert.equal(await play.getAttribute('data-stage'),'4');
+    const dense=stages.reduce((largest,stage)=>stage.pieces.length>largest.pieces.length?stage:largest);
+    assert(dense.pieces.length>=6);
+    await choose(stages.indexOf(dense)+1);
+    await visibleFit('#play');
+    const trayGeometry=await page.locator('.tray').evaluate(tray=>({
+      columns:getComputedStyle(tray).gridTemplateColumns.split(' ').length,
+      rows:new Set([...tray.children].map(piece=>piece.getBoundingClientRect().top)).size,
+      hitAreas:[...tray.children].every(piece=>piece.offsetHeight>=44 && piece.offsetWidth>=44),
+      boardBeforeTray:document.querySelector('.crystal-board').getBoundingClientRect().bottom<=
+        tray.getBoundingClientRect().top,
+    }));
+    assert.deepEqual(trayGeometry,{columns:Math.ceil(dense.pieces.length/2),rows:2,
+      hitAreas:true,boardBeforeTray:true});
+    const dragIndex=dense.route.findIndex(({slot})=>slot>=trayGeometry.columns);
+    for (const [index,turn] of dense.route.entries()) {
+      if (index===dragIndex) await dragMove(dense,turn,viewport.width===320);
+      else await tapMove(dense,turn);
+    }
+    await result.waitFor();
+    assert.equal(await play.getAttribute('data-status'),'cleared');
+    await visibleFit('#clear-result');
+    await button('result-home').tap();
+    const hardClears=dense.size===8?1:0;
     await choose(1000);
     const final=stages.at(-1);
     assert.equal(await page.locator('.square').count(),64);
-    assert.equal(await page.locator('.piece:enabled').count(),5);
+    assert.equal(await page.locator('.piece:enabled').count(),final.pieces.length);
     await visibleFit('#play');
     for (const turn of final.route.slice(0,2)) await tapMove(final,turn);
     await button('undo').tap();
     await button('undo').tap();
-    assert.equal(await page.locator('.piece:enabled').count(),5);
+    assert.equal(await page.locator('.piece:enabled').count(),final.pieces.length);
     for (const turn of final.route) await tapMove(final,turn);
     assert.equal(await play.getAttribute('data-status'),'cleared');
     await result.waitFor();
     assert.equal(await button('next').textContent(),'ステージ一覧へ');
-    assert.equal(await result.locator('#result-pieces').textContent(),'使用ピース 5 / 5');
-    assert.equal(await result.locator('#result-tier').textContent(),'上級 1 / 400 クリア');
+    assert.equal(await result.locator('#result-pieces').textContent(),'使用ピース '+final.pieces.length+' / '+final.pieces.length);
+    assert.equal(await result.locator('#result-tier').textContent(),'上級 '+(hardClears+Number(dense!==final))+' / 400 クリア');
     assert(await result.locator('#result-complete').isHidden());
     await page.keyboard.press('Enter');
     await visibleFit('#stage-picker');
@@ -356,9 +379,7 @@ try {
     await page.reload();
     assert.equal(await page.locator('[data-slot=challenge-progress]').textContent(),'1 / 1000 クリア');
     assert.equal(await tier(4).locator('progress').getAttribute('value'),'1');
-    assert.deepEqual(await readProgress(),Array.isArray(oldSave)
-      ? {completed:[retainedStage.id],archived:[archivedId]}
-      : oldSave);
+    assert.deepEqual(await readProgress(),{completed:[retainedStage.id],archived:[archivedId]});
     if (viewport.width===320) {
       const retainedNumber=stages.indexOf(retainedStage)+1;
       await choose(retainedNumber);

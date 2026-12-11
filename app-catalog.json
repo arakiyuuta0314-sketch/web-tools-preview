@@ -144,7 +144,7 @@
         "kind":  "game",
         "description":  "全消し専用のクリスタル配置パズル。4×4・6×6・8×8の全1,000問。",
         "url":  "./crystal-block/",
-        "version":  "Web試遊版 v2.2 · 問題再構成",
+        "version":  "Web試遊版 v2.3 · 難易度曲線・上級強化",
         "cta":  "ゲームを開く"
     },
     {

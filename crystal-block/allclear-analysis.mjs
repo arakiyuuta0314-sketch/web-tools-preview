@@ -51,6 +51,7 @@ export function geometry(size) {
 }
 
 const finishCache=new Map();
+const decisionWeights=[1,1,1,0.65,0.45,0.35,0.25,0.2];
 
 // Immediately before the last piece, the board has no full lines. Every
 // line erased by the last move must therefore intersect that piece.
@@ -72,7 +73,7 @@ function finishingBoards(size,shape,options,lines,sweep) {
   return boards;
 }
 
-export function analyze(stage, route, limit=250000, openingFilter) {
+export function analyze(stage, route, limit=250000, openingFilter, decisionDepth=0) {
   const {bits,lines,sweep,placements} = geometry(stage.size);
   const options = stage.pieces.map(piece=>placements(piece.shape));
   const start = stage.board.reduce((mask,color,i)=>color ? mask|bits[i] : mask,0n);
@@ -80,11 +81,11 @@ export function analyze(stage, route, limit=250000, openingFilter) {
   const memo = Array.from({length:all+1},()=>new Map());
   let visits = 0;
   const shapes=stage.pieces.map(({shape})=>JSON.stringify(shape.map(point=>point.join(',')).sort()));
+  const earlierCopies=shapes.map((shape,slot)=>shapes.reduce((mask,other,i)=>
+    i<slot && other===shape ? mask|(1<<i) : mask,0));
   function* moves(board, hand) {
-    const seen=new Set();
     for (let slot=0;slot<options.length;slot++) if (hand & (1<<slot)) {
-      if (seen.has(shapes[slot])) continue;
-      seen.add(shapes[slot]);
+      if (hand & earlierCopies[slot]) continue;
       for (const {x,y,mask} of options[slot]) if (!(board & mask)) {
         const next = sweep(board|mask);
         yield {slot,x,y,next,hand:hand^(1<<slot),clears:next!==(board|mask)};
@@ -120,6 +121,7 @@ export function analyze(stage, route, limit=250000, openingFilter) {
     if (cache.has(board)) return cache.get(board);
     if (++visits>limit) throw new Error('Search budget exceeded');
     for(let slot=0;slot<options.length;slot++) if(hand&(1<<slot)) {
+      if (hand & earlierCopies[slot]) continue;
       const remaining=hand^(1<<slot);
       for(const {mask} of options[slot]) {
         if(!(board&mask) && solves(sweep(board|mask),remaining)) {
@@ -179,6 +181,35 @@ export function analyze(stage, route, limit=250000, openingFilter) {
     hand^=1<<slot;
     return {...result,clears:chosen.clears};
   });
-  const next=opening.wins.map(move=>classify([...moves(move.next,move.hand)]).result);
-  return {steps,next,clearOnly:clearOnly(start,all)};
+  const second=opening.wins.map(move=>classify([...moves(move.next,move.hand)]));
+  const decisionMemo=decisionDepth?Array.from({length:all+1},()=>new Map()):null;
+  // Minimize each metric separately over all winning continuations. A
+  // favorable witness cannot hide a less constrained winning route.
+  function decisions(level,depth,index=0) {
+    const {legal,winning,forcedOrder,wrongClear}=level.result;
+    const pressure=Math.log(legal/winning)+Math.log1p(wrongClear)+Number(forcedOrder);
+    const firstThree=index<3;
+    const here={
+      pressure:pressure*decisionWeights[index],
+      forcedShapes:Number(firstThree && forcedOrder),
+      forcedPositions:Number(firstThree && winning===1 && legal>1),
+      trapTurns:Number(firstThree && wrongClear>0),
+      contestedTurns:Number(firstThree && legal-winning>=2),
+      laterContestedTurns:Number(!firstThree && legal-winning>=2),
+      laterForcedShapes:Number(!firstThree && forcedOrder),
+    };
+    if (depth<=1 || !level.wins[0].hand) return here;
+    const children=level.wins.map((move,i)=>{
+      const cache=decisionMemo[move.hand];
+      if (cache.has(move.next)) return cache.get(move.next);
+      const child=level===opening?second[i]:classify([...moves(move.next,move.hand)]);
+      const value=decisions(child,depth-1,index+1);
+      cache.set(move.next,value);
+      return value;
+    });
+    for (const key of Object.keys(here)) here[key]+=Math.min(...children.map(child=>child[key]));
+    return here;
+  }
+  return {steps,next:second.map(level=>level.result),clearOnly:clearOnly(start,all),
+    decisions:decisionDepth ? decisions(opening,decisionDepth) : undefined, visits};
 }

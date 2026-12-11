@@ -57,3 +57,9 @@ export function distribution(entries) {
     nextTrap:mean(e=>100*e.nextTrap),
     winningPct:mean(e=>100*e.ratio), score:mean(e=>e.score)};
 }
+
+export function progressionMetrics(result) {
+  const metrics=routeMetrics(result);
+  const {decisions}=result;
+  return {...metrics,decisions,progressionScore:decisions.pressure+2*Number(metrics.mandatorySetup)};
+}

@@ -197,6 +197,9 @@ button:disabled {cursor:default;opacity:.45}
   grid-template-columns:repeat(var(--slots),minmax(0,1fr));
   width:min(100%,410px);margin-inline:auto;
 }
+.kit-template .tray[data-rows="2"] {
+  --tray-height:clamp(48px,8dvh,62px);
+}
 .controls {display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;width:min(100%,410px);margin-inline:auto}
 .controls button {min-height:48px;padding:4px 6px;font-weight:650}
 .kit-template [data-action=next] {background:#27515a;border-color:#75c9ba;color:#defff4;font-weight:800}
