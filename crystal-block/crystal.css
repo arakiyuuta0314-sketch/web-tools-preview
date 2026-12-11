@@ -66,6 +66,8 @@ html.app-viewport,body.kit-template {
   grid-template-rows:44px var(--meter-height) minmax(0,var(--board-size)) auto;
 }
 .kit-template [data-screen=game] h1 {font-size:clamp(.9rem,4vw,1.17rem)}
+.kit-template [data-screen=game] .kit-header h1 {grid-column:2;text-align:center}
+.kit-template [data-action=restart] {grid-column:3;background:var(--kit-surface)}
 .kit-template .kit-board {display:grid;place-items:center;container-type:size;max-height:none;overflow:visible}
 .board-frame {position:relative;width:min(100cqw,100cqh);aspect-ratio:1}
 .crystal-board,.effect-grid {
@@ -226,7 +228,7 @@ html.app-viewport,body.kit-template {
 .rim-wave {
   position:absolute;z-index:1;inset:2%;border:var(--rim-width,2px) solid var(--spectrum);border-radius:13px;
   box-shadow:0 0 12px var(--halo),inset 0 0 9px var(--glint);
-  animation:crystal-rim 620ms 140ms ease-out both;
+  animation:crystal-rim 480ms 40ms ease-out both;
 }
 .beam {
   position:relative;z-index:2;overflow:hidden;
@@ -237,7 +239,7 @@ html.app-viewport,body.kit-template {
 }
 .beam::before,.beam::after {
   content:"";position:absolute;inset:0;
-  animation:crystal-sweep 360ms var(--lag) linear both;
+  animation:crystal-sweep 160ms var(--lag) linear both;
 }
 .beam::before {
   background:linear-gradient(var(--direction),transparent 3%,var(--halo) 35%,var(--spectrum) 48%,transparent 54%);
@@ -268,7 +270,7 @@ html.app-viewport,body.kit-template {
 .fragment,.sparkle,.starlight {
   position:absolute;z-index:3;left:50%;top:50%;width:var(--size);height:var(--size);
 }
-.fragment,.sparkle {animation:crystal-arc 470ms var(--lag) linear both}
+.fragment,.sparkle {animation:crystal-arc 350ms var(--lag) linear both}
 .fragment {
   clip-path:var(--shape);
   background:conic-gradient(from 18deg at 46% 42%,var(--light) 0deg 56deg,#eef6ff 56deg 82deg,
@@ -311,7 +313,7 @@ html.app-viewport,body.kit-template {
   display:grid;justify-items:center;gap:2px;
   color:var(--glint);font-weight:900;line-height:1;
   text-shadow:0 2px 3px #090e29,0 0 8px #090e29,0 0 16px var(--halo);
-  animation:crystal-title calc(var(--effect-time) - 285ms) 285ms ease-out both;
+  animation:crystal-title calc(var(--effect-time) - 90ms) 90ms ease-out both;
 }
 .burst strong {font-size:clamp(1.18rem,5.2vw,1.65rem)}
 .burst .score-gain {
@@ -322,7 +324,7 @@ html.app-viewport,body.kit-template {
 .burst .combo-count {
   font:950 clamp(2.45rem,12vw,4.2rem)/.86 system-ui,sans-serif;
   letter-spacing:-.055em;
-  animation:crystal-count 480ms 285ms cubic-bezier(.15,.8,.25,1) both;
+  animation:crystal-count 420ms 90ms cubic-bezier(.15,.8,.25,1) both;
 }
 .combo-label {font:900 clamp(.85rem,4.5vw,1.3rem)/1 system-ui,sans-serif;letter-spacing:.19em}
 .combo-3 .combo-count {font-size:clamp(2.8rem,15vw,5rem);--entry-angle:-13deg;--entry-scale:1.65}
@@ -331,7 +333,7 @@ html.app-viewport,body.kit-template {
 .burst.all-clear {
   inset:38% 0 auto;gap:7px;
   text-shadow:0 2px 5px #211443,0 0 14px #7a397e,0 0 28px #f4aaff;
-  animation-duration:calc(var(--effect-time) - 465ms);animation-delay:465ms;
+  animation-duration:calc(var(--effect-time) - 180ms);animation-delay:180ms;
 }
 .burst.all-clear strong {font-size:clamp(1.7rem,8.5vw,2.7rem);letter-spacing:.12em}
 .score-pop {animation:crystal-score 420ms ease-out both}
