@@ -139,6 +139,55 @@ try {
     const readProgress=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('app016-crystal-allclear-v1')));
 
     await page.goto(url);
+    await visibleFit('#play');
+    assert.equal(await play.getAttribute('data-stage'),'practice');
+    if(viewport.width===320) {
+      const practiceStage={size:4,pieces:[{shape:[[0,0]]},{shape:[[0,0]]}]};
+      assert(await piece(1).isDisabled());
+      assert(await cell(2).isDisabled());
+      assert(await button('undo').isHidden());
+      const tapRaw=async locator=>{
+        const rect=await locator.boundingBox();
+        await page.touchscreen.tap(rect.x+rect.width/2,rect.y+rect.height/2);
+      };
+      await tapRaw(piece(1));
+      assert.equal(await piece(1).getAttribute('aria-pressed'),'false');
+      const note=await play.locator('.message').boundingBox();
+      const source=await piece(0).boundingBox();
+      assert(note.y>=source.y+source.height);
+      await piece(0).tap();
+      await tapRaw(cell(2));
+      assert.equal(await piece(0).getAttribute('aria-pressed'),'true');
+      await cell(3).tap();
+      assert.equal(await page.locator('.square[data-filled=true]').count(),3);
+      assert.equal(await readProgress(),null);
+      await page.reload();
+      await visibleFit('#play');
+      assert.equal(await page.locator('.square[data-filled=true]').count(),6);
+      await tapMove(practiceStage,{slot:0,x:3,y:0});
+      await dragMove(practiceStage,{slot:1,x:3,y:2},true);
+      assert.equal(await page.locator('.square[data-filled=true]').count(),3);
+      await dragMove(practiceStage,{slot:1,x:3,y:1},true);
+      assert.equal(await play.getAttribute('data-status'),'cleared');
+      assert.equal(await page.locator('.square[data-filled=true]').count(),0);
+      assert(await result.isHidden());
+      await button('practice-home').tap();
+      await page.locator('#home-coach').waitFor({timeout:3000});
+      await visibleFit('#home-coach');
+      assert(await page.locator('#home').evaluate(home=>home.inert));
+      await tapRaw(tier(4));
+      assert(await page.locator('#stage-picker').isHidden());
+      for(let i=0;i<3;i++) await button('coach-next').tap();
+      assert(await page.locator('#home-coach').isHidden());
+      assert.equal(await readProgress(),null);
+      await page.reload();
+      await visibleFit('#home');
+      await button('how-to').tap();
+      await button('practice-start').tap();
+      assert.equal(await play.getAttribute('data-stage'),'practice');
+    }
+    await button('practice-skip').tap();
+    await page.reload();
     await visibleFit('#home');
     assert.equal(await page.title(),'全消しブロックパズル');
     assert.equal(await page.locator('#home h1').textContent(),await page.title());
@@ -164,7 +213,7 @@ try {
     await button('how-to').tap();
     await visibleFit('#how-to');
     assert.match(await page.locator('#how-to ol').textContent(),/盤面を空に/);
-    await page.locator('#how-to button').tap();
+    await page.locator('#how-to button[type=submit]').tap();
     assert(await page.locator('#how-to').isHidden());
     assert(await button('how-to').evaluate(node=>node===document.activeElement));
     await button('records').tap();
@@ -206,7 +255,32 @@ try {
     assert.equal(await play.getAttribute('data-stage'),'1');
     assert.equal(await play.getAttribute('data-status'),failureStatus);
     assert.deepEqual(await page.locator('.square').evaluateAll(cells=>cells.map(cell=>cell.className)),boardBeforeHome);
-    for (const _ of failureRoute) await button('undo').tap();
+    await page.reload();
+    await button('resume').tap();
+    assert.equal(await play.getAttribute('data-status'),failureStatus);
+    assert.deepEqual(await page.locator('.square').evaluateAll(cells=>cells.map(cell=>cell.className)),boardBeforeHome);
+    await button('undo').tap();
+    await page.reload();
+    await button('resume').tap();
+    assert.equal(await play.getAttribute('data-status'),'playing');
+    for (const _ of failureRoute.slice(1)) await button('undo').tap();
+    assert(await button('undo').isDisabled());
+    if(viewport.width===320) {
+      await tapMove(first,first.route[0]);
+      await button('restart').tap();
+      await page.reload();
+      await button('resume').tap();
+      assert(await button('undo').isDisabled());
+      assert.deepEqual((await readProgress()).current,{stageId:first.id,moves:[]});
+      await tapMove(first,first.route[0]);
+      await returnHome();
+      await button('how-to').tap();
+      await button('practice-start').tap();
+      await button('practice-skip').tap();
+      await button('resume').tap();
+      assert(await button('undo').isEnabled());
+      await button('undo').tap();
+    }
     assert.equal(await play.getAttribute('data-status'),'playing');
     assert(await piece(0).isEnabled());
     await page.evaluate(()=>{
@@ -295,7 +369,8 @@ try {
     assert(await page.locator('#records').isHidden());
     await button('resume').tap();
     assert.equal(await play.getAttribute('data-stage'),'3');
-    assert.deepEqual(await readProgress(),{completed:stages.slice(0,2).map(stage=>stage.id),archived:[]});
+    assert.deepEqual(await readProgress(),{completed:stages.slice(0,2).map(stage=>stage.id),archived:[],
+      current:{stageId:stages[2].id,moves:[]}});
     assert.equal(await page.evaluate(()=>localStorage.getItem('app016-crystal-endless-v1')),'legacy');
     await button('stages').tap();
     assert.equal(await page.locator('button[data-cleared=true]').count(),2);
@@ -385,6 +460,27 @@ try {
     assert.equal(await tier(8).locator('progress').getAttribute('value'),'1');
     assert.deepEqual(await readProgress(),{completed:[retainedStage.id],archived:[archivedId]});
     if (viewport.width===320) {
+      await page.evaluate(()=>localStorage.removeItem('app016-crystal-tutorial-v1'));
+      const valid={completed:[retainedStage.id],archived:[archivedId]};
+      for(const current of [
+        {stageId:archivedId,moves:[]},
+        {stageId:first.id,moves:[[0,99,99]]},
+        {stageId:first.id,moves:[null]},
+        {stageId:first.id,moves:first.route.map(({slot,x,y})=>[slot,x,y])}
+      ]) {
+        await page.evaluate(saved=>localStorage.setItem('app016-crystal-allclear-v1',JSON.stringify(saved)),
+          {...valid,current});
+        await page.reload();
+        await visibleFit('#home');
+        assert.deepEqual(await readProgress(),valid);
+        assert.equal(await page.locator('#resume-stage').textContent(),'ステージ 1');
+      }
+      await page.evaluate(()=>localStorage.setItem('app016-crystal-allclear-v1','{invalid'));
+      await page.reload();
+      assert.equal(await play.getAttribute('data-stage'),'practice');
+      await button('practice-skip').tap();
+      await page.evaluate(saved=>localStorage.setItem('app016-crystal-allclear-v1',JSON.stringify(saved)),valid);
+      await page.reload();
       const retainedNumber=stages.indexOf(retainedStage)+1;
       await choose(retainedNumber);
       await button('stages').tap();
@@ -449,6 +545,7 @@ try {
   const context=await browser.newContext();
   const page=await context.newPage();
   page.setDefaultTimeout(6000);
+  await page.addInitScript(()=>localStorage.setItem('app016-crystal-tutorial-v1','done'));
   let remote=build-1, fail=false, navigations=0, latestHTML=false, hold;
   let checks=0;
   const nonces=new Set();
@@ -509,6 +606,11 @@ try {
   await page.locator('[data-action=resume]').click();
   const board=page.locator('#play');
   assert(await board.isVisible());
+  const {slot,x,y}=first.route[0];
+  const {anchorX}=pieceGeometry(first.pieces[slot].shape);
+  await page.locator('[data-piece="'+slot+'"]').click();
+  await page.locator('[data-cell="'+(y*first.size+x+anchorX)+'"]').click();
+  assert(await page.locator('[data-action=undo]').isEnabled());
   release();
   hold=null;
   await notice.getByRole('button',{name:'更新',exact:true}).waitFor();
@@ -519,6 +621,11 @@ try {
     document.querySelector('meta[name=preview-build]').content===String(expected) &&
     !location.search.includes('_previewBuild'),remote);
   assert.equal(navigations,8);
+  await page.locator('[data-action=resume]').click();
+  assert(await page.locator('[data-action=undo]').isEnabled());
+  assert.equal(await page.locator('[data-piece="'+slot+'"]').isDisabled(),true);
+  await page.locator('[data-action=stages]').click();
+  await page.locator('[data-action=home]').click();
 
   remote++;
   await Promise.all([manifestResponse(),page.reload()]);

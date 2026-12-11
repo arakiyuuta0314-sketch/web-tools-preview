@@ -215,3 +215,25 @@ button:disabled {cursor:default;opacity:.45}
 .bank-pages button {min-height:44px}
 .bank-pages span {color:#d7eaff;text-align:center;font-variant-numeric:tabular-nums}
 
+
+#play.practice .puzzle-board {grid-row:2}
+#play.practice .tray {grid-row:3}
+#play.practice .message {grid-row:4;min-height:3em}
+#play.practice #practice-actions {grid-row:5}
+#play.practice .screen-header button,
+#play.practice .controls:not(#practice-actions) {visibility:hidden}
+#play.practice .controls:not(#practice-actions) {display:none}
+#play.practice .square:not(.practice-target),
+#play.practice .piece:disabled {filter:brightness(.58)}
+#play.practice .practice-target,
+#play.practice .piece:enabled {outline:2px solid #a6efff;outline-offset:-2px}
+#coach-target {
+  position:fixed;z-index:10;pointer-events:none;border-radius:10px;
+  box-shadow:0 0 0 100vmax #090e1ac9;outline:2px solid #a6efff;
+}
+#home-coach {
+  position:fixed;z-index:11;left:50%;transform:translateX(-50%);
+  width:min(410px,calc(100% - 32px));padding:10px;border-radius:12px;
+  background:#182a44;color:#e8f7ff;border:1px solid #a6efff;
+}
+#home-coach p {margin:0 0 8px;font-size:.9rem}

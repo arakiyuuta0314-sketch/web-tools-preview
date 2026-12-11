@@ -4,17 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="preview-build" content="11">
-  <script src="../preview-updater.js?_previewAsset=11-c2a758f21c4d7b87"></script>
+  <meta name="preview-build" content="12">
+  <script src="../preview-updater.js?_previewAsset=12-c2a758f21c4d7b87"></script>
   <title>全消しブロックパズル</title>
-  <link rel="stylesheet" href="./crystal.css?_previewAsset=11">
-  <link rel="stylesheet" href="./allclear.css?_previewAsset=11">
+  <link rel="stylesheet" href="./crystal.css?_previewAsset=12">
+  <link rel="stylesheet" href="./allclear.css?_previewAsset=12">
 </head>
 <body class="kit-template">
   <main id="home" data-screen="home">
     <div class="home-content">
       <div class="kit-hero">
-        <div class="kit-logo"><img src="./logo.svg?_previewAsset=11" alt=""></div>
+        <div class="kit-logo"><img src="./logo.svg?_previewAsset=12" alt=""></div>
         <h1>全消しブロックパズル</h1>
         <p>すべてのピースを置いて、盤面を全消し</p>
       </div>
@@ -40,7 +40,7 @@
         </div>
       </div>
     </div>
-    <small data-preview-version>Web試遊版 v2.4 · 上級難易度最終調整 · Build 11</small>
+    <small data-preview-version>Web試遊版 v2.5 · 途中保存・チュートリアル · Build 12</small>
   </main>
   <main id="allclear" hidden>
     <section id="stage-picker" class="menu" aria-labelledby="tier-title" hidden>
@@ -65,6 +65,10 @@
       </div>
       <p class="message" role="status"></p>
       <div class="tray" aria-label="ピース"></div>
+      <nav id="practice-actions" class="controls" aria-label="チュートリアル操作" hidden>
+        <button data-action="practice-skip" type="button">スキップ</button>
+        <button data-action="practice-home" type="button" hidden>ホームへ</button>
+      </nav>
       <nav class="controls" aria-label="操作">
         <button data-action="undo" type="button">一手戻す</button>
         <button data-action="restart" type="button">やり直す</button>
@@ -72,7 +76,7 @@
     </section>
   </main>
   <dialog id="clear-result" aria-labelledby="clear-title" aria-describedby="result-stage result-pieces result-tier">
-    <img src="./logo.svg?_previewAsset=11" alt="">
+    <img src="./logo.svg?_previewAsset=12" alt="">
     <h2 id="clear-title">全消しクリア！</h2>
     <p id="result-stage"></p>
     <p id="result-pieces"></p>
@@ -97,6 +101,7 @@
       <li>すべてのピースを使い、盤面を空にするとクリアです。</li>
     </ol>
     <form method="dialog"><button type="submit">ホームに戻る</button></form>
+    <button data-action="practice-start" type="button">練習する</button>
   </dialog>
   <dialog id="records" class="home-detail" aria-labelledby="records-title">
     <h2 id="records-title">クリア記録</h2>
@@ -105,6 +110,14 @@
     <nav id="record-pages" class="bank-pages" aria-label="クリア記録のページ"></nav>
     <form method="dialog"><button type="submit">ホームに戻る</button></form>
   </dialog>
-  <script type="module" src="./allclear-app.mjs?_previewAsset=11"></script>
+  <div id="coach-target" aria-hidden="true" hidden></div>
+  <section id="home-coach" aria-label="ホームの案内" hidden>
+    <p id="coach-text" role="status"></p>
+    <div class="controls">
+      <button data-action="coach-close" type="button">閉じる</button>
+      <button data-action="coach-next" type="button">次へ</button>
+    </div>
+  </section>
+  <script type="module" src="./allclear-app.mjs?_previewAsset=12"></script>
 </body>
 </html>
