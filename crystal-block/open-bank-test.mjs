@@ -117,18 +117,18 @@ for(let tier=0;tier<3;tier++){
     previousMedian=median;
     first=end+1;
   }
-  const pageCount=[10,14,10][tier];
+  const pageCount=[25,34,25][tier];
   let nextNumber=1;
   for(let page=0;page<pageCount;page++){
     const bounds=stagePage(tier,page);
     assert.equal(bounds.pageCount,pageCount);
     assert.equal(bounds.first,nextNumber);
-    assert(bounds.last-bounds.first+1<=30);
+    assert(bounds.last-bounds.first+1<=12);
     nextNumber=bounds.last+1;
   }
   assert.equal(nextNumber,stageCounts[tier]+1);
   assert.deepEqual(stagePage(tier,pageCount-1),{
-    first:[271,391,271][tier],last:stageCounts[tier],pageCount,count:stageCounts[tier]
+    first:[289,397,289][tier],last:stageCounts[tier],pageCount,count:stageCounts[tier]
   });
 }
 
@@ -156,6 +156,9 @@ const restored=JSON.parse(JSON.stringify(scores));
 restored['1-400']=0;
 restored['2-1']='100';
 assert.equal(firstUnclearedStage(restored),'1-400');
+assert.equal(firstUnclearedStage(restored,0),null);
+assert.equal(firstUnclearedStage(restored,1),'1-400');
+assert.equal(firstUnclearedStage(restored,2),'2-1');
 assert.deepEqual(stageProgress(restored),[300,399,299]);
 const puzzle=stagePuzzle('2-300');
 puzzle.pieces[0].shape[0][0]=99;
