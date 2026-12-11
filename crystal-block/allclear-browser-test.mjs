@@ -26,7 +26,7 @@ try {
   browser=await chromium.launch({executablePath,headless:true});
   const url='http://127.0.0.1:'+server.address().port+'/crystal-block/';
   const {version,build}=JSON.parse(await readFile(new URL('./preview-version.json',import.meta.url),'utf8'));
-  for (const viewport of [{width:320,height:568},{width:390,height:844}]) {
+  for (const viewport of [{width:320,height:568},{width:375,height:667},{width:390,height:844},{width:430,height:932}]) {
     const context=await browser.newContext({viewport,isMobile:true,hasTouch:true});
     const page=await context.newPage();
     const errors=[];
@@ -36,19 +36,36 @@ try {
     const button=id=>page.locator('[data-action='+id+']');
     const piece=slot=>page.locator('[data-piece="'+slot+'"]');
     const cell=index=>page.locator('[data-cell="'+index+'"]');
+    const tier=size=>page.locator('button[data-size="'+size+'"]');
+    const stageButton=number=>page.locator('button[data-stage="'+number+'"]');
+    const openDifficulty=async()=>{
+      await button('challenge').tap();
+      await visibleFit('#difficulty');
+    };
+    const returnHome=async()=>{
+      await button('stages').tap();
+      await button('difficulty').tap();
+      await button('home').tap();
+      await visibleFit('#home');
+    };
     const choose=async number=>{
       await button('stages').tap();
       await visibleFit('#stage-picker');
-      await page.locator('button[data-stage="'+number+'"]').tap();
+      await button('difficulty').tap();
+      await tier(stages[number-1].size).tap();
+      assert.equal(await page.locator('button[data-stage]').count(),5);
+      await visibleFit('#stage-picker');
+      await stageButton(number).tap();
     };
     const visibleFit=async selector=>{
       assert(await page.locator(selector).isVisible());
       const fitting=await page.locator(selector).evaluate(root=>{
-        const nodes=[root,...(root.shadowRoot||root).querySelectorAll('button,.crystal-board,[data-preview-version]')].filter(node=>node.getClientRects().length);
+        const nodes=[root,...root.querySelectorAll('button,.crystal-board,[data-preview-version]')].filter(node=>node.getClientRects().length);
         return document.documentElement.scrollHeight<=innerHeight &&
           document.documentElement.scrollWidth<=innerWidth && scrollY===0 && nodes.every(node=>{
             const rect=node.getBoundingClientRect();
-            return rect.left>=-.5 && rect.top>=-.5 && rect.right<=innerWidth+.5 && rect.bottom<=innerHeight+.5;
+            return rect.left>=-.5 && rect.top>=-.5 && rect.right<=innerWidth+.5 && rect.bottom<=innerHeight+.5 &&
+              (!node.matches('button:not(.square,.piece)')||rect.height>=44);
           });
       });
       assert(fitting,'Visible layout exceeds viewport: '+selector);
@@ -88,11 +105,26 @@ try {
     assert.equal(await page.locator('meta[name=preview-build]').getAttribute('content'),String(build));
     assert(await play.isHidden());
     assert.equal(await page.locator('#home img').evaluate(img=>img.naturalWidth>0),true);
-    await button('stage-select').tap();
+    const logo=await page.locator('#home .kit-logo img').boundingBox();
+    const title=await page.locator('#home h1').boundingBox();
+    const card=await button('challenge').boundingBox();
+    const footer=await page.locator('[data-preview-version]').boundingBox();
+    assert(Math.abs(logo.width-(viewport.height<=568?220:330))<1,'HOME logo width');
+    assert(logo.y>=0 && logo.y+logo.height<=title.y && title.y+title.height<=card.y &&
+      card.y+card.height<=footer.y,'HOME logo, title, card and footer must fit without overlap');
+    assert.equal(await page.locator('#home button').count(),1);
+    assert.equal((await button('challenge').boundingBox()).height,72);
+    await openDifficulty();
+    assert.equal(await page.locator('#difficulty progress').count(),3);
+    await tier(4).tap();
     await visibleFit('#stage-picker');
-    await button('back').tap();
+    assert.equal(await page.locator('button[data-stage]').count(),5);
+    assert(await button('resume').isHidden());
+    await button('difficulty').tap();
+    await button('home').tap();
     await visibleFit('#home');
-    await button('play').tap();
+    await openDifficulty();
+    await button('resume').tap();
     await visibleFit('#play');
     assert(await page.locator('[data-preview-version]').isHidden());
     assert.equal(await play.getAttribute('data-stage'),'1');
@@ -100,11 +132,12 @@ try {
     await tapMove(stages[0],{slot:0,x:0,y:0});
     assert.equal(await play.getAttribute('data-status'),'leftover');
     const boardBeforeHome=await page.locator('.square').evaluateAll(cells=>cells.map(cell=>cell.className));
-    await button('home').tap();
-    await visibleFit('#home');
-    await button('stage-select').tap();
-    await button('back').tap();
-    await button('play').tap();
+    await button('stages').tap();
+    await stageButton(1).tap();
+    assert.equal(await play.getAttribute('data-status'),'leftover');
+    await returnHome();
+    await openDifficulty();
+    await button('resume').tap();
     assert.equal(await play.getAttribute('data-stage'),'1');
     assert.equal(await play.getAttribute('data-status'),'leftover');
     assert.deepEqual(await page.locator('.square').evaluateAll(cells=>cells.map(cell=>cell.className)),boardBeforeHome);
@@ -125,25 +158,27 @@ try {
     assert(await button('undo').isDisabled());
     await page.reload();
     await visibleFit('#home');
-    assert.equal(await page.locator('[data-slot=stages-description]').textContent(),'2 / 15 クリア');
-    await button('play').tap();
+    assert.equal(await page.locator('[data-slot=challenge-progress]').textContent(),'2 / 15 クリア');
+    await openDifficulty();
+    assert.equal(await tier(4).locator('progress').getAttribute('value'),'2');
+    assert.equal(await tier(6).locator('progress').getAttribute('value'),'0');
+    await button('resume').tap();
     assert.equal(await play.getAttribute('data-stage'),'3');
     assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('app016-crystal-allclear-v1'))),[0,1]);
     assert.equal(await page.evaluate(()=>localStorage.getItem('app016-crystal-endless-v1')),'legacy');
     await button('stages').tap();
     assert.equal(await page.locator('button[data-cleared=true]').count(),2);
-    await button('resume').tap();
+    await stageButton(3).tap();
     await choose(6);
     assert.equal(await page.locator('.square').count(),36);
     await visibleFit('#play');
     for (const turn of stages[5].route) await tapMove(stages[5],turn);
     assert.equal(await play.getAttribute('data-status'),'cleared');
-    await button('home').tap();
-    await button('play').tap();
+    await returnHome();
+    await openDifficulty();
+    await button('resume').tap();
     assert.equal(await play.getAttribute('data-stage'),'3');
-    await button('home').tap();
-    await button('stage-select').tap();
-    await page.locator('button[data-stage="4"]').tap();
+    await choose(4);
     assert.equal(await play.getAttribute('data-stage'),'4');
     await choose(15);
     const final=stages.at(-1);
@@ -164,11 +199,17 @@ try {
       JSON.stringify(Array.from({length:15},(_,i)=>i))));
     await page.reload();
     await visibleFit('#home');
-    assert.equal(await page.locator('[data-slot=stages-description]').textContent(),'15 / 15 クリア');
-    await button('play').tap();
-    await visibleFit('#stage-picker');
-    assert.equal(await page.locator('button[data-cleared=true]').count(),15);
-    await button('back').tap();
+    assert.equal(await page.locator('[data-slot=challenge-progress]').textContent(),'15 / 15 クリア');
+    await openDifficulty();
+    assert(await button('resume').isHidden());
+    for(const size of [4,6,8]) {
+      assert.equal(await tier(size).locator('progress').getAttribute('value'),'5');
+      await tier(size).tap();
+      await visibleFit('#stage-picker');
+      assert.equal(await page.locator('button[data-cleared=true]').count(),5);
+      await button('difficulty').tap();
+    }
+    await button('home').tap();
     await visibleFit('#home');
     assert.deepEqual(errors,[]);
     await context.close();
@@ -236,7 +277,8 @@ try {
   let release;
   hold=new Promise(resolve=>{release=resolve;});
   await page.goto(url+'?active=1');
-  await page.locator('[data-action=play]').first().click();
+  await page.locator('[data-action=challenge]').click();
+  await page.locator('[data-action=resume]').click();
   const board=page.locator('#play');
   assert(await board.isVisible());
   release();

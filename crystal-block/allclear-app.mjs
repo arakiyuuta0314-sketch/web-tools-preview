@@ -1,15 +1,14 @@
-import {stages} from './allclear-stages.mjs?_previewAsset=1';
-import {move,start,undo} from './allclear-game.mjs?_previewAsset=1';
-import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?_previewAsset=1';
+import {stages} from './allclear-stages.mjs?_previewAsset=4';
+import {move,start,undo} from './allclear-game.mjs?_previewAsset=4';
+import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?_previewAsset=4';
 import {placementAim,pieceGeometry,tapOrigin,dragOffset,pointerAim,releasePlacement,
-  bindPointerCancellation} from './placement.mjs?_previewAsset=1';
+  bindPointerCancellation} from './placement.mjs?_previewAsset=4';
 
 const get=selector=>document.querySelector(selector);
 const control=action=>get('[data-action='+action+']');
 const play=get('#play'), picker=get('#stage-picker'), boardFrame=get('.board-frame');
 const home=get('#home'), allclear=get('#allclear');
-const homeSlot=name=>home.shadowRoot.querySelector('[data-slot='+name+']');
-const primary=home.shadowRoot.querySelector('[data-action=play]');
+const difficulty=get('#difficulty'), primary=control('challenge');
 const board=get('.crystal-board'), tray=get('.tray'), message=get('.message'), footprint=get('.footprint');
 const restartButton=control('restart'), nextButton=control('next'), undoButton=control('undo');
 const progressKey='app016-crystal-allclear-v1';
@@ -34,34 +33,65 @@ function readProgress() {
 }
 
 const completed=readProgress();
+const tiers=[{size:4,name:'初級'},{size:6,name:'中級'},{size:8,name:'上級'}]
+  .map(tier=>({...tier,entries:stages.flatMap((stage,index)=>stage.size===tier.size?[index]:[])}));
 let stageIndex,stage,game,squares,effects;
 let selected=-1, drag=null, notice='';
 const canUsePiece=i=>game.status==='playing' && Boolean(game.pieces[i]);
 const firstUncompleted=()=>stages.findIndex((_,index)=>!completed.has(index));
 
-function homeStage() {
+function showScreen(screen) {
+  resetDrag();
+  effects?.reset();
+  home.hidden=screen!==home;
+  allclear.hidden=screen===home;
+  for(const panel of [difficulty,picker,play]) panel.hidden=panel!==screen;
+}
+
+function showHome(focus=true) {
+  get('[data-slot=challenge-progress]').textContent=completed.size+' / '+stages.length+' クリア';
+  showScreen(home);
+  if(focus) primary.focus({preventScroll:true});
+}
+
+function showDifficulty(focusSize) {
+  const options=tiers.map(tier=>{
+    const count=tier.entries.filter(index=>completed.has(index)).length;
+    const label=tier.name+' '+tier.size+' × '+tier.size;
+    const button=el('button','difficulty-option');
+    const title=el('strong','',label);
+    const detail=el('small','',count+' / '+tier.entries.length+' クリア');
+    const progress=el('progress');
+    progress.max=tier.entries.length;
+    progress.value=count;
+    progress.setAttribute('aria-label',label+'の進捗');
+    const info=el('span','tier-info');
+    info.append(title,detail,progress);
+    const arrow=el('span','chevron','›');
+    arrow.setAttribute('aria-hidden','true');
+    button.type='button';
+    button.dataset.size=tier.size;
+    button.append(info,arrow);
+    button.onclick=()=>showStages(tier);
+    return button;
+  });
+  get('#difficulty-options').replaceChildren(...options);
+  const index=resumeStage();
+  control('resume').hidden=index<0;
+  get('#resume-stage').textContent=index<0?'':'ステージ '+(index+1);
+  showScreen(difficulty);
+  (options.find(button=>Number(button.dataset.size)===focusSize)||options[0]).focus({preventScroll:true});
+}
+
+function resumeStage() {
   const first=firstUncompleted();
   return first>=0 && game && game.status!=='cleared' ? stageIndex : first;
 }
 
-function showHome(focus=true) {
-  resetDrag();
-  effects?.reset();
-  const index=homeStage();
-  homeSlot('play-label').textContent=index<0?'ステージ選択':'プレイ';
-  homeSlot('play-detail').textContent=index<0?'全ステージクリア':
-    'ステージ '+(index+1)+(index===stageIndex?'の続き':'');
-  homeSlot('stages-description').textContent=completed.size+' / '+stages.length+' クリア';
-  allclear.hidden=true;
-  home.hidden=false;
-  if(focus) primary.focus({preventScroll:true});
-}
-
-function showPlay() {
-  home.hidden=true;
-  allclear.hidden=false;
-  picker.hidden=true;
-  play.hidden=false;
+function selectStage(index) {
+  if(index===stageIndex && game.status!=='cleared') showScreen(play);
+  else openStage(index);
+  (tray.querySelector('button:enabled')||restartButton).focus({preventScroll:true});
 }
 
 function openStage(index) {
@@ -72,7 +102,7 @@ function openStage(index) {
   game=start(stage);
   selected=-1;
   notice='';
-  get('#stage-label').textContent='ステージ '+(index+1)+' / '+stages.length;
+  get('#stage-label').textContent='ステージ '+(index+1);
   get('#stage-size').textContent=stage.size+' × '+stage.size;
   boardFrame.style.setProperty('--size',stage.size);
   const effectRoot=get('.effects');
@@ -89,39 +119,32 @@ function openStage(index) {
   });
   board.replaceChildren(...squares);
   tray.style.setProperty('--slots',game.pieces.length);
-  showPlay();
+  showScreen(play);
   render();
 }
 
-function showStages(fromHome=false) {
-  resetDrag();
-  effects?.reset();
-  const groups=[4,6,8].map((size,group)=>{
-    const section=el('section','stage-group');
-    const buttons=el('div','stage-buttons');
-    for(let i=group*5;i<group*5+5;i++) {
-      const button=el('button','',String(i+1)+(completed.has(i)?' ✓':''));
-      button.type='button';
-      button.dataset.stage=i+1;
-      button.dataset.cleared=completed.has(i);
-      if(i===stageIndex) button.setAttribute('aria-current','true');
-      button.onclick=()=>{
-        openStage(i);
-        tray.querySelector('button:enabled')?.focus({preventScroll:true});
-      };
-      buttons.append(button);
-    }
-    section.append(el('h2','',size+' × '+size),buttons);
-    return section;
+function showStages(tier) {
+  get('#tier-title').textContent=tier.name+' '+tier.size+' × '+tier.size;
+  const buttons=tier.entries.map(index=>{
+    const cleared=completed.has(index);
+    const label='ステージ '+(index+1);
+    const button=el('button','stage-option');
+    button.type='button';
+    button.dataset.stage=index+1;
+    button.dataset.cleared=cleared;
+    button.setAttribute('aria-label',label+(cleared?'、クリア済み':''));
+    if(index===stageIndex) button.setAttribute('aria-current','true');
+    button.append(el('strong','',label));
+    const mark=el('span','chevron',cleared?'✓':'›');
+    mark.setAttribute('aria-hidden','true');
+    button.append(mark);
+    button.onclick=()=>selectStage(index);
+    return button;
   });
-  get('#stage-groups').replaceChildren(...groups);
-  home.hidden=true;
-  allclear.hidden=false;
-  play.hidden=true;
-  control('resume').hidden=fromHome;
-  control('back').hidden=!fromHome;
-  picker.hidden=false;
-  (picker.querySelector('[aria-current=true]')||picker.querySelector('[data-stage]')).focus({preventScroll:true});
+  get('#stage-buttons').replaceChildren(...buttons);
+  control('difficulty').onclick=()=>showDifficulty(tier.size);
+  showScreen(picker);
+  (picker.querySelector('[aria-current=true]')||buttons[0]).focus({preventScroll:true});
 }
 
 function render() {
@@ -189,24 +212,13 @@ undoButton.onclick=()=>{
   if(undoButton.disabled) restartButton.focus({preventScroll:true});
 };
 restartButton.onclick=()=>openStage(stageIndex);
-control('stages').onclick=()=>showStages();
+control('stages').onclick=()=>showStages(tiers.find(tier=>tier.size===stage.size));
 control('home').onclick=()=>showHome();
-control('back').onclick=()=>showHome();
 control('resume').onclick=()=>{
-  showPlay();
-  control('stages').focus({preventScroll:true});
+  const index=resumeStage();
+  if(index>=0) selectStage(index);
 };
-home.shadowRoot.querySelector('[data-action=stage-select]').onclick=()=>showStages(true);
-primary.onclick=()=>{
-  const index=homeStage();
-  if(index<0) {
-    showStages(true);
-    return;
-  }
-  if(index===stageIndex && game.status!=='cleared') showPlay();
-  else openStage(index);
-  (tray.querySelector('button:enabled')||restartButton).focus({preventScroll:true});
-};
+primary.onclick=()=>showDifficulty();
 // Touch release remains actionable even when the browser suppresses a click
 // following a board drag. The normal click path remains for mouse and keyboard.
 let nextTouch=null;
