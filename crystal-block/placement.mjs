@@ -1,21 +1,56 @@
 import {cellsAt} from './engine.mjs';
 
+export function pieceGeometry(shape) {
+  const cols=1+Math.max(...shape.map(([x])=>x));
+  const rows=1+Math.max(...shape.map(([,y])=>y));
+  // Top occupied row, nearest the horizontal center. Break ties to the left.
+  const center=(cols-1)/2;
+  const [anchorX]=shape.filter(([,y])=>y===0).map(([x])=>x)
+    .sort((a,b)=>Math.abs(a-center)-Math.abs(b-center)||a-b);
+  return {cols,rows,anchorX};
+}
+
 export function placementAim(board,piece,x,y,target=null) {
   const valid=(!target||x===target.x&&y===target.y)&&
     cellsAt(piece.shape,x,y).every(cell=>cell>=0&&!board[cell]);
   return {x,y,valid};
 }
 
-export function confirmsAim(previous,next) {
-  return next.valid&&previous?.x===next.x&&previous?.y===next.y;
+export function tapOrigin(col,row,shape) {
+  return {x:col-pieceGeometry(shape).anchorX,y:row};
 }
 
-export function dragOrigin(clientX,clientY,grid,touch,target=null) {
-  const {left,top,stepX,stepY,width,height}=grid;
-  const col=(clientX-left-width/2)/stepX;
-  const row=(clientY-top-height/2)/stepY;
-  const lift=touch?Math.min(.85,30/stepY)*Math.max(0,Math.min(1,(7-row)/2)):0;
-  const y=Math.max(0,row-lift);
-  if(target&&Math.hypot(col-target.x,y-target.y)<=.75) return {x:target.x,y:target.y};
-  return {x:Math.max(0,Math.min(7,Math.round(col))),y:Math.min(7,Math.round(y))};
+export function dragOffset(grid,shape,touch) {
+  const {cols,rows}=pieceGeometry(shape);
+  return {
+    x:((cols-1)*grid.stepX+grid.width)/2,
+    // Keep the touch point inside the board even for pieces on the last row.
+    y:touch?(rows-1)*grid.stepY+grid.height*.9:((rows-1)*grid.stepY+grid.height)/2
+  };
+}
+
+export function pointerAim(clientX,clientY,grid,shape,offset=null) {
+  const {left,top,right,bottom,width,height,stepX,stepY}=grid;
+  if(clientX<left||clientX>=right||clientY<top||clientY>=bottom) return null;
+  if(!offset) {
+    const col=Math.round((clientX-left-width/2)/stepX);
+    const row=Math.round((clientY-top-height/2)/stepY);
+    if(col<0||col>=8||row<0||row>=8) return null;
+    return tapOrigin(col,row,shape);
+  }
+  return {x:Math.floor((clientX-left-offset.x)/stepX+.5),
+    y:Math.floor((clientY-top-offset.y)/stepY+.5)};
+}
+
+export function releasePlacement(gesture,pointerId,aim) {
+  return gesture?.id===pointerId&&aim?.valid?aim:null;
+}
+
+export function bindPointerCancellation(view,getGesture,reset) {
+  const cancel=event=>{ if(getGesture()?.id===event.pointerId) reset(); };
+  for(const type of ['pointercancel','lostpointercapture']) view.addEventListener(type,cancel,true);
+  view.addEventListener('pointerout',event=>{ if(!event.relatedTarget) cancel(event); },true);
+  view.addEventListener('blur',reset);
+  view.addEventListener('resize',reset);
+  view.addEventListener('keydown',event=>{ if(event.key==='Escape') reset(); });
 }
