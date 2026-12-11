@@ -1,8 +1,9 @@
-import {bank} from './bank.mjs?v=0.5';
+import {bank} from './bank.mjs?v=0.7';
 import {dayIndex} from './calendar.mjs';
 import {conflicts,solve} from './engine.mjs';
 
-export const byId=new Map(bank.map(p=>[p.id,p]));
+import {byId} from './campaign.mjs?v=0.7';
+export {byId};
 export const tiers=['初級','中級','上級'];
 export const jstDay=(date=new Date())=>new Date(+date+9*3600000).toISOString().slice(0,10);
 const expandedDailyStart=dayIndex('2026-12-11');
