@@ -24,13 +24,32 @@ export function canonicalPuzzle(stage) {
   return best;
 }
 
-export function routeMetrics(stats) {
+export function routeMetrics({steps:stats,clearOnly}) {
   const setup=stats.filter(step=>!step.clears).length;
   const wrong=stats[0].legal-stats[0].winning;
   const ratio=stats[0].winning/stats[0].legal;
   const wrongClear=stats.reduce((sum,step)=>sum+step.wrongClear,0);
   const forced=stats.slice(0,-1).filter(step=>step.winning===1 && step.legal>1).length;
-  const score=2.5*setup + 2*Math.log1p(wrong) - Math.log(ratio) +
-    1.5*Math.log1p(wrongClear) + forced;
-  return {setup,wrong,ratio,wrongClear,forced,score};
+  const forcedOrder=stats.filter(step=>step.forcedOrder).length;
+  const mandatorySetup=!clearOnly;
+  const opening=stats[0];
+  const score=2*Number(mandatorySetup) - Math.log(ratio) +
+    2*Math.log1p(opening.wrongClear) + Math.log1p(wrongClear-opening.wrongClear) + forcedOrder + 0.5*forced;
+  return {setup,wrong,ratio,wrongClear,forced,forcedOrder,mandatorySetup,opening,score};
+}
+
+export function qualifies({mandatorySetup,opening,ratio}) {
+  return opening.legal>opening.winning && (mandatorySetup ||
+    (opening.wrongClear>0 && ratio<=0.35 && opening.legal>=4));
+}
+
+export const bands=[[4,2,130],[4,3,120],[6,3,175],[6,4,175],[8,4,280],[8,5,120]];
+
+export function distribution(entries) {
+  const mean=metric=>Number((entries.reduce((sum,entry)=>sum+metric(entry),0)/entries.length).toFixed(2));
+  return {n:entries.length,mandatory:mean(e=>100*e.mandatorySetup),
+    openingTrap:mean(e=>100*(e.opening.wrongClear>0)), clear:mean(e=>e.opening.immediateClear),
+    losingClear:mean(e=>e.opening.wrongClear), winningClear:mean(e=>e.opening.winningClear),
+    winningSetup:mean(e=>e.opening.winningSetup), forcedOrder:mean(e=>e.forcedOrder),
+    winningPct:mean(e=>100*e.ratio), score:mean(e=>e.score)};
 }

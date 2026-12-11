@@ -1,8 +1,8 @@
-import {bank} from './allclear-bank.mjs?_previewAsset=7';
-import {legacyStages,shapePool} from './allclear-legacy.mjs?_previewAsset=7';
+import {bank} from './allclear-bank.mjs?_previewAsset=8';
+import {legacyStages,shapePool} from './allclear-legacy.mjs?_previewAsset=8';
 
 // The array defines display order. Only the independent IDs are persisted.
-export const stages=bank.map(record=>{
+export function decodeStage(record) {
   if(typeof record==='number') return legacyStages[record];
   const [id,size,cells,shapes,route]=record;
   return {
@@ -11,4 +11,6 @@ export const stages=bank.map(record=>{
     pieces:shapes.map((shape,slot)=>({shape:shapePool[shape],color:1+slot%4})),
     route:route.map(([slot,x,y])=>({slot,x,y}))
   };
-});
+}
+
+export const stages=bank.map(decodeStage);

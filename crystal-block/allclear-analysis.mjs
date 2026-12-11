@@ -89,20 +89,44 @@ export function analyze(stage, route, limit=250000) {
     cache.set(board,false);
     return false;
   }
+  const clearMemo = Array.from({length:all+1},()=>new Map());
+  function clearOnly(board, hand) {
+    if (!hand) return !board;
+    if (!(hand&(hand-1))) return solves(board,hand);
+    const cache=clearMemo[hand];
+    if (cache.has(board)) return cache.get(board);
+    if (++visits>limit) throw new Error('Search budget exceeded');
+    for (const move of moves(board,hand)) {
+      if (move.clears && clearOnly(move.next,move.hand)) {
+        cache.set(board,true);
+        return true;
+      }
+    }
+    cache.set(board,false);
+    return false;
+  }
+  const shapes=stage.pieces.map(({shape})=>JSON.stringify(shape.map(point=>point.join(',')).sort()));
   let board=start, hand=all;
-  return route.map(({slot,x,y})=>{
+  const steps=route.map(({slot,x,y})=>{
     const choices = [...moves(board,hand)];
     const chosen = choices.find(move=>move.slot===slot && move.x===x && move.y===y);
     if (!chosen || !solves(chosen.next,chosen.hand)) throw new Error('Invalid solution route');
     const wins = choices.filter(move=>solves(move.next,move.hand));
+    const winningClear=wins.filter(move=>move.clears).length;
+    const immediateClear=choices.filter(move=>move.clears).length;
     const result = {
       legal: choices.length,
       winning: wins.length,
-      wrongClear: choices.filter(move=>move.clears && !wins.includes(move)).length,
-      wrongSamePiece: choices.filter(move=>move.slot===slot && !wins.includes(move)).length,
+      immediateClear,
+      winningClear,
+      winningSetup:wins.length-winningClear,
+      wrongClear:immediateClear-winningClear,
+      forcedOrder:new Set(choices.map(move=>shapes[move.slot])).size>1 &&
+        new Set(wins.map(move=>shapes[move.slot])).size===1,
       clears: chosen.clears
     };
     ({next:board,hand}=chosen);
     return result;
   });
+  return {steps,clearOnly:clearOnly(start,all)};
 }

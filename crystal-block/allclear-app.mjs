@@ -1,8 +1,8 @@
-import {stages} from './allclear-stages.mjs?_previewAsset=7';
-import {move,start,undo} from './allclear-game.mjs?_previewAsset=7';
-import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?_previewAsset=7';
+import {stages} from './allclear-stages.mjs?_previewAsset=8';
+import {move,start,undo} from './allclear-game.mjs?_previewAsset=8';
+import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?_previewAsset=8';
 import {placementAim,pieceGeometry,tapOrigin,dragOffset,pointerAim,releasePlacement,
-  bindPointerCancellation} from './placement.mjs?_previewAsset=7';
+  bindPointerCancellation} from './placement.mjs?_previewAsset=8';
 
 const get=selector=>document.querySelector(selector);
 const control=action=>get('[data-action='+action+']');
@@ -28,14 +28,28 @@ function el(tag,className='',label='') {
   return node;
 }
 
-function readProgress() {
+function saveProgress() {
   try {
-    const saved=JSON.parse(localStorage.getItem(progressKey));
-    return new Set(Array.isArray(saved) ? saved.filter(id=>stageIds.has(id)) : []);
-  } catch { return new Set(); }
+    localStorage.setItem(progressKey,JSON.stringify({completed:[...completed],archived:[...archived]}));
+  } catch {}
 }
 
-const completed=readProgress();
+function readProgress() {
+  const completed=new Set(), archived=new Set();
+  try {
+    const saved=JSON.parse(localStorage.getItem(progressKey));
+    const lists=Array.isArray(saved)?[saved]:[saved?.completed,saved?.archived];
+    for (const list of lists) if (Array.isArray(list)) {
+      for (const id of list) if (Number.isSafeInteger(id) && id>=0) {
+        (stageIds.has(id)?completed:archived).add(id);
+      }
+    }
+    return {completed,archived,migrate:Array.isArray(saved)};
+  } catch { return {completed,archived,migrate:false}; }
+}
+
+const {completed,archived,migrate}=readProgress();
+if (migrate) saveProgress();
 const tiers=[{size:4,name:'初級'},{size:6,name:'中級'},{size:8,name:'上級'}]
   .map(tier=>({...tier,entries:stages.flatMap((stage,index)=>stage.size===tier.size?[index]:[])}));
 let stageIndex,stage,game,squares,effects;
@@ -266,7 +280,7 @@ function commit(slot,x,y) {
   notice='';
   if(game.status==='cleared') {
     completed.add(stage.id);
-    try { localStorage.setItem(progressKey,JSON.stringify([...completed])); } catch {}
+    saveProgress();
   }
   render();
   const feedback=feedbackFor(result.effect);

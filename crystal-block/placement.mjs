@@ -1,4 +1,4 @@
-import {cellsAt} from './engine.mjs?_previewAsset=7';
+import {cellsAt} from './engine.mjs?_previewAsset=8';
 
 export function pieceGeometry(shape) {
   const cols=1+Math.max(...shape.map(([x])=>x));
