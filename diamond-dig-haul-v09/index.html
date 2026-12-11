@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#141821"><meta name=apple-mobile-web-app-capable content=yes><meta name=apple-mobile-web-app-status-bar-style content=black-translucent><title>ダイヤを掘れ！ - ロジックパズル</title><link rel="stylesheet" href="./game-overlay.css"><link rel="stylesheet" href="./layout.css"><link rel="stylesheet" href="./mine.css?v=0.9"></head>
+<body class="kit-template">
+<main id="shell">
+ <section data-screen="home" class="kit-screen kit-centered">
+  <header class="kit-header"><span data-slot="brand" aria-hidden="true"></span><button data-action="settings" aria-label="設定">⚙</button></header>
+  <div data-slot="rank"></div>
+  <div class="kit-hero">
+   <div class="kit-logo"><img src="./home-diamond.svg?v=app017-title-art" width="360" height="184" alt=""></div>
+   <h1 data-slot="title" tabindex="-1">ダイヤを掘れ！</h1>
+   <p data-slot="subtitle"></p>
+  </div>
+  <div class="kit-home-actions">
+   <div class="mine-difficulties" role="group" aria-label="難易度を選ぶ" data-slot="difficulties"></div>
+   <button class="mine-resume" data-action="resume" hidden><strong>続きから</strong><small data-slot="resume-detail"></small><span aria-hidden="true">›</span></button>
+   <div class="kit-duo" data-group="modes">
+    <button data-action="classic"><span class="kit-card-heading"><span class="kit-card-icon" data-slot="classic-icon" aria-hidden="true">▤</span><strong data-slot="classic-title">クラシック</strong></span><small class="kit-card-description" data-slot="classic-description">ハイスコアに挑戦</small></button>
+    <button data-action="daily"><span class="kit-card-heading"><span class="kit-card-icon" data-slot="daily-icon" aria-hidden="true">◇</span><strong data-slot="daily-title">デイリー</strong></span><small class="kit-card-description" data-slot="daily-description">今日の問題</small></button>
+   </div>
+   <div class="kit-duo" data-group="history">
+    <button data-action="calendar"><span class="kit-card-heading"><span class="kit-card-icon" data-slot="calendar-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 4h2"/></svg></span><strong data-slot="calendar-title">カレンダー</strong></span><small class="kit-card-description" data-slot="calendar-description">過去のデイリー</small></button>
+    <button data-action="records"><span class="kit-card-heading"><span class="kit-card-icon" data-slot="records-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8v5a4 4 0 0 1-8 0zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 1v6m-5 3h10m-8-3h6"/></svg></span><strong data-slot="records-title">称号・記録</strong></span><small class="kit-card-description" data-slot="records-description">成績と達成状況</small></button>
+   </div>
+  </div>
+ </section>
+ <section data-screen="game" class="kit-screen kit-centered" hidden>
+  <header class="kit-header kit-game-header"><button data-action="home" aria-label="ホーム">‹</button><h1 data-slot="game-title" tabindex="-1"></h1><button data-action="pause" aria-label="メニュー">☰</button></header>
+  <div class="kit-panel kit-meter" data-slot="game-status"></div>
+  <div class="kit-board" data-slot="board"></div>
+  <div class="mine-feedback">
+   <div class="hint-card" data-slot="hint-card" role="status" aria-atomic="true" hidden></div>
+   <p class="kit-message" data-slot="message" role="status"></p>
+  </div>
+  <div class="kit-controls mine-controls" data-group="controls"><button data-action="mark" aria-pressed="true">× 除外</button><button data-action="dig" aria-pressed="false">⛏ 掘る</button><button data-action="hint">✧ ヒント</button></div>
+ </section>
+ <section data-screen="detail" class="kit-screen" hidden>
+  <header class="kit-header kit-game-header"><button data-action="back" aria-label="戻る">‹</button><h1 data-slot="detail-title" tabindex="-1"></h1><span></span></header>
+  <div data-slot="detail-body"></div>
+ </section>
+</main>
+<div id="kit-banner" aria-hidden="true" hidden>広告スペース · プレビュー</div>
+<script type="module" src="./mine.mjs?v=0.9"></script>
+</body></html>

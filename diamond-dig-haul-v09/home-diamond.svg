@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 184" fill="none">
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#92edff" stop-opacity=".65"/>
+      <stop offset=".45" stop-color="#409fc8" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#256b97" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="beam" x1="183" y1="72" x2="146" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#cbfaff" stop-opacity=".46"/>
+      <stop offset="1" stop-color="#81dfff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="stone" x1="168" y1="96" x2="168" y2="182" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#527082"/>
+      <stop offset=".4" stop-color="#354351"/>
+      <stop offset="1" stop-color="#161821"/>
+    </linearGradient>
+    <linearGradient id="table" x1="167" y1="27" x2="191" y2="61" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#83d8ff"/>
+      <stop offset=".48" stop-color="#ecffff"/>
+      <stop offset="1" stop-color="#a2e4ff"/>
+    </linearGradient>
+    <linearGradient id="ice" x1="163" y1="53" x2="187" y2="131" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f6ffff"/>
+      <stop offset=".24" stop-color="#a5f4ff"/>
+      <stop offset=".59" stop-color="#36acd9"/>
+      <stop offset="1" stop-color="#d5ffff"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="207" y1="59" x2="175" y2="132" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#91eaff"/>
+      <stop offset=".36" stop-color="#2276b7"/>
+      <stop offset=".71" stop-color="#164878"/>
+      <stop offset="1" stop-color="#74daff"/>
+    </linearGradient>
+    <radialGradient id="base">
+      <stop stop-color="#080d16" stop-opacity=".94"/>
+      <stop offset="1" stop-color="#080d16" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <ellipse cx="180" cy="86" rx="150" ry="82" fill="url(#halo)"/>
+  <path d="M103 0h18l61 86-14-5zm42 0h37l9 88-23-8zm79 0h16l-44 83-9 4zm48 8h11l-85 76-3-6z" fill="url(#beam)"/>
+  <ellipse cx="180" cy="163" rx="177" ry="21" fill="url(#base)"/>
+
+  <!-- Broken strata behind the diamond -->
+  <path d="m18 147 26-19 14 1 26-26 19 4 22-20 21 9 32-7 32 9 23-15 23 25 21-7 30 27 19 1 18 22-29 18H45z" fill="url(#stone)"/>
+  <path d="m18 147 40-18 26-26 19 4-16 17-21 5-12 16zm81-13 26-47 21 9-5 13-18 2-10 24zm110-24 24-27 23 25-19 6-11-10zm39 21 29-30 30 27-20-5-17 4-12 14z" fill="#485764"/>
+  <path d="m84 103 19 4-8 7-11-5-16 10zm41-16 21 9-20-3-12 10zm108-4 23 25-13-6-11-13-12 8zm44 18 30 27-14-6-16-14-12 3z" fill="#8b979a" opacity=".67"/>
+  <path d="m31 146 31-9 22 3 17-13 33-7 27 14 38-10 24 7 26-7 26 15 27-4 39 14-24 16-199 12-74-12z" fill="#1b2331"/>
+  <path d="m49 145 33-5 19-13 33-7m79 7 10 4 26-7 26 15 27-4 24 10" stroke="#95b6be" stroke-opacity=".52"/>
+
+  <!-- Crown, girdle, and pavilion -->
+  <path d="m104 60 23-26 24-11 57 1 27 14 21 25-76 73z" fill="#7ad9fb" stroke="#afefff" stroke-opacity=".56" stroke-width="2"/>
+  <path d="m127 34 24-11-11 16-36 21z" fill="#99deff"/>
+  <path d="m151 23 57 1-14 9-32-1-22 7z" fill="#e6ffff"/>
+  <path d="m208 24 27 14 21 25-34-16-28-14z" fill="#77c8f2"/>
+  <path d="m140 39 22-7 32 1 28 14-16 12-48-1z" fill="url(#table)"/>
+  <path d="m104 60 36-21 18 19-21 9z" fill="#348cbe"/>
+  <path d="m222 47 34 16-30 5-20-9z" fill="#c5f8ff"/>
+  <path d="m104 60 33 7 43 69z" fill="url(#blue)"/>
+  <path d="m137 67 21-9 22 78z" fill="#6bdafa"/>
+  <path d="m158 58 48 1-26 77z" fill="url(#ice)"/>
+  <path d="m206 59 20 9-46 68z" fill="url(#blue)"/>
+  <path d="m226 68 30-5-76 73z" fill="#56b8e5"/>
+  <path d="m137 67 25 35 18 34-15-41zm21-9 13 47 23-30-3-12zm68 10-15 21 31-15 14-11zm-46 68 33-31-14 8z" fill="#e6ffff" opacity=".55"/>
+  <path d="m104 60 33 7 21-9 48 1 20 9 30-5m-116-24 22-7 32 1 28 14" stroke="#efffff" stroke-opacity=".88" stroke-linejoin="round"/>
+  <path d="m127 34 24-11 57 1m-71 43 28 40m41-48-12 37m28-49 13-9m-73-6-5 15" stroke="#fff" stroke-opacity=".62"/>
+  <path d="m167 63 24 1-17 5zm-33-27 16-9-6 8zm66 47-14 20 5-18z" fill="#fff" opacity=".88"/>
+
+  <!-- Foreground slabs, chips, and fissures -->
+  <path d="m24 152 38-16 21 8 27-17 19 4 12-16 24 9 15 12 24-12 14-13 24 9 14 16 21-2 18 11 43 8-20 12-53 9-100 6-95-10z" fill="url(#stone)"/>
+  <path d="m24 152 38-16 21 8-24 11zm59-8 27-17 19 4-16 15-20 3zm46-13 12-16 24 9 15 12-25-7-17 13zm51 5 24-12 14-13 24 9-19 4-14 13zm62-16 14 16 21-2 18 11-43-1z" fill="#506273"/>
+  <path d="m24 152 35 3 24-11 10 5 20-3 16-15 9 11 17-13 25 7 29 1 14-13 19-4 10 24 43 1 43 8-33 1-35 12-38-5-35 11-41-4-48 4-27-10-28 1z" fill="#252d3a"/>
+  <path d="m39 147 23-11 21 8 27-17 19 4 12-16 24 9m23 8 16-8 14-13 24 9 14 16 21-2 18 11 32 6" stroke="#a6d5e1" stroke-opacity=".58"/>
+  <path d="m53 159 24-4 12 4 22-5 14-10m26-8 14 9 24-4 19 6 29-10m-21 21 22-7 18 4 24-5 18 3m-197 12 31-6 20 3" stroke="#81817c" stroke-opacity=".48"/>
+  <path d="m58 118 7-7 7 2-4 6zm47-14 4-8 7 1-3 8zm150-10 5-6 8 5-5 6zm36 20 10 1 5 7-10-3z" fill="#658493"/>
+  <g fill="#d1faff">
+    <path d="m127 34 1.6 10.4L139 46l-10.4 1.6L127 58l-1.6-10.4L115 46l10.4-1.6zm108-7 1.2 7.8L245 36l-8.8 1.2L235 45l-1.2-7.8L225 36l8.8-1.2z"/>
+    <path d="m85 70 1 5 5 1-5 1-1 5-1-5-5-1 5-1zm187 2 1 4 4 1-4 1-1 4-1-4-4-1 4-1z" opacity=".72"/>
+    <circle cx="103" cy="31" r="1.1"/><circle cx="146" cy="13" r=".8"/><circle cx="201" cy="12" r="1.2"/>
+    <circle cx="254" cy="46" r="1"/><circle cx="290" cy="87" r="1.1"/><circle cx="75" cy="95" r="1.2"/>
+    <circle cx="94" cy="89" r=".7"/><circle cx="266" cy="62" r=".8"/><circle cx="227" cy="96" r=".8"/>
+  </g>
+  <g fill="#d9b581" opacity=".72">
+    <circle cx="55" cy="99" r="1"/><circle cx="101" cy="120" r=".9"/><circle cx="283" cy="104" r=".9"/>
+    <circle cx="313" cy="129" r="1.2"/><circle cx="44" cy="135" r=".8"/><circle cx="245" cy="108" r=".7"/>
+  </g>
+</svg>
