@@ -76,7 +76,6 @@ const logo=el('img');
 logo.src='./logo.svg';
 logo.alt='';
 shell.set('logo',logo);
-shell.set('brand','✦');
 shell.set('title','クリスタルブロックパズル');
 
 const board=el('div','crystal-board');
@@ -567,7 +566,7 @@ function appendResume(body,mode) {
   const button=control('',()=>{
     if(mode==='stage') selectStagePage(saved.id);
     enter(saved);
-  },'home-resume menu-resume');
+  },'menu-resume');
   button.dataset.resumeMode=mode;
   button.setAttribute('aria-label','続きから '+description);
   button.append(el('strong','','続きから'),el('small','',description));
@@ -639,7 +638,7 @@ function stages(focus) {
     const saved=data.challenge?.id===id;
     const state=(complete?'クリア済み':'未クリア')+(saved?'、続きあり':'');
     button.setAttribute('aria-label','ステージ '+n+'、'+stagePieceCount(id)+'ピース、'+state);
-    button.append(el('strong','',String(n)),el('small','',complete?(saved?'✓ 続き':'✓'):saved?'続き':'○'));
+    button.append(el('strong','',String(n)),el('small','',complete?(saved?'✓ 続き':'✓'):saved?'続き':''));
     cards.append(button);
   }
   body.append(heading,cards,nav);
