@@ -1,8 +1,8 @@
-import {stages} from './allclear-stages.mjs?_previewAsset=6';
-import {move,start,undo} from './allclear-game.mjs?_previewAsset=6';
-import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?_previewAsset=6';
+import {stages} from './allclear-stages.mjs?_previewAsset=7';
+import {move,start,undo} from './allclear-game.mjs?_previewAsset=7';
+import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?_previewAsset=7';
 import {placementAim,pieceGeometry,tapOrigin,dragOffset,pointerAim,releasePlacement,
-  bindPointerCancellation} from './placement.mjs?_previewAsset=6';
+  bindPointerCancellation} from './placement.mjs?_previewAsset=7';
 
 const get=selector=>document.querySelector(selector);
 const control=action=>get('[data-action='+action+']');
@@ -13,6 +13,8 @@ const board=get('.crystal-board'), tray=get('.tray'), message=get('.message'), f
 const restartButton=control('restart'), nextButton=control('next'), undoButton=control('undo');
 const resultDialog=get('#clear-result'), stageListButton=control('result-stages');
 const progressKey='app016-crystal-allclear-v1';
+const stageIds=new Set(stages.map(stage=>stage.id));
+const pageSize=20;
 const endings={
   cleared:'',
   leftover:'宝石が残っています。一手戻すか、やり直せます。',
@@ -29,7 +31,7 @@ function el(tag,className='',label='') {
 function readProgress() {
   try {
     const saved=JSON.parse(localStorage.getItem(progressKey));
-    return new Set(Array.isArray(saved) ? saved.filter(i=>Number.isInteger(i)&&i>=0&&i<stages.length) : []);
+    return new Set(Array.isArray(saved) ? saved.filter(id=>stageIds.has(id)) : []);
   } catch { return new Set(); }
 }
 
@@ -40,8 +42,43 @@ let stageIndex,stage,game,squares,effects;
 let resultTimer, nextTouch=null;
 let selected=-1, drag=null, notice='';
 const canUsePiece=i=>game.status==='playing' && Boolean(game.pieces[i]);
-const firstUncompleted=()=>stages.findIndex((_,index)=>!completed.has(index));
-const clearedIn=tier=>tier.entries.filter(index=>completed.has(index)).length;
+const isCleared=index=>completed.has(stages[index].id);
+const firstUncompleted=()=>stages.findIndex((_,index)=>!isCleared(index));
+const clearedIn=tier=>tier.entries.filter(isCleared).length;
+
+function initialPage(tier) {
+  const current=tier.entries.indexOf(stageIndex);
+  const position=current>=0?current:tier.entries.findIndex(index=>!isCleared(index));
+  return Math.floor(Math.max(0,position)/pageSize);
+}
+
+function pageEntries(tier,page,nav,renderPage) {
+  const entries=tier.entries.slice(page*pageSize,(page+1)*pageSize);
+  let range=nav.querySelector('span');
+  if(!range) {
+    range=el('span');
+    range.setAttribute('aria-live','polite');
+    for(const [delta,label] of [[-1,'前へ'],[1,'次へ']]) {
+      const button=el('button','',label);
+      button.type='button';
+      button.dataset.direction=delta;
+      nav.append(button);
+    }
+    nav.insertBefore(range,nav.lastChild);
+  }
+  range.textContent=(entries[0]+1)+'–'+(entries.at(-1)+1);
+  const active=document.activeElement;
+  const buttons=[...nav.querySelectorAll('button')];
+  for(const button of buttons) {
+    const target=page+Number(button.dataset.direction);
+    button.disabled=target<0 || target*pageSize>=tier.entries.length;
+    button.onclick=()=>renderPage(target);
+  }
+  if(buttons.includes(active) && active.disabled) {
+    buttons.find(button=>!button.disabled)?.focus({preventScroll:true});
+  }
+  return entries;
+}
 
 function showScreen(screen) {
   clearTimeout(resultTimer);
@@ -85,21 +122,30 @@ function showHome(focusSize) {
 }
 
 function showRecords() {
-  const groups=tiers.map(tier=>{
+  const tabs=tiers.map(tier=>{
+    const button=el('button','',tier.name);
+    button.type='button';
+    button.onclick=()=>renderRecords(tier,initialPage(tier));
+    return button;
+  });
+  function renderRecords(tier,page) {
+    for(const [i,button] of tabs.entries()) button.setAttribute('aria-pressed',tier===tiers[i]);
+    const entries=pageEntries(tier,page,get('#record-pages'),target=>renderRecords(tier,target));
     const group=el('section','record-tier');
-    const title=tier.name+' '+tier.size+'×'+tier.size;
     const list=el('ul','record-stages');
-    for(const index of tier.entries) {
-      const cleared=completed.has(index);
+    for(const index of entries) {
+      const cleared=isCleared(index);
       const item=el('li','',cleared?'✓ '+(index+1):String(index+1));
       item.dataset.cleared=cleared;
       item.setAttribute('aria-label','ステージ '+(index+1)+(cleared?'、クリア済み':'、未クリア'));
       list.append(item);
     }
-    group.append(el('h3','',title+' · '+clearedIn(tier)+' / '+tier.entries.length+' クリア'),list);
-    return group;
-  });
-  get('#record-list').replaceChildren(...groups);
+    group.append(el('h3','',tier.name+' · '+clearedIn(tier)+' / '+tier.entries.length+' クリア'),list);
+    get('#record-list').replaceChildren(group);
+  }
+  get('#record-tiers').replaceChildren(...tabs);
+  const tier=tiers.find(tier=>tier.size===stage?.size)??tiers[0];
+  renderRecords(tier,initialPage(tier));
   get('#records').showModal();
 }
 
@@ -143,10 +189,11 @@ function openStage(index) {
   render();
 }
 
-function showStages(tier) {
+function showStages(tier,page=initialPage(tier),focusStage=true) {
   get('#tier-title').textContent=tier.name+' '+tier.size+' × '+tier.size;
-  const buttons=tier.entries.map(index=>{
-    const cleared=completed.has(index);
+  const entries=pageEntries(tier,page,get('#stage-pages'),target=>showStages(tier,target,false));
+  const buttons=entries.map(index=>{
+    const cleared=isCleared(index);
     const label='ステージ '+(index+1);
     const button=el('button','stage-option');
     button.type='button';
@@ -154,17 +201,22 @@ function showStages(tier) {
     button.dataset.cleared=cleared;
     button.setAttribute('aria-label',label+(cleared?'、クリア済み':''));
     if(index===stageIndex) button.setAttribute('aria-current','true');
-    button.append(el('strong','',label));
-    const mark=el('span','chevron',cleared?'✓':'›');
-    mark.setAttribute('aria-hidden','true');
-    button.append(mark);
+    button.append(el('strong','',String(index+1)));
+    if(cleared) {
+      const mark=el('span','stage-mark','✓');
+      mark.setAttribute('aria-hidden','true');
+      button.append(mark);
+    }
     button.onclick=()=>selectStage(index);
     return button;
   });
   get('#stage-buttons').replaceChildren(...buttons);
   control('home').onclick=()=>showHome(tier.size);
   showScreen(picker);
-  (picker.querySelector('[aria-current=true]')||buttons[0]).focus({preventScroll:true});
+  if(focusStage || document.activeElement===document.body) {
+    const first=entries.findIndex(index=>!isCleared(index));
+    (picker.querySelector('[aria-current=true]')||buttons[Math.max(0,first)]).focus({preventScroll:true});
+  }
 }
 
 function render() {
@@ -213,7 +265,7 @@ function commit(slot,x,y) {
   selected=-1;
   notice='';
   if(game.status==='cleared') {
-    completed.add(stageIndex);
+    completed.add(stage.id);
     try { localStorage.setItem(progressKey,JSON.stringify([...completed])); } catch {}
   }
   render();
@@ -237,7 +289,9 @@ function showClearResult() {
   const progress=get('#result-progress');
   progress.max=tier.entries.length;
   progress.value=cleared;
-  get('#result-complete').hidden=completed.size!==stages.length;
+  const complete=get('#result-complete');
+  complete.textContent='おめでとう！全'+stages.length+'ステージをクリア！';
+  complete.hidden=completed.size!==stages.length;
   nextButton.textContent=last?'ステージ一覧へ':'次のステージへ';
   stageListButton.hidden=last;
   resultDialog.showModal();
