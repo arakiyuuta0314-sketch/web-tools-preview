@@ -5,7 +5,7 @@ import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?v=4';
 import {empty,difficulties,cellsAt,place,hasMove,deal,puzzle,verify,alternative} from './engine.mjs';
 import {tutorialVersion,tutorialSteps,tutorialSetup,tutorialNextHand,tutorialOnLaunch} from './tutorial.mjs?v=6';
 import {stagePuzzle as oldDailyPuzzle} from './prototype-bank.mjs?v=redesign1';
-import {nextStage,stageAddress,stageCounts,stageId,stageProgress,stagePuzzle,stageTotal} from './open-stage-bank.mjs?v=open5';
+import {firstUnclearedStage,isStageCleared,nextStage,stageAddress,stageCounts,stageId,stagePage,stagePageSize,stagePieceCount,stageProgress,stagePuzzle,stageTotal} from './open-stage-bank.mjs?v=open6';
 import {levelAt,nextLevelIn,multiplier,pointsAt,progressiveDeal,verifyChallenge} from './prototype-rules.mjs?v=redesign1';
 
 const key='app016-crystal-redesign-prototype-v1';
@@ -109,7 +109,6 @@ function suspendInput() { resetDrag(); stopFeedback(); }
 document.addEventListener('visibilitychange',()=>{if(document.hidden) suspendInput();});
 window.addEventListener('pagehide',suspendInput);
 let game, selected=-1, drag=null, completion, screen, notice='';
-const stagePageSize=30;
 const stagePages=stageCounts.map(()=>0);
 let stageTier=0;
 const gameScreen=board.closest('[data-screen=game]');
@@ -516,17 +515,9 @@ function stages(focus) {
   tabs.setAttribute('role','group');
   tabs.setAttribute('aria-label','難易度');
   const progress=stageProgress(data.stages);
-  const isCleared=id=>Number.isFinite(data.stages[id])&&data.stages[id]>0;
-  const d=stageTier, count=stageCounts[d], page=stagePages[d];
-  const first=page*stagePageSize+1, last=Math.min(count,first+stagePageSize-1);
-  const pageCount=Math.ceil(count/stagePageSize);
-  let nextUncleared=null;
-  for(let id='0-1';id;id=nextStage(id)) {
-    if(!isCleared(id)) {
-      nextUncleared=id;
-      break;
-    }
-  }
+  const d=stageTier, page=stagePages[d];
+  const {count,first,last,pageCount}=stagePage(d,page);
+  const nextUncleared=firstUnclearedStage(data.stages);
   difficulties.forEach((name,tier)=>{
     const button=control(name,()=>{
       stageTier=tier;
@@ -561,14 +552,14 @@ function stages(focus) {
   nav.append(pageButton('前へ',-1,page===0),pageLabel,pageButton('次へ',1,page===pageCount-1));
   const cards=el('div','stage-cards');
   for(let n=first;n<=last;n++) {
-    const id=stageId(d,n), complete=isCleared(id);
+    const id=stageId(d,n), complete=isStageCleared(data.stages,id);
     const button=control('',()=>start('stage',d,id),complete?'stage-complete':'');
     button.dataset.stageId=id;
-    button.append(el('strong','','ステージ '+n),el('small','',stagePuzzle(id).pieces.length+' ピース'),el('small','',complete?'✓ クリア':data.challenge?.id===id?'続きあり':'○ 未クリア'));
+    button.append(el('strong','','ステージ '+n),el('small','',stagePieceCount(id)+' ピース'),el('small','',complete?'✓ クリア':data.challenge?.id===id?'続きあり':'○ 未クリア'));
     cards.append(button);
   }
   group.append(heading,nav,cards);
-  body.append(el('p','detail-intro','試遊15問 · 少しずつ難しくなる序盤ステージ'),tabs);
+  body.append(el('p','detail-intro','v1.0 試遊 '+stageTotal.toLocaleString('ja-JP')+'問'),tabs);
   if(data.challenge) body.append(control('続きから · '+difficulties[data.challenge.difficulty]+' '+data.challenge.id.split('-')[1],()=>start('stage',data.challenge.difficulty,data.challenge.id)));
   body.append(jump,group);
   detail('全消しチャレンジ',body);
