@@ -137,14 +137,14 @@
     },
     {
         "id":  "crystal-block",
-        "name":  "クリスタルブロックパズル",
+        "name":  "全消しブロックパズル",
         "subtitle":  "輝く、砕ける、気持ちいい。",
         "emoji":  "💎",
         "stage":  "Webプレビュー",
         "kind":  "game",
-        "description":  "全消し専用のクリスタル配置パズル。4×4・6×6・8×8の全15問。",
+        "description":  "全消し専用のクリスタル配置パズル。4×4・6×6・8×8の全1,000問。",
         "url":  "./crystal-block/",
-        "version":  "Web試遊版 v1.9 · クリア結果演出",
+        "version":  "Web試遊版 v2.0 · 全1,000問",
         "cta":  "ゲームを開く"
     },
     {

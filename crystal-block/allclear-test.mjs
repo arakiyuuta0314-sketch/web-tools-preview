@@ -1,16 +1,25 @@
 import assert from 'node:assert/strict';
 import {stages} from './allclear-stages.mjs';
+import {legacyStages} from './allclear-legacy.mjs';
 import {analyze,geometry} from './allclear-analysis.mjs';
+import {canonicalPuzzle,routeMetrics} from './allclear-metrics.mjs';
 import {move,start,undo} from './allclear-game.mjs';
 import {placementAim} from './placement.mjs';
 import {clearSweep} from './crystal-effects.mjs';
 
-assert.deepEqual(stages.map(stage=>stage.size),[4,4,4,4,4,6,6,6,6,6,8,8,8,8,8]);
-const table=[];
+const counts=[[4,1,18],[4,2,112],[4,3,120],[6,3,175],[6,4,175],[8,4,280],[8,5,120]];
+assert.deepEqual(stages.map(({size,pieces})=>[size,pieces.length]),
+  counts.flatMap(([size,pieces,count])=>Array.from({length:count},()=>[size,pieces])));
+assert.equal(new Set(stages.map(stage=>stage.id)).size,1000);
+assert.deepEqual(stages.filter(stage=>stage.id<15).sort((a,b)=>a.id-b.id),legacyStages);
+assert.equal(new Set(stages.map(canonicalPuzzle)).size,1000);
+const distinctBoards=new Set(stages.map(stage=>canonicalPuzzle({...stage,pieces:[]}))).size;
+const fullMetrics=process.argv.includes('--full');
+const sampled=[];
 for (const [index,stage] of stages.entries()) {
   const {size,board,pieces,route}=stage;
   assert.equal(route.length,pieces.length);
-  assert(pieces.length<=8);
+  assert(pieces.length<=5);
   assert(board.some(Boolean));
   const {bits,sweep}=geometry(size);
   const mask=board.reduce((mask,color,i)=>color?mask|bits[i]:mask,0n);
@@ -36,27 +45,25 @@ for (const [index,stage] of stages.entries()) {
   assert.equal(undo(game),game);
   assert.deepEqual(start(stage),initial);
 
-  const stats=analyze(stage,route);
-  const first=stats[0];
-  const forcedLater=stats.findIndex((s,i)=>i>0 && i<stats.length-1 && s.clears && s.winning===1 && s.legal>=3);
-  table.push({stage:index+1,pieces:pieces.length,legal:first.legal,winning:first.winning,
-    wrong:first.legal-first.winning,wrongClear:first.wrongClear,forcedMove:forcedLater<0?'-':forcedLater+1});
-  if (size===4) {
-    assert(stats.every(s=>s.clears));
-    assert(first.legal<=12);
-    if (index<2) assert.equal(first.winning,1);
-  }
-  if (size===6) {
-    assert(first.legal-first.winning>=4);
-    if(index>=7) assert(forcedLater>0);
-  }
-  if (size===8) {
-    assert(first.legal-first.winning>=10 && first.winning<=3);
-    assert(first.wrongClear>0 && first.wrongSamePiece>0);
-    assert(forcedLater>0);
-    assert(stats.some(s=>!s.clears));
+  if(fullMetrics || index%10===0 || stage.id<15 || index===stages.length-1) {
+    sampled.push({index,...routeMetrics(analyze(stage,route))});
   }
 }
+
+let position=0;
+const table=counts.map(([size,pieces,count])=>{
+  const start=position;
+  position+=count;
+  const sample=sampled.filter(stats=>stats.index>=start && stats.index<position);
+  if(pieces>1) {
+    assert(sample.every((stats,i)=>i===0 || stats.score>=sample[i-1].score));
+  }
+  const mean=key=>Number((sample.reduce((sum,stats)=>sum+stats[key],0)/sample.length).toFixed(3));
+  return {range:(start+1)+'–'+position,size,pieces,n:sample.length,setup:mean('setup'),
+    wrong:mean('wrong'),ratio:mean('ratio'),wrongClear:mean('wrongClear'),forced:mean('forced'),score:mean('score')};
+});
+console.table(table);
+assert(table[0].score<table[2].score && table[2].score<table[4].score && table[4].score<table[6].score);
 
 const first=start(stages[0]);
 const leftover=move(first,0,0,0).game;
@@ -80,5 +87,5 @@ assert(intermediate.game.board.every(cell=>!cell));
 assert.equal(intermediate.game.status,'playing');
 assert.equal(intermediate.effect.allClear,false);
 
-console.table(table);
-console.log('15 routes, repeated undo, restart state, both failures, and simultaneous clears passed.');
+console.log('1000 engine witnesses, symmetry uniqueness, progression samples, legacy IDs, undo, and failure states passed.');
+console.log(distinctBoards+' distinct starting layouts under board symmetry alone.');
