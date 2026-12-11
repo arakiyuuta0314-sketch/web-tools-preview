@@ -4,41 +4,48 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex,nofollow">
-  <meta name="preview-build" content="4">
-  <script src="../preview-updater.js?_previewAsset=4-c2a758f21c4d7b87"></script>
+  <meta name="preview-build" content="5">
+  <script src="../preview-updater.js?_previewAsset=5-c2a758f21c4d7b87"></script>
   <title>クリスタルブロックパズル</title>
-  <link rel="stylesheet" href="./crystal.css?_previewAsset=4">
-  <link rel="stylesheet" href="./allclear.css?_previewAsset=4">
+  <link rel="stylesheet" href="./crystal.css?_previewAsset=5">
+  <link rel="stylesheet" href="./allclear.css?_previewAsset=5">
 </head>
 <body class="kit-template">
   <main id="home" data-screen="home">
     <div class="home-content">
       <div class="kit-hero">
-        <div class="kit-logo"><img src="./logo.svg?_previewAsset=4" alt=""></div>
+        <div class="kit-logo"><img src="./logo.svg?_previewAsset=5" alt=""></div>
         <h1>クリスタルブロック</h1>
+        <p>すべてのピースを置いて、盤面を全消し</p>
       </div>
-      <div class="kit-home-actions home-modes">
-        <button class="kit-primary home-mode" data-action="challenge" type="button">
-          <span class="kit-feature-icon" aria-hidden="true">◆</span>
-          <span><strong>全消しチャレンジ</strong><small data-slot="challenge-progress"></small></span>
-          <span class="chevron" aria-hidden="true">›</span>
+      <div class="home-progress">
+        <strong>全消しチャレンジ</strong>
+        <span data-slot="challenge-progress"></span>
+        <progress id="total-progress" aria-label="全ステージの進捗"></progress>
+      </div>
+      <div class="home-actions">
+        <div id="difficulty-options" role="group" aria-label="難易度を選ぶ"></div>
+        <button class="home-resume" data-action="resume" type="button" hidden>
+          <strong>つづきから</strong><small id="resume-stage"></small><span class="chevron" aria-hidden="true">›</span>
         </button>
+        <div class="home-duo">
+          <button data-action="how-to" type="button">
+            <span class="card-heading"><span class="card-icon" aria-hidden="true">▤</span><strong>遊び方</strong></span>
+            <small>ピースの置き方</small>
+          </button>
+          <button data-action="records" type="button">
+            <span class="card-heading"><span class="card-icon" aria-hidden="true">✓</span><strong>クリア記録</strong></span>
+            <small>ステージの達成状況</small>
+          </button>
+        </div>
       </div>
     </div>
-    <small data-preview-version>Web試遊版 v1.7 · 全消し専用UI · Build 4</small>
+    <small data-preview-version>Web試遊版 v1.8 · ホーム刷新 · Build 5</small>
   </main>
   <main id="allclear" hidden>
-    <section id="difficulty" class="menu" aria-labelledby="difficulty-title" hidden>
-      <header class="screen-header">
-        <button data-action="home" type="button" aria-label="ホームに戻る">‹</button>
-        <h2 id="difficulty-title">難易度を選ぶ</h2>
-      </header>
-      <div id="difficulty-options" class="menu-options"></div>
-      <button class="kit-primary menu-resume" data-action="resume" type="button">つづきから<small id="resume-stage"></small></button>
-    </section>
     <section id="stage-picker" class="menu" aria-labelledby="tier-title" hidden>
       <header class="screen-header">
-        <button data-action="difficulty" type="button" aria-label="難易度選択に戻る">‹</button>
+        <button data-action="home" type="button" aria-label="ホームに戻る">‹</button>
         <h2 id="tier-title"></h2>
       </header>
       <div id="stage-buttons" class="menu-options"></div>
@@ -64,6 +71,24 @@
       </nav>
     </section>
   </main>
-  <script type="module" src="./allclear-app.mjs?_previewAsset=4"></script>
+  <dialog id="how-to" class="home-detail" aria-labelledby="how-to-title">
+    <h2 id="how-to-title">遊び方</h2>
+    <div class="rule-example" aria-hidden="true">
+      <i class="gem"></i><i class="gem"></i><i class="gem"></i><i class="gem c2"></i>
+      <span>→</span><i></i><i></i><i></i><i></i>
+    </div>
+    <ol>
+      <li>ピースをドラッグして空いているマスに置きます。タップ操作では、ピースを選んで◇を置きたいマスに合わせます。</li>
+      <li>横一列または縦一列が埋まると、その列が消えます。</li>
+      <li>すべてのピースを使い、盤面を空にするとクリアです。</li>
+    </ol>
+    <form method="dialog"><button type="submit">ホームに戻る</button></form>
+  </dialog>
+  <dialog id="records" class="home-detail" aria-labelledby="records-title">
+    <h2 id="records-title">クリア記録</h2>
+    <div id="record-list"></div>
+    <form method="dialog"><button type="submit">ホームに戻る</button></form>
+  </dialog>
+  <script type="module" src="./allclear-app.mjs?_previewAsset=5"></script>
 </body>
 </html>
