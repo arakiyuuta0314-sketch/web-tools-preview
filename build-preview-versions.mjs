@@ -8,7 +8,7 @@ const legacy = new Map([
   ['coin-jar', 'coin-jar'], ['myprof', 'myprof'], ['wish-note', 'wish-note'],
   ['hoshikuzu', 'hoshikuzu'], ['hanafuda', 'hanafuda'], ['number-sum', 'number-sum'],
   ['number-match', 'number-match'], ['line-connect', 'line-connect'],
-  ['app-030', 'app-030'], ['diamond-dig', 'diamond-dig'],
+  ['app-030', 'app-030'],
 ]);
 const buildMeta = /(<meta name="preview-build" content=")(\d+)(">)/g;
 const versionSlot = /(<small data-preview-version>)[^<]*(<\/small>)/g;
