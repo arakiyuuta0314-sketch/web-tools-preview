@@ -47,7 +47,7 @@ const shardShapes=[
 const particleLimit=96;
 const densities={single:4,multi:5,'combo-2':5,'combo-3':6,'combo-5':8,'all-clear':8};
 
-export function mountCrystalEffects(root,settings,el,size=8) {
+export function mountCrystalEffects(root,settings,el,size=8,{compactAllClear=false}={}) {
   const placement=el('div','effect-grid placement-effects');
   const clear=el('div','effect-grid clear-effects');
   root.append(placement,clear);
@@ -80,6 +80,7 @@ export function mountCrystalEffects(root,settings,el,size=8) {
 
   function show(result,profile,color) {
     if(document.hidden||settings.motion===false||preference.matches) { reset(); return 0; }
+    const compact=compactAllClear&&result.allClear;
     clearTimeout(impactTimer);
     placement.replaceChildren();
     for(const i of result.cells) {
@@ -90,7 +91,14 @@ export function mountCrystalEffects(root,settings,el,size=8) {
       placement.append(impact);
     }
     impactTimer=setTimeout(()=>placement.replaceChildren(),profiles.place.duration);
-    if(!result.lines) return Math.max(profile.duration,clearUntil-performance.now());
+    if(!result.lines) {
+      if(compact) {
+        clearTimeout(clearTimer);
+        clearOverlay();
+        return result.cells.length ? profiles.place.duration : 0;
+      }
+      return Math.max(profile.duration,clearUntil-performance.now());
+    }
 
     clearTimeout(clearTimer);
     clearOverlay();
@@ -107,7 +115,7 @@ export function mountCrystalEffects(root,settings,el,size=8) {
 
     const count=result.cleared.length;
     const density=densities[profile.tier];
-    const stars=result.allClear?24:0;
+    const stars=result.allClear&&!compact?24:0;
     const budget=Math.min(particleLimit-stars,count*density);
     result.cleared.forEach(({i,color},index)=>{
       const group=el('span','breaking c'+color);
@@ -139,7 +147,7 @@ export function mountCrystalEffects(root,settings,el,size=8) {
       clear.append(group);
     });
 
-    if(result.allClear) {
+    if(stars) {
       clear.append(el('i','starburst'),el('i','nova'),el('i','nova echo'),el('i','nova overtone'));
       for(let n=0;n<stars;n++) {
         const star=el('i','starlight');
@@ -152,15 +160,25 @@ export function mountCrystalEffects(root,settings,el,size=8) {
       }
     }
 
-    const text=el('div','burst '+profile.tier);
-    if(result.allClear) text.append(el('strong','','全消し！'));
-    else if(result.combo>1&&result.lines===1) text.append(el('strong','combo-count',String(result.combo)),el('span','combo-label','COMBO'));
-    else text.append(el('strong','',result.lines+' ライン'));
-    if(settings.score!==false) text.append(el('small','score-gain','+'+result.points.toLocaleString()+' 点'));
-    clear.append(text);
-    clearUntil=performance.now()+profile.duration;
-    clearTimer=setTimeout(clearOverlay,profile.duration);
-    return profile.duration;
+    if(!compact) {
+      const text=el('div','burst '+profile.tier);
+      if(result.allClear) text.append(el('strong','','全消し！'));
+      else if(result.combo>1&&result.lines===1) text.append(el('strong','combo-count',String(result.combo)),el('span','combo-label','COMBO'));
+      else text.append(el('strong','',result.lines+' ライン'));
+      if(settings.score!==false) text.append(el('small','score-gain','+'+result.points.toLocaleString()+' 点'));
+      clear.append(text);
+    }
+    let duration=profile.duration;
+    if(compact) {
+      const animations=[...clear.getAnimations({subtree:true}),...placement.getAnimations({subtree:true})];
+      const start=document.timeline.currentTime;
+      // Start the CSS animations on the same timeline tick as their cleanup timer.
+      for(const animation of animations) animation.startTime=start;
+      duration=Math.max(0,...animations.map(animation=>animation.effect.getComputedTiming().endTime));
+    }
+    clearUntil=performance.now()+duration;
+    clearTimer=setTimeout(clearOverlay,duration);
+    return duration;
   }
   return {show,reset,dispose};
 }

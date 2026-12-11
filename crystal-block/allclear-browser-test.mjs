@@ -33,6 +33,7 @@ try {
     page.on('pageerror',error=>errors.push(error.message));
     page.on('response',response=>{if(response.status()>=400) errors.push(response.url());});
     const play=page.locator('#play');
+    const result=page.locator('#clear-result');
     const button=id=>page.locator('[data-action='+id+']');
     const piece=slot=>page.locator('[data-piece="'+slot+'"]');
     const cell=index=>page.locator('[data-cell="'+index+'"]');
@@ -153,16 +154,77 @@ try {
     await button('undo').tap();
     assert.equal(await play.getAttribute('data-status'),'playing');
     assert(await piece(0).isEnabled());
+    await page.evaluate(()=>{
+      const play=document.querySelector('#play');
+      const dialog=document.querySelector('#clear-result');
+      const effects=play.querySelector('.effects');
+      const observer=new MutationObserver(()=>{
+        if(play.dataset.status==='cleared'&&!window.clearTiming) {
+          const fragments=[...effects.querySelectorAll('.fragment,.sparkle')];
+          window.clearTiming={
+            started:performance.now(),
+            duration:Math.max(...effects.getAnimations({subtree:true}).map(animation=>animation.effect.getComputedTiming().endTime)),
+            fragments:fragments.length,
+            extras:effects.querySelectorAll('.nova,.starburst,.starlight,.burst').length,
+            openDuringEffects:dialog.open
+          };
+          requestAnimationFrame(()=>{
+            window.clearTiming.fragmentsActive=fragments.some(fragment=>
+              fragment.getAnimations().some(animation=>animation.playState==='running'));
+            window.clearTiming.openDuringEffects||=dialog.open;
+          });
+        }
+        if(dialog.open) {
+          window.clearTiming.delay=performance.now()-window.clearTiming.started;
+          window.clearTiming.fragmentsAtOpen=effects.querySelectorAll('.fragment,.sparkle').length;
+          observer.disconnect();
+        }
+      });
+      observer.observe(play,{attributes:true,attributeFilter:['data-status']});
+      observer.observe(dialog,{attributes:true,attributeFilter:['open']});
+    });
     await dragMove(stages[0],stages[0].route[0],viewport.width===320);
     assert.equal(await play.getAttribute('data-status'),'cleared');
-    assert.equal(await page.locator('.effects .nova').count(),3);
+    assert(await button('undo').isDisabled());
+    assert(await button('restart').isDisabled());
+    assert(await button('stages').isDisabled());
+    await button('next').evaluate(node=>node.click());
+    assert.equal(await play.getAttribute('data-stage'),'1');
     await visibleFit('#play');
+    await result.waitFor();
+    const timing=await page.evaluate(()=>window.clearTiming);
+    assert.equal(timing.duration,520);
+    assert(timing.fragments>0&&timing.fragmentsActive);
+    assert.equal(timing.openDuringEffects,false);
+    assert.equal(timing.fragmentsAtOpen,0);
+    assert.equal(timing.extras,0);
+    assert(timing.delay>=timing.duration-20&&timing.delay<=timing.duration+50,JSON.stringify(timing));
+    await result.evaluate(node=>Promise.all(node.getAnimations().map(animation=>animation.finished)));
+    await visibleFit('#clear-result');
+    const bounds=await result.boundingBox();
+    assert(Math.abs(bounds.x+bounds.width/2-viewport.width/2)<1);
+    assert(Math.abs(bounds.y+bounds.height/2-viewport.height/2)<1);
+    assert.equal(await result.locator('h2').textContent(),'全消しクリア！');
+    assert.equal(await result.locator('#result-stage').textContent(),'ステージ 1');
+    assert.equal(await result.locator('#result-pieces').textContent(),'使用ピース 1 / 1');
+    assert.equal(await result.locator('#result-tier').textContent(),'初級 1 / 5 クリア');
+    assert.deepEqual(await result.locator('#result-progress').evaluate(node=>[node.value,node.max]),[1,5]);
+    assert(await result.locator('#result-complete').isHidden());
+    assert(await button('next').evaluate(node=>node===document.activeElement));
+    await page.keyboard.press('Escape');
+    assert(await result.isVisible());
+    await page.keyboard.press('Tab');
+    assert(await button('result-stages').evaluate(node=>node===document.activeElement));
     await button('next').tap();
     await page.waitForFunction(()=>document.querySelector('#play').dataset.stage==='2',null,{timeout:1500}).catch(error=>{throw new Error(JSON.stringify(errors),{cause:error});});
     assert.equal(await play.getAttribute('data-stage'),'2');
     await tapMove(stages[1],stages[1].route[0]);
     assert.equal(await play.getAttribute('data-status'),'cleared');
-    await button('restart').tap();
+    await button('result-stages').click();
+    await visibleFit('#stage-picker');
+    assert.equal(await stageButton(2).getAttribute('data-cleared'),'true');
+    assert(await stageButton(2).evaluate(node=>node===document.activeElement));
+    await stageButton(2).tap();
     assert.equal(await play.getAttribute('data-status'),'playing');
     assert(await button('undo').isDisabled());
     await page.reload();
@@ -187,7 +249,8 @@ try {
     await visibleFit('#play');
     for (const turn of stages[5].route) await tapMove(stages[5],turn);
     assert.equal(await play.getAttribute('data-status'),'cleared');
-    await returnHome();
+    await button('result-home').tap();
+    await visibleFit('#home');
     await button('resume').tap();
     assert.equal(await play.getAttribute('data-stage'),'3');
     await choose(4);
@@ -203,13 +266,39 @@ try {
     assert.equal(await page.locator('.piece:enabled').count(),5);
     for (const turn of final.route) await tapMove(final,turn);
     assert.equal(await play.getAttribute('data-status'),'cleared');
-    assert(await button('next').isHidden());
-    await visibleFit('#play');
-    await choose(2);
-    assert.equal(await play.getAttribute('data-stage'),'2');
+    await result.waitFor();
+    assert.equal(await button('next').textContent(),'ステージ一覧へ');
+    assert.equal(await result.locator('#result-pieces').textContent(),'使用ピース 5 / 5');
+    assert.equal(await result.locator('#result-tier').textContent(),'上級 1 / 5 クリア');
+    assert(await result.locator('#result-complete').isHidden());
+    await page.keyboard.press('Enter');
+    await visibleFit('#stage-picker');
+    assert(await stageButton(15).evaluate(node=>node===document.activeElement));
     await page.evaluate(()=>localStorage.setItem('app016-crystal-allclear-v1',
-      JSON.stringify(Array.from({length:15},(_,i)=>i))));
+      JSON.stringify(Array.from({length:14},(_,i)=>i))));
     await page.reload();
+    await button('resume').tap();
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.evaluate(()=>{
+      const play=document.querySelector('#play');
+      const observer=new MutationObserver(()=>{
+        if(play.dataset.status!=='cleared') return;
+        window.reducedClear={
+          open:document.querySelector('#clear-result').open,
+          effects:play.querySelectorAll('.clear-effects > *, .placement-effects > *').length
+        };
+        observer.disconnect();
+      });
+      observer.observe(play,{attributes:true,attributeFilter:['data-status']});
+    });
+    for (const turn of final.route) await tapMove(final,turn);
+    await result.waitFor();
+    assert.deepEqual(await page.evaluate(()=>window.reducedClear),{open:true,effects:0});
+    assert.equal(await result.evaluate(node=>getComputedStyle(node).animationName),'none');
+    assert.equal(await result.locator('#result-tier').textContent(),'上級 5 / 5 クリア');
+    assert(await result.locator('#result-complete').isVisible());
+    await visibleFit('#clear-result');
+    await button('result-home').tap();
     await visibleFit('#home');
     assert.equal(await page.locator('[data-slot=challenge-progress]').textContent(),'15 / 15 クリア');
     assert(await button('resume').isHidden());
