@@ -7,6 +7,9 @@ import {placementAim,pieceGeometry,tapOrigin,dragOffset,pointerAim,releasePlacem
 const get=selector=>document.querySelector(selector);
 const control=action=>get('[data-action='+action+']');
 const play=get('#play'), picker=get('#stage-picker'), boardFrame=get('.board-frame');
+const home=get('#home'), allclear=get('#allclear');
+const homeSlot=name=>home.shadowRoot.querySelector('[data-slot='+name+']');
+const primary=home.shadowRoot.querySelector('[data-action=play]');
 const board=get('.crystal-board'), tray=get('.tray'), message=get('.message'), footprint=get('.footprint');
 const restartButton=control('restart'), nextButton=control('next'), undoButton=control('undo');
 const progressKey='app016-crystal-allclear-v1';
@@ -34,6 +37,32 @@ const completed=readProgress();
 let stageIndex,stage,game,squares,effects;
 let selected=-1, drag=null, notice='';
 const canUsePiece=i=>game.status==='playing' && Boolean(game.pieces[i]);
+const firstUncompleted=()=>stages.findIndex((_,index)=>!completed.has(index));
+
+function homeStage() {
+  const first=firstUncompleted();
+  return first>=0 && game && game.status!=='cleared' ? stageIndex : first;
+}
+
+function showHome(focus=true) {
+  resetDrag();
+  effects?.reset();
+  const index=homeStage();
+  homeSlot('play-label').textContent=index<0?'ステージ選択':'プレイ';
+  homeSlot('play-detail').textContent=index<0?'全ステージクリア':
+    'ステージ '+(index+1)+(index===stageIndex?'の続き':'');
+  homeSlot('stages-description').textContent=completed.size+' / '+stages.length+' クリア';
+  allclear.hidden=true;
+  home.hidden=false;
+  if(focus) primary.focus({preventScroll:true});
+}
+
+function showPlay() {
+  home.hidden=true;
+  allclear.hidden=false;
+  picker.hidden=true;
+  play.hidden=false;
+}
 
 function openStage(index) {
   resetDrag();
@@ -60,14 +89,13 @@ function openStage(index) {
   });
   board.replaceChildren(...squares);
   tray.style.setProperty('--slots',game.pieces.length);
-  picker.hidden=true;
-  play.hidden=false;
+  showPlay();
   render();
 }
 
-function showStages() {
+function showStages(fromHome=false) {
   resetDrag();
-  effects.reset();
+  effects?.reset();
   const groups=[4,6,8].map((size,group)=>{
     const section=el('section','stage-group');
     const buttons=el('div','stage-buttons');
@@ -87,9 +115,13 @@ function showStages() {
     return section;
   });
   get('#stage-groups').replaceChildren(...groups);
+  home.hidden=true;
+  allclear.hidden=false;
   play.hidden=true;
+  control('resume').hidden=fromHome;
+  control('back').hidden=!fromHome;
   picker.hidden=false;
-  picker.querySelector('[aria-current=true]')?.focus({preventScroll:true});
+  (picker.querySelector('[aria-current=true]')||picker.querySelector('[data-stage]')).focus({preventScroll:true});
 }
 
 function render() {
@@ -157,11 +189,23 @@ undoButton.onclick=()=>{
   if(undoButton.disabled) restartButton.focus({preventScroll:true});
 };
 restartButton.onclick=()=>openStage(stageIndex);
-control('stages').onclick=showStages;
+control('stages').onclick=()=>showStages();
+control('home').onclick=()=>showHome();
+control('back').onclick=()=>showHome();
 control('resume').onclick=()=>{
-  picker.hidden=true;
-  play.hidden=false;
+  showPlay();
   control('stages').focus({preventScroll:true});
+};
+home.shadowRoot.querySelector('[data-action=stage-select]').onclick=()=>showStages(true);
+primary.onclick=()=>{
+  const index=homeStage();
+  if(index<0) {
+    showStages(true);
+    return;
+  }
+  if(index===stageIndex && game.status!=='cleared') showPlay();
+  else openStage(index);
+  (tray.querySelector('button:enabled')||restartButton).focus({preventScroll:true});
 };
 // Touch release remains actionable even when the browser suppresses a click
 // following a board drag. The normal click path remains for mouse and keyboard.
@@ -340,6 +384,4 @@ window.addEventListener('pointerup',event=>{
 bindPointerCancellation(window,()=>drag,resetDrag);
 
 for(const surface of [tray,board]) surface.addEventListener('contextmenu',event=>event.preventDefault());
-const first=stages.findIndex((_,index)=>!completed.has(index));
-openStage(Math.max(0,first));
-if(first<0) showStages();
+showHome(false);

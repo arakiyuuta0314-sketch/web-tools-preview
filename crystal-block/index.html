@@ -6,16 +6,32 @@
   <meta name="robots" content="noindex,nofollow">
   <title>クリスタルブロックパズル</title>
   <link rel="stylesheet" href="./crystal.css?v=allclear1">
-  <link rel="stylesheet" href="./allclear.css?v=allclear1">
+  <link rel="stylesheet" href="./allclear.css?v=allclear3">
 </head>
 <body class="kit-template">
-  <main id="allclear">
+  <div id="home">
+    <template shadowrootmode="open">
+      <link rel="stylesheet" href="./layout.css?v=allclear3">
+      <div class="kit-template">
+        <main id="shell">
+          <section data-screen="home" class="kit-screen kit-centered">
+            <div class="kit-hero"><div class="kit-logo" data-slot="logo"><img src="./logo.svg" alt=""></div><h1 data-slot="title" tabindex="-1">クリスタルブロック</h1><p data-slot="subtitle">ピースをすべて使って、宝石を全消し</p></div>
+            <div class="kit-home-actions">
+              <button class="kit-primary kit-play" data-action="play" type="button"><span class="kit-play-heading"><span class="kit-play-icon" aria-hidden="true">▶</span><strong data-slot="play-label">プレイ</strong></span><small data-slot="play-detail"></small></button>
+              <button class="kit-feature" data-action="stage-select" type="button"><span class="kit-feature-icon" data-slot="stages-icon" aria-hidden="true">▦</span><span><strong data-slot="stages-title">ステージ選択</strong><small data-slot="stages-description"></small></span><span class="kit-feature-arrow" aria-hidden="true">›</span></button>
+            </div>
+          </section>
+        </main>
+      </div>
+    </template>
+  </div>
+  <main id="allclear" hidden>
     <header class="heading">
       <h1>クリスタルブロック</h1>
       <p>ピースをすべて使って、宝石を全消し</p>
     </header>
-    <section id="play" aria-label="パズル">
-      <div class="stage-line"><strong id="stage-label"></strong><span id="stage-size"></span></div>
+    <section id="play" aria-label="パズル" hidden>
+      <div class="stage-line"><button data-action="home" type="button">ホーム</button><strong id="stage-label"></strong><span id="stage-size"></span></div>
       <div class="puzzle-board">
         <div class="board-frame">
           <div class="crystal-board" aria-label="盤面"></div>
@@ -35,8 +51,9 @@
     <section id="stage-picker" aria-label="ステージ選択" hidden>
       <div id="stage-groups"></div>
       <button data-action="resume" type="button">パズルに戻る</button>
+      <button data-action="back" type="button">ホームに戻る</button>
     </section>
   </main>
-  <script type="module" src="./allclear-app.mjs?v=allclear2"></script>
+  <script type="module" src="./allclear-app.mjs?v=allclear3"></script>
 </body>
 </html>
