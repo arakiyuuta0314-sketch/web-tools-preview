@@ -1,5 +1,5 @@
-import {bank} from './allclear-bank.mjs?_previewAsset=10';
-import {legacyStages,shapePool} from './allclear-legacy.mjs?_previewAsset=10';
+import {bank} from './allclear-bank.mjs?_previewAsset=11';
+import {legacyStages,shapePool} from './allclear-legacy.mjs?_previewAsset=11';
 
 // The array defines display order. Only the independent IDs are persisted.
 export function decodeStage(record) {

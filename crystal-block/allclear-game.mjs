@@ -1,5 +1,5 @@
-import {place} from './engine.mjs?_previewAsset=10';
-import {placementAim} from './placement.mjs?_previewAsset=10';
+import {place} from './engine.mjs?_previewAsset=11';
+import {placementAim} from './placement.mjs?_previewAsset=11';
 
 export function start(stage) {
   return {board:stage.board.slice(),pieces:stage.pieces.slice(),size:stage.size,status:'playing',previous:null};

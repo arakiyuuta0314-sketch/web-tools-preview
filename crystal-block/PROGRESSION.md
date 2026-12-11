@@ -1,5 +1,135 @@
 # APP016 progression audit
 
+## v2.4 advanced tier
+
+The baseline is v2.3 Build 10 at `0c1d1a6`, frozen as
+`allclear-bank-v23.mjs`. Stages 1–600 are identical bank records in
+identical display positions. The 400 advanced stages retain the 8×8
+board and use at most seven pieces. Both banks use the same exact
+full-route solver and weights described below.
+
+The generator restores up to three cleared lines from a successor
+board and removes a shape that intersects every restored line. It also
+reverses setup moves and replaces openings while retaining a verified
+suffix. The second pass uses additional five-piece v2.2 seeds and limits
+how many parents can share a four-piece finish. Search rejections
+include symmetry matches against v2.0 through v2.3, excessive opening
+winning share, weak early pressure and the per-candidate visit budget.
+New candidates must have at least six legal physical openings, a losing
+opening clear, three early contested turns, at least two early forced
+shapes and traps, and full-route pressure of at least 22.5.
+
+The finale requires all three early turns to be contested, forced in
+shape and to offer a losing immediate clear. At least two
+later turns must be contested and force a shape. These are separate
+lower bounds over every winning route. Finish diversity uses a
+canonical board and remaining hand along the stored engine witness.
+
+| Search | Attempts | Accepted | At least 23.44 | Finale decision criteria | Visit-cap rejections |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Benchmark | 1,800 | 71 | 46 | 38 | 183 |
+| Primary pass | 18,000 | 531 | 373 | 314 | 1,898 |
+| Diversification pass | 11,500 | 305 | 235 | 130 | 1,484 |
+
+The production passes took about 158 and 122 seconds locally, after
+baseline analysis, and checkpointed 836 symmetry-unique candidates. Each
+candidate was capped at 14,000 solver visits. Full verification capped
+each live puzzle at 250,000 and observed a maximum of 13,984.
+
+### Pressure and decision depth
+
+| Stages | v2.3 min / mean | v2.4 min / mean |
+| --- | ---: | ---: |
+| 576–600 | 22.32 / 23.44 | 22.32 / 23.44 |
+| 601–625 | 19.38 / 19.51 | 23.44 / 24.04 |
+| 626–650 | 19.70 / 19.84 | 23.44 / 24.11 |
+| 651–675 | 20.04 / 20.25 | 23.44 / 24.15 |
+| 676–700 | 20.44 / 20.64 | 23.44 / 24.23 |
+| 701–725 | 20.84 / 20.98 | 23.44 / 24.26 |
+| 726–750 | 21.14 / 21.22 | 23.45 / 24.31 |
+| 751–775 | 21.34 / 21.45 | 23.45 / 24.33 |
+| 776–800 | 21.63 / 21.79 | 23.45 / 24.38 |
+| 801–825 | 21.96 / 22.16 | 23.45 / 24.39 |
+| 826–850 | 22.38 / 22.65 | 23.45 / 24.41 |
+| 851–875 | 22.83 / 22.92 | 23.45 / 24.41 |
+| 876–900 | 23.11 / 23.28 | 23.46 / 24.42 |
+| 901–925 | 23.49 / 23.69 | 23.49 / 24.43 |
+| 926–950 | 23.92 / 24.07 | 23.53 / 24.45 |
+| 951–975 | 24.27 / 24.43 | 23.61 / 24.47 |
+| 976–1000 | 24.62 / 25.02 | 25.33 / 26.46 |
+| **601–1000** | **19.38 / 22.12** | **23.44 / 24.45** |
+| **901–1000** | **23.49 / 24.30** | **23.49 / 24.95** |
+
+The advanced maximum rose from 27.83 to 29.31. At full precision, 395
+advanced stages score at least 23.44, up from 105. The minimum is
+23.43845, so the five stages below the cutoff miss it by less than 0.002.
+The bridge mean is
+about 0.60 above the unchanged middle band. The 16 aligned window means
+increase at full precision. All 375 one-stage shifts of a 25-stage
+window are nondecreasing. The order puts the strongest 25 qualifying
+finale stages last and distributes the earlier finale stages across
+three windows to preserve both decision depth and endgame diversity.
+Individual adjacent scores dip 102 times, with a largest drop of 1.79.
+
+| Exact minimum criterion | Advanced v2.3 → v2.4 | Finale v2.3 → v2.4 |
+| --- | ---: | ---: |
+| Three early forced-shape turns | 313 → 362 | 99 → 100 |
+| Three early losing-clear trap turns | 232 → 380 | 100 → 100 |
+| At least two later contested turns | 285 → 398 | 98 → 100 |
+| At least two later forced-shape turns | 126 → 327 | 87 → 100 |
+| All four criteria and three early contested turns | 119 → 303 | 87 → 100 |
+
+Across the final 100, later contested turns averaged 2.11 → 2.81 and
+later forced-shape turns averaged 1.85 → 2.03. The average number of
+early forced physical positions fell from 2.83 to 2.49.
+
+| Stages | Version | 4 pieces | 5 pieces | 6 pieces | 7 pieces |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Advanced | v2.3 | 86 | 183 | 126 | 5 |
+| Advanced | v2.4 | 2 | 44 | 337 | 17 |
+| Finale | v2.3 | 2 | 11 | 87 | 0 |
+| Finale | v2.4 | 0 | 0 | 95 | 5 |
+
+All 400 advanced starting boards are distinct under square symmetry.
+The finale has 74 exact tray multisets and 61 generation roots.
+Its witnesses reach 100 distinct six-piece puzzles and 55 distinct
+five-piece puzzles, with at most three repeats of a five-piece puzzle.
+The shorter four-piece finishes form 10 families, with at most 24
+witnesses in a family. Selection allows at most four finale entries
+from one generation root and eight across the full advanced tier.
+
+The bank retains 703 IDs and assigns 2123–2419 to 297 replacements.
+The 103 retained advanced puzzles keep their original boards, trays
+and routes. The two other v2.3 puzzles at or above the bridge threshold
+were IDs 995 and 994. Both had five pieces and exceeded the available
+pre-finale score slots. With five pieces neither could force two shapes
+after the third move. Saved clears for removed IDs move to the archive,
+and clears for retained IDs follow the puzzle to its new position.
+
+The solver establishes that the alternatives are legal and losing.
+A fresh human playtest is needed to establish whether players find the
+traps tempting and the progression natural.
+
+The full audit classified all 1,000 live puzzles and replayed their
+witnesses through the engine. It checked historical symmetry exclusions,
+retained IDs, undo and failure states. The existing placement suite
+passed. Headless Edge passed at 320×568, 375×667, 390×844 and 430×932,
+including six- and seven-piece trays, touch or mouse placement, saved
+progress migration, and the shared updater with simulated build changes.
+
+To regenerate from an empty checkpoint, run these commands from
+`crystal-block/`. The two search passes append qualifying candidates
+so selection can run separately.
+
+```text
+node allclear-upper-generate.mjs benchmark 1 1800
+node allclear-upper-generate.mjs generate 1 18000
+node allclear-upper-generate.mjs diversify 2 11500
+node allclear-upper-generate.mjs select
+```
+
+## v2.3 audit
+
 The bank contains 1,000 stages in the original 250/350/400 split. All 250 beginner puzzles and all first-20 display positions are preserved. The remaining beginner stages are arranged in 23-stage bands that mix lower and higher measured pressure to smooth the handoff from the strict opening. Middle and advanced stages are ordered by increasing measured pressure across piece counts. Selecting a new tier starts at the low end of that tier, so Next can still step down at a tier boundary.
 
 | Board | 3 pieces | 4 pieces | 5 pieces | 6 pieces | 7 pieces | 8 pieces |
