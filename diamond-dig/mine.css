@@ -348,3 +348,7 @@ body[data-screen="game"] .coach-hole {box-shadow:0 0 0 150vmax #070b1438}
 .kit-template [data-screen=detail] .kit-game-header > [data-action=back] {grid-column:1;grid-row:1}
 .kit-template [data-screen=detail] .kit-game-header > h1 {grid-column:2;grid-row:1}
 .kit-template [data-screen=detail] .kit-game-header > span {grid-column:3;grid-row:1}
+
+.campaign-progress {display:grid;gap:8px}
+.campaign-progress label {display:grid;gap:3px}
+.campaign-progress progress {width:100%;accent-color:var(--kit-mint)}

@@ -1,12 +1,12 @@
 import {mountShell} from './shell.mjs';
-import {bank} from './bank.mjs?v=0.5';
+import {campaignOrder,nextUncleared,stageTotal} from './campaign.mjs?v=0.7';
 import {row,column,touches} from './engine.mjs';
 import {shiftDay,consecutiveDays} from './calendar.mjs';
-import {byId,tiers,jstDay,dailyPuzzle,start,operate,autoCross,validSession,hintFor} from './session.mjs?v=0.5';
+import {byId,tiers,jstDay,dailyPuzzle,start,operate,autoCross,validSession,hintFor} from './session.mjs?v=0.7';
 import {createGameAudio,motionEnabled,vibrate} from './game-feedback.mjs';
 import {excavate,celebrate} from './mine-effects.mjs';
 
-import {practicePuzzle,practiceMark,practiceMiss,practiceSingle,createCoach,ruleDiagrams} from './tutorial.mjs?v=0.5.1';
+import {practicePuzzle,practiceMark,practiceMiss,practiceSingle,createCoach,ruleDiagrams} from './tutorial.mjs?v=0.7';
 
 const key='app017.mine.v1';
 const root=document.querySelector('#shell');
@@ -22,6 +22,7 @@ const db={normal:validSession(stored?.normal,'normal')?stored.normal:null,
   }), settings,
   clearedStages:[...new Set(Array.isArray(stored?.clearedStages)?stored.clearedStages.filter(id=>byId.has(id)):[])]};
 if(db.normal?.result==='clear') recordStageClear(db.normal.puzzleId);
+db.stageOrder=campaignOrder(stored?.stageOrder,[...db.clearedStages,db.normal?.puzzleId]);
 if(stored?.tutorialCompleted===true) db.tutorialCompleted=true;
 for(const [day,value] of Object.entries(stored?.daily??{})) if(validSession(value,'daily',day)) db.daily[day]=value;
 
@@ -44,7 +45,8 @@ function button(label,run,cls) {
   return b;
 }
 shell.set('subtitle','地層を読み解く、発掘ロジックパズル');
-const stagePools=tiers.map((_,i)=>bank.filter(p=>p.tier===i+1));
+const stagePools=db.stageOrder.map(ids=>ids.map(id=>byId.get(id)));
+const stageLabel=p=>tiers[p.tier-1]+' ステージ '+(db.stageOrder[p.tier-1].indexOf(p.id)+1);
 const difficultyLabel=i=>tiers[i]+' '+(i+6)+'×'+(i+6);
 for(const [i,pool] of stagePools.entries()) {
   const choice=el('button','kit-primary');
@@ -96,7 +98,7 @@ function home(walk=false) {
   const active=db.normal?.result==='playing';
   control('resume').hidden=!active;
   shell.set('resume-detail',active?
-    tiers[byId.get(db.normal.puzzleId).tier-1]+' · '+db.normal.found.length+'個 発掘済み':'');
+    stageLabel(byId.get(db.normal.puzzleId))+' · '+db.normal.found.length+'個 発掘済み':'');
   const today=db.daily[jstDay()];
   shell.set('daily-description',today?.result==='clear'?'今日は発掘済み':today?.result==='playing'?'今日の続きから':'毎日ひとつの採掘場');
   shell.set('rank',storageFailed?el('p','coach','この端末では進み具合を保存できません。'):null);
@@ -147,7 +149,7 @@ function play(s,preserveGuide=false) {
   hint=null;
   lastHint=null;
   autoCross(s,puzzle,settings.auto);
-  shell.set('game-title',s.kind==='daily'?s.day.slice(5).replace('-','月')+'日 採掘':s.kind==='practice'?'練習場':tiers[puzzle.tier-1]+'の採掘場');
+  shell.set('game-title',s.kind==='daily'?s.day.slice(5).replace('-','月')+'日 採掘':s.kind==='practice'?'練習場':stageLabel(puzzle));
   board=el('div','mine-grid');
   board.style.setProperty('--n',puzzle.n);
   board.setAttribute('aria-label',puzzle.n+'×'+puzzle.n+'の採掘盤。行番号は左、列番号は上。');
@@ -370,16 +372,25 @@ function result() {
   const count=el('div','result-content');
   count.append(el('i',clear?'diamond':'bomb'),el('strong','',s.found.length+' / '+puzzle.n+' 個 発掘'),
     el('p','', 'ミス '+s.misses.length+' · ヒント '+s.hints));
+  const normalClear=clear&&s.kind==='normal';
+  const cleared=new Set(db.clearedStages);
+  const nextStage=normalClear?nextUncleared(stagePools[puzzle.tier-1],puzzle.id,cleared):null;
+  const tierComplete=normalClear&&!nextStage;
+  const campaignComplete=tierComplete&&db.stageOrder.every(ids=>ids.every(id=>cleared.has(id)));
   const next=()=>{
     if(s.kind==='practice') home(walkHome);
-    else if(clear&&s.kind==='normal') {
-      const pool=bank.filter(p=>p.tier===puzzle.tier);
-      newGame(pool[(pool.indexOf(puzzle)+1)%pool.length]);
-    } else if(clear) calendar(s.day);
+    else if(tierComplete) stagePage(puzzle.tier-1);
+    else if(nextStage) newGame(nextStage);
+    else if(clear) calendar(s.day);
     else newGame(puzzle,s.kind,s.day);
   };
-  popup(clear?'採掘完了！':'ライフがなくなった',count,[
-    {label:s.kind==='practice'?(walkHome?'ホームの案内へ':'ホームに戻る'):clear?(s.kind==='daily'?'カレンダー':'次の問題'):'同じ問題に再挑戦',primary:true,run:next},
+  if(campaignComplete) count.append(el('p','',stageTotal+' / '+stageTotal+' ステージ達成'));
+  const title=campaignComplete?'全ステージ制覇！':tierComplete?tiers[puzzle.tier-1]+' 全ステージクリア！':
+    clear?'採掘完了！':'ライフがなくなった';
+  const primary=s.kind==='practice'?(walkHome?'ホームの案内へ':'ホームに戻る'):
+    tierComplete?'ステージ一覧':clear?(s.kind==='daily'?'カレンダー':'次の問題'):'同じ問題に再挑戦';
+  popup(title,count,[
+    {label:primary,primary:true,run:next},
     ...(s.kind==='practice'?[]:[{label:'ホーム',run:()=>home()}])
   ],true);
 }
@@ -466,7 +477,8 @@ function stagePage(i) {
   const clearedCount=pool.filter(p=>cleared.has(p.id)).length;
   const active=pool.findIndex(p=>db.normal?.result==='playing'&&db.normal.puzzleId===p.id);
   const pageSize=20, pageCount=Math.ceil(pool.length/pageSize);
-  let page=Math.floor(Math.max(0,active)/pageSize);
+  const firstUncleared=pool.findIndex(p=>!cleared.has(p.id));
+  let page=Math.floor(Math.max(0,active>=0?active:firstUncleared)/pageSize);
   const pager=el('div','stage-pager');
   const summary=el('div','stage-summary');
   const status=el('p','stage-range');
@@ -521,6 +533,21 @@ function detail(id,back=home) {
   const panel=el('div','detail-list');
   if(id==='classic') { tutorialIntro(); return; }
   if(id==='records') {
+    const stages=new Set(db.clearedStages);
+    const stageClears=stagePools.map(pool=>pool.filter(p=>stages.has(p.id)).length);
+    const totalClears=stageClears.reduce((sum,count)=>sum+count,0);
+    panel.append(el('h2','','通常ステージ'),metrics([['クリア',totalClears+' / '+stageTotal]]));
+    const progress=el('div','kit-panel campaign-progress');
+    for(const [i,pool] of stagePools.entries()) {
+      const total=stageClears[i];
+      const label=el('label','',tiers[i]+' '+total+' / '+pool.length);
+      const bar=el('progress');
+      bar.max=pool.length;
+      bar.value=total;
+      label.append(bar);
+      progress.append(label);
+    }
+    panel.append(progress);
     const cleared=day=>db.daily[day]?.result==='clear';
     panel.append(el('h2','','デイリー'));
     panel.append(metrics([['発掘済み',Object.keys(db.daily).filter(cleared).length+'日'],['連続',consecutiveDays(jstDay(),cleared)+'日']]));
