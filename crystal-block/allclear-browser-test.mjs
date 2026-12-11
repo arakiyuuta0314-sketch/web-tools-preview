@@ -171,7 +171,21 @@ try {
       assert.equal(await play.getAttribute('data-status'),'cleared');
       assert.equal(await page.locator('.square[data-filled=true]').count(),0);
       assert(await result.isHidden());
-      await button('practice-home').tap();
+      assert(await button('practice-skip').isDisabled());
+      assert(await play.locator('.effects .fragment').count()>0);
+      await page.keyboard.press('Escape');
+      await result.waitFor();
+      assert(await result.locator('#result-stage').isVisible());
+      assert.equal(await result.locator('h2').textContent(),'全消しクリア！');
+      assert.equal(await result.locator('#result-stage').textContent(),'練習');
+      assert.equal(await result.locator('#result-pieces').textContent(),'使用ピース 2 / 2');
+      for(const selector of ['#result-tier','#result-progress','#result-complete','.result-links'])
+        assert(await result.locator(selector).isHidden());
+      assert.equal(await button('next').textContent(),'ホームへ');
+      await visibleFit('#clear-result');
+      await page.keyboard.press('Escape');
+      assert(await result.isVisible());
+      await button('next').tap();
       await page.locator('#home-coach').waitFor({timeout:3000});
       await visibleFit('#home-coach');
       assert(await page.locator('#home').evaluate(home=>home.inert));
@@ -185,6 +199,22 @@ try {
       await button('how-to').tap();
       await button('practice-start').tap();
       assert.equal(await play.getAttribute('data-stage'),'practice');
+      await page.emulateMedia({reducedMotion:'reduce'});
+      for(const [slot,index] of [[0,3],[1,7]]) {
+        await piece(slot).press('Enter');
+        assert(await cell(index).evaluate(node=>node===document.activeElement));
+        await cell(index).press('Enter');
+      }
+      assert(await result.isVisible());
+      assert.equal(await result.evaluate(node=>getComputedStyle(node).animationName),'none');
+      assert(await button('next').evaluate(node=>node===document.activeElement));
+      await page.keyboard.press('Enter');
+      await page.locator('#home-coach').waitFor();
+      await button('coach-close').tap();
+      assert.equal(await readProgress(),null);
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      await button('how-to').tap();
+      await button('practice-start').tap();
     }
     await button('practice-skip').tap();
     await page.reload();
@@ -338,6 +368,7 @@ try {
     assert.equal(await result.locator('#result-stage').textContent(),'ステージ 1');
     assert.equal(await result.locator('#result-pieces').textContent(),`使用ピース ${first.pieces.length} / ${first.pieces.length}`);
     assert.equal(await result.locator('#result-tier').textContent(),'初級 1 / 250 クリア');
+    assert(await result.locator('#result-progress').isVisible());
     assert.deepEqual(await result.locator('#result-progress').evaluate(node=>[node.value,node.max]),[1,250]);
     assert(await result.locator('#result-complete').isHidden());
     assert(await button('next').evaluate(node=>node===document.activeElement));

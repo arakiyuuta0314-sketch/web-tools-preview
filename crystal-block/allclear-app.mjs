@@ -12,6 +12,7 @@ const difficultyOptions=get('#difficulty-options');
 const board=get('.crystal-board'), tray=get('.tray'), message=get('.message'), footprint=get('.footprint');
 const restartButton=control('restart'), nextButton=control('next'), undoButton=control('undo');
 const resultDialog=get('#clear-result'), stageListButton=control('result-stages');
+const practiceSkipButton=control('practice-skip');
 const progressKey='app016-crystal-allclear-v1';
 const stageIndices=new Map(stages.map((stage,index)=>[stage.id,index]));
 const tutorialKey='app016-crystal-tutorial-v1';
@@ -269,8 +270,8 @@ function render() {
   get('#practice-actions').hidden=!practice;
   get('#play .controls:not(#practice-actions)').inert=Boolean(practice);
   control('stages').inert=Boolean(practice);
-  control('practice-home').hidden=!practice || game.status!=='cleared';
   const cleared=game.status==='cleared';
+  practiceSkipButton.disabled=cleared;
   undoButton.disabled=cleared||!game.previous;
   restartButton.disabled=control('stages').disabled=cleared;
   for(const [i,square] of squares.entries()) {
@@ -325,10 +326,6 @@ function commit(slot,x,y) {
   render();
   const feedback=feedbackFor(result.effect);
   const duration=effects.show(result.effect,feedback,color);
-  if(practice) {
-    if(game.status==='cleared') control('practice-home').focus({preventScroll:true});
-    return;
-  }
   if(game.status==='cleared') {
     if(duration>0) resultTimer=setTimeout(showClearResult,duration);
     else showClearResult();
@@ -337,20 +334,28 @@ function commit(slot,x,y) {
 
 function showClearResult() {
   if(play.hidden || game.status!=='cleared') return;
-  const tier=tiers.find(tier=>tier.size===stage.size);
+  const isPractice=Boolean(practice);
   const used=game.pieces.filter(piece=>!piece).length;
   const last=stageIndex===stages.length-1;
-  get('#result-stage').textContent='ステージ '+(stageIndex+1);
+  get('#result-stage').textContent=isPractice?'練習':'ステージ '+(stageIndex+1);
   get('#result-pieces').textContent='使用ピース '+used+' / '+stage.pieces.length;
-  const cleared=clearedIn(tier);
-  get('#result-tier').textContent=tier.name+' '+cleared+' / '+tier.entries.length+' クリア';
+  const tierLabel=get('#result-tier');
   const progress=get('#result-progress');
-  progress.max=tier.entries.length;
-  progress.value=cleared;
+  tierLabel.hidden=progress.hidden=isPractice;
+  resultDialog.setAttribute('aria-describedby',isPractice
+    ? 'result-stage result-pieces' : 'result-stage result-pieces result-tier');
+  if(!isPractice) {
+    const tier=tiers.find(tier=>tier.size===stage.size);
+    const cleared=clearedIn(tier);
+    tierLabel.textContent=tier.name+' '+cleared+' / '+tier.entries.length+' クリア';
+    progress.max=tier.entries.length;
+    progress.value=cleared;
+  }
   const complete=get('#result-complete');
   complete.textContent='おめでとう！全'+stages.length+'ステージをクリア！';
-  complete.hidden=completed.size!==stages.length;
-  nextButton.textContent=last?'ステージ一覧へ':'次のステージへ';
+  complete.hidden=isPractice || completed.size!==stages.length;
+  nextButton.textContent=isPractice?'ホームへ':last?'ステージ一覧へ':'次のステージへ';
+  get('.result-links').hidden=isPractice;
   stageListButton.hidden=last;
   resultDialog.showModal();
   nextButton.focus({preventScroll:true});
@@ -379,10 +384,10 @@ control('records').onclick=showRecords;
 // following a board drag. The normal click path remains for mouse and keyboard.
 resultDialog.addEventListener('cancel',event=>event.preventDefault());
 stageListButton.onclick=()=>{
-  if(resultDialog.open) showStages(tiers.find(tier=>tier.size===stage.size));
+  if(resultDialog.open && !practice) showStages(tiers.find(tier=>tier.size===stage.size));
 };
 control('result-home').onclick=()=>{
-  if(resultDialog.open) showHome(stage.size);
+  if(resultDialog.open && !practice) showHome(stage.size);
 };
 nextButton.addEventListener('pointerdown',e=>{
   if(e.pointerType==='touch' && e.isPrimary && resultDialog.open) nextTouch=e.pointerId;
@@ -399,7 +404,8 @@ nextButton.addEventListener('pointerup',e=>{
 });
 nextButton.onclick=()=>{
   if(!resultDialog.open || game.status!=='cleared') return;
-  if(stageIndex===stages.length-1) showStages(tiers.find(tier=>tier.size===stage.size));
+  if(practice) leavePractice(true);
+  else if(stageIndex===stages.length-1) showStages(tiers.find(tier=>tier.size===stage.size));
   else selectStage(stageIndex+1);
 };
 
@@ -421,7 +427,7 @@ function updateMessage(aim) {
   const label=practice ? [
     '光るピースを右上の枠へドラッグ。ピースと枠を順にタップしても置けます。',
     '横一列が消えました。次のピースを光る枠に置き、残りの列も消しましょう。',
-    '全消し！すべてのピースを使い、盤面を空にするとクリアです。'
+    ''
   ][practice.step] : aim?(aim.valid?'離して置く':'ここには置けません'):
     endings[game.status]??(notice||(selected<0?'ドラッグ、またはピースを選ぶ':'◇を合わせて盤面をタップ'));
   if(message.textContent!==label) message.textContent=label;
@@ -620,14 +626,13 @@ function closeCoach() {
 }
 
 control('practice-start').onclick=startPractice;
-control('practice-skip').onclick=()=>leavePractice(false);
-control('practice-home').onclick=()=>leavePractice(true);
+practiceSkipButton.onclick=()=>leavePractice(false);
 control('coach-next').onclick=()=>coachStep===2?closeCoach():showHomeCoach(coachStep+1);
 control('coach-close').onclick=closeCoach;
 window.addEventListener('resize',positionCoach);
 window.addEventListener('keydown',event=>{
   if(event.key!=='Escape') return;
-  if(practice) leavePractice(false);
+  if(practice && game.status==='playing') leavePractice(false);
   else if(!coach.hidden) closeCoach();
 });
 showHome();
