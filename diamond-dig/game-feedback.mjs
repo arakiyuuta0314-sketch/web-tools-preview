@@ -1,4 +1,4 @@
-import {allowAmbientWebAudio} from './ambient-audio.mjs?_previewAsset=2';
+import {allowAmbientWebAudio} from './ambient-audio.mjs?_previewAsset=3';
 // No automatic sound, no fallback to interruptive playback.
 export function motionEnabled(settings, env=globalThis) {
   return settings?.motion !== false && !env.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
