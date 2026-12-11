@@ -8,14 +8,15 @@ import {dragOffset,pieceGeometry} from './placement.mjs';
 const require=createRequire(import.meta.url);
 const {chromium}=require('C:/Users/User/source/repos/number-match-puzzle-ios/node_modules/playwright-core');
 const executablePath='C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
-const types={html:'text/html',css:'text/css',mjs:'text/javascript',svg:'image/svg+xml'};
+const types={html:'text/html',css:'text/css',js:'text/javascript',mjs:'text/javascript',svg:'image/svg+xml',json:'application/json'};
 const server=createServer(async (req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname;
-  const file=path==='/crystal-block/'?'index.html':path.match(/^\/crystal-block\/([\w.-]+)$/)?.[1];
+  const shared=path==='/preview-updater.js';
+  const file=shared?'preview-updater.js':path==='/crystal-block/'?'index.html':path.match(/^\/crystal-block\/([\w.-]+)$/)?.[1];
   const type=types[file?.split('.').at(-1)];
   if (!type) { res.writeHead(404).end(); return; }
   try {
-    const content=await readFile(new URL('./'+file,import.meta.url));
+    const content=await readFile(new URL((shared?'../':'./')+file,import.meta.url));
     res.writeHead(200,{'Content-Type':type+'; charset=utf-8'}).end(content);
   } catch { res.writeHead(404).end(); }
 });
@@ -24,6 +25,7 @@ let browser;
 try {
   browser=await chromium.launch({executablePath,headless:true});
   const url='http://127.0.0.1:'+server.address().port+'/crystal-block/';
+  const {version,build}=JSON.parse(await readFile(new URL('./preview-version.json',import.meta.url),'utf8'));
   for (const viewport of [{width:320,height:568},{width:390,height:844}]) {
     const context=await browser.newContext({viewport,isMobile:true,hasTouch:true});
     const page=await context.newPage();
@@ -42,7 +44,7 @@ try {
     const visibleFit=async selector=>{
       assert(await page.locator(selector).isVisible());
       const fitting=await page.locator(selector).evaluate(root=>{
-        const nodes=[root,...(root.shadowRoot||root).querySelectorAll('button,.crystal-board')].filter(node=>node.getClientRects().length);
+        const nodes=[root,...(root.shadowRoot||root).querySelectorAll('button,.crystal-board,[data-preview-version]')].filter(node=>node.getClientRects().length);
         return document.documentElement.scrollHeight<=innerHeight &&
           document.documentElement.scrollWidth<=innerWidth && scrollY===0 && nodes.every(node=>{
             const rect=node.getBoundingClientRect();
@@ -82,6 +84,8 @@ try {
 
     await page.goto(url);
     await visibleFit('#home');
+    assert.equal(await page.locator('[data-preview-version]').textContent(),version+' · Build '+build);
+    assert.equal(await page.locator('meta[name=preview-build]').getAttribute('content'),String(build));
     assert(await play.isHidden());
     assert.equal(await page.locator('#home img').evaluate(img=>img.naturalWidth>0),true);
     await button('stage-select').tap();
@@ -90,6 +94,7 @@ try {
     await visibleFit('#home');
     await button('play').tap();
     await visibleFit('#play');
+    assert(await page.locator('[data-preview-version]').isHidden());
     assert.equal(await play.getAttribute('data-stage'),'1');
     await page.evaluate(()=>localStorage.setItem('app016-crystal-endless-v1','legacy'));
     await tapMove(stages[0],{slot:0,x:0,y:0});
@@ -170,6 +175,112 @@ try {
     console.log(viewport.width+'x'+viewport.height+': viewport fit, tap, '+(viewport.width===320?'touch':'mouse')+
       ' drag, clear effects, Next, home navigation, board resumption, selection, failure recovery, undo, restart and saved progress passed.');
   }
+
+  const context=await browser.newContext();
+  const page=await context.newPage();
+  page.setDefaultTimeout(6000);
+  let remote=build-1, fail=false, navigations=0, latestHTML=false, hold;
+  let checks=0;
+  const nonces=new Set();
+  const html=await readFile(new URL('./index.html',import.meta.url),'utf8');
+  await page.route('**/crystal-block/**', async route=>{
+    const request=route.request(), target=new URL(request.url());
+    if (target.pathname.endsWith('/preview-version.json')) {
+      checks++;
+      const nonce=target.searchParams.get('_check');
+      assert(nonce && !nonces.has(nonce));
+      nonces.add(nonce);
+      if (hold) await hold;
+      if (fail) await route.abort();
+      else await route.fulfill({json:{build:remote}});
+    } else if (request.isNavigationRequest()) {
+      navigations++;
+      if (latestHTML && target.searchParams.has('_previewBuild')) {
+        await route.fulfill({contentType:'text/html',body:html
+          .replace('name="preview-build" content="'+build+'"','name="preview-build" content="'+remote+'"')
+          .replace(' · Build '+build+'</small>',' · Build '+remote+'</small>')});
+      } else await route.continue();
+    } else await route.continue();
+  });
+  const manifestResponse=()=>page.waitForResponse(response=>response.url().includes('/preview-version.json'));
+  const launch=async suffix=>{
+    await Promise.all([manifestResponse(),page.goto(url+suffix)]);
+  };
+  const notice=page.locator('#preview-update');
+  const retained='?mode=qa&tag=a%20b&tag=c#home';
+  await launch('?stale=1');
+  assert.equal(navigations,1);
+  assert(await notice.isHidden());
+  remote=build+1;
+  await page.goto(url+retained);
+  await page.waitForURL(value=>value.searchParams.get('_previewBuild')===String(remote));
+  await notice.getByText('更新版を読み込めませんでした').waitFor();
+  assert.equal(navigations,3);
+  assert(page.url().endsWith('#home'));
+  assert(page.url().includes('?mode=qa&tag=a%20b&tag=c&_previewBuild='));
+  assert(await notice.getByRole('button',{name:'更新',exact:true}).isHidden());
+  await launch('?loop=1');
+  await notice.getByText('更新版を読み込めませんでした').waitFor();
+  assert.equal(navigations,4);
+
+  remote++;
+  latestHTML=true;
+  await page.goto(url+retained);
+  await page.waitForFunction(expected =>
+    document.querySelector('meta[name=preview-build]').content===String(expected) &&
+    !location.search.includes('_previewBuild'),remote);
+  assert.equal(page.url(),url+retained);
+  assert.equal(navigations,6);
+
+  remote++;
+  let release;
+  hold=new Promise(resolve=>{release=resolve;});
+  await page.goto(url+'?active=1');
+  await page.locator('[data-action=play]').first().click();
+  const board=page.locator('#play');
+  assert(await board.isVisible());
+  release();
+  hold=null;
+  await notice.getByRole('button',{name:'更新',exact:true}).waitFor();
+  assert.equal(navigations,7);
+  assert(await board.isVisible());
+  await notice.getByRole('button',{name:'更新',exact:true}).click();
+  await page.waitForFunction(expected =>
+    document.querySelector('meta[name=preview-build]').content===String(expected) &&
+    !location.search.includes('_previewBuild'),remote);
+  assert.equal(navigations,8);
+
+  remote++;
+  await Promise.all([manifestResponse(),page.reload()]);
+  await notice.getByRole('button',{name:'更新',exact:true}).waitFor();
+  assert.equal(navigations,9);
+  await notice.getByRole('button',{name:'更新通知を閉じる'}).click();
+  remote++;
+  await Promise.all([
+    manifestResponse(),
+    page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}))),
+  ]);
+  await notice.getByRole('button',{name:'更新',exact:true}).waitFor();
+  assert.equal(navigations,9);
+  for (const [target,event] of [['window','focus'],['document','visibilitychange']]) {
+    await notice.getByRole('button',{name:'更新通知を閉じる'}).click();
+    remote++;
+    await Promise.all([
+      manifestResponse(),
+      page.evaluate(([target,event])=>globalThis[target].dispatchEvent(new Event(event)),[target,event]),
+    ]);
+    await notice.getByRole('button',{name:'更新',exact:true}).waitFor();
+    assert.equal(navigations,9);
+  }
+  fail=true;
+  const failed=page.waitForEvent('requestfailed', {predicate:request=>request.url().includes('/preview-version.json')});
+  await page.goto(url+'?offline=1');
+  await failed;
+  assert(await notice.isHidden());
+  assert.equal(navigations,10);
+  assert(checks>=10);
+  await context.close();
+  console.log('Preview updates: stale response, reload guard, newer build, query/hash preservation, active play, manual update, resume and network failure passed.');
 } finally {
   await browser?.close();
   server.close();

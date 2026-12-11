@@ -18,6 +18,10 @@ pick any stage.
 The browser saves completed stages under `app016-crystal-allclear-v1`.
 The earlier preview's storage is preserved.
 
+This preview uses the [standard preview updater](../docs/PREVIEW_UPDATES.md).
+Home shows the catalog version and generated build number. From the
+repository root, run `python build-portal.py` before publishing.
+
 ## APP-014 home template adoption
 
 Home uses the hero, primary Play button, and stage selection feature
