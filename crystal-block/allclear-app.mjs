@@ -163,7 +163,24 @@ control('resume').onclick=()=>{
   play.hidden=false;
   control('stages').focus({preventScroll:true});
 };
+// Touch release remains actionable even when the browser suppresses a click
+// following a board drag. The normal click path remains for mouse and keyboard.
+let nextTouch=null;
+nextButton.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch' && e.isPrimary && !nextButton.hidden) nextTouch=e.pointerId;
+});
+nextButton.addEventListener('pointercancel',()=>{nextTouch=null;});
+nextButton.addEventListener('pointerup',e=>{
+  const valid=nextTouch===e.pointerId && e.pointerType==='touch' &&
+    nextButton.contains(document.elementFromPoint(e.clientX,e.clientY));
+  nextTouch=null;
+  if(valid && !nextButton.hidden && game.status==='cleared') {
+    e.preventDefault();
+    nextButton.click();
+  }
+});
 nextButton.onclick=()=>{
+  if(nextButton.hidden || game.status!=='cleared') return;
   openStage(stageIndex+1);
   tray.querySelector('button:enabled')?.focus({preventScroll:true});
 };
