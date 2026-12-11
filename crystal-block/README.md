@@ -45,7 +45,7 @@ On load, the old ID array migrates to `{completed, archived}` under the
 same key. Clears for retained IDs still count and follow the puzzle to
 its new display number. Removed IDs stay in the archive. Archived clears
 do not count on Home, in the stage list, or in clear records, and they
-remain stored after subsequent clears. New puzzles use IDs 1000–1093.
+remain stored after subsequent clears. Replacement IDs start at 1094.
 Preserve the ID-to-puzzle mapping in future edits and allocate fresh IDs
 for any replacement.
 
@@ -55,64 +55,87 @@ repository root, run `python build-portal.py` before publishing.
 
 ## Stage construction and verification
 
-`allclear-bank-v2.mjs` is the frozen v2.0 baseline. The revised bank
-keeps 906 puzzles with their original boards, trays, IDs, and routes.
-It replaces 18 one-piece puzzles and 76 other stages. The rules dialog
-introduces placement, and every numbered stage uses two to five pieces.
+`allclear-bank-v21.mjs` freezes v2.1 Build 8. `allclear-bank-v2.mjs` retains
+the v2.0 snapshot. The live bank retains every eligible v2.1 puzzle with
+its original ID, starting board, tray, and stored solution. The generator
+reserves keys from both published banks, including retired puzzles, and
+allocates replacement IDs above the highest published ID.
 
-Every active puzzle has a losing choice at the opening. It must also
-either require a setup move on every solution or offer a losing immediate
-line clear with at least four legal openings and a winning-opening
-ratio of at most 35%. The analyzer checks every possible opening and
-uses a separate exact search restricted to line-clearing moves to test
-whether any clear-only solution exists. It reports immediate line
-clears, losing clears, winning clears, and winning setups. Opening
-counts use tray slots. Forced order counts positions along the stored
-witness where multiple shapes can be played but only one shape can
-still win, grouping identical pieces. Later positions on other routes
-can offer different choices.
+All 1,000 stages use three to five pieces. Every opening has legal moves
+for multiple shapes, only one of which can still win. At most 25% of
+physical opening moves win, and at least two lose. Each stage offers an
+immediate line clear that loses either at the opening or at the second
+decision after **every** winning opening. Identical pieces placed at
+the same position count as one physical move.
 
-The first 20 are two-piece puzzles that require setup. Within that group
-and the remaining piece-count bands, stages are sorted by a score using
-mandatory setup, the winning-opening ratio, losing line clears, and
-forced decisions. Raw counts of losing placements do not add points.
-Mean scores rise by band, with possible individual drops at the
-introduction and band boundaries. The score measures structural
-constraints. It cannot determine how tempting a particular move looks
-to a player.
+The first 20 are three-piece 4×4 stages. Each has exactly one winning
+physical first move, which sets up a later clear. At least one losing
+opening clears a line immediately. The exact solver classifies every
+physical opening and all second decisions after winning openings. A
+separate exact search tests whether any solution clears at every step.
+An independent search through the gameplay engine cross-checks the first
+20. Every stored solution also runs through the engine.
 
-The full audit below uses the same analyzer on both banks. A losing
-clear is counted in the percentages when at least one opening move
-immediately clears a line and leaves the puzzle unsolvable. Forced
-order and score are means.
+The piece counts progress from 3 to 4 on 4×4, 3 to 5 on 6×6, and 4 to 5
+on 8×8. Each piece-count band sorts by the share of winning openings,
+losing opening clears, mandatory setup, and traps or forced shape
+choices present after every winning opening. The introductory 20 appear
+before the rest of their band. Scores can drop at that boundary and
+between bands.
 
-| Stages | Pieces (old → new) | Mandatory setup | Losing opening clear | Forced order | Score |
+`node crystal-block/allclear-generate.mjs --benchmark` measures the
+three-piece 4×4 introduction without writing a bank.
+`--benchmark-hard` samples 20 replacements using v2.1 four-piece
+8×8 boards as starting points, also without writing the bank. Full
+generation uses a fixed seed and builds solutions backwards from the
+empty board. For 8×8 five-piece replacements it adds a move before a
+certified four-piece puzzle, allowing up to three lines in that move.
+It filters candidates by legal opening structure before search and stops
+searching an opening as soon as a second shape can win or the winning
+share exceeds 25%. A quick witness replay can reject an alternative
+ordering that already proves a candidate too easy. Search caps discard
+candidates. The generator fails
+before writing if it misses a quota. Symmetry keys transform the occupied
+board and tray shape multiset together across all eight square symmetries,
+ignoring colors and tray order. Keep the checked-in bank as the
+authoritative ID assignment when editing this generator in the future.
+
+The introduction benchmark found 20 strict three-piece stages while
+filling the 120-stage band in 3,344 trials, with zero search caps. The
+five-piece 8×8 benchmark found 20 replacements in 2,067 trials in about
+7 seconds. Full generation took about 29 seconds across 28,400 trials,
+with 343 candidates discarded at the search cap. It retained 157 stages
+and assigned IDs 1094–1936 to 843 replacements.
+
+### v2.1 Build 8 audit and revised bank
+
+Both banks were measured with the same physical-move solver. “Forced
+second shape” means the second decision forces one shape after every
+winning opening. That shape can vary with the opening. Average winning
+share is the mean of each stage's winning openings divided by its legal
+openings.
+
+| Stages | Forced opening shape | Losing opening clear | Average winning share | Forced second shape | Strict stages |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| All 1,000 | 1–5 → 2–5 | 59.8% → 69.2% | 75.2% → 78.8% | 0.93 → 0.97 | 8.00 → 8.42 |
-| First 20 | 1–2 → 2 | 0% → 100% | 15% → 10% | 0.00 → 0.00 | 1.53 → 4.46 |
-| 1–130 | 1–2 → 2 | 20.0% → 65.4% | 66.9% → 86.2% | 0.36 → 0.58 | 4.05 → 6.20 |
-| 131–250 | 3 | 45.8% → 59.2% | 75.8% → 80.0% | 0.61 → 0.68 | 6.01 → 6.61 |
-| 251–425 | 3 | 50.9% → 56.6% | 74.9% → 76.6% | 0.79 → 0.80 | 7.20 → 7.46 |
-| 426–600 | 4 | 70.9% → 72.6% | 77.7% → 77.7% | 0.89 → 0.87 | 8.51 → 8.52 |
-| 601–880 | 4 | 72.5% → 74.6% | 70.4% → 71.4% | 1.14 → 1.14 | 9.25 → 9.36 |
-| 881–1000 | 5 | 84.2% → 84.2% | 91.7% → 91.7% | 1.68 → 1.68 | 11.72 → 11.72 |
+| First 20 | 0% → 100% | 10% → 100% | 15.53% → 9.18% | 0% → 55% | 0 → 20 |
+| 4×4 · 250 | 42% → 100% | 83.20% → 90.80% | 16.74% → 13.09% | 12.40% → 50.00% | 0 → 26 |
+| 6×6 · 350 | 17.14% → 100% | 77.14% → 93.43% | 10.41% → 5.98% | 26.29% → 60.29% | 4 → 46 |
+| 8×8 · 400 | 19% → 100% | 77.50% → 94.25% | 5.40% → 5.21% | 19.25% → 79.25% | 9 → 12 |
+| All 1,000 | 24.10% → 100% | 78.80% → 93.10% | 9.99% → 7.45% | 20% → 65.30% | 13 → 84 |
 
-`node crystal-block/allclear-generate.mjs` audits the frozen bank and
-reverse-generates only for open slots using a fixed seed. It starts
-from an empty board, adds the lines a forward move would clear, then
-removes the piece. Skipping the line addition produces a setup move.
-The generator accepts only mandatory-setup replacements and checks
-uniqueness against the full old bank as well as accepted candidates.
-The uniqueness key transforms the occupied board and tray shape
-multiset together across all eight square symmetries, ignoring colors
-and tray order. The revised bank has 1,000 distinct puzzles and 927
-distinct starting boards under symmetry alone.
+The old first 20 each used two pieces, and 1 of 20 had a unique physical
+opening. Grouping duplicate tray copies accounts for the difference
+from the earlier slot-based unique-opening count and for the old 8×8
+strict count of 9 physical stages versus 6 slot-counted stages. The new
+first 20 each have at least six distinct losing openings. The five-piece
+8×8 band forces a second shape on 94.09% of its stages. Across the bank
+mandatory setup rose from 69.2% to 75.4%, while it fell from 77.5% to
+72.0% on 8×8. All 1,000 puzzles are unique under square symmetry, with
+970 distinct starting boards under board symmetry alone.
 
-The measured audit and generation took 19–26 seconds on the workstation,
-with 484 candidate attempts and zero search caps. The generator skips
-over-budget candidates and fails before writing if a quota is short.
-Changing the seed, shape pool, quotas, or scoring can change generated
-IDs. Keep the checked-in bank as the authoritative ID assignment.
+These metrics establish the available choices and their consequences.
+A fresh human playtest is still needed to judge whether the traps are
+tempting and whether the progression feels sufficiently challenging.
 
 Run these scripts from the repository root.
 
@@ -122,16 +145,7 @@ node crystal-block/placement-test.mjs
 node crystal-block/allclear-browser-test.mjs
 ```
 
-The route test replays all 1,000 witnesses through the gameplay engine
-and checks symmetry uniqueness and retained IDs. With `--full` it
-also classifies every opening in both banks. The engine regression
-test checks a v2.0 stage where the stored witness contains setup and an
-alternate solution clears every turn. The route test also checks
-repeated undo, restart state,
-both failure states, and simultaneous row and column clears. The browser
-test serves the existing preview path on a local ephemeral port and uses
-the workstation's existing Playwright Core and Edge installations. It
-checks 320×568, 375×667, 390×844, and 430×932 layouts, touch and mouse
-input, clear effects, paginated stage and record navigation, board
-resumption, the rules dialog, old and new saved progress, last-stage
-and all-stage results, and the preview updater.
+The browser suite uses local Playwright Core and Edge at 320×568, 375×667,
+390×844, and 430×932. It covers touch and mouse input, undo and failure
+recovery, clear effects and results, stage and record pagination, board
+resumption, progress migration, and the shared updater.

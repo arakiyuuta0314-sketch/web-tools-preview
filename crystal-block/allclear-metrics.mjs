@@ -24,32 +24,36 @@ export function canonicalPuzzle(stage) {
   return best;
 }
 
-export function routeMetrics({steps:stats,clearOnly}) {
-  const setup=stats.filter(step=>!step.clears).length;
-  const wrong=stats[0].legal-stats[0].winning;
-  const ratio=stats[0].winning/stats[0].legal;
-  const wrongClear=stats.reduce((sum,step)=>sum+step.wrongClear,0);
-  const forced=stats.slice(0,-1).filter(step=>step.winning===1 && step.legal>1).length;
-  const forcedOrder=stats.filter(step=>step.forcedOrder).length;
-  const mandatorySetup=!clearOnly;
+export function routeMetrics({steps:stats,next,clearOnly}) {
   const opening=stats[0];
+  const ratio=opening.winning/opening.legal;
+  const mandatorySetup=!clearOnly;
+  const nextTrap=next.length>0 && next.every(step=>step.wrongClear>0);
+  const nextForced=next.length>0 && next.every(step=>step.forcedOrder);
   const score=2*Number(mandatorySetup) - Math.log(ratio) +
-    2*Math.log1p(opening.wrongClear) + Math.log1p(wrongClear-opening.wrongClear) + forcedOrder + 0.5*forced;
-  return {setup,wrong,ratio,wrongClear,forced,forcedOrder,mandatorySetup,opening,score};
+    Math.log1p(opening.wrongClear) + Number(nextTrap) + Number(nextForced);
+  return {pieceCount:stats.length,ratio,mandatorySetup,opening,nextTrap,nextForced,score};
 }
 
-export function qualifies({mandatorySetup,opening,ratio}) {
-  return opening.legal>opening.winning && (mandatorySetup ||
-    (opening.wrongClear>0 && ratio<=0.35 && opening.legal>=4));
+export function qualifies({opening,ratio,nextTrap}) {
+  return opening.forcedOrder && opening.legal-opening.winning>=2 &&
+    ratio<=0.25 && (opening.wrongClear>0 || nextTrap);
 }
 
-export const bands=[[4,2,130],[4,3,120],[6,3,175],[6,4,175],[8,4,280],[8,5,120]];
+export function strictOpening({pieceCount,opening}) {
+  return pieceCount>=3 && opening.winning===1 && opening.forcedOrder && opening.legal>=3 &&
+    opening.wrongClear>0 && opening.winningClear===0;
+}
+
+export const bands=[[4,3,120],[4,4,130],[6,3,100],[6,4,175],[6,5,75],[8,4,180],[8,5,220]];
 
 export function distribution(entries) {
   const mean=metric=>Number((entries.reduce((sum,entry)=>sum+metric(entry),0)/entries.length).toFixed(2));
   return {n:entries.length,mandatory:mean(e=>100*e.mandatorySetup),
     openingTrap:mean(e=>100*(e.opening.wrongClear>0)), clear:mean(e=>e.opening.immediateClear),
     losingClear:mean(e=>e.opening.wrongClear), winningClear:mean(e=>e.opening.winningClear),
-    winningSetup:mean(e=>e.opening.winningSetup), forcedOrder:mean(e=>e.forcedOrder),
+    openingForced:mean(e=>100*e.opening.forcedOrder), uniqueOpening:mean(e=>100*(e.opening.winning===1)),
+    strict:entries.filter(strictOpening).length, nextForced:mean(e=>100*e.nextForced),
+    nextTrap:mean(e=>100*e.nextTrap),
     winningPct:mean(e=>100*e.ratio), score:mean(e=>e.score)};
 }

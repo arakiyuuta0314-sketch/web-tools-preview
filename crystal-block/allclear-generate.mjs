@@ -1,88 +1,140 @@
 import {writeFileSync} from 'node:fs';
 import {random} from './engine.mjs';
 import {shapePool} from './allclear-legacy.mjs';
-import {bank as baseline} from './allclear-bank-v2.mjs';
+import {bank as original} from './allclear-bank-v2.mjs';
+import {bank as baseline} from './allclear-bank-v21.mjs';
 import {decodeStage} from './allclear-stages.mjs';
 import {analyze,geometry} from './allclear-analysis.mjs';
-import {bands,canonicalPuzzle,distribution,qualifies,routeMetrics} from './allclear-metrics.mjs';
+import {bands,canonicalPuzzle,distribution,qualifies,routeMetrics,strictOpening} from './allclear-metrics.mjs';
 
 const started=performance.now();
-const pick=random('app016-v2-difficulty-rework');
-const old=baseline.map(record=>{
-  const stage=decodeStage(record);
-  return {record,stage,metrics:routeMetrics(analyze(stage,stage.route))};
-});
-const keys=new Set(old.map(({stage})=>canonicalPuzzle(stage)));
+const benchmark=process.argv.includes('--benchmark');
+const benchmarkHard=process.argv.includes('--benchmark-hard');
+const pick=random('app016-physical-opening-v3');
+const old=baseline.map(record=>({record,stage:decodeStage(record)}));
+const published=[...original.map(decodeStage),...old.map(({stage})=>stage)];
+const keys=new Set(published.map(canonicalPuzzle));
+const shapeIds=new Map(shapePool.map((shape,id)=>[JSON.stringify(shape),id]));
+let nextId=1+Math.max(...published.map(stage=>stage.id));
 const records=[];
 const report=[];
-let nextId=1000;
-console.log('Baseline',distribution(old.map(entry=>entry.metrics)));
-console.log('Baseline first 20',distribution(old.slice(0,20).map(entry=>entry.metrics)));
+let hardBases=[];
 
-for (const [size,length,total] of bands) {
-  const previous=old.filter(({stage})=>stage.size===size && stage.pieces.length===length);
-  const retained=previous.filter(({metrics})=>qualifies(metrics));
-  const needed=total-retained.length;
+function screenOpening(choices,shapes) {
+  return choices.length>=4 && new Set(choices.map(move=>shapes[move.slot])).size>1;
+}
+
+const selectedBands=benchmark?bands.slice(0,1):benchmarkHard?bands.slice(-1):bands;
+for (const [size,length,total] of selectedBands) {
+  const retained=old.filter(({stage})=>stage.size===size && stage.pieces.length===length)
+    .map(entry=>({...entry,metrics:routeMetrics(analyze(entry.stage,entry.stage.route))}))
+    .filter(({metrics})=>qualifies(metrics));
+  const needed=benchmarkHard?20:total-retained.length;
   const {bits,lines,sweep,placements}=geometry(size);
   const unions=lines.flatMap((line,i)=>[line,...lines.slice(i+1).map(other=>line|other)]);
+  const tripleUnions=size===8 && length===5?lines.flatMap((line,i)=>lines.slice(i+1)
+    .flatMap((other,j)=>lines.slice(i+j+2).map(last=>line|other|last))):[];
   const moves=shapePool.flatMap((shape,id)=>placements(shape).map(move=>({...move,id})));
-  const candidates=[];
-  const target=Math.ceil(needed*1.15);
-  const maxAttempts=target*(length===5?220:100);
-  let attempts=0, budgetMisses=0;
-  for (;candidates.length<target && attempts<maxAttempts;attempts++) {
+  function reversePlacement(board,linesAdded) {
+    const full=board|linesAdded;
+    const choices=moves.filter(({mask,id})=>(mask&full)===mask &&
+      (!linesAdded || (mask&linesAdded)) && (size!==8 || id!==0) && sweep(full^mask)===(full^mask));
+    return choices.length?choices[pick(choices.length)]:null;
+  }
+  function reverseLines(board) {
+    return unions.filter(mask=>!(mask&board) && sweep(mask|board)===board);
+  }
+  if (benchmarkHard) hardBases=old.filter(({stage})=>stage.size===8 && stage.pieces.length===4).map(({stage})=>stage);
+  const hardExtensions=size===8 && length===5?hardBases.map(stage=>{
+    const board=stage.board.reduce((mask,cell,index)=>cell?mask|bits[index]:mask,0n);
+    const route=stage.route.map(({slot,x,y})=>({id:shapeIds.get(JSON.stringify(stage.pieces[slot].shape)),x,y}));
+    const masks=[...tripleUnions,...unions].filter(mask=>!(mask&board) && sweep(mask|board)===board);
+    return {board,route,masks};
+  }).filter(base=>base.masks.length):[];
+  const added=[];
+  const seen=new Set();
+  const introduction=size===4 && length===3;
+  const minimumOccupied=size===8?(length===5?32:22):length===5?12:1;
+  let strict=retained.filter(({metrics})=>strictOpening(metrics)).length;
+  let attempts=0, analyzed=0, budgetMisses=0;
+  const maxAttempts=benchmark?20000:benchmarkHard?8000:Math.max(20000,needed*1200);
+  for (;added.length<needed && attempts<maxAttempts;attempts++) {
+    if (size===8 && attempts>0 && attempts%2000===0) {
+      console.log(`${size}/${length}: ${added.length}/${needed} after ${attempts} attempts, ${budgetMisses} search caps`);
+    }
     let board=0n;
     const reverse=[];
-    const setupRate=25+pick(50);
-    for (let depth=0;depth<length;depth++) {
-      const setup=depth>0 && pick(100)<setupRate;
-      const masks=setup?[0n]:unions.filter(mask=>!(mask&board) && sweep(mask|board)===board);
-      if (!masks.length) break;
-      const added=masks[pick(masks.length)];
-      const full=board|added;
-      const choices=moves.filter(({mask,id})=>(mask&full)===mask &&
-        (!added || (mask&added)) && (size!==8 || id!==0) && sweep(full^mask)===(full^mask));
-      if (!choices.length) break;
-      const chosen=choices[pick(choices.length)];
-      reverse.push({...chosen});
-      board=full^chosen.mask;
+    if (hardExtensions.length) {
+      const base=hardExtensions[pick(hardExtensions.length)];
+      const linesAdded=base.masks[pick(base.masks.length)];
+      const chosen=reversePlacement(base.board,linesAdded);
+      if (!chosen) continue;
+      reverse.push(...base.route.slice().reverse(),chosen);
+      board=(base.board|linesAdded)^chosen.mask;
+    } else {
+      const setupRate=size===8 || length===5?15+pick(40):35+pick(50);
+      for (let depth=0;depth<length;depth++) {
+        const setup=depth>0 && pick(100)<setupRate;
+        const masks=setup?[0n]:reverseLines(board);
+        if (!masks.length) break;
+        const linesAdded=masks[pick(masks.length)];
+        const chosen=reversePlacement(board,linesAdded);
+        if (!chosen) break;
+        reverse.push(chosen);
+        board=(board|linesAdded)^chosen.mask;
+      }
     }
-    if (reverse.length!==length || !board) continue;
+    if (reverse.length!==length || !board || new Set(reverse.map(turn=>turn.id)).size<2) continue;
     const cells=bits.map(bit=>board&bit?'1':'0').join('');
-    if (length===5 && cells.replaceAll('0','').length<18) continue;
+    if (cells.replaceAll('0','').length<minimumOccupied) continue;
     const ordered=reverse.reverse();
-    const tray=ordered.slice().sort((a,b)=>a.id-b.id);
-    const record=[null,size,cells,tray.map(turn=>turn.id),
-      ordered.map(turn=>[tray.indexOf(turn),turn.x,turn.y])];
+    // Keep occurrence identity even when a shape is used twice at the same position.
+    const tray=ordered.map((turn,index)=>({turn,index})).sort((a,b)=>a.turn.id-b.turn.id);
+    const shapes=tray.map(({turn})=>turn.id);
+    const rawKey=cells+'|'+shapes.join(',');
+    if (seen.has(rawKey)) continue;
+    seen.add(rawKey);
+    const record=[null,size,cells,shapes,
+      ordered.map(({x,y},index)=>[tray.findIndex(entry=>entry.index===index),x,y])];
     const stage=decodeStage(record);
-    const key=canonicalPuzzle(stage);
-    if (keys.has(key)) continue;
     let metrics;
-    try { metrics=routeMetrics(analyze(stage,stage.route,length===5?9500:18000)); }
-    catch (error) {
+    try {
+      const result=analyze(stage,stage.route,size===8?2600:length===5?3500:8000,{
+        maxRatio:0.25,
+        screen:(choices,shapes)=>screenOpening(choices,shapes) &&
+          ((size!==8 && length!==5) || choices.some(move=>move.clears))
+      });
+      if (!result) continue;
+      analyzed++;
+      metrics=routeMetrics(result);
+    } catch (error) {
       if (error.message!=='Search budget exceeded') throw error;
       budgetMisses++;
       continue;
     }
-    if (!qualifies(metrics) || !metrics.mandatorySetup) continue;
+    if (!qualifies(metrics)) continue;
+    const isStrict=strictOpening(metrics);
+    if (introduction && needed-added.length<=20-strict && !isStrict) continue;
+    const key=canonicalPuzzle(stage);
+    if (keys.has(key)) continue;
     keys.add(key);
-    candidates.push({record,metrics});
+    strict+=Number(isStrict);
+    record[0]=nextId++;
+    added.push({record,metrics});
   }
-  if (candidates.length<needed) throw new Error(`${size}/${length}: found ${candidates.length}/${needed} in ${attempts} attempts`);
-  candidates.sort((a,b)=>a.metrics.score-b.metrics.score);
-  const added=candidates.filter((_,i)=>Math.floor((i+1)*needed/candidates.length)>Math.floor(i*needed/candidates.length));
-  for (const {record} of added) record[0]=nextId++;
-  const ordered=[...retained,...added].sort((a,b)=>a.metrics.score-b.metrics.score);
-  // Introduce setup before mixing in puzzles that can be solved by clearing every turn.
-  const introduction=size===4 && length===2
-    ? new Set(ordered.filter(entry=>entry.metrics.mandatorySetup).slice(0,20))
-    : new Set();
-  records.push(...[...introduction,...ordered.filter(entry=>!introduction.has(entry))].map(entry=>entry.record));
-  report.push({size,length,retained:retained.length,...distribution(ordered.map(entry=>entry.metrics))});
-  console.log(`${size}/${length}: kept ${retained.length}, added ${needed}, ${attempts} attempts, ${budgetMisses} search caps`);
+  const entries=[...retained,...added].sort((a,b)=>a.metrics.score-b.metrics.score);
+  const first=introduction?entries.filter(({metrics})=>strictOpening(metrics)).slice(0,20):[];
+  console.log(`${size}/${length}: kept ${retained.length}, added ${added.length}/${needed}, ${strict} strict, ${attempts} attempts, ${analyzed} analyzed, ${budgetMisses} search caps, ${((performance.now()-started)/1000).toFixed(1)} s`);
+  if (benchmark || benchmarkHard) break;
+  if (added.length!==needed || (introduction && first.length!==20)) throw new Error('Stage quota not met');
+  const firstSet=new Set(first);
+  records.push(...[...first,...entries.filter(entry=>!firstSet.has(entry))].map(entry=>entry.record));
+  if (size===8 && length===4) hardBases=entries.map(({record})=>decodeStage(record));
+  report.push({size,length,retained:retained.length,...distribution(entries.map(entry=>entry.metrics))});
 }
-console.table(report);
-writeFileSync(new URL('./allclear-bank.mjs',import.meta.url),
-  '// Generated by allclear-generate.mjs. Keep published IDs and puzzles stable.\nexport const bank = [\n'+
-  records.map(record=>'  '+JSON.stringify(record)).join(',\n')+'\n];\n');
-console.log(`${records.length} stages in ${((performance.now()-started)/1000).toFixed(2)} s`);
+if (!benchmark && !benchmarkHard) {
+  console.table(report);
+  writeFileSync(new URL('./allclear-bank.mjs',import.meta.url),
+    '// Generated by allclear-generate.mjs. Keep published IDs and puzzles stable.\nexport const bank = [\n'+
+    records.map(record=>'  '+JSON.stringify(record)).join(',\n')+'\n];\n');
+}
