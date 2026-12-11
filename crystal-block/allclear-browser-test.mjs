@@ -38,20 +38,15 @@ try {
     const cell=index=>page.locator('[data-cell="'+index+'"]');
     const tier=size=>page.locator('button[data-size="'+size+'"]');
     const stageButton=number=>page.locator('button[data-stage="'+number+'"]');
-    const openDifficulty=async()=>{
-      await button('challenge').tap();
-      await visibleFit('#difficulty');
-    };
     const returnHome=async()=>{
       await button('stages').tap();
-      await button('difficulty').tap();
+      await visibleFit('#stage-picker');
+      assert(await button('resume').isHidden());
       await button('home').tap();
       await visibleFit('#home');
     };
     const choose=async number=>{
-      await button('stages').tap();
-      await visibleFit('#stage-picker');
-      await button('difficulty').tap();
+      await returnHome();
       await tier(stages[number-1].size).tap();
       assert.equal(await page.locator('button[data-stage]').count(),5);
       await visibleFit('#stage-picker');
@@ -107,23 +102,38 @@ try {
     assert.equal(await page.locator('#home img').evaluate(img=>img.naturalWidth>0),true);
     const logo=await page.locator('#home .kit-logo img').boundingBox();
     const title=await page.locator('#home h1').boundingBox();
-    const card=await button('challenge').boundingBox();
+    const leftTier=await tier(4).boundingBox();
+    const rightTier=await tier(8).boundingBox();
+    const progress=await page.locator('.home-progress').boundingBox();
+    const resume=await button('resume').boundingBox();
+    const howTo=await button('how-to').boundingBox();
+    const records=await button('records').boundingBox();
     const footer=await page.locator('[data-preview-version]').boundingBox();
-    assert(Math.abs(logo.width-(viewport.height<=568?220:330))<1,'HOME logo width');
-    assert(logo.y>=0 && logo.y+logo.height<=title.y && title.y+title.height<=card.y &&
-      card.y+card.height<=footer.y,'HOME logo, title, card and footer must fit without overlap');
-    assert.equal(await page.locator('#home button').count(),1);
-    assert.equal((await button('challenge').boundingBox()).height,72);
-    await openDifficulty();
-    assert.equal(await page.locator('#difficulty progress').count(),3);
+    assert(logo.y<title.y && title.y<logo.y+logo.height && title.y+title.height<progress.y);
+    assert(progress.y+progress.height<=leftTier.y && leftTier.y===rightTier.y && leftTier.x<rightTier.x);
+    assert(leftTier.y+leftTier.height<=resume.y && resume.width===progress.width);
+    assert(resume.y+resume.height<=howTo.y && howTo.y===records.y && howTo.x<records.x);
+    assert(howTo.y+howTo.height<=footer.y);
+    assert.equal(await page.locator('#difficulty-options progress').count(),3);
+    await button('how-to').tap();
+    await visibleFit('#how-to');
+    assert.match(await page.locator('#how-to ol').textContent(),/盤面を空に/);
+    await page.locator('#how-to button').tap();
+    assert(await page.locator('#how-to').isHidden());
+    assert(await button('how-to').evaluate(node=>node===document.activeElement));
+    await button('records').tap();
+    await visibleFit('#records');
+    assert.equal(await page.locator('#records li').count(),15);
+    assert.equal(await page.locator('#records [data-cleared=true]').count(),0);
+    await page.locator('#records button').tap();
+    assert(await button('records').evaluate(node=>node===document.activeElement));
     await tier(4).tap();
     await visibleFit('#stage-picker');
     assert.equal(await page.locator('button[data-stage]').count(),5);
     assert(await button('resume').isHidden());
-    await button('difficulty').tap();
     await button('home').tap();
     await visibleFit('#home');
-    await openDifficulty();
+    assert(await tier(4).evaluate(node=>node===document.activeElement));
     await button('resume').tap();
     await visibleFit('#play');
     assert(await page.locator('[data-preview-version]').isHidden());
@@ -136,7 +146,6 @@ try {
     await stageButton(1).tap();
     assert.equal(await play.getAttribute('data-status'),'leftover');
     await returnHome();
-    await openDifficulty();
     await button('resume').tap();
     assert.equal(await play.getAttribute('data-stage'),'1');
     assert.equal(await play.getAttribute('data-status'),'leftover');
@@ -159,9 +168,13 @@ try {
     await page.reload();
     await visibleFit('#home');
     assert.equal(await page.locator('[data-slot=challenge-progress]').textContent(),'2 / 15 クリア');
-    await openDifficulty();
     assert.equal(await tier(4).locator('progress').getAttribute('value'),'2');
     assert.equal(await tier(6).locator('progress').getAttribute('value'),'0');
+    await button('records').tap();
+    await visibleFit('#records');
+    assert.deepEqual(await page.locator('#records [data-cleared=true]').allTextContents(),['✓ 1','✓ 2']);
+    await page.keyboard.press('Escape');
+    assert(await page.locator('#records').isHidden());
     await button('resume').tap();
     assert.equal(await play.getAttribute('data-stage'),'3');
     assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('app016-crystal-allclear-v1'))),[0,1]);
@@ -175,7 +188,6 @@ try {
     for (const turn of stages[5].route) await tapMove(stages[5],turn);
     assert.equal(await play.getAttribute('data-status'),'cleared');
     await returnHome();
-    await openDifficulty();
     await button('resume').tap();
     assert.equal(await play.getAttribute('data-stage'),'3');
     await choose(4);
@@ -200,16 +212,18 @@ try {
     await page.reload();
     await visibleFit('#home');
     assert.equal(await page.locator('[data-slot=challenge-progress]').textContent(),'15 / 15 クリア');
-    await openDifficulty();
     assert(await button('resume').isHidden());
     for(const size of [4,6,8]) {
       assert.equal(await tier(size).locator('progress').getAttribute('value'),'5');
       await tier(size).tap();
       await visibleFit('#stage-picker');
       assert.equal(await page.locator('button[data-cleared=true]').count(),5);
-      await button('difficulty').tap();
+      await button('home').tap();
     }
-    await button('home').tap();
+    await button('records').tap();
+    await visibleFit('#records');
+    assert.equal(await page.locator('#records [data-cleared=true]').count(),15);
+    await page.locator('#records button').tap();
     await visibleFit('#home');
     assert.deepEqual(errors,[]);
     await context.close();
@@ -277,7 +291,6 @@ try {
   let release;
   hold=new Promise(resolve=>{release=resolve;});
   await page.goto(url+'?active=1');
-  await page.locator('[data-action=challenge]').click();
   await page.locator('[data-action=resume]').click();
   const board=page.locator('#play');
   assert(await board.isVisible());

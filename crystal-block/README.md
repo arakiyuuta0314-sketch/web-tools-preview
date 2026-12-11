@@ -1,17 +1,19 @@
 # Crystal Block Puzzle Web preview
 
 Open `crystal-block/` from a local static server. The ALL-CLEAR playtest
-has 15 stages, with five boards each at 4×4, 6×6, and 8×8. Home uses the
-compact Crystal Block logo and a single 全消しチャレンジ card with total
-progress. The card opens the difficulty menu, where each tier shows its
-clear count and opens its own five-stage list. Cleared stages display a
-checkmark and can be replayed.
+has 15 stages, with five boards each at 4×4, 6×6, and 8×8. Home adapts
+the APP017 Diamond Dig composition with an illuminated crystal hero,
+an overlapping ice-blue and lavender title, a compact total-clear
+strip, and three difficulty cards. Each card shows its clear count and
+opens its own five-stage list. The two secondary cards open an
+illustrated rules dialog and a record of saved stage clears.
 
-つづきから in the difficulty menu resumes the current unfinished board
+つづきから on Home resumes the current unfinished board
 within the page session or opens the first uncompleted stage. It is
 hidden after all 15 stages are cleared. Back from play returns to the
-current tier's stage list. Selecting the current unfinished stage
-there also resumes its board.
+current tier's stage list, and Back from that list returns Home.
+Cleared stages display a checkmark and can be replayed. Selecting the
+current unfinished stage also resumes its board.
 
 Every required piece is in the starting tray. Drag a piece or select it
 and tap the board to align its ◇. With a keyboard, select a piece, move
@@ -68,5 +70,5 @@ both failure states, and simultaneous row and column clears. The browser
 test serves the existing preview path on a local ephemeral port and uses
 the workstation's existing Playwright Core and Edge installations. It
 checks 320×568, 375×667, 390×844, and 430×932 layouts, touch and mouse
-input, clear effects, difficulty and stage navigation, recovery, saved
-progress, and the preview updater.
+input, clear effects, difficulty and stage navigation, board resumption,
+the rules and records dialogs, saved progress, and the preview updater.

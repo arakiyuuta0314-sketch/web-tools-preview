@@ -1,14 +1,14 @@
-import {stages} from './allclear-stages.mjs?_previewAsset=4';
-import {move,start,undo} from './allclear-game.mjs?_previewAsset=4';
-import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?_previewAsset=4';
+import {stages} from './allclear-stages.mjs?_previewAsset=5';
+import {move,start,undo} from './allclear-game.mjs?_previewAsset=5';
+import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?_previewAsset=5';
 import {placementAim,pieceGeometry,tapOrigin,dragOffset,pointerAim,releasePlacement,
-  bindPointerCancellation} from './placement.mjs?_previewAsset=4';
+  bindPointerCancellation} from './placement.mjs?_previewAsset=5';
 
 const get=selector=>document.querySelector(selector);
 const control=action=>get('[data-action='+action+']');
 const play=get('#play'), picker=get('#stage-picker'), boardFrame=get('.board-frame');
 const home=get('#home'), allclear=get('#allclear');
-const difficulty=get('#difficulty'), primary=control('challenge');
+const difficultyOptions=get('#difficulty-options');
 const board=get('.crystal-board'), tray=get('.tray'), message=get('.message'), footprint=get('.footprint');
 const restartButton=control('restart'), nextButton=control('next'), undoButton=control('undo');
 const progressKey='app016-crystal-allclear-v1';
@@ -39,48 +39,63 @@ let stageIndex,stage,game,squares,effects;
 let selected=-1, drag=null, notice='';
 const canUsePiece=i=>game.status==='playing' && Boolean(game.pieces[i]);
 const firstUncompleted=()=>stages.findIndex((_,index)=>!completed.has(index));
+const clearedIn=tier=>tier.entries.filter(index=>completed.has(index)).length;
 
 function showScreen(screen) {
   resetDrag();
   effects?.reset();
   home.hidden=screen!==home;
   allclear.hidden=screen===home;
-  for(const panel of [difficulty,picker,play]) panel.hidden=panel!==screen;
+  for(const panel of [picker,play]) panel.hidden=panel!==screen;
 }
 
-function showHome(focus=true) {
+function showHome(focusSize) {
   get('[data-slot=challenge-progress]').textContent=completed.size+' / '+stages.length+' クリア';
-  showScreen(home);
-  if(focus) primary.focus({preventScroll:true});
-}
-
-function showDifficulty(focusSize) {
+  const total=get('#total-progress');
+  total.max=stages.length;
+  total.value=completed.size;
   const options=tiers.map(tier=>{
-    const count=tier.entries.filter(index=>completed.has(index)).length;
-    const label=tier.name+' '+tier.size+' × '+tier.size;
+    const count=clearedIn(tier);
+    const size=tier.size+'×'+tier.size;
     const button=el('button','difficulty-option');
-    const title=el('strong','',label);
+    const crystal=el('span','tier-crystal gem c'+(tiers.indexOf(tier)+1));
+    crystal.setAttribute('aria-hidden','true');
     const detail=el('small','',count+' / '+tier.entries.length+' クリア');
     const progress=el('progress');
     progress.max=tier.entries.length;
     progress.value=count;
-    progress.setAttribute('aria-label',label+'の進捗');
-    const info=el('span','tier-info');
-    info.append(title,detail,progress);
-    const arrow=el('span','chevron','›');
-    arrow.setAttribute('aria-hidden','true');
+    progress.setAttribute('aria-hidden','true');
     button.type='button';
     button.dataset.size=tier.size;
-    button.append(info,arrow);
+    button.append(crystal,el('strong','',tier.name),el('span','tier-size',size),detail,progress);
     button.onclick=()=>showStages(tier);
     return button;
   });
-  get('#difficulty-options').replaceChildren(...options);
+  difficultyOptions.replaceChildren(...options);
   const index=resumeStage();
   control('resume').hidden=index<0;
   get('#resume-stage').textContent=index<0?'':'ステージ '+(index+1);
-  showScreen(difficulty);
-  (options.find(button=>Number(button.dataset.size)===focusSize)||options[0]).focus({preventScroll:true});
+  showScreen(home);
+  options.find(button=>Number(button.dataset.size)===focusSize)?.focus({preventScroll:true});
+}
+
+function showRecords() {
+  const groups=tiers.map(tier=>{
+    const group=el('section','record-tier');
+    const title=tier.name+' '+tier.size+'×'+tier.size;
+    const list=el('ul','record-stages');
+    for(const index of tier.entries) {
+      const cleared=completed.has(index);
+      const item=el('li','',cleared?'✓ '+(index+1):String(index+1));
+      item.dataset.cleared=cleared;
+      item.setAttribute('aria-label','ステージ '+(index+1)+(cleared?'、クリア済み':'、未クリア'));
+      list.append(item);
+    }
+    group.append(el('h3','',title+' · '+clearedIn(tier)+' / '+tier.entries.length+' クリア'),list);
+    return group;
+  });
+  get('#record-list').replaceChildren(...groups);
+  get('#records').showModal();
 }
 
 function resumeStage() {
@@ -142,7 +157,7 @@ function showStages(tier) {
     return button;
   });
   get('#stage-buttons').replaceChildren(...buttons);
-  control('difficulty').onclick=()=>showDifficulty(tier.size);
+  control('home').onclick=()=>showHome(tier.size);
   showScreen(picker);
   (picker.querySelector('[aria-current=true]')||buttons[0]).focus({preventScroll:true});
 }
@@ -213,12 +228,12 @@ undoButton.onclick=()=>{
 };
 restartButton.onclick=()=>openStage(stageIndex);
 control('stages').onclick=()=>showStages(tiers.find(tier=>tier.size===stage.size));
-control('home').onclick=()=>showHome();
 control('resume').onclick=()=>{
   const index=resumeStage();
   if(index>=0) selectStage(index);
 };
-primary.onclick=()=>showDifficulty();
+control('how-to').onclick=()=>get('#how-to').showModal();
+control('records').onclick=showRecords;
 // Touch release remains actionable even when the browser suppresses a click
 // following a board drag. The normal click path remains for mouse and keyboard.
 let nextTouch=null;
@@ -396,4 +411,4 @@ window.addEventListener('pointerup',event=>{
 bindPointerCancellation(window,()=>drag,resetDrag);
 
 for(const surface of [tray,board]) surface.addEventListener('contextmenu',event=>event.preventDefault());
-showHome(false);
+showHome();
