@@ -5,13 +5,14 @@ No historical/comparison links, promotional copy, or release policy.
 from pathlib import Path
 from urllib.parse import urlsplit
 from html import escape
-import json, re
+import json, re, subprocess
 
 root=Path(__file__).resolve().parent
 catalog=json.loads((root/"app-catalog.json").read_text(encoding="utf-8"))
 apps=catalog["entries"]
 assert catalog["schemaVersion"]==1 and apps
 ids=set()
+local_previews=[]
 for app in apps:
     key=app["id"]
     assert re.fullmatch(r"[a-z0-9-]+",key) and key not in ids
@@ -23,9 +24,16 @@ for app in apps:
         assert destination.is_relative_to(root) and ".." not in Path(rel).parts
         if destination.is_dir(): destination=destination/"index.html"
         assert destination.is_file(),destination
+        local_previews.append({"id":key, "entry":destination.relative_to(root).as_posix(),
+                               "version":app.get("version", "")})
     else:
         x=urlsplit(u)
         assert x.scheme=="https" and x.hostname=="arakiyuuta0314-sketch.github.io",u
+
+# Generate registered previews and reject unregistered new local entries before
+# writing the portal. ASCII JSON keeps the subprocess input portable on Windows.
+subprocess.run(["node", str(root/"build-preview-versions.mjs")],
+               input=json.dumps(local_previews), text=True, check=True)
 
 def e(t):return escape(str(t),quote=True)
 items=[]
