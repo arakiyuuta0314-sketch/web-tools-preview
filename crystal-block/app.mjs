@@ -3,8 +3,8 @@ import {localDay,shiftDay,consecutiveDays} from './calendar.mjs';
 import {createGameAudio,motionEnabled,vibrate} from './game-feedback.mjs';
 import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?v=4';
 import {empty,difficulties,cellsAt,place,hasMove,deal,puzzle,verify,alternative} from './engine.mjs';
-import {tutorialVersion,tutorialSteps,tutorialSetup,tutorialNextHand,tutorialOnLaunch} from './tutorial.mjs?v=ux1';
-import {placementAim,confirmsAim,dragOrigin} from './placement.mjs?v=ux1';
+import {tutorialVersion,tutorialSteps,tutorialSetup,tutorialNextHand,tutorialOnLaunch} from './tutorial.mjs?v=ux2';
+import {placementAim,pieceGeometry,tapOrigin,dragOffset,pointerAim,releasePlacement,bindPointerCancellation} from './placement.mjs?v=ux2';
 import {stagePuzzle as oldDailyPuzzle} from './prototype-bank.mjs?v=redesign1';
 import {firstUnclearedStage,isStageCleared,nextStage,stageAddress,stageCounts,stageId,stagePage,stagePageSize,stagePieceCount,stageProgress,stagePuzzle,stageTotal} from './open-stage-bank.mjs?v=ux1';
 import {levelAt,nextLevelIn,multiplier,pointsAt,progressiveDeal,verifyChallenge} from './prototype-rules.mjs?v=redesign1';
@@ -78,13 +78,12 @@ logo.alt='';
 shell.set('logo',logo);
 shell.set('brand','✦');
 shell.set('title','クリスタルブロックパズル');
-shell.set('subtitle','並べて消す、宝石のパズル。');
 
 const board=el('div','crystal-board');
 board.setAttribute('role','group');
 board.setAttribute('aria-label','8×8の盤面');
 const squares=Array.from({length:64},(_,i)=>{
-  const button=control('',()=>tapBoard(i%8,i>>3),'square');
+  const button=control('',e=>{if(e.detail===0) tapBoard(i%8,i>>3);},'square');
   button.dataset.cell=i;
   board.append(button);
   return button;
@@ -115,7 +114,7 @@ function stopFeedback() { effects.reset(); silence(); }
 function suspendInput() { resetDrag(); stopFeedback(); }
 document.addEventListener('visibilitychange',()=>{if(document.hidden) suspendInput();});
 window.addEventListener('pagehide',suspendInput);
-let game, selected=-1, preview=null, drag=null, completion, screen, notice='', detailBack=home;
+let game, selected=-1, drag=null, completion, screen, notice='', detailBack=home;
 const stagePages=stageCounts.map(()=>0);
 let stageTier=0;
 const gameScreen=board.closest('[data-screen=game]');
@@ -127,23 +126,29 @@ const tutorialTarget=()=>game.mode==='tutorial'&&!game.tutorialBusy&&!game.end?
 const canUsePiece=i=>screen==='game'&&!game.end&&!!game.pieces[i]&&
   (game.mode!=='tutorial'||tutorialTarget()?.slot===i);
 
-function home() {
+function home(focus) {
   if(screen==='game'&&game.mode==='tutorial'&&!learned()&&data.onboardingDisposition!=='skipped') {
     data.onboardingDisposition='skipped';
     save();
   }
   leaveGame();
   resumeButton.hidden=!data.normal;
-  shell.set('play-detail',data.normal?difficulties[data.normal.difficulty]+' · Lv.'+levelAt(data.normal.difficulty,data.normal.round)+' · '+data.normal.score.toLocaleString()+' 点':
-    '');
+
+  shell.set('play-detail',data.normal?difficulties[data.normal.difficulty]+' · Lv.'+levelAt(data.normal.difficulty,data.normal.round):'');
+  const saved=data.challenge;
+  const challengeResume=slot('challenge-detail').closest('button');
+  challengeResume.hidden=!saved;
+  shell.set('challenge-detail',saved?difficulties[saved.difficulty]+' · ステージ '+stageAddress(saved.id).number:'');
+  if(data.normal) resumeButton.setAttribute('aria-label','通常プレイの続きから '+slot('play-detail').textContent);
+  if(saved) challengeResume.setAttribute('aria-label','全消しチャレンジの続きから '+slot('challenge-detail').textContent);
   slot('tutorial-detail').hidden=learned();
   screen='home';
   shell.show(screen);
+  if(focus) document.querySelector('[data-screen=home] [data-action='+focus+']')?.focus({preventScroll:true});
 }
 
 function leaveGame() {
   clearTimeout(completion);
-  preview=null;
   resetDrag();
   showFootprint();
   stopFeedback();
@@ -214,20 +219,24 @@ function render(scoreChanged=false) {
   const tutorial=game.mode==='tutorial';
   const target=tutorialTarget();
   const highlights=target?cellsAt(game.pieces[target.slot].shape,target.x,target.y):[];
+  const targetCell=target?target.y*8+target.x+pieceGeometry(game.pieces[target.slot].shape).anchorX:-1;
   const puzzleMode=game.mode==='stage'||game.mode==='daily'||game.mode==='replay'&&game.goal==='clear';
   const animateScore=scoreChanged&&!document.hidden&&motionEnabled(settings);
   const score=el('div','meter-score');
-  score.append(el('small','',puzzleMode?'目標':'スコア'),
-    el('strong',animateScore&&!puzzleMode?'score-pop':'',puzzleMode?'盤面を全消し':game.score.toLocaleString()));
+  const remaining=game.pieces.filter(Boolean).length+(game.hands?3*(game.hands.length-game.round-1):0);
+  if(puzzleMode) score.append(el('small','','目標'),el('strong','','全消し'));
+  else score.append(el('small','','スコア'),el('strong',animateScore?'score-pop':'',game.score.toLocaleString()));
   const status=el('div','meter-right');
   if(game.mode==='normal'){
     const lv=levelAt(game.difficulty,game.round), left=nextLevelIn(game.difficulty,game.round);
     status.append(el('strong','level-label','Lv.'+lv+' · ×'+multiplier(lv).toFixed(1)),
-      el('small','',left?'次まで '+left+' 組':'MAX · 最高レベル'));
-    score.append(el('small','best-inline','ベスト '+data.best[game.difficulty].toLocaleString()+(game.combo>1?' · '+game.combo+'コンボ':'')));
-  } else status.append(el('small','',puzzleMode?'残り '+(game.pieces.filter(Boolean).length+(game.hands?3*(game.hands.length-game.round-1):0))+' ピース · '+game.board.filter(Boolean).length+' マス':
-    game.mode==='replay'?'ベスト '+data.replay.toLocaleString():'練習'),
-    el('strong','combo',game.openTray?(game.pieces.length-game.pieces.filter(Boolean).length)+' / '+game.pieces.length+' 使用':game.hands?'配布 '+(game.round+1)+' / '+game.hands.length:game.combo>1?game.combo+' コンボ':''));
+      el('small','',left?'次まで '+left+' 組':'最高レベル'));
+    score.append(el('small','best-inline','ベスト '+data.best[game.difficulty].toLocaleString()));
+  } else if(puzzleMode) {
+    status.append(el('strong','level-label','残り '+remaining+' ピース'));
+  } else if(game.combo>1) {
+    status.append(el('strong','combo',game.combo+' コンボ'));
+  }
   const meter=slot('game-status');
   meter.replaceChildren(score,status);
   squares.forEach((square,i)=>{
@@ -235,23 +244,24 @@ function render(scoreChanged=false) {
     const context=target&&(target.line==='row'&&(i>>3)===target.y||
       target.line==='column'&&i%8===target.x);
     square.className='square'+(color?' gem c'+color:'')+
-      (highlights.includes(i)?' target':context?' line-context':'');
-    square.disabled=!!game.end||tutorial&&(!target||i!==target.y*8+target.x);
+      (highlights.includes(i)?' target':context?' line-context':'')+(i===targetCell?' target-anchor':'');
+    square.disabled=!!game.end||tutorial&&(!target||i!==targetCell);
     square.setAttribute('aria-label',(i>>3)+1+'行 '+(i%8+1)+'列 '+(color?'配置済み':'空き'));
   });
   tray.replaceChildren(...Array.from({length:game.pieces.length},(_,i)=>{
     const piece=game.pieces[i];
-    const button=control('',()=>select(i),'piece');
+    const button=control('',e=>{if(e.detail===0) select(i,true);},'piece');
     button.setAttribute('aria-label','ピース '+(i+1)+(piece?'、'+piece.shape.length+'マス':'、配置済み'));
     button.setAttribute('aria-pressed',String(i===selected));
     button.disabled=!canUsePiece(i);
     if(target?.slot===i) button.classList.add('target-piece');
     if(piece) {
       const preview=mini(piece);
-      preview.style.setProperty('--piece-width',1+Math.max(...piece.shape.map(([x])=>x)));
-      preview.style.setProperty('--piece-height',1+Math.max(...piece.shape.map(([,y])=>y)));
+      const {cols,rows}=pieceGeometry(piece.shape);
+      preview.style.setProperty('--piece-width',cols);
+      preview.style.setProperty('--piece-height',rows);
       button.append(preview);
-      button.onpointerdown=e=>beginDrag(e,i);
+      button.onpointerdown=e=>beginGesture(e,i,true);
     } else {
       button.classList.add('used');
       button.append(el('span','vacancy','✓'));
@@ -274,39 +284,39 @@ function mini(piece) {
     cell.style.gridArea=(y+1)+' / '+(x+1);
     element.append(cell);
   }
+  const marker=el('span','aim-anchor','◇');
+  marker.style.gridArea='1 / '+(pieceGeometry(piece.shape).anchorX+1);
+  marker.setAttribute('aria-hidden','true');
+  element.append(marker);
   return element;
 }
-function updateMessage() {
-  message.textContent=notice||(preview?(preview.valid?'同じマスをもう一度タップして配置':'ここには置けません。別のマスをタップ'):
-    selected<0?'ドラッグで配置 · タップで選択':'ピースの左上（◇）を合わせるマスをタップ');
-  if(tutorialTarget()) instruction.textContent=preview?.valid?'同じマスをもう一度タップして配置します。':tutorialTarget().guide;
+function updateMessage(aim) {
+  const label=aim?(aim.valid?'離して置く':'ここには置けません'):
+    notice||(selected<0?'ドラッグ、またはピースを選ぶ':'◇を合わせて離す');
+  if(message.textContent!==label) message.textContent=label;
 }
-function select(i) {
+function select(i,keyboard=false) {
   if(!canUsePiece(i)) return;
   selected=selected===i?-1:i;
-  preview=null;
   notice='';
   [...tray.children].forEach((b,index)=>b.setAttribute('aria-pressed',String(index===selected)));
-  showFootprint();
   updateMessage();
+  if(keyboard&&selected>=0) board.querySelector('button:enabled')?.focus({preventScroll:true});
 }
 
-function tapBoard(x,y) {
+function tapBoard(col,row) {
   if(drag||!canUsePiece(selected)) return;
-  const next=placementAim(game.board,game.pieces[selected],x,y,tutorialTarget());
-  if(confirmsAim(preview,next)) {
-    commit(selected,x,y);
-    return;
+  const {x,y}=tapOrigin(col,row,game.pieces[selected].shape);
+  commit(selected,x,y,true);
+  if(game.mode!=='tutorial'&&!game.end&&selected<0) {
+    (tray.querySelector('button:enabled')||gameScreen.querySelector('[data-action=pause]')).focus({preventScroll:true});
   }
-  preview=next;
-  notice='';
-  showFootprint(preview,selected);
-  updateMessage();
 }
 
 function gridGeometry() {
   const {left,top,width,height}=squares[0].getBoundingClientRect();
-  return {left,top,width,height,stepX:squares[1].getBoundingClientRect().left-left,
+  const {right,bottom}=squares[63].getBoundingClientRect();
+  return {left,top,right,bottom,width,height,stepX:squares[1].getBoundingClientRect().left-left,
     stepY:squares[8].getBoundingClientRect().top-top};
 }
 
@@ -324,106 +334,103 @@ function showFootprint(aim,i,grid) {
   const shape=mini(game.pieces[i]);
   shape.classList.add('aim-shape');
   shape.classList.toggle('invalid-drop',!aim.valid);
-  shape.append(el('span','aim-anchor','◇'));
   sizeFootprint(shape,grid);
   shape.style.left=(grid.left-rect.left+aim.x*grid.stepX)+'px';
   shape.style.top=(grid.top-rect.top+aim.y*grid.stepY)+'px';
   footprint.append(shape);
 }
 
-function beginDrag(event,i) {
+function beginGesture(event,i,fromTray) {
   if(!canUsePiece(i)||drag||!event.isPrimary||event.button!==0) return;
   event.preventDefault();
-  suppressClick=true;
-  const source=event.currentTarget, piece=game.pieces[i];
-  const floating=mini(piece);
-  floating.classList.add('floating-piece');
-  floating.setAttribute('aria-hidden','true');
-  floating.append(el('span','aim-anchor','◇'));
-  drag={i,id:event.pointerId,source,floating,startX:event.clientX,startY:event.clientY,grid:gridGeometry()};
-  sizeFootprint(floating,drag.grid);
-  floating.hidden=true;
-  document.body.append(floating);
+  notice='';
+  const source=event.currentTarget, piece=game.pieces[i], grid=gridGeometry();
+  const offset=fromTray?dragOffset(grid,piece.shape,event.pointerType!=='mouse'):null;
+  const floating=fromTray?mini(piece):null;
+  drag={i,id:event.pointerId,source,floating,grid,offset,startX:event.clientX,startY:event.clientY};
+  if(floating) {
+    floating.classList.add('floating-piece');
+    floating.setAttribute('aria-hidden','true');
+    sizeFootprint(floating,grid);
+    floating.hidden=true;
+    document.body.append(floating);
+  }
   try { source.setPointerCapture(event.pointerId); } catch {}
+  if(!fromTray) updateGesture(event);
 }
 
-function positionFloat(event) {
-  const {width,height}=drag.grid;
-  const x=event.clientX-width/2;
-  const y=event.clientY-height/2-(event.pointerType==='mouse'?0:Math.min(height,30));
-  drag.floating.style.transform=`translate3d(${x}px,${y}px,0)`;
-}
+board.addEventListener('pointerdown',event=>beginGesture(event,selected,false));
+board.addEventListener('keydown',event=>{
+  if(!event.target.matches('.square')) return;
+  const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
+  if(!delta) return;
+  event.preventDefault();
+  const cell=Number(event.target.dataset.cell);
+  const x=cell%8+delta[0], y=(cell>>3)+delta[1];
+  if(x>=0&&x<8&&y>=0&&y<8) squares[y*8+x].focus({preventScroll:true});
+});
+
 function getAim(event) {
-  const {left,top,right,bottom}=board.getBoundingClientRect();
-  const lift=event.pointerType==='mouse'?0:Math.min(drag.grid.height,30);
-  if(event.clientX<left||event.clientX>right||event.clientY<top||event.clientY>bottom+lift) return null;
-  const target=tutorialTarget();
-  const {x,y}=dragOrigin(event.clientX,event.clientY,drag.grid,event.pointerType!=='mouse',target);
-  return placementAim(game.board,game.pieces[drag.i],x,y,target);
+  const piece=game.pieces[drag.i];
+  const origin=pointerAim(event.clientX,event.clientY,drag.grid,piece.shape,drag.offset);
+  return origin?placementAim(game.board,piece,origin.x,origin.y,tutorialTarget()):null;
 }
 function resetDrag() {
   if(!drag) return;
-  const {source,id,floating,moved:dragWasMoved}=drag;
+  const {source,id,floating}=drag;
   drag=null;
-  floating.remove();
+  floating?.remove();
   source.classList.remove('held');
-  showFootprint(preview,selected);
-  if(dragWasMoved&&screen==='game') updateMessage();
+  showFootprint();
+  if(screen==='game') updateMessage();
   try { if(source.hasPointerCapture(id)) source.releasePointerCapture(id); } catch {}
 }
-let suppressClick=false;
-window.addEventListener('pointerdown',event=>{
-  if(event.isPrimary&&!drag) suppressClick=false;
-},true);
-window.addEventListener('click',event=>{
-  if(!suppressClick||event.detail===0) return;
-  event.preventDefault();
-  event.stopImmediatePropagation();
-},true);
 const movedEnough=event=>Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)>=7;
 const inViewport=event=>event.clientX>=0&&event.clientY>=0&&
   event.clientX<window.innerWidth&&event.clientY<window.innerHeight;
+function updateGesture(event) {
+  if(drag.offset&&!drag.moved) {
+    if(!movedEnough(event)) return;
+    drag.moved=true;
+    drag.source.classList.add('held');
+  }
+  const aim=getAim(event);
+  const {floating,offset,lastAim}=drag;
+  if(aim?.x!==lastAim?.x||aim?.y!==lastAim?.y||aim?.valid!==lastAim?.valid) {
+    showFootprint(aim,drag.i,drag.grid);
+    drag.lastAim=aim;
+  }
+  if(floating) {
+    floating.hidden=!!aim;
+    if(!aim) floating.style.transform='translate3d('+
+      (event.clientX-offset.x)+'px,'+(event.clientY-offset.y)+'px,0)';
+  }
+  updateMessage(aim);
+}
 // Window listeners also receive the gesture when pointer capture is unavailable.
 window.addEventListener('pointermove',event=>{
   if(drag?.id!==event.pointerId) return;
-  if(!inViewport(event)||(event.pointerType==='mouse'&&!(event.buttons&1))) { resetDrag(); return; }
-  if(!drag.moved&&movedEnough(event)) {
-    drag.moved=true;
-    preview=null;
-    drag.source.classList.add('held');
-  }
-  if(!drag.moved) return;
-  const aim=getAim(event);
-  showFootprint(aim,drag.i,drag.grid);
-  drag.floating.hidden=!!aim;
-  if(!aim) positionFloat(event);
+  if(!inViewport(event)||(event.pointerType==='mouse'&&!(event.buttons&1))) resetDrag();
+  else updateGesture(event);
 },true);
 window.addEventListener('pointerup',event=>{
   if(drag?.id!==event.pointerId) return;
   if(!inViewport(event)) { resetDrag(); return; }
   const {i,source}=drag;
-  const moved=drag.moved||movedEnough(event);
-  const aim=moved?getAim(event):null;
-  if(moved) preview=null;
+  const trayTap=drag.offset&&!drag.moved&&!movedEnough(event);
+  const aim=releasePlacement(drag,event.pointerId,trayTap?null:getAim(event));
   resetDrag();
-  if(aim?.valid) commit(i,aim.x,aim.y);
-  else if(moved&&game.mode!=='tutorial') {
+  if(aim) commit(i,aim.x,aim.y);
+  else if(trayTap&&source.contains(document.elementFromPoint(event.clientX,event.clientY))) select(i);
+  else if(!trayTap&&game.mode!=='tutorial') {
     notice='ここには置けません。';
     updateMessage();
-  } else if(!moved&&source.contains(document.elementFromPoint(event.clientX,event.clientY))) select(i);
+  }
 },true);
-function cancelPointer(event) { if(drag?.id===event.pointerId) resetDrag(); }
-window.addEventListener('pointercancel',cancelPointer,true);
-window.addEventListener('lostpointercapture',cancelPointer,true);
-window.addEventListener('pointerout',event=>{ if(!event.relatedTarget) cancelPointer(event); },true);
-window.addEventListener('blur',resetDrag);
-window.addEventListener('resize',()=>{
-  if(drag) resetDrag();
-  else if(screen==='game'&&preview) showFootprint(preview,selected);
-});
-tray.addEventListener('contextmenu',event=>event.preventDefault());
+bindPointerCancellation(window,()=>drag,resetDrag);
+for(const surface of [tray,board]) surface.addEventListener('contextmenu',event=>event.preventDefault());
 
-function commit(i,x,y) {
+function commit(i,x,y,keyboard=false) {
   if(!canUsePiece(i)) return;
   const target=tutorialTarget();
   if(target&&(x!==target.x||y!==target.y)) return;
@@ -433,7 +440,6 @@ function commit(i,x,y) {
     updateMessage();
     return;
   }
-  preview=null;
   resetDrag();
   showFootprint();
   const color=game.pieces[i].color;
@@ -493,11 +499,11 @@ function commit(i,x,y) {
     vibrate(settings,feedback.buzz);
   }
   const delay=effects.show(result,feedback,color);
-  if(target) completion=setTimeout(()=>advanceTutorial(usedAll),Math.max(delay,350));
+  if(target) completion=setTimeout(()=>advanceTutorial(usedAll,keyboard),Math.max(delay,350));
   else if(game.end) completion=setTimeout(outcome,delay);
 }
 
-function advanceTutorial(usedAll) {
+function advanceTutorial(usedAll,keyboard) {
   game.tutorialBusy=false;
   if(game.played.length===tutorialSteps.length) {
     game.end='clear';
@@ -507,6 +513,7 @@ function advanceTutorial(usedAll) {
   if(usedAll) game.pieces=tutorialNextHand();
   notice='';
   render();
+  if(keyboard) tray.querySelector('button:enabled')?.focus({preventScroll:true});
 }
 
 const close=()=>shell.overlay.close();
@@ -550,7 +557,7 @@ function outcome() {
   if(prior) buttons.push(choice('同じ場面を再挑戦',()=>enter({
     ...current,...prior,mode:'replay',score:0,played:[],end:null,goal:fullClear?'clear':'hand',replayLevel:current.mode==='normal'?levelAt(current.difficulty,prior.round):current.replayLevel
   }),!buttons.length));
-  if(current.mode==='stage') buttons.push(choice('ステージ一覧',stages));
+  if(current.mode==='stage') buttons.push(choice('ステージ一覧',()=>stages('[data-stage-id="'+game.id+'"]')));
   buttons.push(choice('ホームへ',home,!buttons.length));
   dialog(current.end==='clear'?'クリア！':current.mode==='stage'?'チャレンジ失敗':'プレイ終了',
     content,buttons,current.mode==='stage'?stages:home);
@@ -563,7 +570,7 @@ function selectStagePage(id) {
   stagePages[difficulty]=Math.floor((number-1)/stagePageSize);
 }
 
-function challengeMenu() {
+function challengeMenu(restoreTier=false) {
   const body=el('div','detail-list difficulty-list');
   const progress=stageProgress(data.stages);
   difficulties.forEach((name,tier)=>{
@@ -578,10 +585,8 @@ function challengeMenu() {
     card.append(el('strong','',name),el('small','',progress[tier]+' / '+stageCounts[tier]+' クリア'),meter);
     body.append(card);
   });
-  const saved=data.challenge;
-  if(saved) body.append(control('全消しの続き · '+difficulties[saved.difficulty]+' '+stageAddress(saved.id).number,
-    ()=>start('stage',saved.difficulty,saved.id),'challenge-resume'));
-  detail('全消しチャレンジ',body);
+  detail('全消しチャレンジ',body,()=>home('stages'));
+  if(restoreTier) body.children[stageTier].focus({preventScroll:true});
 }
 
 function stages(focus) {
@@ -590,7 +595,7 @@ function stages(focus) {
   const progress=stageProgress(data.stages);
   const {count,first,last,pageCount}=stagePage(d,page);
   const nextUncleared=firstUnclearedStage(data.stages,d);
-  const jump=control('最初の未クリアを表示',()=>{
+  const jump=control('未クリアへ',()=>{
     selectStagePage(nextUncleared);
     stages('[data-stage-id="'+nextUncleared+'"]');
   });
@@ -628,23 +633,23 @@ function stages(focus) {
     const button=control('',()=>start('stage',d,id),complete?'stage-complete':'');
     button.dataset.stageId=id;
     const saved=data.challenge?.id===id;
-    const state=saved?'続きあり':complete?'クリア済み':'未クリア';
+    const state=(complete?'クリア済み':'未クリア')+(saved?'、続きあり':'');
     button.setAttribute('aria-label','ステージ '+n+'、'+stagePieceCount(id)+'ピース、'+state);
-    button.append(el('strong','',String(n)),el('small','',saved?'続き':complete?'✓':'○'));
+    button.append(el('strong','',String(n)),el('small','',complete?(saved?'✓ 続き':'✓'):saved?'続き':'○'));
     cards.append(button);
   }
   body.append(heading,cards,nav);
-  detail(difficulties[d]+'のステージ',body,challengeMenu);
-  if(focus) (body.querySelector(focus)||pageLabel).focus();
+  detail(difficulties[d]+'のステージ',body,()=>challengeMenu(true));
+  if(focus) (body.querySelector(focus)||pageLabel).focus({preventScroll:true});
 }
-function calendar(offset=0) {
+function calendar(offset=0,focus) {
   const today=localDay(), now=new Date();
   const month=new Date(now.getFullYear(),now.getMonth()+offset,1);
   const first=localDay(month), body=list(), nav=el('div','month-nav'), grid=el('div','calendar');
-  const next=control('›',()=>calendar(offset+1));
+  const next=control('›',()=>calendar(offset+1,'next'));
   next.disabled=offset>=0;
   next.setAttribute('aria-label','翌月');
-  const prev=control('‹',()=>calendar(offset-1));
+  const prev=control('‹',()=>calendar(offset-1,'previous'));
   prev.setAttribute('aria-label','前月');
   nav.append(prev,el('strong','',month.getFullYear()+'年 '+(month.getMonth()+1)+'月'),next);
   for(const label of '日月火水木金土') grid.append(el('small','',label));
@@ -664,7 +669,8 @@ function calendar(offset=0) {
   const legend=el('div','calendar-legend');
   legend.append(el('small','','□ 今日'),el('small','','✓ クリア済み'),el('small','','· 未クリア'));
   body.append(nav,grid,legend);
-  detail('デイリーカレンダー',body);
+  detail('デイリーカレンダー',body,()=>home('calendar'));
+  if(focus) (focus==='next'&&!next.disabled?next:prev).focus({preventScroll:true});
 }
 function records() {
   const body=list();
@@ -688,7 +694,7 @@ function records() {
       ['再挑戦ベスト',data.replay.toLocaleString()+' 点']
     ]));
   if(storageError) body.append(el('p','kit-panel','このブラウザーでは記録を保存できません。'));
-  detail('自己記録',body);
+  detail('自己記録',body,()=>home('records'));
 }
 function preferences() {
   const body=list();
@@ -706,7 +712,7 @@ function preferences() {
   }
   body.append(panel,el('small','detail-intro','効果音と振動は、対応する端末で動作します。'),
     control('あそびかたを試す',()=>start('tutorial')));
-  detail('設定',body);
+  detail('設定',body,()=>home('settings'));
 }
 function chooseDifficulty() {
   const body=el('div','detail-list difficulty-list');
@@ -722,12 +728,12 @@ function chooseDifficulty() {
         return;
       }
       dialog('新しく始めますか？','新しく始めると、途中の盤面は上書きされます。',
-        [choice('新しく始める',begin,true),choice('戻る',chooseDifficulty)],chooseDifficulty);
+        [choice('新しく始める',begin,true),choice('戻る',close)],close);
     },'difficulty-card');
     card.append(el('strong','',label),el('small','','Lv.'+level+' から · ×'+multiplier(level).toFixed(1)));
     body.append(card);
   });
-  detail('通常プレイ',body);
+  detail('通常プレイ',body,()=>home('classic'));
 }
 
 function action(name) {
@@ -735,6 +741,12 @@ function action(name) {
   switch(name) {
     case 'play':
       if(data.normal) enter(data.normal);
+      break;
+    case 'challenge-resume':
+      if(data.challenge) {
+        selectStagePage(data.challenge.id);
+        enter(data.challenge);
+      }
       break;
     case 'classic': chooseDifficulty(); break;
     case 'tutorial': start('tutorial'); break;

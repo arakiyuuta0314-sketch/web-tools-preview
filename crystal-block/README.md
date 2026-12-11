@@ -30,6 +30,6 @@ measurements guide selection. Human difficulty and browser interaction
 are evaluated during playtesting.
 
 The challenge menu opens a tier and shows 12 stages per page. The stage
-header returns to that tier and page. Tap a tray piece, then a board
-cell to preview the shape at its bounding-box origin (◇). Tap the same
-cell again to place it, or drag the piece and release over the board.
+header returns to that tier and page. Select a piece, then press or slide
+on the board to align its ◇. Release to place it. You can also drag
+a piece directly from the tray. Keyboard activation places at the focused cell.
