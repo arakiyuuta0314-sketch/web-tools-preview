@@ -1,8 +1,8 @@
-import {stages} from './allclear-stages.mjs?_previewAsset=5';
-import {move,start,undo} from './allclear-game.mjs?_previewAsset=5';
-import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?_previewAsset=5';
+import {stages} from './allclear-stages.mjs?_previewAsset=6';
+import {move,start,undo} from './allclear-game.mjs?_previewAsset=6';
+import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?_previewAsset=6';
 import {placementAim,pieceGeometry,tapOrigin,dragOffset,pointerAim,releasePlacement,
-  bindPointerCancellation} from './placement.mjs?_previewAsset=5';
+  bindPointerCancellation} from './placement.mjs?_previewAsset=6';
 
 const get=selector=>document.querySelector(selector);
 const control=action=>get('[data-action='+action+']');
@@ -11,9 +11,10 @@ const home=get('#home'), allclear=get('#allclear');
 const difficultyOptions=get('#difficulty-options');
 const board=get('.crystal-board'), tray=get('.tray'), message=get('.message'), footprint=get('.footprint');
 const restartButton=control('restart'), nextButton=control('next'), undoButton=control('undo');
+const resultDialog=get('#clear-result'), stageListButton=control('result-stages');
 const progressKey='app016-crystal-allclear-v1';
 const endings={
-  cleared:'全消しクリア！',
+  cleared:'',
   leftover:'宝石が残っています。一手戻すか、やり直せます。',
   blocked:'置ける場所がありません。一手戻すか、やり直せます。'
 };
@@ -36,12 +37,16 @@ const completed=readProgress();
 const tiers=[{size:4,name:'初級'},{size:6,name:'中級'},{size:8,name:'上級'}]
   .map(tier=>({...tier,entries:stages.flatMap((stage,index)=>stage.size===tier.size?[index]:[])}));
 let stageIndex,stage,game,squares,effects;
+let resultTimer, nextTouch=null;
 let selected=-1, drag=null, notice='';
 const canUsePiece=i=>game.status==='playing' && Boolean(game.pieces[i]);
 const firstUncompleted=()=>stages.findIndex((_,index)=>!completed.has(index));
 const clearedIn=tier=>tier.entries.filter(index=>completed.has(index)).length;
 
 function showScreen(screen) {
+  clearTimeout(resultTimer);
+  nextTouch=null;
+  if(resultDialog.open) resultDialog.close();
   resetDrag();
   effects?.reset();
   home.hidden=screen!==home;
@@ -122,7 +127,7 @@ function openStage(index) {
   boardFrame.style.setProperty('--size',stage.size);
   const effectRoot=get('.effects');
   effectRoot.replaceChildren();
-  effects=mountCrystalEffects(effectRoot,{score:false},el,stage.size);
+  effects=mountCrystalEffects(effectRoot,{score:false},el,stage.size,{compactAllClear:true});
   squares=game.board.map((_,i)=>{
     const square=el('button','square');
     square.type='button';
@@ -165,8 +170,9 @@ function showStages(tier) {
 function render() {
   play.dataset.status=game.status;
   play.dataset.stage=stageIndex+1;
-  undoButton.disabled=!game.previous;
-  nextButton.hidden=game.status!=='cleared'||stageIndex===stages.length-1;
+  const cleared=game.status==='cleared';
+  undoButton.disabled=cleared||!game.previous;
+  restartButton.disabled=control('stages').disabled=cleared;
   for(const [i,square] of squares.entries()) {
     const color=game.board[i];
     square.className=color?'square gem c'+color:'square';
@@ -211,10 +217,31 @@ function commit(slot,x,y) {
     try { localStorage.setItem(progressKey,JSON.stringify([...completed])); } catch {}
   }
   render();
-  effects.show(result.effect,feedbackFor(result.effect),color);
+  const feedback=feedbackFor(result.effect);
+  const duration=effects.show(result.effect,feedback,color);
   if(game.status==='cleared') {
-    (nextButton.hidden?control('stages'):nextButton).focus({preventScroll:true});
+    if(duration>0) resultTimer=setTimeout(showClearResult,duration);
+    else showClearResult();
   } else if(game.status!=='playing') undoButton.focus({preventScroll:true});
+}
+
+function showClearResult() {
+  if(play.hidden || game.status!=='cleared') return;
+  const tier=tiers.find(tier=>tier.size===stage.size);
+  const used=game.pieces.filter(piece=>!piece).length;
+  const last=stageIndex===stages.length-1;
+  get('#result-stage').textContent='ステージ '+(stageIndex+1);
+  get('#result-pieces').textContent='使用ピース '+used+' / '+stage.pieces.length;
+  const cleared=clearedIn(tier);
+  get('#result-tier').textContent=tier.name+' '+cleared+' / '+tier.entries.length+' クリア';
+  const progress=get('#result-progress');
+  progress.max=tier.entries.length;
+  progress.value=cleared;
+  get('#result-complete').hidden=completed.size!==stages.length;
+  nextButton.textContent=last?'ステージ一覧へ':'次のステージへ';
+  stageListButton.hidden=last;
+  resultDialog.showModal();
+  nextButton.focus({preventScroll:true});
 }
 
 undoButton.onclick=()=>{
@@ -236,24 +263,30 @@ control('how-to').onclick=()=>get('#how-to').showModal();
 control('records').onclick=showRecords;
 // Touch release remains actionable even when the browser suppresses a click
 // following a board drag. The normal click path remains for mouse and keyboard.
-let nextTouch=null;
+resultDialog.addEventListener('cancel',event=>event.preventDefault());
+stageListButton.onclick=()=>{
+  if(resultDialog.open) showStages(tiers.find(tier=>tier.size===stage.size));
+};
+control('result-home').onclick=()=>{
+  if(resultDialog.open) showHome(stage.size);
+};
 nextButton.addEventListener('pointerdown',e=>{
-  if(e.pointerType==='touch' && e.isPrimary && !nextButton.hidden) nextTouch=e.pointerId;
+  if(e.pointerType==='touch' && e.isPrimary && resultDialog.open) nextTouch=e.pointerId;
 });
 nextButton.addEventListener('pointercancel',()=>{nextTouch=null;});
 nextButton.addEventListener('pointerup',e=>{
   const valid=nextTouch===e.pointerId && e.pointerType==='touch' &&
     nextButton.contains(document.elementFromPoint(e.clientX,e.clientY));
   nextTouch=null;
-  if(valid && !nextButton.hidden && game.status==='cleared') {
+  if(valid && resultDialog.open) {
     e.preventDefault();
     nextButton.click();
   }
 });
 nextButton.onclick=()=>{
-  if(nextButton.hidden || game.status!=='cleared') return;
-  openStage(stageIndex+1);
-  tray.querySelector('button:enabled')?.focus({preventScroll:true});
+  if(!resultDialog.open || game.status!=='cleared') return;
+  if(stageIndex===stages.length-1) showStages(tiers.find(tier=>tier.size===stage.size));
+  else selectStage(stageIndex+1);
 };
 
 
@@ -272,7 +305,7 @@ function mini(piece) {
 }
 function updateMessage(aim) {
   const label=aim?(aim.valid?'離して置く':'ここには置けません'):
-    endings[game.status]||notice||(selected<0?'ドラッグ、またはピースを選ぶ':'◇を合わせて盤面をタップ');
+    endings[game.status]??(notice||(selected<0?'ドラッグ、またはピースを選ぶ':'◇を合わせて盤面をタップ'));
   if(message.textContent!==label) message.textContent=label;
 }
 function select(i,keyboard=false) {

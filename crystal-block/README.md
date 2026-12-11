@@ -20,8 +20,21 @@ and tap the board to align its ◇. With a keyboard, select a piece, move
 the board focus with the arrow keys, and press Enter or Space. A move
 clears all full rows and columns simultaneously. Use every piece and
 leave the board empty to clear the stage. Undo repeatedly or restart the
-current stage, including after a dead end. Use Next after a clear, or
-pick any stage.
+current stage, including after a dead end. After the crystal clear effect
+finishes, a centered result dialog shows the stage, used and total pieces,
+and saved clear progress for its difficulty. It celebrates clearing the
+entire bank and offers the next stage, the stage list, and Home. On the
+last stage, the stage list is the primary action.
+
+On the final move, the placement impact starts and the line sweeps
+charge and break each gem in sequence. The fragments and intersection
+glows fade alongside the rim wave. The dialog opens as soon as the
+longest of these effects ends. The rim ends at 520 ms, fragments end
+350 ms after their gem breaks, and intersection glows end 330 ms after
+the second sweep arrives. The final move skips the board-wide nova,
+stars, and clear banner. A final move with no lines uses only the
+placement impact (360 ms when present). With reduced motion the dialog
+opens in the same move handler.
 
 The browser saves completed stages under `app016-crystal-allclear-v1`.
 The earlier preview's storage is preserved.
