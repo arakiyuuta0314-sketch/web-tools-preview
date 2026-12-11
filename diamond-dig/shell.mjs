@@ -1,4 +1,4 @@
-import {createGameOverlay} from './game-overlay.mjs?_previewAsset=1';
+import {createGameOverlay} from './game-overlay.mjs?_previewAsset=2';
 // Layout and navigation slots only. Game owns every action, rule, save, and outcome.
 export function mountShell({root=document.querySelector('#shell'),features={},onAction=()=>{},bannerHeight=0}={}){
  if(!root)throw new Error('Shell root required');

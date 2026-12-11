@@ -324,6 +324,17 @@ body.kit-template {
 .dig-effect.misfire {background:radial-gradient(circle,#ffac5bad,transparent 73%);animation:impact 620ms ease-out both}
 .tile:has(.dig-effect) {z-index:3}
 .tile:has(.strike) > .diamond {animation:lift 900ms ease-out both}
+@media (prefers-reduced-motion:no-preference) {
+  .tile > .diamond.haul-tremble {animation:haul-tremble 180ms ease-in-out infinite}
+  .tile:has(.strike) > .diamond.haul-tremble {
+    animation:lift 900ms ease-out both,haul-tremble 180ms ease-in-out infinite;
+  }
+}
+@keyframes haul-tremble {
+  0%,100% {translate:0 0}
+  25% {translate:-1.5px 1.5px}
+  75% {translate:1.5px -1.5px}
+}
 .tile:has(.misfire) {animation:shake 500ms ease-out}
 .dig-ring {
   position:absolute;inset:9%;border:2px solid #eaffff;border-radius:50%;
@@ -391,7 +402,7 @@ body.kit-template {
   .haul-star,.haul-finale {animation:none}
 }
 .kit-template[data-screen=home] {
-  background:#0d131e url('./home-cavern.svg?_previewAsset=1') center / min(100%, 960px) 100dvh fixed no-repeat;
+  background:#0d131e url('./home-cavern.svg?_previewAsset=2') center / min(100%, 960px) 100dvh fixed no-repeat;
 }
 .kit-template [data-screen=home].kit-centered {gap:14px}
 .kit-template [data-screen=home] .kit-hero {flex:none;padding-block:0}
