@@ -1,5 +1,5 @@
-﻿import {bank} from './bank.mjs?v=0.7';
-import {additions,defaultStageIds} from './stage-bank.mjs?v=0.7';
+﻿import {bank} from './bank.mjs?_previewAsset=1';
+import {additions,defaultStageIds} from './stage-bank.mjs?_previewAsset=1';
 
 export const byId=new Map([...bank,...additions].map(p=>[p.id,p]));
 const legacyPools=[1,2,3].map(tier=>bank.filter(p=>p.tier===tier));

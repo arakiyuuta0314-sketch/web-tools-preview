@@ -1,5 +1,5 @@
-import {bank} from './bank.mjs?v=0.7';
-import {solve} from './engine.mjs';
+import {bank} from './bank.mjs?_previewAsset=1';
+import {solve} from './engine.mjs?_previewAsset=1';
 
 export const practicePuzzle=bank.find(p=>p.id==='mine-6-615');
 export const practiceMark=1;

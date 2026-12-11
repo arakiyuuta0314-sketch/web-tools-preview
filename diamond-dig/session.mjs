@@ -1,8 +1,8 @@
-import {bank} from './bank.mjs?v=0.7';
-import {dayIndex} from './calendar.mjs';
-import {conflicts,solve} from './engine.mjs';
+import {bank} from './bank.mjs?_previewAsset=1';
+import {dayIndex} from './calendar.mjs?_previewAsset=1';
+import {conflicts,solve} from './engine.mjs?_previewAsset=1';
 
-import {byId} from './campaign.mjs?v=0.7';
+import {byId} from './campaign.mjs?_previewAsset=1';
 export {byId};
 export const tiers=['初級','中級','上級'];
 export const jstDay=(date=new Date())=>new Date(+date+9*3600000).toISOString().slice(0,10);
