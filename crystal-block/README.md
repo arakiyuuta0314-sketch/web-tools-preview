@@ -41,12 +41,13 @@ placement impact (360 ms when present). With reduced motion the dialog
 opens in the same move handler.
 
 The browser saves completed stage IDs under `app016-crystal-allclear-v1`.
-The original 15 puzzles retain IDs 0–14, boards, trays, and witnesses in
-`allclear-legacy.mjs`, so their saved clears work directly. Display
-numbers are one-based positions in the bank and may differ from the
-original preview. Preserve the ID-to-puzzle mapping in future edits.
-Allocate new IDs for new puzzles and change only the order when tuning
-progression.
+On load, the old ID array migrates to `{completed, archived}` under the
+same key. Clears for retained IDs still count and follow the puzzle to
+its new display number. Removed IDs stay in the archive. Archived clears
+do not count on Home, in the stage list, or in clear records, and they
+remain stored after subsequent clears. New puzzles use IDs 1000–1093.
+Preserve the ID-to-puzzle mapping in future edits and allocate fresh IDs
+for any replacement.
 
 This preview uses the [standard preview updater](../docs/PREVIEW_UPDATES.md).
 Home shows the catalog version and generated build number. From the
@@ -54,53 +55,79 @@ repository root, run `python build-portal.py` before publishing.
 
 ## Stage construction and verification
 
-`node crystal-block/allclear-generate.mjs` reproduces the checked-in
-`allclear-bank.mjs` with a fixed seed. Candidates are constructed
-backward from an empty board by adding the lines the forward turn will
-clear and removing its piece. Removing a piece without adding lines
-creates a setup move. Each accepted route is classified by a bounded
-exhaustive search. The generator drops over-budget candidates and
-reports an error before writing the bank if any quota falls short.
+`allclear-bank-v2.mjs` is the frozen v2.0 baseline. The revised bank
+keeps 906 puzzles with their original boards, trays, IDs, and routes.
+It replaces 18 one-piece puzzles and 76 other stages. The rules dialog
+introduces placement, and every numbered stage uses two to five pieces.
+
+Every active puzzle has a losing choice at the opening. It must also
+either require a setup move on every solution or offer a losing immediate
+line clear with at least four legal openings and a winning-opening
+ratio of at most 35%. The analyzer checks every possible opening and
+uses a separate exact search restricted to line-clearing moves to test
+whether any clear-only solution exists. It reports immediate line
+clears, losing clears, winning clears, and winning setups. Opening
+counts use tray slots. Forced order counts positions along the stored
+witness where multiple shapes can be played but only one shape can
+still win, grouping identical pieces. Later positions on other routes
+can offer different choices.
+
+The first 20 are two-piece puzzles that require setup. Within that group
+and the remaining piece-count bands, stages are sorted by a score using
+mandatory setup, the winning-opening ratio, losing line clears, and
+forced decisions. Raw counts of losing placements do not add points.
+Mean scores rise by band, with possible individual drops at the
+introduction and band boundaries. The score measures structural
+constraints. It cannot determine how tempting a particular move looks
+to a player.
+
+The full audit below uses the same analyzer on both banks. A losing
+clear is counted in the percentages when at least one opening move
+immediately clears a line and leaves the puzzle unsolvable. Forced
+order and score are means.
+
+| Stages | Pieces (old → new) | Mandatory setup | Losing opening clear | Forced order | Score |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| All 1,000 | 1–5 → 2–5 | 59.8% → 69.2% | 75.2% → 78.8% | 0.93 → 0.97 | 8.00 → 8.42 |
+| First 20 | 1–2 → 2 | 0% → 100% | 15% → 10% | 0.00 → 0.00 | 1.53 → 4.46 |
+| 1–130 | 1–2 → 2 | 20.0% → 65.4% | 66.9% → 86.2% | 0.36 → 0.58 | 4.05 → 6.20 |
+| 131–250 | 3 | 45.8% → 59.2% | 75.8% → 80.0% | 0.61 → 0.68 | 6.01 → 6.61 |
+| 251–425 | 3 | 50.9% → 56.6% | 74.9% → 76.6% | 0.79 → 0.80 | 7.20 → 7.46 |
+| 426–600 | 4 | 70.9% → 72.6% | 77.7% → 77.7% | 0.89 → 0.87 | 8.51 → 8.52 |
+| 601–880 | 4 | 72.5% → 74.6% | 70.4% → 71.4% | 1.14 → 1.14 | 9.25 → 9.36 |
+| 881–1000 | 5 | 84.2% → 84.2% | 91.7% → 91.7% | 1.68 → 1.68 | 11.72 → 11.72 |
+
+`node crystal-block/allclear-generate.mjs` audits the frozen bank and
+reverse-generates only for open slots using a fixed seed. It starts
+from an empty board, adds the lines a forward move would clear, then
+removes the piece. Skipping the line addition produces a setup move.
+The generator accepts only mandatory-setup replacements and checks
+uniqueness against the full old bank as well as accepted candidates.
+The uniqueness key transforms the occupied board and tray shape
+multiset together across all eight square symmetries, ignoring colors
+and tray order. The revised bank has 1,000 distinct puzzles and 927
+distinct starting boards under symmetry alone.
+
+The measured audit and generation took 19–26 seconds on the workstation,
+with 484 candidate attempts and zero search caps. The generator skips
+over-budget candidates and fails before writing if a quota is short.
 Changing the seed, shape pool, quotas, or scoring can change generated
-IDs. Keep the published file as the source of truth for ID assignments.
-
-Uniqueness is based on occupied cells and the multiset of tray shapes.
-The key ignores colors and tray order and applies all eight square
-symmetries to the board and hand together. Progression uses piece-count
-bands and sorts each band by a score combining setup moves, legal losing
-openings, winning-opening ratio, losing line clears, and forced choices.
-A forced choice is a non-final witness position with several legal
-moves and only one winning continuation. The first two stages retain
-their tutorial order. The metric is a difficulty proxy and individual
-measures can fluctuate, particularly at band transitions.
-
-The release bank took 57.71 seconds to generate and has 947 distinct
-starting layouts after normalizing board symmetry alone. The table
-reports mean witness metrics across each full band.
-
-| Stages | Pieces | Setup moves | Losing openings | Winning openings | Losing line clears | Forced choices |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1–18 | 1 | 0.00 | 3.8 | 35.3% | 0.3 | 0.00 |
-| 19–130 | 2 | 0.27 | 8.7 | 23.7% | 1.7 | 0.43 |
-| 131–250 | 3 | 0.63 | 13.0 | 23.1% | 3.6 | 0.53 |
-| 251–425 | 3 | 0.68 | 30.7 | 11.6% | 3.7 | 0.77 |
-| 426–600 | 4 | 1.27 | 44.6 | 10.8% | 6.4 | 0.77 |
-| 601–880 | 4 | 1.21 | 77.7 | 5.5% | 5.4 | 1.04 |
-| 881–1000 | 5 | 1.19 | 43.2 | 6.8% | 11.5 | 1.52 |
+IDs. Keep the checked-in bank as the authoritative ID assignment.
 
 Run these scripts from the repository root.
 
 ```text
-node crystal-block/allclear-test.mjs
+node crystal-block/allclear-test.mjs --full
 node crystal-block/placement-test.mjs
 node crystal-block/allclear-browser-test.mjs
 ```
 
 The route test replays all 1,000 witnesses through the gameplay engine
-and checks symmetry uniqueness and sampled progression metrics. Add
-`--full` to classify the openings and witness decisions in all 1,000
-puzzles. It also
-checks repeated undo, restart state,
+and checks symmetry uniqueness and retained IDs. With `--full` it
+also classifies every opening in both banks. The engine regression
+test checks a v2.0 stage where the stored witness contains setup and an
+alternate solution clears every turn. The route test also checks
+repeated undo, restart state,
 both failure states, and simultaneous row and column clears. The browser
 test serves the existing preview path on a local ephemeral port and uses
 the workstation's existing Playwright Core and Edge installations. It
