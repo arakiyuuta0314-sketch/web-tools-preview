@@ -11,6 +11,7 @@ From this directory, run the following offline with Node.js.
 node open-bank-generate.mjs
 node open-bank-generate.mjs --check
 node open-bank-test.mjs
+node placement-test.mjs
 ```
 
 The generator writes the compact catalog, including a full-clear proof
@@ -27,3 +28,8 @@ policies, their remaining board and tray, the proof's preparation moves
 and clear rank, and the number of legal choices along the proof. These
 measurements guide selection. Human difficulty and browser interaction
 are evaluated during playtesting.
+
+The challenge menu opens a tier and shows 12 stages per page. The stage
+header returns to that tier and page. Tap a tray piece, then a board
+cell to preview the shape at its bounding-box origin (◇). Tap the same
+cell again to place it, or drag the piece and release over the board.
