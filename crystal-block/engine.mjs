@@ -19,26 +19,26 @@ export function random(seed) {
   };
 }
 
-export function cellsAt(shape, x, y) {
+export function cellsAt(shape, x, y, size=SIZE) {
   return shape.map(([dx,dy]) => {
     const col=x+dx, row=y+dy;
-    return col>=0 && col<8 && row>=0 && row<8 ? row*8+col : -1;
+    return col>=0 && col<size && row>=0 && row<size ? row*size+col : -1;
   });
 }
 
-export function place(board, piece, x, y, combo=0) {
-  const cells = cellsAt(piece.shape,x,y);
+export function place(board, piece, x, y, combo=0, size=SIZE) {
+  const cells = cellsAt(piece.shape,x,y,size);
   if (cells.some(i => i<0 || board[i])) return null;
   const next = board.slice();
   cells.forEach(i => next[i]=piece.color);
   const rows=[], cols=[];
-  for (let i=0;i<8;i++) {
-    if (next.slice(i*8,i*8+8).every(Boolean)) rows.push(i);
-    if (Array.from({length:8},(_, r)=>next[r*8+i]).every(Boolean)) cols.push(i);
+  for (let i=0;i<size;i++) {
+    if (next.slice(i*size,(i+1)*size).every(Boolean)) rows.push(i);
+    if (Array.from({length:size},(_, r)=>next[r*size+i]).every(Boolean)) cols.push(i);
   }
   const cleared=[];
   next.forEach((color,i) => {
-    if (rows.includes(i>>3) || cols.includes(i%8)) {
+    if (rows.includes(Math.floor(i/size)) || cols.includes(i%size)) {
       cleared.push({i,color}); next[i]=0;
     }
   });
