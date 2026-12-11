@@ -1,35 +1,35 @@
 ﻿const profiles = {
   place: {duration:360, notes:[262,523,784], gap:.031, tail:.13, volume:.026, buzz:12},
-  single: {duration:930, notes:[392,587,988,784], gap:.078, tail:.19, volume:.034, buzz:[23,30,12]},
-  multi: {duration:1000, notes:[330,494,740,988,1175], gap:.078, tail:.22, volume:.037, buzz:[32,32,22]},
-  'combo-2': {duration:1020, notes:[349,523,698,1047,1319], gap:.076, tail:.22, volume:.037, buzz:[28,27,20]},
-  'combo-3': {duration:1080, notes:[330,494,659,988,1175,1480], gap:.076, tail:.23, volume:.039, buzz:[32,28,23,32,15]},
-  'combo-5': {duration:1140, notes:[294,440,587,880,1175,1479,1760], gap:.077, tail:.24, volume:.041, buzz:[38,28,28,32,20]},
+  single: {duration:640, notes:[392,587,988,784], gap:.046, tail:.16, volume:.034, buzz:[15,20,12]},
+  multi: {duration:760, notes:[330,494,740,988,1175], gap:.053, tail:.19, volume:.037, buzz:[25,25,18]},
+  'combo-2': {duration:760, notes:[349,523,698,1047,1319], gap:.050, tail:.19, volume:.037, buzz:[24,22,15]},
+  'combo-3': {duration:800, notes:[330,494,659,988,1175,1480], gap:.050, tail:.20, volume:.039, buzz:[28,24,18]},
+  'combo-5': {duration:840, notes:[294,440,587,880,1175,1479,1760], gap:.052, tail:.21, volume:.041, buzz:[32,26,20]},
   'all-clear': {duration:1840, notes:[262,392,523,659,784,1047,1319,1568,1047], gap:.115, tail:.35, volume:.041, buzz:[45,42,30,48,24]}
 };
 
 export function feedbackFor({allClear,lines,combo}) {
-  const tier=allClear?'all-clear':!lines?'place':combo>=5?'combo-5':combo>=3?'combo-3':
-    combo===2?'combo-2':lines>1?'multi':'single';
+  const tier=allClear?'all-clear':!lines?'place':lines>1?'multi':combo>=5?'combo-5':
+    combo>=3?'combo-3':combo===2?'combo-2':'single';
   const profile=profiles[tier];
   const pitch=2**(Math.min(6,Math.max(0,combo-1))/12);
   return {...profile,tier,notes:profile.notes.map(note=>Math.round(note*pitch))};
 }
 
 const cellArea=i=>((i>>3)+1)+' / '+(i%8+1);
-const chargeTime=110;
+const chargeTime=35;
 
-// Charge builds before the 360 ms sweep reaches each jewel.
+// Charge builds before the sweep reaches each jewel.
 // Both heads light an intersection, but the first arrival breaks the jewel.
 export function clearSweep({rows,cols}) {
   const schedule=new Map();
   const intersections=new Map();
   const beams=[...rows.map(index=>({axis:'row',index})),...cols.map(index=>({axis:'column',index}))];
   beams.forEach((beam,n)=>{
-    beam.delay=chargeTime+Math.min(n*20,80);
+    beam.delay=chargeTime+Math.min(n*10,40);
     for(let step=0;step<8;step++) {
       const cell=beam.axis==='row'?beam.index*8+step:step*8+beam.index;
-      const lag=beam.delay+Math.round((step+.5)*45);
+      const lag=beam.delay+Math.round((step+.5)*20);
       const first=schedule.get(cell);
       if(first!==undefined) intersections.set(cell,Math.max(first,lag));
       schedule.set(cell,Math.min(lag,first??Infinity));
@@ -146,7 +146,7 @@ export function mountCrystalEffects(root,settings,el) {
 
     const text=el('div','burst '+profile.tier);
     if(result.allClear) text.append(el('strong','','全消し！'));
-    else if(result.combo>1) text.append(el('strong','combo-count',String(result.combo)),el('span','combo-label','COMBO'));
+    else if(result.combo>1&&result.lines===1) text.append(el('strong','combo-count',String(result.combo)),el('span','combo-label','COMBO'));
     else text.append(el('strong','',result.lines+' ライン'));
     text.append(el('small','score-gain','+'+result.points.toLocaleString()+' 点'));
     clear.append(text);
