@@ -60,7 +60,7 @@ const Fime=(()=>{
   stop();slots=next;
  }
  function compute(c,payload){
-  if(chapter!==c){stop();worker=new Worker('./worker.js?_previewAsset=3');chapter=c}
+  if(chapter!==c){stop();worker=new Worker('./worker.js?_previewAsset=4');chapter=c}
   return new Promise((resolve,reject)=>{
    const fail=()=>{clearTimeout(t);stop();reject(new Error('worker'))};
    const t=setTimeout(fail,90000);

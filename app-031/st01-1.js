@@ -1,141 +1,5 @@
 (function(){
 'use strict';
-const lens={
-O1:['知りたいこと','仕組みまで知る','使い方を深める'],O2:['鑑賞の焦点','表現の細部を味わう','人物や出来事を追う'],O3:['作り方','組み合わせを変える','見本に沿って磨く'],
-C1:['手順','先に順序を決める','そのつど順番を選ぶ'],C2:['取り組む配分','早くから少しずつ進める','後でまとめて取り組む'],C3:['出発の余裕','早い便で余裕をとる','家の用事を進めて通常の便に乗る'],
-E1:['人との時間','人と過ごす','一人で過ごす'],E2:['相談での発言','自分から案を出す','他の案を先に聞く'],E3:['活動の切れ目','次へ続けて移る','ひと息入れる'],
-A1:['手助け','先に声をかける','頼まれてから手を貸す'],A2:['任された選択','希望をもう一度聞く','委ねられた範囲で自分で選ぶ'],A3:['任せた後','仕上がりを待つ','途中でも確かめる'],X1:['印刷の行き違い','まず試す','説明を先に読む']};
-const modules=[
-['O2','O3','O1',[
-'表現の違いを味わい、自分でも組み替える|どう見せ、どう聞かせるかに目や耳が向きます。作る側でも、素材の取り合わせを変えてみたい人です。|同じ題材でも別の見せ方を探せそうです。一方、形を変えないほうがよい場面では、その工夫がかえって余分になることもあります。',
-'表現に惹かれても、作るときは見本を磨く|色や声の細部を味わうことと、独自の形を作ることは別のようです。作る側では、一つの形を手がかりに仕上がりを詰めるほうです。|同じ形の中にある違いを楽しめそうです。見本がないときは、何を基準に磨くかが最初の難所かもしれません。',
-'見るときは中身、作るときは自分の組み合わせ|人の動きや出来事に注目しながら、作る側では用意された形をそのまま使うより、いくつかを組み替えたくなります。|伝えたい内容に合わせて形を変えられる反面、組み合わせを試すほど決めることも増えます。',
-'人物や出来事を追い、作るときは見本に沿う|鑑賞では出来事のほうに引き込まれ、制作では見本に沿って仕上げます。作品に触れるときには、場面や完成形といった具体的な手がかりがよく似合います。|お手本があれば仕上げに力を注げる一方、お手本自体を変えたいときには、どこから崩すかで迷うかもしれません。'],
-['使い方が分かってからも、どうしてそうなるのかに関心が続きます。','さらに知りたいのは、実際に使う場面で役立つコツです。']],
-['E1','E2','A3',[
-'輪に入り、相談のきっかけもつくる|誰かと過ごす時間を選び、決め事では最初の案も自分から出します。人と関わるとき、話題を受け取るだけでなく、周りが反応できるものを差し出すほうです。|話の出発点を作れる反面、初めの一案が結論のように聞こえることもありそうです。',
-'人と過ごしたい。相談はまず聞きたい|人と一緒にいたい気持ちと、自分の案で話を始めたい気持ちは別のようです。輪に加わりながら、相談では周りの案が出るのを待ちます。|他の人が話し始める余地を残す一方、聞いている間に賛成したと受け取られることもあります。',
-'一人の時間を選んでも、相談では口火を切る|空き時間には一人を選びますが、何かを決める場では自分から考えを出します。人付き合いの量を見ただけでは分からない、意見を前に出す一面です。|相談に具体的な案を持ち込める反面、普段の過ごし方だけを見た人には、その積極性が伝わりにくいかもしれません。',
-'自分の時間を取り、相談では人の案を待つ|一人で過ごす時間を選び、相談でも自分の案で場を埋めるより、周りが何を考えているかを先に聞きます。|他の人の提案を踏まえて話せる一方、自分にも案があることが見えにくい場面がありそうです。'],
-['一方、人に何かを任せたときは、途中の進め方も相手に預けます。','人に何かを任せたときは、完成を待たずに一度、経過を確かめます。']],
-['A1','A2','C1',[
-'手を貸すのは早くても、希望は本人に聞く|困っている人には自分から声をかけます。でも、選ぶ役を任されたときにまで自分だけで決めるわけではありません。関わり始めるのは自分でも、決めるところには相手の意向を残します。|相手は頼みやすくなりそうです。ただ、考える手間ごと預けたい人には、再確認が負担になることもあります。',
-'申し出るところから、任された判断まで引き取る|手が空いていれば声をかけ、選ぶことを任されたら自分で決めます。相手が頼む手間も、細かく指示する手間も軽くしやすい関わり方です。|反面、相手の気が途中で変わると、選び直す機会が少ないかもしれません。',
-'関わる前も、任された後も、本人の意向を待つ|手伝いは頼まれてから。選ぶことを委ねられても、相手の希望をもう一度聞きます。引き受けてよい範囲を見極めながら関わる姿です。|先回りしすぎない一方で、頼みづらい人には、手を貸せること自体が伝わりにくそうです。',
-'頼まれるまでは待ち、任されたら自分で進める|助けを申し出ることには控えめでも、任された先まで指示を待つわけではありません。自分で判断する境目が、相手から委ねられたところに見えます。|役割が明確なときには話が進みやすく、頼むのが苦手な相手とは出番がすれ違うかもしれません。'],
-['作業の順番については、自分一人でも二人でも、先に決めるほうです。','作業の順番については、自分一人でも二人でも、そのつど決める余地を残します。']],
-['C2','E3','C3',[
-'早く小さく始め、一区切りの後は次へ移る|日を分けて少しずつ取り組む一方で、活動を一つ終えると、余力があれば間を空けずに次へ進みます。少しずつ進めることと、よく休むことは別のようです。|早い段階で手応えを得られそうですが、止めどころを決める必要がある日には気を配る点も増えそうです。',
-'少しずつ進め、一区切りで休む|日を分けられるなら早くから手をつけ、次にも取りかかりたいときでも、一区切りつけば間を取ります。小さな区切りを重ねる進め方が似合います。|途中で見直す余地がある反面、毎回準備し直す作業では手間もかかります。',
-'まとめて取りかかり、そのまま次へ進む|始めるのは後のまとまった時間でも、動き出したら次の活動まで続けて進みます。早く取りかかるかどうかだけでは見えにくい、始めた後の勢いがあります。|途中の切り替えを少なくできる一方、確保した時間が急に短くなると予定が詰まりそうです。',
-'時間はまとめて取り、活動の合間は空ける|一つの用事にはまとまった時間を使い、別の活動に移るときはひと息入れます。長く取り組むことと、次々に動くことは別のようです。|一つずつ区切って取り組める一方、短い空き時間が続く日はまとまった時間を見つけにくそうです。'],
-['催しに出かけるときは、同行者や時刻の変更しやすさが違っても、早い便で余裕を取ります。','催しに出かけるときは、同行者や時刻の変更しやすさが違っても、家の用事を進めて通常の便を選びます。']]
-];
-function evaluate(items,answers){
-const keys=Object.keys(lens),ids=k=>[...(k==='C3'?'abcd':'ab')].map(x=>k+x),all=keys.flatMap(ids);
-const check=x=>{if(!x)throw new TypeError('入力を確認してください')};
-check(Array.isArray(items)&&items.length===all.length&&answers&&[null,Object.prototype].includes(Object.getPrototypeOf(answers)));
-const table=new Map(items.map(i=>[i.id,i]));
-for(const id of all){const i=table.get(id);check(i&&i.d===id[0]&&i.f===id.slice(0,2)&&['a','b','p','c','g'].every(k=>typeof i[k]==='string'&&i[k].trim()))}
-for(const [k,v] of Object.entries(answers))check(table.has(k)&&['a','b','al','bl','both','mid','skip'].includes(v));
-const states={},details=[],candidates=[],q=id=>table.get(id);
-const mode=v=>v==='a'||v==='al'?1:v==='b'||v==='bl'?2:0;
-for(const k of keys){
- const values=ids(k).map(i=>Object.hasOwn(answers,i)?answers[i]:null);
- const valid=ids(k).filter((i,j)=>values[j]&&values[j]!=='skip');
- const code=values.map(v=>mode(v)||({both:'D',mid:'M',skip:'-'}[v]||'-')).join('');
- const dir= /^1+$/.test(code)?1:/^2+$/.test(code)?2:0;
- const grade=values.some(v=>mode(v)&&v.length===2)?values.some(v=>mode(v)&&v.length===1)?1:0:2;
- states[k]={values,code,dir,ids:valid,grade:values.some(mode)?grade:null};
- if(!valid.length)continue;
- const body=valid.map(i=>q(i).c+'：'+({both:'両方に当てはまる',mid:'中立'}[answers[i]]||((answers[i].length===2?'やや':'はっきり')+'「'+q(i)[answers[i][0]]+'」'))).join('。');
- details.push({title:lens[k][0],text:body+'。別の見方：'+[...new Set(valid.map(i=>q(i).g))].join('・'),ids:valid});
-}
-const add=(title,text,ks,score,tail='')=>{const ids=ks.flatMap(k=>states[k].ids);if(ids.length)candidates.push({title,text,ids,score,ks,tail})};
-function nuance(ks){
- const light=ks.filter(k=>states[k].grade===0),mixed=ks.filter(k=>states[k].grade===1);
- if(!light.length&&!mixed.length)return '';
- const focus=light.length?light:mixed;
- const n=focus.map(k=>lens[k][0]).join('と');
- const style={O:'好みの差は小さく、もう一方にも近い選び方です。',E:'どちらかといえば、という程度の違いです。',C:'ここでの差は小さめです。',A:'強いこだわりとまでは言えません。',X:'差は小さめです。'};
- return light.length?n+'については、'+style[focus[0][0]]:focus.map(k=>k==='C3'?'出発の余裕については、場面によって好みのはっきりし方が違います。':lens[k][0]+'では、'+states[k].ids.filter(i=>answers[i].length===1&&mode(answers[i])).map(i=>q(i).c).join('、')+'のほうに、よりはっきりと好みが出ています。').join('');
-}
-const bridge={
- O2:['仕組みまで調べたくなるのも、できあがったものの内側にある工夫を楽しむ一面と重なります。','道具や料理では実際に使えるコツに引かれます。味わうときと、使いこなしたいときでは、知りたい部分が違うようです。','一方で、道具や料理では、どうしてそうなるのかを確かめたい。作品の中で何が起きたかを追うことと、働きの理由を知ることの両方に関心が向きます。','道具や料理でも、まず具体的な場面で役立つコツに関心が向きます。'],
- E1:['最初の案は出しても、人に任せた仕事は仕上がりを待つ。最初に関わることと、途中まで自分で見届けることは分かれています。','人に任せたことも途中で一度確かめます。話を始めるだけでなく、進み具合を共有する機会も求めるほうです。','人に任せたことも仕上がりを待ちます。相談でも分担でも、まず相手の考えが形になる余地を残します。','けれど、人に任せたことは途中でも確かめます。提案を待つ場面と、進み具合を知りにいく場面では、関わり方が変わります。'],
- A1:['段取りも先に決めるほうで、順序をあらかじめ決めておくことと、人の意向を途中で聞き直すことは両立しています。','一方、段取りはそのつど選びます。順番も人の意向も、初めに決め切る必要はなさそうです。','任された選択は自分で進め、作業の順序も先に決めます。判断の範囲が見えたところで、進め方を具体化する姿が浮かびます。','ただ、段取りはそのつど選ぶほう。任されたことを自分で判断するのと、手順を先に固めるのは別のようです。'],
- C2:['催しにも早い便で向かいます。取りかかりと出発の両方で、早めに動く選び方が重なります。','一方、催しの日は家の用事を進めて通常の便に乗ります。早く取りかかることと、早く到着することは別のようです。','一方、催しには早い便で向かいます。取りかかりを後にまとめることと、出発に余裕を持たせることは両立しています。','催しの日も、家の用事を進めて通常の便に乗ります。まとまった時間や、出発までに使える時間を生かす姿が重なります。']};
-for(const [x,y,z,choices,extra] of modules){
- const a=states[x].dir,b=states[y].dir,c=states[z].dir;
- if(!a||!b)continue;
- let [h,t,u]=choices[(a-1)*2+b-1].split('|');
- const ks=[x,y];const anchor=x==='E1'||x==='A1'?b:a; const include=c&&states[z].grade>=Math.min(states[x].grade,states[y].grade)&&!(x==='A1'&&b===1);if(include){ks.push(z);t+=bridge[x][2*(anchor-1)+c-1]}
- const focus=ks.reduce((s,k)=>s+states[k].grade,0)/ks.length;
- const relation=x==='O2'?(a!==b?3:a===c?2.5:1.5):x==='E1'?(a!==b?3:b===1&&c===1?2:1):x==='A1'?(a===b?3.3:1.6):a!==b?2:c===a?3:1;
- add(h,t+nuance(ks),ks,10+focus*2+relation+(include?.5:0)+(include&&anchor!==c?0.8:0),u);
-}
-if(states.E2.dir&&states.A3.dir&&!states.E1.dir){
- const m=states.E2.dir,n=states.A3.dir;
- const title=['自分から案を出し、任せた先は待つ','最初の提案と途中の確認に関わる','先に案を聞き、仕上がりを待つ','相談では先に聞き、途中では確かめる'][(m-1)*2+n-1];
- const t=['相談では自分から案を出します。','相談では、まず周りの案を聞きます。'][m-1]+bridge.E1[(m-1)*2+n-1];
- add(title,t+nuance(['E2','A3']),['E2','A3'],13+states.E2.grade+states.A3.grade,n===2?'途中でずれに気づける一方、人によっては任されていないように感じることもありそうです。':'相手が自分で進めやすい反面、行き違いには最後まで気づきにくいかもしれません。');
-}
-const switchTitles={'1212':'一度きりなら、一人でも先に出る','2121':'時刻を選べる日に早く出る','1122':'人と行く日には、時間を余分に取る','2211':'一人で行く日に、早く出る'};
-const key=states.C3.code;
-if(switchTitles[key]){
-const t={'1212':'誰かと一緒かどうかよりも、次の回に振り替えられるかで、出発前の時間の使い方が変わります。自分だけの予定でも、一回きりなら余裕を取る。逆に友人とでも、後の回を選べるなら家の用事を進めて通常の便を選びます。','2121':'一人でも友人とでも、上映が一度きりなら通常の便で向かい、別の回も選べる日に早く出ます。逃せないときほど余裕を取る、という読みには収まりません。','1122':'上映が一回きりかどうかにかかわらず、友人となら早めに到着するほうを選びます。一人なら一度きりの上映でも通常の便。余裕の取り方に違いが出るのは、ここでは誰と行くかです。','2211':'時間を動かせるかにかかわらず、一人なら早い便、友人となら通常の便を選びます。誰かと行くときほど準備を急ぐ、という読みには収まりません。'}[key];
-const ks=['C3'];let p='この上映会の答えでは、'+t;
-if(states.C1.dir&&states.C1.grade===2){ks.push('C1');p+=states.C1.dir===1?'順序は先に決めても、出発の余裕までいつも同じにはしません。':'順序はそのつど決めても、出発に余裕を持たせたい条件があります。'}
-add(switchTitles[key],p+nuance(ks),ks,16+states.C3.grade,'会場での余裕を取るほど、出かける前の用事に使える時間は短くなります。');
-}
-for(const k of keys){
- const {ids:given,code,dir,grade}=states[k];if(!given.length)continue;
- const [name,a,b]=lens[k];
- if(dir){
- let t=lens[k][dir]+'ほうです。';
- if(k==='O2')t=dir===1?'写真でも朗読でも、光の具合や音の間に気持ちが向きます。何が起きたかより、どう表現されたかが、もう一度味わいたい部分になるようです。':'写真でも朗読でも、そこにいる人や話の展開をたどるほうに引かれます。作品を味わう入口が、人物や出来事にあります。';
- if(k==='C3')t=modules[3][4][dir-1];
- if(k==='X1')t='紙の条件が違っても、印刷の色が予想と異なったときは'+t;
- add(name+'に表れる選び方',t+nuance([k]),[k],k==='X1'?1:5+grade*2);
- }else if(given.length>1&&code.includes('1')&&code.includes('2')){
- const scene=i=>({C3a:'友人と一度きりの回に行くとき',C3b:'友人と別の回も選べるとき',C3c:'一人で一度きりの回に行くとき',C3d:'一人で別の回も選べるとき'}[i]||q(i).c);const group=v=>given.filter(i=>mode(answers[i])===v).map(scene).join('、');
- const body=group(1)+'では'+a+'一方、'+group(2)+'では'+b+'ほうです。';
- const end={C3:/^[12]{4}$/.test(code)?'同行者の有無か上映の回数か、一つの条件だけで余裕の取り方を説明することはできません。':'答えた条件での違いです。ほかの組み合わせでも同じかは分かりません。',E1:'親しさのほかに、食事と自由時間の違いもありそうです。',A1:'対面かメッセージかでも関わりやすさは変わります。',O2:'表現の細部に惹かれるかどうかは、写真と朗読で同じではありません。',X1:'紙の残り枚数と試せる用紙の種類の両方が違います。'}[k]||'一方だけを普段の姿と見ると、もう一つの面を見落とします。';
- add(({E1:'人と過ごす時間の選び分け',C3:'どの日に出発の余裕を取るか',O2:'写真と朗読で違う、惹かれるところ',C1:'一人と二人で変わる段取り',A1:'どんなときに先に声をかけるか',A3:'相手にどこまで任せるか',O1:'使い方と仕組みのどちらを知りたいか'}[k]||name+'は場面で変わる'),body+end+nuance([k]),[k],k==='X1'?3:8+grade*2);
- }else if(given.some(i=>mode(answers[i]))){
- const target=given.filter(i=>mode(answers[i])),j=mode(answers[target[0]]);
- add(name+'で見える一面',target.map(i=>q(i).c).join('、')+'では、'+lens[k][j]+'ほうに'+(grade===0?'少し':'')+'傾いています。別の条件でもそうだとは限りません。',[k],given.length===1?1:4);
- }else if(given.some(i=>answers[i]==='both')){
- add(name+'で両方が当てはまるところ',given.filter(i=>answers[i]==='both').map(i=>q(i).c).join('、')+'では、'+a+'ことも、'+b+'こともあります。どんな事情で分かれるかは、この答えだけでは決められません。',[k],2);
- }
-}
-candidates.sort((a,b)=>b.score-a.score||b.ks.length-a.ks.length||a.title.localeCompare(b.title,'ja'));
-const used=new Set(),claims=[];
-const common=keys.filter(k=>k!=='X1'&&states[k].ids.length&&states[k].ids.some(i=>answers[i]==='both'));
-const mids=keys.filter(k=>k!=='X1'&&states[k].ids.some(i=>answers[i]==='mid'));
-if(!keys.some(k=>k!=='X1'&&states[k].ids.some(i=>mode(answers[i])))&&common.length>=2){
- const part=common.slice(0,2);
- const summary=part.map(k=>lens[k][1]+'ことと、'+lens[k][2]+'こと').join('。また、');
- claims.push({title:'一つに絞るより、両方に心当たりがある',text:summary+'。こうした選び方では、いずれも両方が当てはまるという答えがあります。どんなときにどちらを選ぶかは、この回答からは区別できません。'+(mids.length?'一方、どちらにも傾かない場面は、両方が当てはまるとはみなしていません。':''),ids:[...new Set([...part,...mids]).values()].flatMap(k=>states[k].ids)});
- common.forEach(k=>used.add(k));
-}
-const hasO=states.O2.dir&&states.O2.grade===2&&!states.O3.dir;
-const strongO=candidates.find(v=>v.ks.includes('O2')&&hasO);
-if(strongO){const i=candidates.indexOf(strongO);if(i>=3){candidates.splice(i,1);candidates.splice(2,0,strongO)}}
-
-for(const v of candidates){
- if((v.ks.includes('X1')&&details.length>1&&v.score<=2&&mids.length===0&&common.length)||v.ks.some(k=>used.has(k))||claims.length===3||(claims.length&&v.score<3))continue;
- v.ks.forEach(k=>used.add(k));
- claims.push({title:v.title,text:v.text+(claims.length?'':v.tail),ids:v.ids});
-}
-if(!claims.length&&details.length)claims.push({title:'一方には寄らなかった回答',text:'今回の回答には、どちらかを選ぶ傾きが見えていません。両方をよく選ぶという意味には置き換えていません。',ids:details.flatMap(d=>d.ids)});
-return {title:claims[0]?.title||'まだ読み取れる回答がありません',paragraphs:claims.length?claims.map((r,i)=>(i?r.title+'。\n':'')+r.text):['見送った回答から性格を判断することはありません。'],details:[...claims.map(r=>({title:r.title,text:r.ids.map(i=>q(i).c).join('・')+'での選び方を照らし合わせています。',ids:r.ids})),...details],claims,states};
-}
-globalThis.Fime=Object.freeze({evaluate});
-})();
-;
-(function(){
-'use strict';
 const rows=[
  ['DC2','中断した目標','自分で決めた目標にしばらく手をつけられなかったら、また取りかかる日を自分で決める。','期限の有無や予定を決められる自由'],
  ['DE1','人と過ごす機会','予定のない休日に、誰かを誘って一緒に過ごす機会を自分から作る。','誘える相手の都合や休日の少なさ'],
@@ -167,33 +31,51 @@ globalThis.FimeSignals=Object.freeze({items,labels,evaluate});
 ;
 (function(){
 'use strict';
-function compose(items,answers,baseline,signals,{mode='hybrid'}={}){
- if(mode==='base')return baseline;
- baseline={...baseline,claims:baseline.claims.map(c=>({...c,text:c.text.replace('会場での余裕を取るほど、出かける前の用事に使える時間は短くなります。','')})),paragraphs:baseline.paragraphs.map(p=>p.replace('会場での余裕を取るほど、出かける前の用事に使える時間は短くなります。',''))};
- const s=baseline.states,d=signals?.states||{}, use=mode!=='bridge',tight=mode==='tight';
- const list=[], meta=new Map(items.map(q=>[q.id,q]));
- const level=k=>use?d[k]?.level:null;
+// R106: one event per answered situation, no inferred preference intensity.
+const schema={"O1a":"a:a:O1.read_mechanism|b:b:O1.read_practical|both_read::O1.read_mechanism:O1.read_practical|try::O1.try","E1a":"a:a:E1.join|b:b:E1.solo|invite_response::E1.invite_response|wait::E1.wait","C1a":"a:a:C1.plan|b:b:C1.step|first::C1.first","C3c":"a:a:C3.early|b:b:C3.usual","A1a":"a:a:A1.offer|b:b:A1.on_request|help::A1.help|other::A1.other","O2a":"a:a:O2.form|b:b:O2.content|both_focus::O2.form:O2.content|whole::O2.whole","C2a":"a:a:C2.spread|b:b:C2.batch|free::C2.free|split::C2.split","E2a":"a:a:E2.propose|ask::E2.ask|b:b:E2.hear_first|listen::E2.listen","A3a":"a:a:A3.completion|b:b:A3.check|consult::A3.consult","O3a":"a:a:O3.combine|adapt::O3.adapt|b:b:O3.model|original::O3.original","C3a":"a:a:C3.early|b:b:C3.usual","A2a":"a:a:A2.confirm|b:b:A2.decide|recipient::A2.recipient","E3a":"a:a:E3.continue|b:b:E3.rest|finish::E3.finish|other::E3.other","X1a":"a:a:X1.test|b:b:X1.manual|compare::X1.compare|stop::X1.stop","A1b":"a:a:A1.offer|ask::A1.ask|b:b:A1.on_request|send::A1.send","C1b":"a:a:C1.plan|b:b:C1.step|delegate::C1.delegate|first::C1.first","O1b":"a:a:O1.read_mechanism|b:b:O1.read_practical|both_read::O1.read_mechanism:O1.read_practical|try::O1.try","C3d":"a:a:C3.early|b:b:C3.usual|later::C3.later","E3b":"a:a:E3.continue|b:b:E3.rest|finish::E3.finish|other::E3.other","A2b":"a:a:A2.confirm|b:b:A2.decide|recipient::A2.recipient","E1b":"a:a:E1.join|after::E1.after|b:b:E1.solo|invite_response::E1.invite_response","O3b":"a:a:O3.combine|adapt::O3.adapt|b:b:O3.model|original::O3.original","C2b":"a:a:C2.spread|b:b:C2.batch|free::C2.free|split::C2.split","A3b":"a:a:A3.completion|b:b:A3.check|consult::A3.consult","E2b":"a:a:E2.propose|ask::E2.ask|b:b:E2.hear_first|listen::E2.listen","C3b":"a:a:C3.early|b:b:C3.usual|later::C3.later","O2b":"a:a:O2.form|b:b:O2.content|both_focus::O2.form:O2.content|whole::O2.whole","X1b":"a:a:X1.test|b:b:X1.manual|compare::X1.compare|replenish::X1.replenish"};
+function evaluate(items,answers,{mode='natural'}={}){
+ if(!['anchor','natural'].includes(mode)||!answers||![null,Object.prototype].includes(Object.getPrototypeOf(answers))) throw TypeError('回答形式が違います');
+ const direct=globalThis.FimeSignals,meta=new Map([...items,...direct.items].map(q=>[q.id,q]));
+ if(new Set(items.map(q=>q.id)).size!==items.length||Object.keys(schema).some(k=>!items.some(q=>q.id===k)))throw TypeError('設問が重複または不足しています');
+ for(const q of items){
+ if(q.id.startsWith('D')){if(!direct.items.some(x=>x.id===q.id)||q.options||!q.direct)throw TypeError('申告項目が不正です'); continue}
+ if(!Object.hasOwn(schema,q.id)||q.direct||q.f!==q.id.slice(0,2)||q.d!==q.id[0]||!Array.isArray(q.options)||q.options.some(o=>!Array.isArray(o.support)||typeof o.id!=='string'||!o.note||!o.label)||q.options.map(o=>[o.id,o.anchor||'',...o.support].join(':')).sort().join('|')!==schema[q.id])throw TypeError('設問の意味が不正です '+q.id);
+ }
+ for(const id of Object.keys(answers))if(!meta.has(id))throw TypeError('未登録の回答 '+id);
+ const signals=direct.evaluate(answers),s={},d=signals.states,events={},list=[],details=[];
+ for(const q of items.filter(q=>!q.id.startsWith('D')).sort((a,b)=>a.id.localeCompare(b.id))){
+  const st=s[q.f]??={ids:[],grade:null,dir:0,code:'',observations:[],support:[]};
+  if(!Object.hasOwn(answers,q.id)||answers[q.id]==='skip'){st.code+='-';continue}
+  const o=q.options.find(x=>x.id===answers[q.id]); if(!o||typeof answers[q.id]!=='string')throw TypeError('未登録の行動 '+q.id);
+  const event=events[q.id]={id:q.id,value:o.id,anchor:o.anchor||null,support:[...o.support],label:o.label,note:o.note};
+  st.ids.push(q.id); st.observations.push(event);st.support.push(...event.support);
+  st.code+=({a:'1',b:'2'}[event.anchor]||'x');
+  details.push({ids:[q.id],title:q.c,text:o.note.replace('十四時便の余裕は比較不能','14時の回へ向かう二つのバスとは別の選び方')});
+ }
+ for(const [key,st] of Object.entries(s)){
+  const n=key==='C3'?4:2;
+  st.dir=st.code==='1'.repeat(n)?1:st.code==='2'.repeat(n)?2:0;
+ }
+ const level=k=>d[k]?.level,yes=(k,n=1)=>s[k]?.dir===n, high=k=>level(k)===2, low=k=>level(k)===-2;
  function add(keys,title,text,weight=0){
   const ks=keys.split(' '),fs=ks.filter(k=>!k.startsWith('D')),ds=ks.filter(k=>k.startsWith('D'));
-  if(!fs.length||fs.some(k=>!s[k]?.ids.length)||ds.some(k=>!use||Math.abs(level(k))!==2||!['a','b'].includes(answers[k])))return;
+  if(!fs.length||fs.some(k=>!s[k]?.ids.length)||ds.some(k=>Math.abs(level(k))!==2))return;
   const ids=ks.flatMap(k=>k.startsWith('D')?[k]:s[k].ids);
-  if(fs.some(k=>s[k].grade===0))return;
-  const strength=fs.every(k=>s[k].grade===2);
-  list.push({title,text:(strength?'':'場面によって好みの差は小さいものの、')+text,ids,weight:weight+Number(strength)+Number(ds.length>0)*8});
+  list.push({title,text,ids,weight:weight+Number(ds.length>0)*8});
  }
- const yes=(k,n=1)=>s[k]?.dir===n, high=k=>level(k)===2, low=k=>level(k)===-2;
+ // R102 integration, predicates on fully matched anchors only.
  if(yes('E2')&&yes('A1')&&yes('A2'))
- add('E2 A1 A2','先に動くことと、自分で決めることは別','話の口火を切るのも、困っている人に声をかけるのも、あなたのほうから。けれど、選ぶ役を引き受けたときには、もう一度相手の希望を聞きます。最初の一歩は引き取り、最後の判断には相手の声を残す。相談の糸口がないときには頼もしくても、決める手間ごと預けたい人とは、そこで少し行き違うかもしれません。',4);
+ add('E2 A1 A2','先に動くことと、自分で決めることは別','話の口火を切るのも、困っている人に声をかけるのも、あなたのほうから。けれど、選ぶ役を引き受けたときには、一緒に決める人の希望を聞きます。最初の一歩は引き取り、最後の判断には相手の声を残す。相談の糸口がないときには頼もしくても、決める手間ごと預けたい人とは、そこで少し行き違うかもしれません。',4);
  if(yes('E2',2)&&yes('A1',2)&&yes('A2',2))
  add('E2 A1 A2','役目が決まる前と後で、動き方が変わる','意見を聞くことから相談を始め、手を貸すときも相手の合図を待ちます。ところが、いったん判断を任されれば、細かな指示を待たずに自分で選びます。何を引き受けてよいかがはっきりしてからの自発性は、最初の静かさだけでは見えにくいところです。',4);
  if(yes('E1',2)&&yes('A1'))
- add('E1 A1','一人を選ぶときと、人に近づくとき','自由な時間には一人の場所を選ぶ一方で、誰かが困っていれば、自分から手を貸そうと声をかけます。人の輪に加わることと、目の前の人に働きかけることを、同じようには選んでいません。普段の過ごし方しか知らない相手には、声をかけてもらえることが意外かもしれません。',2);
+ add('E1 A1','一人を選ぶときと、人に近づくとき','自由な時間には一人の場所を選ぶ一方で、誰かが困っていれば、自分から手を貸そうと声をかけます。人の輪に加わることと、目の前の人に働きかけることを、同じようには選んでいません。一人で過ごす姿だけからは、手助けを持ちかける場面までは見えません。',2);
  if(yes('E1')&&yes('A1',2))
  add('E1 A1','そばにいることと、手を出すことを分けている','誰かと一緒にいる機会は選んでも、その人が何かに手間取ったときは、頼まれてから手を貸すほうを選びます。誰かと過ごすのが自然なときでも、手伝い始める合図は相手に残しています。自分で済ませたい人には心地よくても、頼むのが苦手な人には、手を借りていいかが伝わりにくいこともあります。',2);
  if(yes('C1')&&yes('O3')&&yes('O2'))
  add('C1 O3 O2','段取りが決まっていても、仕上がりは自由','順番は初めに決めるほうでも、作るものまで決まった形にそろえたいわけではありません。光や声の間に惹かれ、自分で作るときには素材を組み替えます。手順の見通しと、表現の幅を分けて考えられるのが持ち味になりそうです。逆に、表現を変えるたびに順番まで組み直す作業では、この二つがぶつかるかもしれません。',3);
  if(yes('C1',2)&&yes('O3',2)&&yes('O2'))
- add('C1 O3 O2','見本はほしい。進め方はその場で選びたい','光の加減や声の響きを味わい、作るなら見本に沿って細部を磨くほうです。一方で、何から始めるかはそのつど選びます。目指す仕上がりに手がかりがあることと、そこまでの道筋を先に決めることは別のようです。手順まで細かく指定されると、途中で気づいた箇所に手を入れる余地が狭まりそうです。',3);
+ add('C1 O3 O2','見本はほしい。進め方はその場で選びたい','光の加減や声の響きを味わい、作るなら一つの手本に沿うほうです。一方で、何から始めるかはそのつど選びます。目指す仕上がりに手がかりがあることと、そこまでの道筋を先に決めることは別のようです。手順まで細かく指定されると、途中で気づいた箇所に手を入れる余地が狭まりそうです。',3);
  if(yes('C2')&&yes('A1')&&yes('A3'))
  add('C2 A1 A3','早く取りかかっても、相手を急かすとは限らない','自分の課題には早くから少しずつ手をつけ、手助けも自分から申し出ます。反対に、人に任せたら途中で確認せず、仕上がりを待つほうです。自分が動き始める速さと、相手に途中経過を求めることは別。分担の自由が残る反面、仕上がりの認識が違っていた場合には、気づくのが最後になることもあります。',2);
  if(high('DE1')&&high('DE2')&&yes('E1')&&yes('E2',2))
@@ -222,20 +104,85 @@ function compose(items,answers,baseline,signals,{mode='hybrid'}={}){
  const invite=high('DA2');
  add('E2 A3 DE2'+(invite?' DA2':''),invite?'自分の異論を言うことと、誰かの異論を招くことは別':'相談の初めより、形になり始めてから確かめる','相談ではまず周りの案を聞き、自分の考えが違っていても決定前にそれを伝える、という文は当てはまらないと答えています。'+(invite?'その一方で、まとめ役なら、自分と違う意見も出せるように声をかけるほう。自分が異論を出す側か、ほかの人の異論を迎える側かで、発言への関わり方が違います。':'')+'分担した作業では仕上がる前に経過を確かめるほうです。最初にほかの案を待つことは、その後もすべて相手に委ねることとは違います。',9);
  }
- if(!list.length)return {...baseline,details:[...baseline.details,...(use?signals?.details||[]:[])],signalStates:use?d:{}};
+ const val=id=>events[id]?.value,pair=(k,v)=>val(k+'a')===v&&val(k+'b')===v;
+ if(mode==='natural'){
+ if(pair('E2','ask')&&pair('A3','consult')) add('E2 A3','条件は先に聞く。相談のタイミングは相手に委ねる','相談を始めるときは、自分の案より先に、何を望むか、何を条件にするかを尋ねます。ところが作業を任せた後は、困ったときに相手から声をかけてもらう形を選んでいます。希望や条件を聞くのは自分から、途中の相談を始めるタイミングは相手に預ける。相手が迷いを口にしにくいときは、どんな小さなことなら聞いてもよいかを一例伝えると、この渡し方が生きそうです。',12);
+ if(pair('E1','invite_response')&&pair('E2','ask'))add('E1 E2','誘いは待っても、問いかけは自分から','講座や食事では、相手から声がかかったら会話や食事に加わる答えです。一方、場の目的が相談と決まると、自分からみんなの希望や条件を尋ねます。何を話すかが白紙のときと、聞くことが見えるとき。どちらを見ているかで、あなたの積極性の印象はずいぶん変わりそうです。',11);
+ if(pair('C1','first')&&pair('O3','adapt'))add('C1 O3','入口は決めて、先は少し開けておく','店を回るときも飾り付けでも、最初の一手だけ決めてから動きます。作るときにも、手本を一から置き換えず、一部を変えてみる答えです。手がかりがあると始めやすく、始めた後にも選ぶ余地が残る。この二つがそろう進め方が合いそうです。',9);
+ if(pair('C1','first')&&pair('C2','free'))add('C1 C2','最初の一手と、続ける時間は別','どこから始めるかは一つ決めても、先の順番までは決めません。整理や練習に充てるのも、時間が空いたときです。先々まで枠を押さえるより、動けるときに手がかりがある形です。空き時間ができにくい週だけは、次の一回をどこに置くかが分かれ目になりそうです。',9);
+ if(pair('A3','consult')&&yes('E2'))add('E2 A3','最初の案は出しても、確認の時期は預ける','相談の場にたたき台を持ち込むのは自分から。任せた後は、途中で必ず見せてもらうのでなく、相手が迷ったら連絡をもらう形です。あなたが最初に示す方向の強さと、途中で相手に残す裁量は違って見えます。最初の案も変えていいと伝えると、任された人にもその余白が見えそうです。',8);
+ }
+ const cc=s.C3?.code||'',contexts={
+ '1212':['次の回がある日は、予定のバスを選ぶ','一人でも友人とでも、一回限りなら一本早いバス、次もあるなら予定のバスです。誰と行くかより、同じ映画を次の回にも観られるかで、待つ時間の使い方が変わっています。'],
+ '2121':['次があるときに、むしろ早く出る','一人でも友人とでも、一回限りなら予定のバス、次もあるなら一本早いバスです。機会が限られるほど早く動く、という読み方には収まりません。早く着いて何をしたいかでも、バスの選び方は変わりそうです。'],
+ '1122':['誰かと行く日に、余裕を残す','上映が一度だけでも次の回があっても、友人となら一本早いバス、一人なら予定のバスです。自分一人の予定と、友人と待ち合わせる予定で、どこにゆとりを置くかが変わっています。'],
+ '2211':['一人のときに、早く着く時間を取る','一回限りでも次の回があっても、一人では一本早いバス、友人となら予定のバスを選びました。早めに着いて過ごす時間を取るのは、一人の予定のほうです。どちらのバスも定刻なら間に合う中での違いです。'],
+ '1111':['早く着く余白を残す','誰と行くか、次の上映があるかが変わっても、映画館に早く着くほうを選びました。予定の前に空白を置くなら、家よりも、もう移動を済ませた場所。待つ時間の持ち方に一貫性があります。'],
+ '2222':['出発までの時間を手元に残す','同行者や次の上映の有無が変わっても、予定のバスを選びました。定刻なら間に合う条件では、先に現地で待つよりも、出かける前の時間を使うほうです。遅刻しやすさとは別の話です。']};
+ if(contexts[cc])add('C3',...contexts[cc],cc==='1111'||cc==='2222'?1:7);
+ else if(mode==='natural'&&cc.length===4&&!cc.includes('-')&&cc.includes('x')&&[val('C3b'),val('C3d')].includes('later')){
+ const both=val('C3b')==='later'&&val('C3d')==='later';
+ add('C3','バスを変えるか、予定そのものを動かすか',(both?'友人とでも一人でも':val('C3b')==='later'?'友人と行くとき':'一人で行くとき')+'、次の上映も選べるなら、観る回そのものを変える答えです。出発を急ぐかどうかの前に、目指す時刻を組み直す選択があります。これは元の回にどれだけ余裕をもって向かうかとは比べられません。',5);
+ }
+ if(pair('O1','both_read')&&mode==='natural')add('O1','「どうする」と「なぜ」を切り離さない','カメラでもパン作りでも、使えるコツが書いてあれば仕組みの話はもういい、とはなりませんでした。理由と方法を並べて知ろうとするところが共通しています。新しいことを教わるときは、手順の横に理由が一言あるだけで、試したいことが増えるかもしれません。',5);
+ if(pair('O1','try')&&mode==='natural')add('O1','手を動かすところから始める','撮る、焼いてみる。基本が分かった段階で次に選んだのは、解説を増やすより自分で試すことでした。実物を前にしてから知りたいことが出てくるのか、すでに説明が十分なのかは別です。これだけで関心の広さは決まりません。',3);
+ const arts=mode==='natural'?['a','b','both_focus','whole']:['a','b'];
+ if(arts.includes(val('O2a'))&&arts.includes(val('O2b'))){
+ const oa=val('O2a'),ob=val('O2b');
+ const head=pair('O2','both_focus')?'何が描かれたかも、どう届くかも':pair('O2','whole')?'細部に分けず、一つの作品として':yes('O2')?'光の色や声の響きに惹かれる':yes('O2',2)?'作品の中で人がどう暮らし、動くか':'写真と声、それぞれの味わい方';
+ const art=({a:'写真では光の色や影の形に',b:'写真では写る人の暮らしに',both_focus:'写真では光や影と、そこに写る人の暮らしの両方に',whole:'写真では一枚の全体に'})[oa]+'目を向け、'+({a:'朗読では声の響きや間を味わいます。',b:'朗読では人物のやりとりや展開を追います。',both_focus:'朗読では声の響きや間と、物語の展開を一緒に楽しみます。',whole:'朗読では作品全体の雰囲気に浸ります。'})[ob];
+ const make=yes('O3')?'絵や文字、生地と具でも、別々の手本から組み合わせを作っています。取り合わせを変えると、同じ材料もどんなふうに違って見えるか。作る側では、そこを試せる余地があります。':yes('O3',2)?'一方、自分で作るときは一つの手本に沿います。何を味わうかと、作り方をどれだけ変えたいかは、分けて考えるほうがあなたには合いそうです。':mode==='natural'&&pair('O3','adapt')?'自分で作るときは全体を借りて、絵や具だけを替えてみる答えです。土台を残して一か所だけ変えると、どこで印象が変わるかを比べられます。':mode==='natural'&&pair('O3','original')?'作るときはカードもおやつも、手本を置かずに一から考えるほう。好きな作品を繰り返し味わうことと、作るときに誰かの形を借りることは別のようです。':'';
+ const gloss=pair('O2','both_focus')?'表現を味わうか、内容を追うか。その二つをどちらかに絞らないのが、好きな作品にもう一度触れるときの特徴です。':pair('O2','whole')?'どの部分が好きかより、見終えたとき、聴き終えたときに残る感じのほうが、好みを話す入口になるかもしれません。':yes('O2')?'好きな場面の良さを人に伝えるなら、あらすじに収まらない光景や、ほんの一拍の間も手がかりになりそうです。':yes('O2',2)?'人がどんな日々を送り、その先に何が起きるかが、作品をもう一度味わう入口です。':'一方の答えだけで、作品一般の好みを決めるのは早そうです。';
+ add(make?'O2 O3':'O2',head,art+gloss+make,6);
+ }
+ if(yes('C1')&&yes('C2'))add('C1 C2','先の見通しを、今日の一歩にする','最初に全体の順番を決めるだけでなく、写真整理や練習にも今日から何日かに分けて取りかかります。段取りと着手がつながる形です。途中で条件が変わりそうなら、順番を見直す日も一つ決めておくと、最初の計画を生かしやすそうです。',3);
+ if(yes('C1',2)&&yes('C2',2))add('C1 C2','時間はまとめて、中身はその場で','整理や練習には後半にまとまった時間を取りますが、店を回る順番や飾る順番はそのつど選びます。作業する枠を決めることと、中の順番まで決めておくことは別。大きな枠が取れない週には、どこまでなら切り出せるかが鍵になりそうです。',3);
+ if(mode==='natural'&&pair('A2','recipient')&&pair('E2','listen'))add('E2 A2','自分の案が必要になるのはどこか','相談では、ほかの案だけで足りるなら、自分の案を加える必要はないという選び方です。ところが、選ぶ役を任されると、贈る相手の持ち物や記事を読む人を手がかりに、自分で決めています。発言の少なさだけからは見えにくいのが、引き受けた後の判断です。',10);
+ if(mode==='natural'&&s.E2?.ids.length===2&&s.A3?.ids.length===2){
+  const opening={a:'自分の案から始める',b:'人の案を聞いてから自分の案を出す',ask:'条件を尋ねる',listen:'案が足りないときに限って提案する'};
+  const later={a:'仕上がりを待つ',b:'途中で一度確かめる',consult:'迷ったら声をかけてもらう'};
+  const i=val('E2a'),j=val('E2b'),h=val('A3a'),k=val('A3b');
+  if(opening[i]&&opening[j]&&later[h]&&later[k]){
+   const start=i===j?'店選びでも次の活動を決めるときでも、'+(i==='ask'?'希望や目的を先に尋ねる':opening[i])+'ほうです。':'店選びでは'+(i==='ask'?'食べたいものを聞く':opening[i])+'一方、次の活動を決める場では'+(j==='ask'?'目的を確かめる':opening[j])+'答えでした。';
+   const finish=h===k?'初めて組む人に紹介文を頼んでも、いつもの仲間に道具を頼んでも、'+later[h]+'形を選びました。':'初めて組む人の紹介文では'+later[h]+'のに対し、いつもの仲間に道具を頼むときは'+later[k]+'形です。';
+   const frame=h!==k?['任せた後の距離は、仕事ごとに違う','相談での振る舞いから、任せた後にどこまで関わるかは決まりません。変わったのは相手との付き合いだけでなく、文章と道具という仕事の種類もです。どちらなら途中のずれに気づきやすいか、という目で見ると、違いの理由を探れそうです。']:h==='consult'?['途中で声をかける時は、相手に選んでもらう','気にかけていると伝えることと、進み具合を見せてもらうことは別。途中で声をかけるタイミングは、手を動かす人の側に残ります。相談していいか迷う相手には、例えば何を聞いてほしいかを一つ添えると伝わりそうです。']:h==='b'?['途中で一度、見えるようにする',i===j&&i==='a'?'最初の方向を自分から示し、任せた後にも一度、互いの見ているものをそろえる機会を置きます。途中で見たいのが完成度なのか方向なのかを伝えると、相手も何を見せればいいか迷わずに済みそうです。':'話を始めるときに誰の案を先に出すかとは別に、任せた後には自分が確かめる機会を一度置きます。進み具合を知りたいだけなら、直してほしい箇所があるという意味ではないことも、一緒に伝えるとよさそうです。']:['仕上がるまでの時間は、相手のもの','相談の段階に自分の出番があっても、作業の途中に同じだけ出番を設けるわけではありません。どちらも後で直せる仕事です。直しにくいものを頼むときには、どこで一度見るかを変える余地があります。'];
+   add('E2 A3',frame[0],start+finish+frame[1],h===k&&i===j?7.5:4.5);
+  }
+ }
+ if(mode==='natural'&&pair('O1','both_read')&&pair('O2','both_focus'))add('O1 O2','仕組みも使い方も、響きも物語も','解説なら、なぜそうなるかと、どうすればうまくいくか。写真なら光や影と人の暮らし、朗読なら声や間と話の展開。どちらか一つを選べる場面でも、二つとも拾う答えが重なりました。新しいものに触れるとき、入り口を一つに絞らないところが見えます。',8);
+ if(mode==='natural'&&pair('O1','try')&&pair('O3','original'))add('O1 O3','見本より先に、自分の手で確かめる','撮ることもパン作りも、基本が分かったら次は試す。カードとおやつでは、手本の一部を直すより一から考えます。すでに入口が見えているときに、先に自分のやり方を試せる余地を取る答えです。やってみた後で手本と照らし合わせれば、最初から手本に沿うと気づかなかった違いを見つけられそうです。',8);
+ if(mode==='natural'&&pair('C2','split')&&pair('C1','first'))add('C1 C2','まず一度、手をつけてみる','店巡りも飾り付けも、先に決めるのは最初の一つ。整理では今日できるところまで進め、曲は一度通してから後日の練習箇所を絞ります。始める前に全部を決めず、取りかかった後の自分にも判断を残す形です。ほかの人と進めるなら、一度やってからどこで続きを相談するかだけ、先に決めておくと動きやすそうです。',9);
+ if(yes('E1',2)&&yes('E2')){
+ const tail=yes('A3')?'さらに、頼んだ紹介文も道具も、仕上がったところで受け取ります。最初に方向を示すことと、作業の途中まで自分が関わることも別です。':yes('A3',2)?'任せた作業も途中で一度確かめます。自由時間の静けさだけでは、相談の始まりと作業の途中に自分の出番を置くところは見えにくそうです。':'';
+ add('E1 E2'+(tail?' A3':''),'一人で過ごしても、最初の案は自分から','講座の前も食事も一人を選びます。ところが、店選びや次の活動の相談でまだ案が出ていなければ、先に自分の候補を出します。誰かと過ごす機会を選ぶことと、話し合いの口火を切ることでは、前に出る場面が違います。'+tail,10);
+ }
+ if(yes('E1')&&yes('E2',2)){
+ const tail=yes('A3',2)?'紹介文や道具を任せた後は、途中で一度確かめるほうです。最初に人の意見を聞くことと、後の進み方まで相手に預けることは違います。':yes('A3')?'紹介文や道具を頼んだ後も、仕上がりを待ちます。自分から人に近づく一方で、案を出したり作業を進めたりする時間は相手に残す形です。':'';
+ add('E1 E2'+(tail?' A3':''),'輪には入る。提案は人の話を聞いてから','講座では参加者に話しかけ、食事も顔なじみと一緒に。けれど、相談ではすぐに自分の案を出さず、ほかの人の候補を聞いてから話します。人との距離の取り方と、発言の順番は別のようです。'+tail,10);
+ }
+ if(yes('E2',2)&&yes('A3',2))add('E2 A3','先に人の案を聞き、途中で一度確かめる','店選びでも活動の相談でも、まず周りの候補を聞いてから自分の案を出します。ところが紹介文や道具を任せた後は、完成を待たずに一度途中で確かめます。相談の入口で人に先を譲ることと、その後も見届けるだけでいることは別。何を途中で見せてほしいかを最初に伝えると、どの程度まで進めてよいかも相手に伝わりそうです。',9);
+ if(mode==='natural'){
+ if(pair('C1','first'))add('C1','最初の一つだけは先に決める','店巡りでも飾り付けでも、始める場所だけを先に決め、残りは開けておきます。全部の順番を決めるか、成り行きに任せるかの二択ではありません。先が読みにくい仕事でも、最初の一つだけ分かれば動けるか、振り返る手がかりになります。',3);
+ if(pair('E2','ask'))add('E2','案より先に、選ぶ手がかりを聞く','食事なら何を食べたいか、活動なら今回の目的は何か。候補を聞くのでも、自分の案を出すのでもなく、候補を比べる手がかりを先に尋ねる答えです。その後、最初の案を誰が出すかまでは決まっていません。',3);
+ if(pair('E2','listen'))add('E2','案を持っていても、足りるかを先に見る','どちらの相談でも、自分にも案があるのに、出すかどうかは場に候補が足りているかで決めます。案が浮かばない沈黙と、もう十分だと見ている沈黙は、外から区別しにくいものです。',3);
+ if(pair('A3','consult'))add('A3','途中の相談は、相手の合図で','初めて組む人にも慣れた仲間にも、迷ったら声をかけてほしいと伝えます。決まった時点で経過を聞くのとは違い、どの時点で相談が要るかを相手に残す形です。相手が実際に困ったか、相談したかは別です。',3);
+ }
+ if(mode==='natural'&&val('A1a')==='help'&&val('A1b')==='send'&&pair('A3','consult'))add('A1 A3','手伝うときは具体的に、任せたら合図を待つ','荷造りなら何をしていいか聞いて任された物を詰める。宿探しなら候補を調べて送る。自分が助ける側では、申し出るだけでなく、何をするかまで選んでいます。逆に紹介文や道具を人に頼む側になると、途中で一度見せてもらうより、困ったら声をかけてほしいと伝える答えです。手を貸す範囲を具体的にする一方、助けが必要な時を決める余地は、作業を任せた人に残しています。',11);
+ if(mode==='natural'&&val('E1a')==='wait'&&val('E1b')==='after')add('E1','一人で過ごす時間の、その後','講座の前は席で待ち、昼休みには一人で食べてから顔なじみに話しかけます。食事の時点だけで区切ると見えないのは、食べ終えたところで自分から会話を始めるところです。一緒に食べたいかと、話したいかは、別々に考えられます。',3);
  list.sort((a,b)=>b.weight-a.weight);
- const lead=list[0],overlay=baseline.claims.filter(c=>!c.ids.some(id=>lead.ids.includes(id)));
-
- const mustKeep=c=>c.ids.some(id=>id.startsWith('O2')&&!lead.ids.some(i=>i.startsWith('O2'))||id.startsWith('C3')&&['1212','2121','1122','2211'].includes(s.C3.code));
- const focal=baseline.claims.filter(mustKeep);
- if(focal.some(c=>!overlay.includes(c)))return {...baseline,details:[...baseline.details,...(use?signals?.details||[]:[])],signalStates:use?d:{}};
- overlay.sort((a,b)=>Number(mustKeep(b))-Number(mustKeep(a)));
- const rest=overlay.slice(0,tight?Math.max(1,focal.length):2);
- const clean=c=>({...c,text:c.text.replace('会場での余裕を取るほど、出かける前の用事に使える時間は短くなります。','')});
- const claims=[lead,...rest].map(clean);
- const details=claims.map(c=>({title:c.title,text:'照らし合わせた場面：'+c.ids.map(i=>meta.get(i)?.c||i).join('、')+'。',ids:c.ids}));
- return {...baseline,title:lead.title,paragraphs:claims.map((c,i)=>(i?c.title+'。\n':'')+c.text),claims,details:[...details,...baseline.details.slice(baseline.claims.length),...(use?signals?.details||[]:[])],signalStates:use?d:{}};
+ const claims=[],used=new Set();
+ function take(c){if(c&&claims.length<3&&!c.ids.some(i=>used.has(i))){claims.push(c);c.ids.forEach(i=>used.add(i))}}
+ take(list[0]); take(list.find(c=>c.ids.includes('O2a')&&!c.ids.some(i=>used.has(i)))); if(contexts[cc]&&new Set(cc).size===2)take(list.find(c=>c.ids.includes('C3a')));
+ list.forEach(take);
+ if(!claims.length){
+ const complete=Object.entries(s).filter(([k,v])=>k!=='X1'&&k!=='C3'&&v.ids.length===2&&(mode==='natural'||!v.code.includes('x')));
+ const names={O1:'新しいことへの入り方',O3:'手本との距離',C1:'どこまで先に決めるか',C2:'時間の分け方',E1:'人と過ごすきっかけ',E2:'相談の始め方',E3:'活動の区切り',A1:'手を貸す合図',A2:'選ぶ役を任されたとき',A3:'人に任せた後'};
+ for(const [k,v] of complete)if(names[k])take({title:names[k],ids:v.ids,text:v.observations.map(e=>meta.get(e.id).c+'では「'+e.label+'」').join('、')+'という答えでした。'+(v.dir?'二つの場面で似た選び方が出ていますが、ほかの場面でも同じとは限りません。':'この二つだけでは、いつも同じ選び方かまでは分かりません。')});
+ }
+ const title=claims[0]?.title||'今の答えから分かる範囲';
+ const paragraphs=claims.length?claims.map((c,i)=>(i?c.title+'。\n':'')+c.text):['今の回答だけでは、場面を越えて繰り返す傾向を十分に読み取れません。一つの選択から、性格全体を決めることはしません。'];
+ return {title,paragraphs,claims,details:[...details,...signals.details],states:s,signalStates:d,events};
 }
-globalThis.FimePortrait=Object.freeze({compose});
+globalThis.FimeActions=Object.freeze({evaluate});
 })();
-window.FIME_R102_MODE="hybrid";
+window.FIME_R106_MODE="natural";

@@ -73,7 +73,7 @@ async function shelf(){
  root.append(el('h1','brand','FIME'),el('p','intro','試したい診断・物語を、一つ選んでください。'),list);
  for(const c of Object.keys(books)){
   const [title,subject]=books[c], item=chapters.find(x=>x.chapter===c);
-  const card=btn('',b=>{if(c==='ST01'){location.href='./st01.html?_previewAsset=3';return;}return task(async()=>{
+  const card=btn('',b=>{if(c==='ST01'){location.href='./st01.html?_previewAsset=4';return;}return task(async()=>{
    active=c;
    const now=await read(c);
    display(now.status==='new'?await post(now,'start'):now);
