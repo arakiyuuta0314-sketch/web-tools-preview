@@ -1,10 +1,10 @@
 'use strict';
 // A fresh guest interpreter per active chapter. All network paths are fixed; never send a choice.
 const assets=[
-  './vendor/pyodide.asm.wasm?_previewAsset=3',
-  './vendor/python_stdlib.zip?_previewAsset=3',
-  './vendor/pyodide-lock.json?_previewAsset=3',
-  './engine.zip?_previewAsset=3'
+  './vendor/pyodide.asm.wasm?_previewAsset=4',
+  './vendor/python_stdlib.zip?_previewAsset=4',
+  './vendor/pyodide-lock.json?_previewAsset=4',
+  './engine.zip?_previewAsset=4'
 ].map(v=>new URL(v,location.href));
 const get=self.fetch.bind(self);
 self.fetch=async value=>{
@@ -16,7 +16,7 @@ self.fetch=async value=>{
  return res;
 };
 async function runtime(){
- importScripts('./vendor/pyodide.js?_previewAsset=3','./vendor/pyodide.asm.js?_previewAsset=3');
+ importScripts('./vendor/pyodide.js?_previewAsset=4','./vendor/pyodide.asm.js?_previewAsset=4');
  const [py,bytes]=await Promise.all([
   loadPyodide({indexURL:new URL('vendor/',location.href).href,stdout:()=>{},stderr:()=>{}}),
   fetch(assets[3]).then(r=>r.arrayBuffer())
