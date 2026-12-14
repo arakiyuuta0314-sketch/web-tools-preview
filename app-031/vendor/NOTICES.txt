@@ -1,0 +1,15 @@
+FIME Web trial / Third-party notices & corresponding source
+
+The following software is redistributed unchanged from the official Pyodide 0.27.7 npm package. No external service is needed to compute results.
+
+Pyodide 0.27.7 (MPL-2.0): ./PYODIDE-LICENSE.txt
+Source: https://github.com/pyodide/pyodide/tree/0.27.7
+Distribution: https://registry.npmjs.org/pyodide/-/pyodide-0.27.7.tgz
+
+CPython 3.12.7 (Python Software Foundation License and bundled notices): ./PYTHON-LICENSE.txt
+Source: https://github.com/python/cpython/tree/v3.12.7
+
+Emscripten 3.1.58 (MIT / University of Illinois-NCSA): ./EMSCRIPTEN-LICENSE.txt
+Source: https://github.com/emscripten-core/emscripten/tree/3.1.58
+
+These notices cover the runtime, not the stories or diagnostic content of FIME.
