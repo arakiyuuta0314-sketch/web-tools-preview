@@ -2,7 +2,7 @@
 /* No generated responses here. Everything the player does is chosen from the
    current sealed menu. Only the jackets and their illustrations are local. */
 const books = {
- ST01:['今夜、魚が空を泳ぐ','性格・行動特性','#879eca','#ffd9ae',
+ ST01:['性格診断（単体試作）','性格・行動特性','#879eca','#ffd9ae',
  '<path fill="#4a657e" d="M0 66Q57 34 128 63V80H0Z"/><path fill="#ffd8a8" d="M38 37Q65 13 90 40Q65 63 38 37L21 53V24Z"/><circle cx="78" cy="36" r="2" fill="#613942"/><path d="M47 31Q54 37 46 43M61 30Q69 38 60 46" fill="none" stroke="#ac6560" stroke-width="2"/>'],
  ST02:['切り取られた一コマ','思考・判断','#666398','#edae88',
  '<path fill="#343850" d="M12 12H116V68H12Z"/><path fill="#f5dda9" d="M24 21H104V59H24Z"/><path fill="#657795" d="M34 43L48 38 39 30 58 35 83 26 70 43 81 46 64 46 48 53 53 46Z"/><path stroke="#efd5a9" stroke-width="2" stroke-dasharray="3 7" d="M19 16H110M19 64H110"/>'],
@@ -70,22 +70,22 @@ function home(b){task(shelf,b)}
 async function shelf(){
  const {chapters}=await request('chapters');active=null;
  const root=el('section','homepage'),list=el('div','shelf');
- root.append(el('h1','brand','FIME'),el('p','intro','気になる物語を、一つ選んでください。'),list);
+ root.append(el('h1','brand','FIME'),el('p','intro','試したい診断・物語を、一つ選んでください。'),list);
  for(const c of Object.keys(books)){
   const [title,subject]=books[c], item=chapters.find(x=>x.chapter===c);
-  const card=btn('',b=>task(async()=>{
+  const card=btn('',b=>{if(c==='ST01'){location.href='./st01.html?_previewAsset=3';return;}return task(async()=>{
    active=c;
    const now=await read(c);
    display(now.status==='new'?await post(now,'start'):now);
-  },b),'','book');
+  },b);},'','book');
   card.dataset.chapter=c;
   const copy=el('span','book-copy');
   copy.append(el('span','book-title',title),el('span','concept',subject));
   const status={playing:'続きから',result:'終幕・結果へ',declined:'読み終えた物語'}[item.status];
-  if(status)copy.append(el('span','status',status));
+  if(c==='ST01')copy.append(el('span','status','28問＋任意8問'));else if(status)copy.append(el('span','status',status));
   card.append(art(c),copy);list.append(card);
  }
- root.append(el('p','footnote','どの物語も、それだけで完結します。'),el('p','footnote','初回は約14 MBを読み込みます。\n選択内容や結果は外部に送信しません。'));
+ root.append(el('p','footnote','ST01は単体診断の試作です。ST02〜05は従来の物語を試せます。'),el('p','footnote','初回は約14 MBを読み込みます。\n選択内容や結果は外部に送信しません。'));
  Fime.controls(root);
  show('home',[root]);
 }
