@@ -2,16 +2,16 @@
 /* No generated responses here. Everything the player does is chosen from the
    current sealed menu. Only the jackets and their illustrations are local. */
 const books = {
- ST01:['線路のない町｜灯る窓','性格・行動特性','#879eca','#ffd9ae',
- '<circle cx="89" cy="20" r="12" fill="#fff1bd"/><path fill="#8297ae" d="M0 34L20 19 43 31 58 20 83 36 105 24 128 37V80H0Z"/><path fill="#385a79" d="M0 50L16 35H34L45 45 68 37 80 41 106 30 128 41V80H0Z"/><path fill="#ffd28c" d="M9 49h16v7H9zM28 49h4v7h-4zM79 50h15v5H79zM99 45h18v9H99z"/><path fill="#adcde1" d="M61 55Q87 60 68 68L95 80H28Q74 69 61 55"/><path stroke="#ffefd7" stroke-width="2" opacity=".85" fill="none" d="M15 34q5-6 1-10t2-10M23 30q4-5 1-8M50 40q4-5 0-9"/><path stroke="#243e59" stroke-width="4" d="M41 30v44M32 23l19 14M32 37l19-14"/><circle cx="41" cy="44" r="4" fill="#f69570"/>'],
- ST02:['鐘の鳴らない四時','思考・判断','#666398','#edae88',
- '<path fill="#3c416d" d="M0 0H128V80H0ZM24 80H104V37a40 38 0 0 0-80 0Z" fill-rule="evenodd"/><path fill="none" stroke="#343854" stroke-width="3" d="M64 0V80M10 41H119"/><path fill="#fff1cb" d="M23 32l29 4-6-20 23 17 26-16-10 19 16 6-14 1-17 15-21-6-18 10 6-15z"/><path fill="#d59c74" d="M23 32l47 26-1-25-14 8z"/><path fill="#fed7a6" d="M70 58l25-41-10 19z"/><path stroke="#c09280" d="M34 72h59"/>'],
- ST03:['住み替え案内','価値観','#a1c9e8','#fbe4bd',
- '<path fill="#acc3d3" d="M0 36l33-16 26 16 26-12 43 17v39H0"/><path fill="#fff2d8" d="M0 51l40-10 40 10 48-10v39H0"/><path fill="#85b7d8" d="M68 45q24 10 1 14t29 21H48q-9-16 12-22t8-13"/><path fill="#fdf7e8" d="M16 34l15-12 14 12v21H16zM87 41l13-12 13 12v16H87z"/><path fill="#ac6352" d="M10 36l21-18 19 18h-8L31 25 19 36Z"/><path fill="#395f83" d="M82 42l18-17 19 17h-8l-11-10-11 10ZM21 40h7v6h-7zm11 0h7v15h-7zm61 4h14v6H93z"/><path d="M11 66l19-6 9 4m58 0 20-4" stroke="#d7996e" stroke-width="2" fill="none"/>'],
- ST04:['水を通る灯','行動の動機','#74b5d7','#fff5de',
- '<circle cx="78" cy="25" r="14" fill="#fff8df"/><path fill="#6697b5" d="M0 44V18h23v25h10V30h14v14h55V19h8V7h18v68H0"/><path fill="#4482a2" d="M0 40Q64 26 128 40v14h-18q-39-30-81 0H0"/><path fill="#91cde4" d="M0 51h128V80H0z"/><path stroke="#fef1c0" fill="none" stroke-width="2" d="M61 54h18m-31 5h22m10 0h7m-25 5h26m-37 5h24m-5 6h19"/><path stroke="#4986af" stroke-width="2" d="M5 59h22m-9 8h15m-25 8h41m56-12h17m-21 10h11"/><path fill="#fff3bf" d="M14 25h4v9h-4zM111 25h4v8h-4z"/>'],
- ST05:['音の地図','自己認識・意味づけ','#9484aa','#f4c5b0',
- '<path d="M0 40Q33 10 76 34L100 24 128 39V80H0" fill="#666b90"/><path d="M0 53H128V80H0" fill="#c7b5cf"/><path d="M0 45H128M18 45v19m89-19v19" stroke="#383d60" stroke-width="3"/><rect x="31" y="19" width="67" height="46" rx="6" fill="#f9e7d7"/><rect x="38" y="28" width="53" height="23" rx="5" fill="#464462"/><g fill="none" stroke="#ffdab4" stroke-width="2"><circle cx="50" cy="39" r="7"/><circle cx="79" cy="39" r="7"/></g><path stroke="#9f7085" stroke-width="2" d="M48 57h33"/><path stroke="#fff4e6" fill="none" d="M11 14v6m5-11v15m5-10v6m84 0V9m5 14V6m5 13v-8"/>']
+ ST01:['今夜、魚が空を泳ぐ','性格・行動特性','#879eca','#ffd9ae',
+ '<path fill="#4a657e" d="M0 66Q57 34 128 63V80H0Z"/><path fill="#ffd8a8" d="M38 37Q65 13 90 40Q65 63 38 37L21 53V24Z"/><circle cx="78" cy="36" r="2" fill="#613942"/><path d="M47 31Q54 37 46 43M61 30Q69 38 60 46" fill="none" stroke="#ac6560" stroke-width="2"/>'],
+ ST02:['切り取られた一コマ','思考・判断','#666398','#edae88',
+ '<path fill="#343850" d="M12 12H116V68H12Z"/><path fill="#f5dda9" d="M24 21H104V59H24Z"/><path fill="#657795" d="M34 43L48 38 39 30 58 35 83 26 70 43 81 46 64 46 48 53 53 46Z"/><path stroke="#efd5a9" stroke-width="2" stroke-dasharray="3 7" d="M19 16H110M19 64H110"/>'],
+ ST03:['窓を開ける日','価値観','#a1c9e8','#fbe4bd',
+ '<path fill="#597691" d="M0 47L32 30 64 52 100 24 128 41V80H0Z"/><path fill="#fff2d4" d="M37 35L64 13 90 35V73H37Z"/><path fill="#7d9ebb" d="M48 43H77V63H48Z"/><path stroke="#fff3ce" stroke-width="2" d="M63 43V63M48 53H77"/>'],
+ ST04:['水上の家、最初の朝','行動の動機','#74b5d7','#fff5de',
+ '<circle cx="90" cy="18" r="11" fill="#fff3c3"/><path fill="#718fac" d="M0 52H128V80H0Z"/><path fill="#f1dbb7" d="M29 33H92V59H29Z"/><path fill="#526f8b" d="M20 35L61 15 103 35ZM39 41H52V54H39ZM61 41H74V54H61Z"/><path d="M38 67H81M73 72H99M17 75H42" stroke="#d3e9ef" fill="none" stroke-width="2"/>'],
+ ST05:['川をわたる前に','自己認識・意味づけ','#9484aa','#f4c5b0',
+ '<path fill="#5c698a" d="M0 51Q27 17 54 41Q98 19 128 43V80H0Z"/><path fill="#a8c2d5" d="M0 58Q53 52 128 58V80H0Z"/><path fill="none" stroke="#eee2c8" stroke-width="5" d="M12 53Q64 19 116 53"/><path stroke="#eee2c8" stroke-width="2" d="M20 50V60M105 49V60"/>']
 };
 const $=id=>document.getElementById(id);
 const app=$('app');
@@ -107,8 +107,13 @@ function cover(c,title,legend=''){
 }
 function prose(c,text){
  const block=el('section','story');
- for(const line of text.split('\n')){
+ const lines=text.split('\n');
+ const repeat=c==='ST03'&&lines.some(l=>l.startsWith('契約時の条件｜'))&&lines.some(l=>l.startsWith('今の')&&l.includes('保証満了'));
+ const common=l=>/^(この物語では、契約の1か月を30日|安全な住居・基本設備|地域内外の必要な移動・引越費|任意利用権は満了で失効)/.test(l);
+ const rest=[];
+ for(const line of lines){
   if(!line.trim())continue;
+  if(repeat&&common(line)){rest.push(line);continue}
   const p=el('p','',line);
   if(c==='ST03'){
    if(/^◆/.test(line)&&line.includes('｜')){
@@ -122,6 +127,12 @@ function prose(c,text){
   if(p.className==='term'&&block.lastElementChild?.className==='term'){
    block.lastElementChild.append('\n',line);
   }else block.append(p);
+ }
+ if(rest.length){
+  const details=el('details','shared-terms');
+  details.append(el('summary','','契約の共通条件を読み直す（'+rest.length+'項目）'));
+  for(const line of rest)details.append(el('p','term',line));
+  block.append(details);
  }
  return block;
 }
@@ -182,7 +193,7 @@ function display(s,open=false){
   sheet.append(c==='ST04'?cover(c,'運河の街を振り返る'):cover(c,r.title,books[c][1]),reading(r.main,'mainText'));
   if(r.detail){
    const more=el('details');
-   const label={ST01:'ほかの場面を振り返る',ST02:'考え方の手がかりを読む',ST03:'暮らしと選択の詳細',ST04:'一日の詳しい手がかり',ST05:'音と言葉の記録'}[c];
+   const label={ST01:'ほかの場面を振り返る',ST02:'考え方の手がかりを読む',ST03:'暮らしと選択の詳細',ST04:'暮らしの詳しい手がかり',ST05:'音と言葉の記録'}[c];
    more.append(el('summary','',label+'（任意）'),reading(r.detail,'detailText'));sheet.append(more);
   }
   if(r.closing)sheet.append(el('p','closing',r.closing));
