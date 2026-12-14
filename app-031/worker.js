@@ -1,10 +1,10 @@
 'use strict';
 // A fresh guest interpreter per active chapter. All network paths are fixed; never send a choice.
 const assets=[
-  './vendor/pyodide.asm.wasm?_previewAsset=1',
-  './vendor/python_stdlib.zip?_previewAsset=1',
-  './vendor/pyodide-lock.json?_previewAsset=1',
-  './engine.zip?_previewAsset=1'
+  './vendor/pyodide.asm.wasm?_previewAsset=2',
+  './vendor/python_stdlib.zip?_previewAsset=2',
+  './vendor/pyodide-lock.json?_previewAsset=2',
+  './engine.zip?_previewAsset=2'
 ].map(v=>new URL(v,location.href));
 const get=self.fetch.bind(self);
 self.fetch=async value=>{
@@ -16,13 +16,13 @@ self.fetch=async value=>{
  return res;
 };
 async function runtime(){
- importScripts('./vendor/pyodide.js?_previewAsset=1','./vendor/pyodide.asm.js?_previewAsset=1');
+ importScripts('./vendor/pyodide.js?_previewAsset=2','./vendor/pyodide.asm.js?_previewAsset=2');
  const [py,bytes]=await Promise.all([
   loadPyodide({indexURL:new URL('vendor/',location.href).href,stdout:()=>{},stderr:()=>{}}),
   fetch(assets[3]).then(r=>r.arrayBuffer())
  ]);
  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),n=>n.toString(16).padStart(2,'0')).join('');
- if(digest!=='964b1f226590b3a009c6c6e03d610c5fffa1e7a2f80d9fd93df3166de85c5fa5')throw new Error('Edition mismatch');
+ if(digest!=='4cbdd6993aaab4891691282827197ac8f6690bb5532909590cc1089f5429a9e2')throw new Error('Edition mismatch');
  py.unpackArchive(bytes,'zip',{extractDir:'/fime'});
  py.runPython("import sys; sys.dont_write_bytecode=True; sys.path.insert(0, '/fime/bridge'); from adapter import play_web");
  return py.globals.get('play_web');

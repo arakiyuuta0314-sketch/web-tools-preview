@@ -3,7 +3,7 @@ const Fime=(()=>{
  const editions={ST01:'ST01-R87-発車口.2',ST02:'ST02.R87.F2',ST03:'03R89.3',ST04:'04R87-Pier-2',ST05:'FIME-ST05-R87-Cut4'};
  const names=Object.keys(editions), ttl=7200000;
  const random=n=>crypto.getRandomValues(new Uint8Array(n));
- const enc=new TextEncoder(), keyName='preview:app-031:fime:R92:sealed-v1';
+ const enc=new TextEncoder(), keyName='fime:R93:sealed-v1:4cbdd6993aaa';
  const b64=a=>btoa(String.fromCharCode(...a)), bytes=s=>Uint8Array.from(atob(s),ch=>ch.charCodeAt(0));
  const check=v=>{if(!v)throw Object.assign(new Error('stale'),{status:409})};
  function blank(c,status='new'){return {chapter:c,version:editions[c],revision:b64(random(18)),status,choices:[],scene:{title:'',body:'',reaction:'',meta:''},result:null}}
@@ -60,7 +60,7 @@ const Fime=(()=>{
   stop();slots=next;
  }
  function compute(c,payload){
-  if(chapter!==c){stop();worker=new Worker('./worker.js?_previewAsset=1');chapter=c}
+  if(chapter!==c){stop();worker=new Worker('./worker.js?_previewAsset=2');chapter=c}
   return new Promise((resolve,reject)=>{
    const fail=()=>{clearTimeout(t);stop();reject(new Error('worker'))};
    const t=setTimeout(fail,90000);
