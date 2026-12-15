@@ -983,7 +983,7 @@
       case "home": {
         const recent = state.sessions[state.recent];
         const detail = recent?.mode === "daily" ? recent.dayKey : recent?.mode === "tutorial" || state.tutorialState === "new" ? t.tutorial : label(recent ? puzzles.get(recent.puzzleId) : bestNext());
-        return '<header class="home-top"><span class="progress">' + t.total + " <strong>" + Object.keys(state.cleared).length + "</strong> / " + groups.flat().length + "</span>" + btn("settings", icons.settings, "icon", 'aria-label="' + t.settings + '"') + '</header><section class="hero"><img src="./arrow-mark.svg?_previewAsset=13" width="106" height="106" alt=""><h1 tabindex="-1">' + t.title + "</h1><p>" + t.subtitle + '</p></section><div class="home-actions">' + btn("play", "<strong>" + (recent ? t.resume : t.play) + "</strong><small>" + detail + "</small>", "primary play") + '<a class="v2-entry" href="?v2=1">' + (locale === "ja" ? "\u65B0\u3057\u3044\u30EA\u30DC\u30F3\u307B\u3069\u304D V2 \u3092\u8A66\u3059" : "Try Ribbon V2") + "</a>" + tile("stages", t.stages, t.stageHelp) + '<div class="home-grid">' + tile("daily", t.daily, t.today) + tile("calendar", t.calendar) + tile("records", t.records) + "</div></div>";
+        return '<header class="home-top"><span class="progress">' + t.total + " <strong>" + Object.keys(state.cleared).length + "</strong> / " + groups.flat().length + "</span>" + btn("settings", icons.settings, "icon", 'aria-label="' + t.settings + '"') + '</header><section class="hero"><img src="./arrow-mark.svg?_previewAsset=14" width="106" height="106" alt=""><h1 tabindex="-1">' + t.title + "</h1><p>" + t.subtitle + '</p></section><div class="home-actions">' + btn("play", "<strong>" + (recent ? t.resume : t.play) + "</strong><small>" + detail + "</small>", "primary play") + '<a class="v2-entry" href="?v2=1">' + (locale === "ja" ? "\u65B0\u3057\u3044\u30EA\u30DC\u30F3\u307B\u3069\u304D V2 \u3092\u8A66\u3059" : "Try Ribbon V2") + "</a>" + tile("stages", t.stages, t.stageHelp) + '<div class="home-grid">' + tile("daily", t.daily, t.today) + tile("calendar", t.calendar) + tile("records", t.records) + "</div></div>";
       }
       case "stages": {
         const group = groups[tier];
@@ -1049,7 +1049,7 @@
     const audio = createGameAudio();
     let catalog;
     try {
-      const response = await fetch("./catalog.json?_previewAsset=13");
+      const response = await fetch("./catalog.json?_previewAsset=14");
       if (!response.ok) throw Error("Catalog unavailable");
       catalog = await response.json();
     } catch {
@@ -1346,7 +1346,7 @@
     window.addEventListener("pageshow", clockStart);
     go(loaded.damaged ? "recovery" : "home");
     if (loaded.recovered) feedback.notify(t.recovered);
-    if (!native && "serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=13").catch(() => {
+    if (!native && "serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=14").catch(() => {
     });
   }
 
@@ -1554,7 +1554,7 @@
       }
     });
     showHome();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=13").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=14").catch(() => {
     });
   }
 
@@ -1739,7 +1739,7 @@
       }
     });
     showHome();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=13").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=14").catch(() => {
     });
   }
 
@@ -1908,7 +1908,7 @@
       }
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=13").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=14").catch(() => {
     });
   }
 
@@ -2074,7 +2074,7 @@
       }
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=13").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=14").catch(() => {
     });
   }
 
@@ -2128,8 +2128,8 @@
       delete root.dataset.complete;
       root.dataset.screen = "photo-home";
       const found = state.done.length, total = v5Catalog.length;
-      const mark = '<svg viewBox="0 0 180 154" class="mystery-mark" aria-hidden="true"><defs><linearGradient id="mark-a" x2="1" y2="1"><stop stop-color="#e6c5a1"/><stop offset="1" stop-color="#ba7c76"/></linearGradient><linearGradient id="mark-b" x2="1" y2="1"><stop stop-color="#9cd2e3"/><stop offset="1" stop-color="#507eab"/></linearGradient><linearGradient id="mark-c" x2="1" y2="1"><stop stop-color="#e0bbdb"/><stop offset="1" stop-color="#9d80b6"/></linearGradient></defs><g transform="translate(90 77) rotate(-12) translate(-90 -77)"><rect x="19" y="9" width="142" height="136" rx="30" fill="#172c40" stroke="#88a8c2" stroke-opacity=".25"/><path d="M44 105V48Q44 38 54 38H86V67H70V105Z" fill="url(#mark-a)"/><path d="M96 38H126Q136 38 136 48V78H111V64H96Z" fill="url(#mark-b)"/><path d="M80 78H101V92H136V106Q136 116 126 116H80Z" fill="url(#mark-c)"/><g fill="#fff8eb"><path d="m78 44 8 8-8 8z"/><path d="m118 70 6 8 6-8z"/><path d="m128 98 8 8-8 8z"/></g><circle cx="90" cy="70" r="2" fill="#ffedc6"/></g><g fill="#f4d6ac"><path d="M151 13v18m-9-9h18" stroke="#f4d6ac" stroke-width="1.7" stroke-linecap="round"/><circle cx="30" cy="133" r="2"/><circle cx="165" cy="118" r="2"/></g></svg>';
-      root.innerHTML = '<header class="photo-top"><span class="mystery-brand"><i></i> \u30A2\u30FC\u30C8\u30D1\u30BA\u30EB</span><small>\u8A66\u904A\u7248 6.4</small></header><div class="photo-hero"><div class="mystery-hero-art">' + mark + '</div><h1>\u7D75\u306E\u6B63\u4F53</h1><p>\u3072\u3068\u3064\u305A\u3064\u6D88\u3059\u3002<br>\u6700\u5F8C\u306B\u3001\u4E00\u679A\u306E\u7D75\u3068\u51FA\u4F1A\u3046\u3002</p></div><div class="mystery-home-center"><div class="mystery-collection-line"><span>\u4F5C\u54C1\u306E\u767A\u898B</span><strong>' + found + " <small>/ " + total + '</small></strong></div><div class="mystery-collection-pips" aria-label="' + found + " / " + total + ' \u679A\u767A\u898B">' + v5Catalog.map((p) => '<i class="' + (state.done.includes(p.id) ? "found" : "") + '"></i>').join("") + '</div><div class="photo-home-actions">' + btn2(state.session ? "resume" : "stage:" + next().id, state.session ? "\u7D9A\u304D\u304B\u3089" : "\u306F\u3058\u3081\u308B", "photo-primary") + '<div class="mystery-menu-grid">' + btn2("stages", "\u4F5C\u54C1\u3092\u9078\u3076", "photo-secondary") + btn2("album", "\u30A2\u30EB\u30D0\u30E0", "photo-secondary") + '</div></div></div><footer class="mystery-footer"><a href="?v5=1">\u65E7\u8A66\u904A\u7248</a></footer>';
+      const mark = '<svg viewBox="0 0 280 240" class="mystery-mark" aria-hidden="true"><defs><linearGradient id="m65-gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1c9"/><stop offset=".48" stop-color="#cba373"/><stop offset="1" stop-color="#845f42"/></linearGradient><radialGradient id="m65-blue"><stop stop-color="#7cc9e0"/><stop offset="1" stop-color="#27536b"/></radialGradient><linearGradient id="m65-rose" x2="1" y2="1"><stop stop-color="#e4a593"/><stop offset="1" stop-color="#80536e"/></linearGradient><linearGradient id="m65-ivory" x2="1" y2="1"><stop stop-color="#f2dfb3"/><stop offset="1" stop-color="#ae825a"/></linearGradient><radialGradient id="m65-bg"><stop stop-color="#2f495c"/><stop offset="1" stop-color="#14222f"/></radialGradient></defs><circle cx="140" cy="120" r="104" fill="none" stroke="#d5b382" stroke-opacity=".28"/><circle cx="140" cy="120" r="94" fill="url(#m65-bg)" stroke="url(#m65-gold)" stroke-width="1.5"/><g transform="translate(140 120) rotate(-12)"><g stroke="#14222f" stroke-width="3" stroke-linejoin="round"><path d="M-70 -42Q-70 -60 -52 -60H-13V-18H-36V15H-70Z" fill="url(#m65-ivory)"/><path d="M-8 -60H29Q50 -60 50 -39V-8H18V-24H-8Z" fill="url(#m65-blue)"/><path d="M55 -29H70V31Q70 48 53 48H28V10H55Z" fill="url(#m65-rose)"/><path d="M-65 21H-33V43H3V65H-49Q-65 65 -65 49Z" fill="url(#m65-blue)"/><path d="M-26 -12H12V17H24V54H9V37H-26Z" fill="url(#m65-rose)"/><path d="M30 54H62Q57 66 41 66H17V54Z" fill="url(#m65-ivory)"/></g><g fill="#fff5df"><path d="m-52 5 0 10-7-5z"/><path d="m30 -20 8 12 8-12z"/><path d="m58 33 10 0-5 8z"/><path d="m-10 48 12 6-12 6z"/><path d="m17 43 7 10-14 0z"/></g></g><g stroke="url(#m65-gold)" fill="none" stroke-linecap="round"><path d="M140 5v12m-6-6h12M140 223v12m-6-6h12M25 120h12m-6-6v12M243 120h12m-6-6v12"/><path d="M57 39l8 8m150 146 8 8M223 39l-8 8M65 193l-8 8" opacity=".6"/></g><g fill="#f4d7a4"><circle cx="231" cy="46" r="2"/><circle cx="48" cy="192" r="2"/><circle cx="46" cy="55" r="1.5"/><circle cx="235" cy="184" r="1.5"/></g></svg>';
+      root.innerHTML = '<header class="photo-top"><span class="mystery-brand"><i></i> ART PUZZLE</span><small>\u8A66\u904A\u7248 6.5</small></header><div class="photo-hero"><div class="mystery-hero-art">' + mark + '</div><div class="mystery-title-rule"><i></i><span>ART MYSTERY</span><i></i></div><h1>\u7D75\u306E\u6B63\u4F53</h1><p>\u3072\u3068\u3064\u305A\u3064\u6D88\u3059\u3002<br>\u6700\u5F8C\u306B\u3001\u4E00\u679A\u306E\u7D75\u3068\u51FA\u4F1A\u3046\u3002</p></div><div class="mystery-home-center"><div class="mystery-collection-line"><span>\u30B3\u30EC\u30AF\u30B7\u30E7\u30F3</span><strong>' + found + " <small>/ " + total + '</small></strong></div><div class="mystery-collection-pips" aria-label="' + found + " / " + total + ' \u679A\u767A\u898B">' + v5Catalog.map((p) => '<i class="' + (state.done.includes(p.id) ? "found" : "") + '"></i>').join("") + '</div><div class="photo-home-actions">' + btn2(state.session ? "resume" : "stage:" + next().id, state.session ? "\u7D9A\u304D\u304B\u3089" : "\u7D75\u3092\u898B\u3064\u3051\u308B", "photo-primary") + '<div class="mystery-menu-grid">' + btn2("stages", "\u4F5C\u54C1\u4E00\u89A7", "photo-secondary") + btn2("album", "\u30A2\u30EB\u30D0\u30E0", "photo-secondary") + '</div></div></div><footer class="mystery-footer"><a href="?v5=1">\u65E7\u8A66\u904A\u7248</a></footer>';
     }
     function stages() {
       screen = "stages";
@@ -2306,7 +2306,7 @@
       }
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=13").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=14").catch(() => {
     });
   }
 
