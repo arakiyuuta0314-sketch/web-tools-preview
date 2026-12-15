@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>水の色分けパズル</title>
-<meta name="preview-build" content="10">
-<script src="../preview-updater.js?_previewAsset=10-c2a758f21c4d7b87"></script>
+<html lang="ja" class="app-viewport native-ad-visible"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>水の色分けパズル</title>
+<meta name="preview-build" content="12">
+<script src="../preview-updater.js?_previewAsset=12-c2a758f21c4d7b87"></script>
 <style>
 [data-preview-version]{position:fixed;right:8px;bottom:2px;font-size:9px;line-height:10px;pointer-events:none;z-index:4;color:#426581;opacity:.8}
 *{box-sizing:border-box}
@@ -76,6 +76,46 @@ h1{letter-spacing:.018em;color:#103f72;text-shadow:0 1px 1px white,0 5px 16px #2
 [data-screen=home] p+.row button{border-top-color:transparent;background:linear-gradient(175deg,#fff 43%,color-mix(in srgb,var(--tone) 10%,white));position:relative}
 [data-screen=home] p+.row button small:after{content:"";position:absolute;bottom:6%;left:22%;width:56%;height:3px;border-radius:4px;background:linear-gradient(to right,var(--tone) var(--progress),#20426919 var(--progress))}
 [data-screen=finish] header strong{font-size:clamp(14px,4.2vw,20px)}
+html.app-viewport{
+ --app-banner-height:50px;--safe:env(safe-area-inset-bottom,0px);
+ --dock:0px;--stage:calc(100dvh - var(--dock) - var(--safe))
+}
+html.native-ad-visible:not(.native-ad-hidden){--dock:var(--app-banner-height)}
+body{height:100dvh;overflow:hidden}
+.studio{height:var(--stage)}
+#app{height:var(--stage);min-height:0;overflow:auto;overscroll-behavior:contain;
+ padding-bottom:clamp(15px,calc(var(--stage)*.03),28px)}
+#app>*:not(.art,.hero){flex-shrink:0}
+#dock{height:calc(var(--dock) + var(--safe));padding-bottom:var(--safe);
+ background:#eff5f8;pointer-events:none;user-select:none}
+#dock div{display:grid;place-items:center;overflow:hidden;height:var(--dock);
+ box-shadow:inset 0 1px #bed1dd;font-size:13px;color:#496276;letter-spacing:.06em}
+.native-ad-hidden #dock div{display:none}
+#app[data-screen=home]{padding-top:max(env(safe-area-inset-top),clamp(10px,calc((var(--stage) - 480px)*.14),58px));
+ gap:clamp(7px,calc((var(--stage) - 400px)*.055),21px)}
+[data-screen=home] .row:last-child button{background:#e9f7ffdf}
+header{position:relative;justify-content:center;min-height:46px}
+header button:only-of-type{position:absolute;left:0}
+header strong{color:#103f72}
+.grid button{font-weight:600;line-height:1.7;padding-bottom:13px}
+.grid svg{margin-bottom:5px;max-height:clamp(88px,calc((var(--stage) - 276px)/2),192px)}
+#app:is([data-screen=gallery],[data-screen=settings]){
+ height:calc(var(--stage) - 12px);margin-bottom:12px;padding-bottom:6px
+}
+.empty{margin:auto;padding:24px 14px;border-radius:25px;background:#ffffffad}
+.empty svg{height:min(26dvh,200px);margin-bottom:16px}
+.panel p:last-child{margin-bottom:0;color:#135388;font-weight:600}
+[data-screen=settings] small{background:#eaf7ffbf;border-radius:16px;padding:14px;line-height:1.75}
+[data-screen=finish] h2{color:#104b7d;letter-spacing:.03em}
+[data-screen=finish] .art+div{align-self:center;background:#ffffff85;border-radius:25px;padding:2px 10px}
+#app[data-screen=error]{justify-content:center;gap:24px}
+@media(max-height:700px){
+ #app[data-screen=game]{gap:3px;padding-top:max(6px,env(safe-area-inset-top))}
+ #msg{min-height:30px}
+ [data-screen=home] .row button{padding:9px 0 12px}
+ [data-screen=finish] h2{margin-top:0;font-size:21px}
+ [data-screen=finish]{gap:7px}
+}
 </style>
 <svg class="studio" aria-hidden="true" viewBox="0 0 400 850" preserveAspectRatio="none">
 <defs>
@@ -106,7 +146,8 @@ h1{letter-spacing:.018em;color:#103f72;text-shadow:0 1px 1px white,0 5px 16px #2
 <g fill="url(#sun)" opacity=".76"><ellipse cx="258" cy="510" rx="18" ry="1.5"/><ellipse cx="185.37417043167062" cy="510.54" rx="19.5" ry="1.63"/><ellipse cx="343.0209586893511" cy="512.16" rx="21" ry="1.76"/><ellipse cx="199.63529154396" cy="514.86" rx="22.5" ry="1.8900000000000001"/><ellipse cx="219.512894866814" cy="518.64" rx="24" ry="2.02"/><ellipse cx="326.99096306694173" cy="523.5" rx="25.5" ry="2.15"/><ellipse cx="156.6867906953906" cy="529.44" rx="27" ry="2.2800000000000002"/><ellipse cx="261.92333252432394" cy="536.46" rx="28.5" ry="2.41"/><ellipse cx="284.7312546742355" cy="544.56" rx="30" ry="2.54"/><ellipse cx="139.75634548323336" cy="553.74" rx="31.5" ry="2.67"/><ellipse cx="296.5504107641001" cy="564" rx="33" ry="2.8"/><ellipse cx="226.62857710969803" cy="575.34" rx="34.5" ry="2.93"/><ellipse cx="151.32057115822266" cy="587.76" rx="36" ry="3.06"/><ellipse cx="309.76973846772466" cy="601.26" rx="37.5" ry="3.19"/><ellipse cx="168.01730780800412" cy="615.84" rx="39" ry="3.3200000000000003"/><ellipse cx="184.95742285859606" cy="631.5" rx="40.5" ry="3.45"/><ellipse cx="294.64239551410475" cy="648.24" rx="42" ry="3.58"/><ellipse cx="124.39065337658519" cy="666.06" rx="43.5" ry="3.71"/><ellipse cx="227.35174937410733" cy="684.96" rx="45" ry="3.84"/><ellipse cx="253.0819025946326" cy="704.94" rx="46.5" ry="3.97"/><ellipse cx="106.56224383904947" cy="726" rx="48" ry="4.1"/><ellipse cx="262.4535094467429" cy="748.14" rx="49.5" ry="4.23"/><ellipse cx="195.2566438514968" cy="771.36" rx="51" ry="4.36"/><ellipse cx="117.28912159534599" cy="795.6600000000001" rx="52.5" ry="4.49"/></g>
 </svg>
 <main id="app"></main>
-<small data-preview-version>Web試遊版 H5 · Build 10</small>
+<small data-preview-version>Web試遊版 H6 · Build 12</small>
+<footer id="dock"><div role="img" aria-label="広告表示枠（試遊用）">広告表示枠（試遊用）</div></footer>
 <script>
 const full=s=>/^(.)\1{3}$/.test(s), won=b=>b.every(s=>!s||full(s))
 function move(b,i,j){
@@ -234,7 +275,7 @@ const row=s=>'<div class="row">'+s+'</div>'
 const frame=(a,extra='')=>'<div class="art">'+a+extra+'</div>'
 function show(name,html){
  cancelDrag();clearPour()
- if(screen!==name)scrollTo(0,0)
+ if(screen!==name||name==='gallery')app.scrollTop=0
  screen=name;app.dataset.screen=name;app.className=data?.still?'still':''
  app.innerHTML=(warning?'<p role="alert">'+warning+'</p>':'')+html
 }
@@ -298,12 +339,29 @@ function fitBoard(){
  svg.children[i].setAttribute('transform','translate('+x+' '+y+') scale('+S+')')
  })
 }
-window.addEventListener('resize',()=>{
+function resizeBoard(){
  if(screen!=='game')return
  const box=app.querySelector('.art').getBoundingClientRect()
  if(H===400*box.height/box.width)return
  if(won(b))return finish(run)
- cancelDrag();clearPour();fitBoard()
+ game()
+}
+window.addEventListener('resize',resizeBoard)
+new ResizeObserver(resizeBoard).observe(app)
+const root=document.documentElement
+window.testLayout=Object.freeze({
+ setBannerVisible(visible){
+  if(typeof visible!=='boolean')throw TypeError()
+  root.classList.toggle('native-ad-visible',visible)
+  root.classList.toggle('native-ad-hidden',!visible)
+  resizeBoard()
+ },
+ setBannerHeight(px){
+  if(!Number.isSafeInteger(px)||px<0||px>200)throw RangeError()
+  root.style.setProperty('--app-banner-height',px+'px')
+  resizeBoard()
+ },
+ getBannerVisible(){return root.classList.contains('native-ad-visible')}
 })
 function tap(i,offset){
  if(won(b))return
@@ -359,7 +417,7 @@ function reward(list,final){
 }
 function gallery(page=0){
  let a=data.works.length
- show('gallery','<header>'+homeBtn()+'<strong>作品集　'+a+' 点</strong></header>'+(!a?'<p>作品を完成させると、ここに作品が残ります。</p>':'')+
+ show('gallery','<header>'+homeBtn()+'<strong>作品集　'+a+' 点</strong></header>'+(!a?'<div class="empty">'+painting(replay({id:650,day:'',moves:bank[650].p}),650,false,false,true)+'<strong>まだ作品がありません</strong><p>完成した作品がここに並びます。</p></div>':'')+
  '<div class="grid">'+rep(Math.min(8,a-page*8),i=>{let j=a-page*8-1-i,w=data.works[j];return btn(painting(replay(w),w.id)+title(w)+'<br>'+swatches(w)+ '<br>'+w.moves.length+' 手','finish(data.works['+j+'],true)')})+'</div>'+
  row((page?btn('新しい作品','gallery('+(page-1)+')'):'')+(a>(page+1)*8?btn('以前の作品','gallery('+(page+1)+')'):'')))
 }
@@ -503,7 +561,7 @@ function pour(old,i,j,offset=[0,0],final=false){
 
 app.insertAdjacentHTML('beforebegin',materials())
 try{raw=localStorage.getItem(key)}catch{warning='保存が使えません。今回のみ遊べます。'}
-try{data=raw==null?fresh():validate(JSON.parse(raw));home()}catch{app.innerHTML='<p>保存を読み込めません。元のデータは残っています。</p>'+btn('退避して始める','recover()')}
+try{data=raw==null?fresh():validate(JSON.parse(raw));home()}catch{app.dataset.screen='error';app.innerHTML='<p>保存を読み込めません。元のデータは残っています。</p>'+btn('退避して始める','recover()')}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&screen==='home')home()})
 setInterval(()=>{if(screen==='home')home()},60000)
 
