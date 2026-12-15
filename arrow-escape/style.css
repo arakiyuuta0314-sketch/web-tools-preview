@@ -913,5 +913,18 @@ main[data-screen^="v2-"]{--v2-ink:var(--ink);max-width:39rem}
 :root[data-ad-reserve=true] main[data-screen=photo-game] .photo-scene{background:none!important;box-shadow:none!important}
 :root[data-ad-reserve=true] main[data-screen=photo-game] .photo-controls button{height:100%;min-height:44px;max-height:none;box-shadow:inset 0 1px 0 #bfd1df44,inset 0 -2px 0 #233f56}
 
+/* V7.8: isolated practice, without ad lane or overlay covering the board. */
+:root[data-ad-reserve=true][data-tutorial=true]{--atelier-content-height:100dvh}
+:root[data-ad-reserve=true][data-tutorial=true] #banner{display:none!important}
+:root[data-ad-reserve=true][data-tutorial=true] main[data-screen=photo-game]{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+:root[data-ad-reserve=true] main[data-tutorial=true] .photo-controls{height:142px;min-height:142px;max-height:142px;flex-basis:142px;display:block;padding:5px}
+.atelier-practice-card{display:flex;flex-direction:column;align-items:stretch;justify-content:center;height:100%;text-align:center;color:#fff4dd;gap:3px}
+.atelier-practice-card strong{font-size:1rem;line-height:1.3}
+.atelier-practice-card p{font-size:.82rem;line-height:1.3;margin:0}
+.atelier-practice-card .atelier-coach-count{color:#e8c99c}
+:root[data-ad-reserve=true] main[data-tutorial=true] .atelier-practice-card button{height:44px;min-height:44px;max-height:44px;margin-top:3px}
+:root[data-ad-reserve=true] main[data-tutorial=true][data-coaching="2"] #board .coach-target{opacity:1}
+:root[data-ad-reserve=true] main[data-tutorial=true][data-coaching="4"] #board .arrow{opacity:1}
+
 [data-preview-version]{display:none;text-align:center;color:var(--muted);padding:0 8px 4px;font-size:.72rem}
 body:has(main[data-screen=home]) [data-preview-version]{display:block}

@@ -983,7 +983,7 @@
       case "home": {
         const recent = state.sessions[state.recent];
         const detail = recent?.mode === "daily" ? recent.dayKey : recent?.mode === "tutorial" || state.tutorialState === "new" ? t.tutorial : label(recent ? puzzles.get(recent.puzzleId) : bestNext());
-        return '<header class="home-top"><span class="progress">' + t.total + " <strong>" + Object.keys(state.cleared).length + "</strong> / " + groups.flat().length + "</span>" + btn("settings", icons.settings, "icon", 'aria-label="' + t.settings + '"') + '</header><section class="hero"><img src="./arrow-mark.svg?_previewAsset=24" width="106" height="106" alt=""><h1 tabindex="-1">' + t.title + "</h1><p>" + t.subtitle + '</p></section><div class="home-actions">' + btn("play", "<strong>" + (recent ? t.resume : t.play) + "</strong><small>" + detail + "</small>", "primary play") + '<a class="v2-entry" href="?v2=1">' + (locale === "ja" ? "\u65B0\u3057\u3044\u30EA\u30DC\u30F3\u307B\u3069\u304D V2 \u3092\u8A66\u3059" : "Try Ribbon V2") + "</a>" + tile("stages", t.stages, t.stageHelp) + '<div class="home-grid">' + tile("daily", t.daily, t.today) + tile("calendar", t.calendar) + tile("records", t.records) + "</div></div>";
+        return '<header class="home-top"><span class="progress">' + t.total + " <strong>" + Object.keys(state.cleared).length + "</strong> / " + groups.flat().length + "</span>" + btn("settings", icons.settings, "icon", 'aria-label="' + t.settings + '"') + '</header><section class="hero"><img src="./arrow-mark.svg?_previewAsset=25" width="106" height="106" alt=""><h1 tabindex="-1">' + t.title + "</h1><p>" + t.subtitle + '</p></section><div class="home-actions">' + btn("play", "<strong>" + (recent ? t.resume : t.play) + "</strong><small>" + detail + "</small>", "primary play") + '<a class="v2-entry" href="?v2=1">' + (locale === "ja" ? "\u65B0\u3057\u3044\u30EA\u30DC\u30F3\u307B\u3069\u304D V2 \u3092\u8A66\u3059" : "Try Ribbon V2") + "</a>" + tile("stages", t.stages, t.stageHelp) + '<div class="home-grid">' + tile("daily", t.daily, t.today) + tile("calendar", t.calendar) + tile("records", t.records) + "</div></div>";
       }
       case "stages": {
         const group = groups[tier];
@@ -1049,7 +1049,7 @@
     const audio = createGameAudio();
     let catalog;
     try {
-      const response = await fetch("./catalog.json?_previewAsset=24");
+      const response = await fetch("./catalog.json?_previewAsset=25");
       if (!response.ok) throw Error("Catalog unavailable");
       catalog = await response.json();
     } catch {
@@ -1346,7 +1346,7 @@
     window.addEventListener("pageshow", clockStart);
     go(loaded.damaged ? "recovery" : "home");
     if (loaded.recovered) feedback.notify(t.recovered);
-    if (!native && "serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=24").catch(() => {
+    if (!native && "serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=25").catch(() => {
     });
   }
 
@@ -1554,7 +1554,7 @@
       }
     });
     showHome();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=24").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=25").catch(() => {
     });
   }
 
@@ -1739,7 +1739,7 @@
       }
     });
     showHome();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=24").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=25").catch(() => {
     });
   }
 
@@ -1908,7 +1908,7 @@
       }
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=24").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=25").catch(() => {
     });
   }
 
@@ -2074,7 +2074,7 @@
       }
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=24").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=25").catch(() => {
     });
   }
 
@@ -2227,9 +2227,9 @@
     }
     async function revealInPlace(p) {
       const asset = v5Assets[p.photoIndex], n = v5Catalog[p.photoIndex + 1];
-      const svg2 = root.querySelector("#board svg"), traces = svg2.querySelector(".mosaic-traces");
+      const svg3 = root.querySelector("#board svg"), traces = svg3.querySelector(".mosaic-traces");
       await prepared;
-      if (!svg2.isConnected || puzzle !== p) return;
+      if (!svg3.isConnected || puzzle !== p) return;
       const ns2 = "http://www.w3.org/2000/svg";
       const node = (tag, attrs = {}) => {
         const e = document.createElementNS(ns2, tag);
@@ -2250,10 +2250,10 @@
         mask.append(node("rect", { x, y, width: w, height: h, fill: "url(#art-edge-" + id + ")" }));
       }
       defs.append(mask);
-      svg2.prepend(defs);
+      svg3.prepend(defs);
       const picture2 = node("image", { href: asset.image, x: 0, y: 0, width: p.width, height: p.height, preserveAspectRatio: "none", class: "mystery-final-image", role: "img", "aria-label": asset.title, mask: "url(#mystery-art-edge)", opacity: 0 });
       picture2.style.opacity = "0";
-      svg2.insertBefore(picture2, traces);
+      svg3.insertBefore(picture2, traces);
       const finish = () => {
         picture2.setAttribute("opacity", "1");
         picture2.style.opacity = "1";
@@ -2271,7 +2271,7 @@
       let start3 = null;
       const smooth = (t) => t * t * (3 - 2 * t);
       const frame = (now) => {
-        if (!svg2.isConnected) return;
+        if (!svg3.isConnected) return;
         if (start3 === null) start3 = now;
         const t = Math.min(1, (now - start3) / 1500), v = smooth(t);
         picture2.setAttribute("opacity", String(v));
@@ -2313,9 +2313,21 @@
       }
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=24").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=25").catch(() => {
     });
   }
+
+  // app019:C:\Users\User\source\repos\arrow-escape-puzzle-ios\src\app019\v78-tutorial.mjs
+  var svg2 = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#547b9e"/><stop offset=".65" stop-color="#f0c897"/><stop offset="1" stop-color="#f7e8c9"/></linearGradient><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#74a2ae"/><stop offset="1" stop-color="#244d72"/></linearGradient><linearGradient id="sail"><stop stop-color="#fff2cd"/><stop offset="1" stop-color="#e4c19b"/></linearGradient><radialGradient id="sun"><stop stop-color="#fff3b5"/><stop offset="1" stop-color="#efac67"/></radialGradient></defs>
+<rect width="512" height="512" fill="url(#sky)"/><circle cx="382" cy="132" r="66" fill="url(#sun)"/><path d="M0 267 90 218 162 245 247 195 343 264 432 225 512 263V335H0Z" fill="#69899a" opacity=".67"/><path d="M0 282Q120 266 256 281T512 277V512H0Z" fill="url(#sea)"/><g fill="none" stroke="#ecd5b2" opacity=".65" stroke-linecap="round"><path d="M338 300h89m-70 17h104m-140 20h122m-104 27h92m-290 34h55m-108 24h136m-92 31h75" stroke-width="4"/><path d="M35 325h100m184 99h122m-40 40h65" stroke-width="2"/></g><path d="M130 365h250l-55 48H183Z" fill="#7f4a3d" stroke="#263c50" stroke-width="4"/><path d="M155 379h200" stroke="#f5c49c" stroke-width="5"/><path d="M259 119V365" stroke="#715548" stroke-width="7" stroke-linecap="round"/><path d="M250 137 126 349H250Z" fill="url(#sail)" stroke="#c9a78a" stroke-width="3"/><path d="M269 184 360 349H269Z" fill="#e8a083" stroke="#b76e63" stroke-width="3"/><path d="M260 122q42 3 57 24l-57 7z" fill="#b65e60"/><path d="M159 427q100 23 191 0" fill="none" stroke="#9fc9c6" stroke-width="4" stroke-linecap="round"/></svg>`;
+  var tutorialAsset = { title: "\u5915\u66AE\u308C\u306E\u30E8\u30C3\u30C8", image: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg2) };
+  var tutorialPuzzle = { id: "v78-practice-only", version: 1, difficulty: 0, photoIndex: -1, width: 6, height: 6, artwork: true, palette: ["#9eafc1", "#edbd89", "#6c9eab", "#9b7767"], arrows: [
+    { id: 0, cells: [[0, 0], [1, 0], [2, 0], [2, 1], [1, 1], [0, 1], [0, 2], [1, 2], [2, 2]], photoColor: "#a6b5bd", colorSlot: 0 },
+    { id: 1, cells: [[3, 0], [4, 0], [5, 0], [5, 1], [4, 1], [3, 1], [3, 2], [4, 2], [5, 2]], photoColor: "#e7bd91", colorSlot: 1 },
+    { id: 2, cells: [[2, 3], [1, 3], [0, 3], [0, 4], [1, 4], [2, 4], [2, 5], [1, 5], [0, 5]], photoColor: "#668f9f", colorSlot: 2 },
+    { id: 3, cells: [[3, 3], [4, 3], [5, 3], [5, 4], [4, 4], [3, 4], [3, 5], [4, 5], [5, 5]], photoColor: "#997c73", colorSlot: 3 }
+  ] };
 
   // app019:C:\Users\User\source\repos\arrow-escape-puzzle-ios\src\app019\v74-art.mjs
   var logo = () => '<svg class="atelier-logo" viewBox="0 0 360 112" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="at-logo" x2="0" y2="1"><stop stop-color="#fff8e2"/><stop offset=".48" stop-color="#ffe5aa"/><stop offset="1" stop-color="#ecb96b"/></linearGradient></defs><path d="M21 82Q180 111 339 82" fill="none" stroke="#b77e48" stroke-width="2" stroke-linecap="round"/><g fill="#c08a50"><path d="M13 65l4 7 7 4-7 4-4 7-4-7-7-4 7-4zM347 65l4 7 7 4-7 4-4 7-4-7-7-4 7-4z"/></g><g font-family="Hiragino Maru Gothic ProN,Yu Gothic,Meiryo,sans-serif" font-weight="900" font-size="68" text-anchor="middle" stroke-linejoin="round" paint-order="stroke fill"><g fill="#6c473c" stroke="#6c473c" stroke-width="11" transform="translate(0 4)">' + letters() + '</g><g fill="#fff7e6" stroke="#fff7e6" stroke-width="12">' + letters() + '</g><g fill="url(#at-logo)" stroke="#3e5262" stroke-width="5.5">' + letters() + '</g></g><path d="M59 96h242" stroke="#b77e48" stroke-width="1" opacity=".45"/><text x="180" y="105" text-anchor="middle" font-size="10" font-family="Georgia,serif" font-weight="bold" letter-spacing="4" fill="#836448">ART MYSTERY</text></svg>';
@@ -2383,11 +2395,11 @@
   }
   function startV7() {
     const root = document.querySelector("main"), banner = document.querySelector("#banner"), audio = createGameAudio();
-    let state = load6(), puzzle, view, screen = "home", locked = false, prepared = null, stagePage = 0, albumPage = 0, coach = null;
+    let state = load6(), puzzle, view, screen = "home", locked = false, prepared = null, stagePage = 0, albumPage = 0, coach = null, tutorial = null;
     const coachKey = "app019.mystery.coach.1";
-    let coachSeen = false;
+    let coachSeen = state.done.length > 0 || Object.values(state.sessions).some((s) => s.removed.length > 0);
     try {
-      coachSeen = localStorage.getItem(coachKey) === "done";
+      coachSeen = coachSeen || localStorage.getItem(coachKey) === "done";
     } catch {
     }
     const settings = { sound: false, vibration: false, motion: true };
@@ -2480,51 +2492,52 @@
       const mark = illustration();
       root.innerHTML = '<header class="photo-top"><span class="mystery-brand"><i></i> \u77E2\u5370\u30D1\u30BA\u30EB</span><div class="gallery-top-actions">' + btn2("help", "\u904A\u3073\u65B9", "gallery-icon-button") + btn2("settings", "\u8A2D\u5B9A", "gallery-icon-button") + '</div></header><div class="studio-heading"><h1 aria-label="\u7D75\u306E\u6B63\u4F53">' + logo() + '</h1><p class="mystery-tagline">\u77E2\u5370\u3092\u6D88\u3059\u3068\u3001\u7D75\u304C\u73FE\u308C\u308B\u3002</p></div><div class="studio-hero" aria-hidden="true">' + mark + '</div><div class="mystery-home-center"><div class="studio-collection"><div><strong>\u767A\u898B\u3057\u305F\u4F5C\u54C1</strong><small>' + count + " / " + total + ' \u679A</small><div class="atelier-collection-progress" aria-hidden="true"><i style="width:' + Math.round(count * 100 / total) + '%"></i></div></div><div class="studio-collection-icons">' + recentWorks().map((p) => '<span class="' + (p ? "found" : "") + '">' + (p ? img(p, "", photoAssets2[p.photoIndex].title) : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m7 16 4-5 3 3 3-4"/></svg>') + "</span>").join("") + '</div></div><div class="photo-home-actions">' + (rp ? '<button data-photo-action="resume" class="photo-primary mystery-resume"><div><strong>\u7D9A\u304D\u304B\u3089</strong><small>' + levels2[rp.difficulty] + " \u30FB \u4F5C\u54C1 " + num(rp) + " \u30FB " + progress(rp) + '%</small></div><span class="studio-play-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z" fill="currentColor"/></svg></span></button>' : '<button data-photo-action="stage:' + np.id + '" class="photo-primary mystery-resume"><div><strong>' + (state.done.length === photoCatalog2.length ? "\u3082\u3046\u4E00\u5EA6\u904A\u3076" : "\u30D7\u30EC\u30A4") + "</strong><small>" + levels2[np.difficulty] + " \u30FB \u4F5C\u54C1 " + num(np) + '</small></div><span class="studio-play-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z" fill="currentColor"/></svg></span></button>') + '<div class="mystery-menu-grid">' + btn2("difficulty", "\u96E3\u6613\u5EA6\u30FB\u4F5C\u54C1", "photo-secondary") + btn2("album", "\u30A2\u30EB\u30D0\u30E0", "photo-secondary") + "</div></div></div>";
     }
-    function help() {
-      const p = photoCatalog2.find((q2) => q2.id === latest()?.id) ?? works(0).find((q2) => !state.done.includes(q2.id)) ?? works(0)[0];
-      start2(p, true, true);
+    const activeSession = () => tutorial ? tutorial.session : state.session;
+    function rememberCoach() {
+      coachSeen = true;
+      try {
+        localStorage.setItem(coachKey, "done");
+      } catch {
+      }
     }
-    function coachClose(remember = false) {
-      root.querySelector(".atelier-coach")?.remove();
+    function help() {
+      startTutorial(null);
+    }
+    function coachClose() {
       root.querySelectorAll(".coach-target").forEach((e) => e.classList.remove("coach-target"));
       delete root.dataset.coaching;
       if (coach && screen === "game") view.clearMarks();
       coach = null;
-      if (remember) {
-        coachSeen = true;
-        try {
-          localStorage.setItem(coachKey, "done");
-        } catch {
-        }
-      }
     }
-    function coachShow(step = 1) {
-      if (screen !== "game" || locked) return;
+    function startTutorial(nextPuzzle) {
+      tutorial = { next: nextPuzzle, session: { id: tutorialPuzzle.id, removed: [], misses: 0 } };
+      root.dataset.tutorial = "true";
+      banner.hidden = true;
+      document.documentElement.dataset.tutorial = "true";
+      start2(tutorialPuzzle);
+      coachShow(1);
+    }
+    function exitTutorial() {
+      const nextPuzzle = tutorial?.next;
       coachClose();
-      const h = board(puzzle, state.session.removed).hint();
-      if (!h) return;
-      coach = { step, id: h.id };
+      tutorial = null;
+      rememberCoach();
+      delete root.dataset.tutorial;
+      delete document.documentElement.dataset.tutorial;
+      banner.hidden = false;
+      if (nextPuzzle) start2(nextPuzzle);
+      else home();
+    }
+    function coachShow(step) {
+      coachClose();
+      if (!tutorial || screen !== "game" || locked) return;
+      const ids = [2, 0, 1], id = ids[step - 1];
+      const texts = [["\u5149\u3063\u3066\u3044\u308B\u77E2\u5370\u3092\u30BF\u30C3\u30D7", "\u9032\u3080\u5148\u304C\u7A7A\u3044\u3066\u3044\u308B\u3068\u6D88\u305B\u307E\u3059\u3002"], ["\u3053\u306E\u77E2\u5370\u3092\u30BF\u30C3\u30D7", "\u9032\u3080\u5148\u306B\u5225\u306E\u30D4\u30FC\u30B9\u304C\u3042\u308B\u3068\u6D88\u305B\u307E\u305B\u3093\u3002"], ["\u5148\u3092\u3075\u3055\u3050\u77E2\u5370\u3092\u30BF\u30C3\u30D7", "\u5148\u306B\u3053\u306E\u30D4\u30FC\u30B9\u3092\u6D88\u3057\u307E\u3057\u3087\u3046\u3002"], ["\u6B8B\u308A\u306F\u81EA\u5206\u3067\u6D88\u305D\u3046", "\u3059\u3079\u3066\u6D88\u3059\u3068\u7D75\u304C\u73FE\u308C\u307E\u3059\u3002"]];
+      coach = { step, id };
       root.dataset.coaching = String(step);
-      const target = root.querySelector('[data-arrow="' + h.id + '"]');
-      target?.classList.add("coach-target");
-      if (step === 1) view.mark(h, void 0, false);
-      const panel = document.createElement("div");
-      panel.className = "atelier-coach";
-      panel.setAttribute("role", "region");
-      panel.setAttribute("aria-label", "\u904A\u3073\u65B9 " + step + " / 2");
-      panel.innerHTML = '<div class="atelier-coach-card"><span class="atelier-coach-count">' + step + " / 2</span><strong>" + (step === 1 ? "\u5149\u3063\u3066\u3044\u308B\u77E2\u5370\u3092\u30BF\u30C3\u30D7" : "\u3059\u3079\u3066\u6D88\u3057\u3066\u7D75\u3092\u767A\u898B") + "</strong><p>" + (step === 1 ? "\u9032\u3080\u65B9\u5411\u306B\u4F55\u3082\u306A\u3051\u308C\u3070\u3001\u30D4\u30FC\u30B9\u304C\u6D88\u3048\u307E\u3059\u3002" : "\u4ED6\u306E\u30D4\u30FC\u30B9\u306B\u5F53\u305F\u3089\u306A\u3044\u9806\u756A\u3067\u6D88\u3057\u3066\u3044\u304D\u307E\u3057\u3087\u3046\u3002") + '</p><button data-photo-action="' + (step === 1 ? "coach-skip" : "coach-done") + '">' + (step === 1 ? "\u30B9\u30AD\u30C3\u30D7" : "\u306F\u3058\u3081\u308B") + "</button></div>";
-      root.querySelector(".photo-playfield").append(panel);
-      const place = () => {
-        if (!panel.isConnected) return;
-        const field = panel.parentElement.getBoundingClientRect(), r = target?.getBoundingClientRect(), card = panel.firstElementChild;
-        const top = r ? r.top - field.top : field.height / 2;
-        const bottom = r ? r.bottom - field.top : field.height / 2;
-        const height = card.offsetHeight;
-        const y = top >= height + 12 ? top - height - 9 : bottom + height + 12 <= field.height ? bottom + 9 : Math.max(0, Math.min(field.height - height, top - height - 9));
-        card.style.top = Math.max(0, y) + "px";
-      };
-      place();
-      requestAnimationFrame(place);
+      if (id !== void 0) root.querySelector('[data-arrow="' + id + '"]')?.classList.add("coach-target");
+      const [title, desc] = texts[step - 1];
+      root.querySelector(".photo-controls").innerHTML = '<div class="atelier-practice-card"><span class="atelier-coach-count">' + step + " / 4</span><strong>" + title + "</strong><p>" + desc + '</p><button data-photo-action="coach-skip">\u30B9\u30AD\u30C3\u30D7</button></div>';
     }
     function difficulty() {
       screen = "difficulty";
@@ -2558,33 +2571,38 @@
         return found(p) ? '<button class="photo-album-card" data-photo-action="show:' + p.id + '">' + img(p, "", photoAssets2[p.photoIndex].title) + "<span>" + photoAssets2[p.photoIndex].title + " \u30FB " + tally + "/3</span></button>" : '<div class="photo-album-card unknown"><div>' + mysteryTile(num(p)) + "</div><span>\u672A\u767A\u898B</span></div>";
       }).join("") + "</div>" + pageNav("album-page", albumPage);
     }
-    function start2(p, restore = false, forceCoach = false) {
+    function start2(p, restore = false) {
       if (!p) return;
-      coachClose();
-      stagePage = Math.floor(p.photoIndex / pageSize);
-      state.level = p.difficulty;
-      state.session = state.sessions[p.id] ?? { id: p.id, removed: [], misses: 0 };
-      if (!save()) {
-        home();
+      if (!tutorial && !coachSeen) {
+        startTutorial(p);
         return;
+      }
+      coachClose();
+      if (!tutorial) {
+        stagePage = Math.floor(p.photoIndex / pageSize);
+        state.level = p.difficulty;
+        state.session = state.sessions[p.id] ?? { id: p.id, removed: [], misses: 0 };
+        if (!save()) {
+          home();
+          return;
+        }
       }
       puzzle = p;
       locked = false;
       screen = "game";
       delete root.dataset.complete;
       root.dataset.screen = "photo-game";
-      root.innerHTML = head("\u4F5C\u54C1 " + num(p), "stages", levels2[p.difficulty]) + '<div class="mystery-hud"><div class="photo-meter"><span>\u6B8B\u308A <b id="photo-remaining"></b> \u500B</span><span id="photo-pct"></span><span>\u30DF\u30B9 <b id="photo-miss"></b></span></div><div class="photo-progress" role="progressbar" aria-label="\u5B8C\u6210\u307E\u3067" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="photo-progress"></i></div></div><div class="photo-playfield"><section class="photo-scene" style="--ratio:' + p.width / p.height + ";--cols:" + p.width + ";--rows:" + p.height + '"><div id="board" tabindex="-1"></div></section></div><p id="photo-message" role="status" aria-live="polite"></p><div class="photo-controls">' + btn2("hint", "\u30D2\u30F3\u30C8") + btn2("zoom", "\u62E1\u5927") + btn2("fit", "\u5168\u4F53") + btn2("reset", "\u3084\u308A\u76F4\u3057") + "</div>";
+      root.innerHTML = (tutorial ? head("\u306F\u3058\u3081\u3066\u306E\u7DF4\u7FD2", "coach-skip", "\u7DF4\u7FD2\u554F\u984C") : head("\u4F5C\u54C1 " + num(p), "stages", levels2[p.difficulty])) + '<div class="mystery-hud"><div class="photo-meter"><span>\u6B8B\u308A <b id="photo-remaining"></b> \u500B</span><span id="photo-pct"></span><span>\u30DF\u30B9 <b id="photo-miss"></b></span></div><div class="photo-progress" role="progressbar" aria-label="\u5B8C\u6210\u307E\u3067" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="photo-progress"></i></div></div><div class="photo-playfield"><section class="photo-scene" style="--ratio:' + p.width / p.height + ";--cols:" + p.width + ";--rows:" + p.height + '"><div id="board" tabindex="-1"></div></section></div><p id="photo-message" role="status" aria-live="polite"></p><div class="photo-controls">' + btn2("hint", "\u30D2\u30F3\u30C8") + btn2("zoom", "\u62E1\u5927") + btn2("fit", "\u5168\u4F53") + btn2("reset", "\u3084\u308A\u76F4\u3057") + "</div>";
       const preload = new Image();
-      preload.src = photoAssets2[p.photoIndex].image;
+      preload.src = (tutorial ? tutorialAsset : photoAssets2[p.photoIndex]).image;
       prepared = preload.decode ? preload.decode().catch(() => {
       }) : Promise.resolve();
       view = createBoard(root.querySelector("#board"), p, { activate: attempt, label: (a) => a ? "\u30D4\u30FC\u30B9 " + (a.id + 1) + " " + direction(a.cells).join(",") : "\u30E2\u30B6\u30A4\u30AF\u76E4\u9762", motion, trial: true, mosaic: true });
-      for (const id of state.session.removed) view.remove(p.arrows.find((a) => a.id === id));
+      for (const id of activeSession().removed) view.remove(p.arrows.find((a) => a.id === id));
       update();
-      if (forceCoach || !coachSeen) coachShow();
     }
     function update() {
-      const s = state.session, total = puzzle.arrows.reduce((n, a) => n + a.cells.length, 0), removed = s.removed.reduce((n, id) => n + puzzle.arrows.find((a) => a.id === id).cells.length, 0), t = removed / total, percent = Math.round(t * 100);
+      const s = activeSession(), total = puzzle.arrows.reduce((n, a) => n + a.cells.length, 0), removed = s.removed.reduce((n, id) => n + puzzle.arrows.find((a) => a.id === id).cells.length, 0), t = removed / total, percent = Math.round(t * 100);
       root.querySelector("#photo-remaining").textContent = puzzle.arrows.length - s.removed.length;
       root.querySelector("#photo-pct").textContent = percent + "%";
       root.querySelector("#photo-miss").textContent = s.misses;
@@ -2595,9 +2613,9 @@
     }
     function attempt(id) {
       if (screen !== "game" || locked) return;
-      if (coach?.step === 1 && id !== coach.id || coach?.step === 2) return;
-      const teaching = coach?.step === 1;
-      const s = state.session, b = board(puzzle, s.removed), a = b.arrows.find((a2) => a2.id === id);
+      if (tutorial && coach?.id !== void 0 && id !== coach.id) return;
+      const step = coach?.step;
+      const s = activeSession(), b = board(puzzle, s.removed), a = b.arrows.find((a2) => a2.id === id);
       if (!a) return;
       const obstruction2 = b.blocker(a);
       view.clearMarks();
@@ -2605,9 +2623,13 @@
         if (settings.sound) void audio.play(settings, [196], { duration: 0.065, volume: 0.02 });
         vibrate(settings, 18);
         s.misses++;
-        save();
+        if (!tutorial) save();
         update();
         view.mark(a, obstruction2);
+        if (tutorial && step === 2) {
+          coachShow(3);
+          view.mark(a, obstruction2);
+        }
         const m = root.querySelector("#photo-miss");
         if (motion() && m.animate) m.animate([{ color: "#f1a0a0" }, { color: "inherit" }], { duration: 500 });
         return;
@@ -2615,17 +2637,23 @@
       const before = s.removed.slice();
       s.removed.push(id);
       const finish = s.removed.length === puzzle.arrows.length;
-      if (!finish && !save()) {
+      if (!tutorial && !finish && !save()) {
         s.removed = before;
         root.querySelector("#photo-message").textContent = "\u4FDD\u5B58\u3067\u304D\u307E\u305B\u3093";
         return;
       }
-      if (teaching) coachClose(finish);
+      if (tutorial) coachClose();
       view.remove(a, true);
       update();
-      if (teaching && !finish) coachShow(2);
+      if (tutorial && !finish) coachShow(step === 1 ? 2 : 4);
       if (settings.sound) void audio.play(settings, finish ? [523.25, 659.25, 783.99, 1046.5] : [660, 880], { gap: finish ? 0.085 : 0.035, duration: finish ? 0.23 : 0.075, volume: finish ? 0.045 : 0.026 });
       vibrate(settings, finish ? [20, 30, 20] : 10);
+      if (finish && tutorial) {
+        locked = true;
+        coachClose();
+        setTimeout(() => revealInPlace(puzzle), motion() ? 420 : 0);
+        return;
+      }
       if (finish) {
         const p = puzzle, previous = state.done;
         locked = true;
@@ -2643,10 +2671,10 @@
       }
     }
     async function revealInPlace(p) {
-      const asset = photoAssets2[p.photoIndex], n = works(p.difficulty).find((q2) => q2.photoIndex > p.photoIndex && !state.done.includes(q2.id)) ?? works(p.difficulty).find((q2) => !state.done.includes(q2.id));
-      const svg2 = root.querySelector("#board svg"), traces = svg2.querySelector(".mosaic-traces");
+      const asset = tutorial ? tutorialAsset : photoAssets2[p.photoIndex], n = works(p.difficulty).find((q2) => q2.photoIndex > p.photoIndex && !state.done.includes(q2.id)) ?? works(p.difficulty).find((q2) => !state.done.includes(q2.id));
+      const svg3 = root.querySelector("#board svg"), traces = svg3.querySelector(".mosaic-traces");
       await prepared;
-      if (!svg2.isConnected || puzzle !== p) return;
+      if (!svg3.isConnected || puzzle !== p) return;
       const ns2 = "http://www.w3.org/2000/svg";
       const node = (tag, attrs = {}) => {
         const e = document.createElementNS(ns2, tag);
@@ -2667,10 +2695,10 @@
         mask.append(node("rect", { x, y, width: w, height: h, fill: "url(#art-edge-" + id + ")" }));
       }
       defs.append(mask);
-      svg2.prepend(defs);
+      svg3.prepend(defs);
       const picture2 = node("image", { href: asset.image, x: 0, y: 0, width: p.width, height: p.height, preserveAspectRatio: "none", class: "mystery-final-image", role: "img", "aria-label": asset.title, mask: "url(#mystery-art-edge)", opacity: 0 });
       picture2.style.opacity = "0";
-      svg2.insertBefore(picture2, traces);
+      svg3.insertBefore(picture2, traces);
       const finish = () => {
         picture2.setAttribute("opacity", "1");
         picture2.style.opacity = "1";
@@ -2678,6 +2706,11 @@
         screen = "complete";
         root.dataset.complete = "true";
         root.querySelector("#photo-message").textContent = asset.title + "\u3000\u30FB\u3000\u4F5C\u54C1\u5B8C\u6210";
+        if (tutorial) {
+          root.querySelector(".photo-controls").innerHTML = '<div class="atelier-practice-card"><strong>\u7DF4\u7FD2\u30AF\u30EA\u30A2\uFF01</strong><p>\u3055\u3042\u3001\u7D75\u306E\u6B63\u4F53\u3092\u898B\u3064\u3051\u3088\u3046\u3002</p><button data-photo-action="coach-done">' + (tutorial.next ? "\u30B2\u30FC\u30E0\u3092\u306F\u3058\u3081\u308B" : "\u30DB\u30FC\u30E0\u3078\u623B\u308B") + "</button></div>";
+          locked = false;
+          return;
+        }
         root.querySelector(".photo-controls").innerHTML = btn2(n ? "stage:" + n.id : "stages", n ? "\u6B21\u306E\u4F5C\u54C1\u3078" : "\u4F5C\u54C1\u4E00\u89A7", "mystery-next") + btn2("album", "\u30A2\u30EB\u30D0\u30E0") + btn2("home", "\u30DB\u30FC\u30E0");
         locked = false;
       };
@@ -2688,7 +2721,7 @@
       let start3 = null;
       const smooth = (t) => t * t * (3 - 2 * t);
       const frame = (now) => {
-        if (!svg2.isConnected) return;
+        if (!svg3.isConnected) return;
         if (start3 === null) start3 = now;
         const t = Math.min(1, (now - start3) / 1500), v = smooth(t);
         picture2.setAttribute("opacity", String(v));
@@ -2765,13 +2798,10 @@
         return;
       }
       if (a === "coach-skip" || a === "coach-done") {
-        coachClose(true);
+        if (tutorial) exitTutorial();
         return;
       }
-      if (coach && a !== "help") {
-        if (["home", "stages", "difficulty", "album"].includes(a)) coachClose();
-        else return;
-      }
+      if (tutorial) return;
       if (a === "home") home();
       else if (a === "settings") preferences();
       else if (a === "help") help();
@@ -2808,7 +2838,7 @@
       if (["home", "settings", "difficulty", "level", "stages", "album", "show", "stage-page", "album-page"].includes(a)) transition();
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=24").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=25").catch(() => {
     });
   }
 
