@@ -983,7 +983,7 @@
       case "home": {
         const recent = state.sessions[state.recent];
         const detail = recent?.mode === "daily" ? recent.dayKey : recent?.mode === "tutorial" || state.tutorialState === "new" ? t.tutorial : label(recent ? puzzles.get(recent.puzzleId) : bestNext());
-        return '<header class="home-top"><span class="progress">' + t.total + " <strong>" + Object.keys(state.cleared).length + "</strong> / " + groups.flat().length + "</span>" + btn("settings", icons.settings, "icon", 'aria-label="' + t.settings + '"') + '</header><section class="hero"><img src="./arrow-mark.svg?_previewAsset=18" width="106" height="106" alt=""><h1 tabindex="-1">' + t.title + "</h1><p>" + t.subtitle + '</p></section><div class="home-actions">' + btn("play", "<strong>" + (recent ? t.resume : t.play) + "</strong><small>" + detail + "</small>", "primary play") + '<a class="v2-entry" href="?v2=1">' + (locale === "ja" ? "\u65B0\u3057\u3044\u30EA\u30DC\u30F3\u307B\u3069\u304D V2 \u3092\u8A66\u3059" : "Try Ribbon V2") + "</a>" + tile("stages", t.stages, t.stageHelp) + '<div class="home-grid">' + tile("daily", t.daily, t.today) + tile("calendar", t.calendar) + tile("records", t.records) + "</div></div>";
+        return '<header class="home-top"><span class="progress">' + t.total + " <strong>" + Object.keys(state.cleared).length + "</strong> / " + groups.flat().length + "</span>" + btn("settings", icons.settings, "icon", 'aria-label="' + t.settings + '"') + '</header><section class="hero"><img src="./arrow-mark.svg?_previewAsset=19" width="106" height="106" alt=""><h1 tabindex="-1">' + t.title + "</h1><p>" + t.subtitle + '</p></section><div class="home-actions">' + btn("play", "<strong>" + (recent ? t.resume : t.play) + "</strong><small>" + detail + "</small>", "primary play") + '<a class="v2-entry" href="?v2=1">' + (locale === "ja" ? "\u65B0\u3057\u3044\u30EA\u30DC\u30F3\u307B\u3069\u304D V2 \u3092\u8A66\u3059" : "Try Ribbon V2") + "</a>" + tile("stages", t.stages, t.stageHelp) + '<div class="home-grid">' + tile("daily", t.daily, t.today) + tile("calendar", t.calendar) + tile("records", t.records) + "</div></div>";
       }
       case "stages": {
         const group = groups[tier];
@@ -1049,7 +1049,7 @@
     const audio = createGameAudio();
     let catalog;
     try {
-      const response = await fetch("./catalog.json?_previewAsset=18");
+      const response = await fetch("./catalog.json?_previewAsset=19");
       if (!response.ok) throw Error("Catalog unavailable");
       catalog = await response.json();
     } catch {
@@ -1346,7 +1346,7 @@
     window.addEventListener("pageshow", clockStart);
     go(loaded.damaged ? "recovery" : "home");
     if (loaded.recovered) feedback.notify(t.recovered);
-    if (!native && "serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=18").catch(() => {
+    if (!native && "serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=19").catch(() => {
     });
   }
 
@@ -1554,7 +1554,7 @@
       }
     });
     showHome();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=18").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=19").catch(() => {
     });
   }
 
@@ -1739,7 +1739,7 @@
       }
     });
     showHome();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=18").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=19").catch(() => {
     });
   }
 
@@ -1908,7 +1908,7 @@
       }
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=18").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=19").catch(() => {
     });
   }
 
@@ -2074,7 +2074,7 @@
       }
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=18").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=19").catch(() => {
     });
   }
 
@@ -2313,7 +2313,7 @@
       }
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=18").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=19").catch(() => {
     });
   }
 
@@ -2353,13 +2353,33 @@
       for (const k of Object.keys(settings)) if (typeof old?.settings?.[k] === "boolean") settings[k] = old.settings[k];
     } catch {
     }
+    try {
+      const pref = JSON.parse(localStorage.getItem("app019.mystery.preferences.1"));
+      for (const k of Object.keys(settings)) if (typeof pref?.[k] === "boolean") settings[k] = pref[k];
+    } catch {
+    }
     const motion = () => motionEnabled(settings);
+    const persistSettings = () => {
+      try {
+        localStorage.setItem("app019.mystery.preferences.1", JSON.stringify(settings));
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    const transition = () => {
+      if (motion() && root.animate) root.animate([{ opacity: 0.82 }, { opacity: 1 }], { duration: 180, easing: "ease-out" });
+    };
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) audio.stop();
+    });
     document.documentElement.lang = "ja";
     document.documentElement.dataset.photo = "true";
     document.documentElement.dataset.aligned = "true";
     document.documentElement.dataset.mystery = "true";
     document.documentElement.dataset.difficulty = "true";
-    document.documentElement.dataset.theme = "dark";
+    document.documentElement.dataset.theme = "light";
+    document.documentElement.dataset.gallery = "true";
     document.documentElement.dataset.motion = settings.motion ? "on" : "off";
     document.title = "\u7D75\u306E\u6B63\u4F53 \xB7 \u77E2\u5370\u30D1\u30BA\u30EB";
     banner.hidden = true;
@@ -2375,7 +2395,7 @@
         return false;
       }
     };
-    const symbols = { hint: '<path d="M9 18h6M10 22h4M9 14a6 6 0 1 1 6 0l-1 2h-4z"/>', zoom: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M10.5 7.5v6M7.5 10.5h6"/>', fit: '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>', reset: '<path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/>', home: '<path d="m3 11 9-8 9 8M5 10v11h5v-6h4v6h5V10"/>', album: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 5 5"/>', stages: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>' };
+    const symbols = { difficulty: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>', settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/>', help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1.5 1-1.5 1.5-1.5 3m0 3h.01"/>', hint: '<path d="M9 18h6M10 22h4M9 14a6 6 0 1 1 6 0l-1 2h-4z"/>', zoom: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M10.5 7.5v6M7.5 10.5h6"/>', fit: '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>', reset: '<path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/>', home: '<path d="m3 11 9-8 9 8M5 10v11h5v-6h4v6h5V10"/>', album: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 5 5"/>', stages: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>' };
     const btn2 = (act, label, cls = "") => '<button data-photo-action="' + act + '" class="' + cls + '">' + (symbols[act] && cls !== "photo-back" ? '<svg class="mystery-ui-icon" viewBox="0 0 24 24" aria-hidden="true">' + symbols[act] + "</svg>" : "") + "<span>" + label + "</span></button>";
     const head = (title, act = "home", right = "") => '<header class="photo-header"><button data-photo-action="' + act + '" class="photo-back" aria-label="\u623B\u308B"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><h1>' + title + '</h1><span class="mystery-header-end">' + right + "</span></header>";
     const num = (p) => String(p.photoIndex + 1).padStart(2, "0");
@@ -2397,7 +2417,7 @@
       root.dataset.screen = "photo-home";
       const count = foundCount(), total = v7Assets.length, resume = latest(), rp = v7Catalog.find((p) => p.id === resume?.id), np = next();
       const mark = '<svg viewBox="0 0 280 240" class="mystery-mark" aria-hidden="true"><defs><linearGradient id="m65-gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1c9"/><stop offset=".48" stop-color="#cba373"/><stop offset="1" stop-color="#845f42"/></linearGradient><radialGradient id="m65-blue"><stop stop-color="#7cc9e0"/><stop offset="1" stop-color="#27536b"/></radialGradient><linearGradient id="m65-rose" x2="1" y2="1"><stop stop-color="#e4a593"/><stop offset="1" stop-color="#80536e"/></linearGradient><linearGradient id="m65-ivory" x2="1" y2="1"><stop stop-color="#f2dfb3"/><stop offset="1" stop-color="#ae825a"/></linearGradient><radialGradient id="m65-bg"><stop stop-color="#2f495c"/><stop offset="1" stop-color="#14222f"/></radialGradient></defs><circle cx="140" cy="120" r="104" fill="none" stroke="#d5b382" stroke-opacity=".28"/><circle cx="140" cy="120" r="94" fill="url(#m65-bg)" stroke="url(#m65-gold)" stroke-width="1.5"/><g transform="translate(140 120) rotate(-12)"><g stroke="#14222f" stroke-width="3" stroke-linejoin="round"><path d="M-70 -42Q-70 -60 -52 -60H-13V-18H-36V15H-70Z" fill="url(#m65-ivory)"/><path d="M-8 -60H29Q50 -60 50 -39V-8H18V-24H-8Z" fill="url(#m65-blue)"/><path d="M55 -29H70V31Q70 48 53 48H28V10H55Z" fill="url(#m65-rose)"/><path d="M-65 21H-33V43H3V65H-49Q-65 65 -65 49Z" fill="url(#m65-blue)"/><path d="M-26 -12H12V17H24V54H9V37H-26Z" fill="url(#m65-rose)"/><path d="M30 54H62Q57 66 41 66H17V54Z" fill="url(#m65-ivory)"/></g><g fill="#fff5df"><path d="m-52 5 0 10-7-5z"/><path d="m30 -20 8 12 8-12z"/><path d="m58 33 10 0-5 8z"/><path d="m-10 48 12 6-12 6z"/><path d="m17 43 7 10-14 0z"/></g></g><g stroke="url(#m65-gold)" fill="none" stroke-linecap="round"><path d="M140 5v12m-6-6h12M140 223v12m-6-6h12M25 120h12m-6-6v12M243 120h12m-6-6v12"/><path d="M57 39l8 8m150 146 8 8M223 39l-8 8M65 193l-8 8" opacity=".6"/></g><g fill="#f4d7a4"><circle cx="231" cy="46" r="2"/><circle cx="48" cy="192" r="2"/><circle cx="46" cy="55" r="1.5"/><circle cx="235" cy="184" r="1.5"/></g></svg>';
-      root.innerHTML = '<header class="photo-top"><span class="mystery-brand"><i></i> \u77E2\u5370\u30D1\u30BA\u30EB</span><button class="mystery-help" data-photo-action="help" aria-label="\u904A\u3073\u65B9">?</button></header><div class="photo-hero"><div class="mystery-hero-art">' + mark + '</div><div class="mystery-title-rule"><i></i><span>ART MYSTERY</span><i></i></div><h1>\u7D75\u306E\u6B63\u4F53</h1><p class="mystery-tagline">\u77E2\u5370\u3092\u6D88\u3059\u3068\u3001\u7D75\u304C\u73FE\u308C\u308B\u3002</p><p class="mystery-subline">\u30D1\u30BA\u30EB\u3092\u89E3\u3044\u3066\u3001\u7F8E\u3057\u3044\u4F5C\u54C1\u3092\u96C6\u3081\u3088\u3046\u3002</p></div><div class="mystery-home-center"><div class="mystery-collection-line"><span>\u30B3\u30EC\u30AF\u30B7\u30E7\u30F3</span><strong>' + count + " <small>/ " + total + '</small></strong></div><div class="mystery-collection-pips" aria-label="' + count + " / " + total + ' \u679A\u767A\u898B">' + works(0).map((p) => '<i class="' + (found(p) ? "found" : "") + '"></i>').join("") + '</div><div class="photo-home-actions">' + (rp ? '<button data-photo-action="resume" class="photo-primary mystery-resume"><strong>\u7D9A\u304D\u304B\u3089</strong><small>' + levels2[rp.difficulty] + " \u30FB \u4F5C\u54C1 " + num(rp) + " \u30FB " + progress(rp) + "%</small></button>" : '<button data-photo-action="stage:' + np.id + '" class="photo-primary mystery-resume"><strong>' + (state.done.length === v7Catalog.length ? "\u3082\u3046\u4E00\u5EA6\u904A\u3076" : "\u30D7\u30EC\u30A4") + "</strong><small>" + levels2[np.difficulty] + " \u30FB \u4F5C\u54C1 " + num(np) + "</small></button>") + '<div class="mystery-menu-grid">' + btn2("difficulty", "\u96E3\u6613\u5EA6\u30FB\u4F5C\u54C1", "photo-secondary") + btn2("album", "\u30A2\u30EB\u30D0\u30E0", "photo-secondary") + "</div></div></div>";
+      root.innerHTML = '<header class="photo-top"><span class="mystery-brand"><i></i> \u77E2\u5370\u30D1\u30BA\u30EB</span><div class="gallery-top-actions">' + btn2("help", "\u904A\u3073\u65B9", "gallery-icon-button") + btn2("settings", "\u8A2D\u5B9A", "gallery-icon-button") + '</div></header><div class="photo-hero"><div class="gallery-hero-stage"><div class="gallery-orbit"></div><div class="mystery-hero-art">' + mark + '</div><span class="gallery-spark one">\u2726</span><span class="gallery-spark two">\u2727</span></div><div class="mystery-title-rule"><i></i><span>ART MYSTERY</span><i></i></div><h1>\u7D75\u306E\u6B63\u4F53</h1><p class="mystery-tagline">\u77E2\u5370\u3092\u6D88\u3059\u3068\u3001\u7D75\u304C\u73FE\u308C\u308B\u3002</p><p class="mystery-subline">\u30D1\u30BA\u30EB\u3092\u89E3\u3044\u3066\u3001\u7F8E\u3057\u3044\u4F5C\u54C1\u3092\u96C6\u3081\u3088\u3046\u3002</p></div><div class="mystery-home-center"><div class="gallery-collection"><div class="mystery-collection-line"><span>\u767A\u898B\u3057\u305F\u4F5C\u54C1</span><strong>' + count + " <small>/ " + total + '</small></strong></div><div class="mystery-collection-pips" aria-label="' + count + " / " + total + ' \u679A\u767A\u898B">' + works(0).map((p) => '<i class="' + (found(p) ? "found" : "") + '"></i>').join("") + '</div></div><div class="photo-home-actions">' + (rp ? '<button data-photo-action="resume" class="photo-primary mystery-resume"><strong>\u7D9A\u304D\u304B\u3089</strong><small>' + levels2[rp.difficulty] + " \u30FB \u4F5C\u54C1 " + num(rp) + " \u30FB " + progress(rp) + "%</small></button>" : '<button data-photo-action="stage:' + np.id + '" class="photo-primary mystery-resume"><strong>' + (state.done.length === v7Catalog.length ? "\u3082\u3046\u4E00\u5EA6\u904A\u3076" : "\u30D7\u30EC\u30A4") + "</strong><small>" + levels2[np.difficulty] + " \u30FB \u4F5C\u54C1 " + num(np) + "</small></button>") + '<div class="mystery-menu-grid">' + btn2("difficulty", "\u96E3\u6613\u5EA6\u30FB\u4F5C\u54C1", "photo-secondary") + btn2("album", "\u30A2\u30EB\u30D0\u30E0", "photo-secondary") + "</div></div></div>";
     }
     function help() {
       screen = "help";
@@ -2473,10 +2493,14 @@
       const obstruction2 = b.blocker(a);
       view.clearMarks();
       if (obstruction2) {
+        if (settings.sound) void audio.play(settings, [196], { duration: 0.065, volume: 0.02 });
+        vibrate(settings, 18);
         s.misses++;
         save();
         update();
         view.mark(a, obstruction2);
+        const m = root.querySelector("#photo-message");
+        if (motion() && m.animate) m.animate([{ color: "#b54748" }, { color: "#b54748" }, { color: "inherit" }], { duration: 650 });
         root.querySelector("#photo-message").textContent = "\u9032\u3080\u5148\u306B\u5225\u306E\u30D4\u30FC\u30B9\u304C\u3042\u308A\u307E\u3059";
         return;
       }
@@ -2491,7 +2515,7 @@
       view.remove(a, true);
       update();
       root.querySelector("#photo-message").textContent = finish ? "\u7D75\u304C\u73FE\u308C\u308B\u2026" : s.removed.length === puzzle.arrows.length - 1 ? "\u3042\u30681\u30D4\u30FC\u30B9\u3067\u5B8C\u6210\uFF01" : "\u3069\u3093\u306A\u7D75\u304C\u96A0\u308C\u3066\u3044\u308B\uFF1F";
-      if (settings.sound) void audio.play(settings, finish ? [523, 659, 784] : [523, 659], { duration: 0.09, volume: 0.045 });
+      if (settings.sound) void audio.play(settings, finish ? [523.25, 659.25, 783.99, 1046.5] : [660, 880], { gap: finish ? 0.085 : 0.035, duration: finish ? 0.23 : 0.075, volume: finish ? 0.045 : 0.026 });
       vibrate(settings, finish ? [20, 30, 20] : 10);
       if (finish) {
         const p = puzzle, previous = state.done;
@@ -2574,6 +2598,12 @@
       const asset = v7Assets[p.photoIndex];
       root.innerHTML = '<section class="photo-reveal"><div class="photo-reveal-back" aria-hidden="true">' + img(p) + '</div><header class="photo-reveal-header">' + btn2(fromAlbum ? "album" : "home", "\u2039", "photo-back") + "<small>\u4F5C\u54C1 " + num(p) + '</small><span></span></header><div class="photo-reveal-frame">' + img(p, "photo-final", asset.title) + '</div><div class="photo-reveal-info"><p class="photo-kicker">' + (fromAlbum ? "\u767A\u898B\u3057\u305F\u4F5C\u54C1" : "\u767A\u898B\uFF01") + "</p><h1>" + asset.title + "</h1><p>" + foundCount() + " / " + v7Assets.length + ' \u679A\u767A\u898B</p><span class="photo-credit">AI\u751F\u6210\u30A4\u30E1\u30FC\u30B8</span></div><div class="photo-reveal-actions"><div class="mystery-album-levels" aria-label="\u3053\u306E\u4F5C\u54C1\u3092\u904A\u3076">' + v7Catalog.filter((q2) => q2.photoIndex === p.photoIndex).map((q2) => '<button data-photo-action="stage:' + q2.id + '"><strong>' + levels2[q2.difficulty] + "</strong><small>" + labelProgress(q2) + "</small></button>").join("") + "</div>" + btn2("album", "\u30A2\u30EB\u30D0\u30E0\u3078\u623B\u308B", "photo-secondary") + "</div></section>";
     }
+    function preferences() {
+      screen = "settings";
+      delete root.dataset.complete;
+      root.dataset.screen = "photo-settings";
+      root.innerHTML = head("\u8A2D\u5B9A") + '<div class="gallery-settings"><h2>\u30D7\u30EC\u30A4\u4F53\u9A13</h2>' + [["sound", "\u52B9\u679C\u97F3", "\u30D4\u30FC\u30B9\u306E\u6D88\u53BB\u30FB\u4F5C\u54C1\u5B8C\u6210"], ["vibration", "\u89E6\u899A", "\u5BFE\u5FDC\u7AEF\u672B\u3067\u632F\u52D5\u3059\u308B"], ["motion", "\u6F14\u51FA", "\u30D4\u30FC\u30B9\u3068\u4F5C\u54C1\u306E\u30A2\u30CB\u30E1\u30FC\u30B7\u30E7\u30F3"]].map(([k, t, d]) => '<button class="gallery-setting" data-photo-action="pref:' + k + '" role="switch" aria-checked="' + settings[k] + '"><div><strong>' + t + "</strong><small>" + d + '</small></div><span class="gallery-switch" aria-hidden="true"><i></i></span></button>').join("") + '<p class="gallery-settings-note">\u6D88\u97F3\u30E2\u30FC\u30C9\u3084\u4ED6\u306E\u97F3\u58F0\u518D\u751F\u3092\u59A8\u3052\u306A\u3044\u74B0\u5883\u3067\u306E\u307F\u52B9\u679C\u97F3\u304C\u9CF4\u308A\u307E\u3059\u3002\u89E6\u899A\u306F\u7AEF\u672B\u30FB\u30D6\u30E9\u30A6\u30B6\u306B\u3088\u3063\u3066\u975E\u5BFE\u5FDC\u306E\u5834\u5408\u304C\u3042\u308A\u307E\u3059\u3002</p></div>' + btn2("home", "\u30DB\u30FC\u30E0\u3078", "photo-primary mystery-help-home");
+    }
     function resetDialog() {
       if (screen !== "game" || root.querySelector("dialog")) return;
       const d = document.createElement("dialog");
@@ -2597,7 +2627,23 @@
       if (!b || locked) return;
       const [a, id] = b.dataset.photoAction.split(":");
       if (screen === "complete" && ["hint", "reset", "zoom"].includes(a)) return;
+      if (a === "pref" && screen === "settings" && Object.hasOwn(settings, id)) {
+        settings[id] = !settings[id];
+        if (!persistSettings()) {
+          settings[id] = !settings[id];
+          return;
+        }
+        document.documentElement.dataset.motion = settings.motion ? "on" : "off";
+        if (id === "sound") {
+          if (settings.sound) void audio.play(settings, [659.25, 880], { gap: 0.035, duration: 0.09, volume: 0.03 });
+          else audio.stop();
+        }
+        if (id === "vibration") vibrate(settings, 12);
+        b.setAttribute("aria-checked", String(settings[id]));
+        return;
+      }
       if (a === "home") home();
+      else if (a === "settings") preferences();
       else if (a === "help") help();
       else if (a === "difficulty") difficulty();
       else if (a === "level" && [0, 1, 2].includes(Number(id))) {
@@ -2620,9 +2666,10 @@
       } else if (a === "zoom") view.zoomIn();
       else if (a === "fit") view.reset();
       else if (a === "reset") resetDialog();
+      if (["home", "settings", "help", "difficulty", "level", "stages", "album", "show"].includes(a)) transition();
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=18").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=19").catch(() => {
     });
   }
 
