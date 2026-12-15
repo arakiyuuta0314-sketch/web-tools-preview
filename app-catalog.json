@@ -182,6 +182,18 @@
       "url": "./arrow-escape/",
       "version": "Web試遊版 v1.0 · 76a5136",
       "cta": "ゲームを開く"
+    },
+    {
+      "id": "app-018",
+      "name": "色彩アトリエ",
+      "subtitle": "色を整えて風景を完成",
+      "emoji": "🎨",
+      "stage": "Webプレビュー",
+      "kind": "game",
+      "description": "3難易度・30問・6作品の色分けパズル試遊版。",
+      "url": "./app-018/",
+      "version": "Web試遊版 C2",
+      "cta": "ゲームを開く"
     }
   ]
 }

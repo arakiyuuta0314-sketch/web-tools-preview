@@ -1,0 +1,241 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>色彩アトリエ</title>
+<meta name="preview-build" content="1">
+<script src="../preview-updater.js?_previewAsset=1-c2a758f21c4d7b87"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#e4f2ff,#f8fbff) fixed;color:#263f61;font:14px "Yu Gothic UI",sans-serif}main{width:min(100%,470px);margin:auto;padding:8px 12px 24px}header,nav,section,.line{display:flex;align-items:center;gap:6px}header,.line{justify-content:space-between}h1,h2{font: bold 20px "Yu Mincho",serif;margin:0;letter-spacing:.08em}h1{font-size:17px}button,select{cursor:pointer;min-width:44px;min-height:44px;font:inherit;font-weight:600;color:inherit;background:#ffffffda;border:1px solid #ccdeef;border-radius:14px;padding:0 9px;touch-action:manipulation}button:active{transform:scale(.97)}button:disabled{opacity:.53;cursor:default}header button{background:none;border:0}select{font-size:13px}figure{position:relative;margin:9px 0 6px;background:#fffdf8;padding:6px;border-radius:20px;box-shadow:0 9px 23px #385a8422}svg{display:block;width:100%;border-radius:15px}figcaption{display:flex;justify-content:space-between;align-items:center;padding:0 6px;font-size:13px}figcaption button{border:none;background:none;color:#3069a3}#lanes button,nav button{flex:1}#lanes button{display:flex;align-items:center;justify-content:center;gap:5px;height:54px;box-shadow:0 3px 8px #264a7210}small{font-size:12px;color:#577298}#note{text-align:center;min-height:38px;display:grid;place-items:center;font-size:13px;font-weight:600}#rack{align-items:flex-start;gap:5px}#rack button{flex:1;padding:4px 2px;display:flex;align-items:center;flex-direction:column;gap:4px;background:#dceafa;border:1px solid #cadff4;height:121px}#rack button.buf{background:#f9fcff;border:2px dashed #b3cce6;height:84px}i{display:grid;place-items:center;width:100%;height:34px;border-radius:11px;color:white;text-shadow:0 1px 3px #23334c99;font: bold 18px Arial;background:linear-gradient(#fff3,transparent 60%),var(--c);box-shadow:inset 0 -3px #20305425,inset 0 2px #ffffff50}#lanes small{display:block;font-size:11px;line-height:16px}#lanes i{width:32px;border-radius:50%;height:32px}#rack .sel,#lanes .go,#rack .go{outline:3px solid #3379ce;outline-offset:-1px;background:white}#rack .sel i:first-child{transform:translateY(-7px)}.labels{display:grid;grid-template-columns:2fr 1fr;text-align:center;margin:0 0 5px}nav{margin-top:12px}#hint,.primary{background:#326aaa;color:white}dialog{color:inherit;border:none;border-radius:22px;width:min(94%,430px);padding:16px;background:#f6fbff}dialog::backdrop{background:#162d4b80}#body{line-height:1.85}#body svg{margin:10px 0}#body button{margin:4px}#body .grid{display:grid;grid-template-columns:repeat(2,1fr)}.active{stroke:#fff;stroke-width:2;paint-order:stroke fill;filter:drop-shadow(0 0 3px #fff)}.paint{transform-box:fill-box;animation:ink .52s ease-out}.finish{animation:glow 1.35s ease-out}@keyframes ink{from{opacity:.28;clip-path:circle(0% at 50% 50%) fill-box}to{opacity:1;clip-path:circle(100% at 50% 50%) fill-box}}@keyframes glow{35%{filter:brightness(1.22) saturate(1.35)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}@media(max-width:355px){main{padding-inline:8px}button,select{padding:0 5px}#lanes button{font-size:12px}h2{font-size:17px}}
+</style>
+<main><header><h1>色彩アトリエ</h1><section><button id="album">作品集</button><button id="help">遊び方</button></section></header>
+<div class="line"><h2 id="title"></h2><section><select id="band" aria-label="難易度"><option>やさしい</option><option>ふつう</option><option>むずかしい</option></select><select id="level" aria-label="問題"></select></section></div>
+<figure><div id="art"></div><figcaption><span id="score"></span><button id="preview">◉ 見本</button></figcaption></figure>
+<section id="lanes"></section><div id="note" role="status"></div><small class="labels"><span>色の山 ・ 上から取る</span><span>仮置き 各2個</span></small><section id="rack"></section>
+<nav><button id="undo">↶ 戻す</button><button id="hint">ヒント</button><button id="reset">最初から</button></nav><small data-preview-version>Web試遊版 C2 · Build 1</small></main>
+<dialog><div class="line"><h2 id="heading"></h2><button id="close">閉じる</button></div><div id="body"></div></dialog>
+<script>
+const key=s=>s.a.join('/')+':'+s.q.join('/')
+function moves(s){
+ let m=[]
+ s.a.forEach((v,i)=>{
+ if(!v)return
+ s.q.forEach((q,j)=>{if(q[0]===v[0])m.push([i,j+6])})
+ if(i<4)for(let j=4;j<6;j++){
+ const b=s.a[j]
+ if(!b||b.length<2&&b[0]===v[0])m.push([i,j])
+ }
+ })
+ return m
+}
+function step(s,[i,j]){
+ let a=s.a.slice(),q=s.q.slice(),c=a[i][0]
+ a[i]=a[i].slice(1)
+ if(j<6)a[j]=c+a[j];else q[j-6]=q[j-6].slice(1)
+ return {a,q}
+}
+function solve(s,cap=15000){
+ const list=[[s,[]]],seen=new Set([key(s)])
+ for(let i=0;i<list.length;i++){
+ let [v,p]=list[i]
+ if(!v.q.join(''))return {status:'ok',p,n:seen.size}
+ for(let m of moves(v)){
+ let w=step(v,m),k=key(w)
+ if(seen.has(k))continue
+ if(seen.size>=cap)return {status:'limit',n:seen.size}
+ seen.add(k);list.push([w,p.concat([m])])
+ }
+ }
+ return {status:'dead',n:seen.size}
+}
+function make(seed){
+ function mix(){
+ let a=[...'000111222333']
+ for(let i=11;i;i--){
+ seed=(Math.imul(seed,1664525)+1013904223)>>>0
+ let j=Math.floor(seed/4294967296*(i+1))
+ ;[a[i],a[j]]=[a[j],a[i]]
+ }
+ return a.join('')
+ }
+ return {a:mix().match(/.../g).concat('',''),q:mix().match(/....../g)}
+}
+
+
+const seeds=[[4,7,10,11,14,21,24,27,29,32],[5,20,23,148,246,275,398,403,405,412],[5267,17352,21490,21849,26768,31109,31198,32642,39023,46193]]
+const circle=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`
+const path=(d,c)=>`<path d="${d}" fill="${c}"/>`
+const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+const foam='#fff7de',dark='#223554'
+const birds=path('M59 73q9 -4 15 2q5 -9 15 -8q-10 3 -14 12z M87 54q7 -1 10 2q5 -6 11 -5l-11 8z',dark)
+const glints=many(24,i=>path('M'+(i*73%390)+' '+(205+i*31%93)+' h'+(6+i*13%41)+'l-7 2h-22z','#fff9e687'))
+const pine=(x,y,h,c)=>`<g transform="translate(${x} ${y}) scale(${h/100})">${path('M0 -100L-14 -60L-8 -62L-22 -33L-13 -36L-29 -5L-3 -9V0H3V-9L28 -6L14 -34L23 -32L9 -63L15 -60Z',c)}</g>`
+const stars=many(54,i=>circle((i*127)%400,(i*i*19+17)%166,i%6?1:2,foam))
+const clouds=path('M-5 83Q14 64 38 69Q50 46 77 65Q95 63 115 78L162 84Z M235 44Q268 43 281 33Q307 6 334 30Q370 24 411 45Z','#fff8edbb')
+const scenes=[
+['岬の灯台','399cca e66549 f5b644 344875',[
+[0,'空','M0 0H400V155H0Z',clouds],
+[2,'朝焼け','M0 99Q140 127 400 76V185H0Z'],
+[1,'太陽','',circle(115,119,39,'currentColor')],
+[3,'遠い岬','M0 135L38 139L61 151L107 157L158 175H0Z',birds],
+[0,'海','M0 173H400V300H0Z'],
+[2,'光の道','M104 174H130L150 180L115 183L171 189L87 193L143 200L65 206L114 210L24 215L71 208L48 204L105 195L69 190L113 182L88 180Z'],
+[3,'岩壁','M400 134L327 155L237 174L196 207L208 220L151 245L170 260L88 300H400Z',path('M239 180L224 229L267 208L240 265L318 161Z','#ffffff29')],
+[1,'灯台','M271 172L280 82H306L319 175Z',path('M281 84H305L308 107H278ZM275 128H311L314 150H273Z',foam)+path('M294 85H306L319 174H300Z','#32285033')],
+[2,'灯火','M280 82V60H306V82Z',path('M287 64H297V79H287Z',foam)],
+[3,'屋根','M269 61L291 45V36H295V45L317 61ZM272 80H314V86H272ZM289 112H296V123H289ZM289 155H300V174H289Z'],
+[0,'波頭','M0 255Q36 233 89 240T192 224Q143 262 66 254T0 278Z',glints],
+[1,'野花','M400 209Q334 221 310 263L223 300H400Z',many(40,i=>circle(397-i*37%139,289-i*53%61+(i*37%139)*.31,2+i%4,i%3?foam:'#ffbd53'))]
+]],
+['星降る森','438fbc d56a73 e9ad50 41427e',[
+[3,'夜空','M0 0H400V220H0Z',stars],
+[2,'月','',circle(280,78,43,'currentColor')+circle(273,70,36,'#fff5c7')],
+[0,'雪山','M0 178L133 45L221 141L256 113L400 199V240H0Z',path('M69 109L133 45L193 110L145 85L151 102L113 80Z','#fff9ee')],
+[3,'山陰','M133 45L239 151L304 107L400 151V222H105L163 127L140 119L155 97Z'],
+[0,'樹海','M0 148Q207 227 400 143V260H0Z',many(26,i=>pine(i*17,204,42+i*19%34,'currentColor'))],
+[1,'丘','M0 196Q97 161 400 245V300H0Z'],
+[1,'山小屋','M159 233V182L210 144L261 183V239Z',path('M210 148L261 182V240H210Z','#371f4738')],
+[3,'三角屋根','M144 191L209 129L278 192H258L209 152L162 192Z M239 163V135H251V175Z',path('M142 188L209 124L280 188L274 191L209 136L148 194Z',foam)],
+[2,'窓','M177 195H198V217H177ZM222 192H244V216H222Z',path('M186 195H189V217H186ZM232 191H235V217H232Z',dark)],
+[0,'雪原','M0 258Q231 237 400 203V300H0Z',path('M0 259Q226 233 400 203V231Q248 225 0 285Z','#fff9')],
+[2,'小道','M206 231Q165 249 233 259T187 300H291Q336 265 252 254T215 231Z'],
+[1,'冬木','',pine(54,289,196,dark)+pine(104,268,112,'currentColor')+pine(368,275,177,dark)+pine(320,264,91,'currentColor')+many(60,i=>circle(i*67%400,i*i*7%300,1.5,'#fffa'))]
+]],
+['風の旅','55acd4 dc5952 f2ae39 525490',[
+[0,'青空','M0 0H400V300H0Z',clouds],
+[2,'霞','M0 175Q210 138 400 153V300H0Z'],
+[3,'山並み','M0 202L100 160L151 183L269 139L400 189V300H0Z'],
+[0,'丘陵','M0 180Q120 175 212 229Q341 179 400 188V300H0Z'],
+[1,'花畑','M0 209Q145 218 400 293V300H0Z'],
+[2,'麦畑','M400 204Q266 193 71 300H400Z',path('M400 219Q285 223 139 300H176Q280 234 400 219Z',foam)],
+[1,'小さな気球','M302 115C240 48 357 45 315 115Z',path('M302 119H315V128H302Z',dark)],
+[3,'かご','M133 175H167L163 195H137Z M133 177L120 139H124L137 177ZM163 177L178 140H182L167 177Z'],
+[1,'大気球','M129 159C-38 -27 338 -21 171 159Z'],
+[2,'中央の布','M139 159C71 -21 229 -21 161 159Z'],
+[0,'縁飾り','M87 86Q106 113 124 88Q150 115 176 88Q195 113 213 86L210 103Q195 126 176 104Q150 132 124 104Q105 126 90 103Z',path('M128 152H172V160H128Z',dark)],
+[3,'並木','',many(9,i=>pine(263+i*17,279+i%3*8,39+i*23%55,'currentColor'))]
+]],
+['水辺の都','399ebc d75c46 efaa46 3e4a78',[
+[2,'夕空','M0 0H400V300H0Z',clouds],
+[1,'夕日','',circle(209,114,51,'currentColor')],
+[3,'街影','M0 132H154V101H172V141H228V115H251V137H400V210H0Z',birds],
+[0,'運河','M0 178H400V300H0Z',glints],
+[1,'左の家','M0 37L103 72V220L0 258Z'],
+[2,'奥の家','M103 111L156 129V196L103 221Z'],
+[0,'右の家','M400 49L284 91V212L400 260Z'],
+[1,'鐘楼','M250 181V76L267 38L284 76V198Z',circle(267,91,10,foam)],
+[3,'窓辺','',many(4,i=>many(3,j=>path('M'+[14,62,303,356][i]+' '+(94+j*41)+'v25h21v-25q-10 -19 -21 0', 'currentColor')))],
+[2,'橋','M95 177Q190 122 306 172V206Q197 151 95 210Z',path('M95 175Q190 120 306 170V176Q190 126 95 181Z',foam)],
+[0,'さざ波','M0 280L194 248L94 276L400 243V300H0Z',glints],
+[3,'小舟','M110 236Q158 259 278 222Q268 249 231 257H145Z',path('M167 242L197 215H224L243 234Z',foam)]
+]],
+['砂丘の宵','548bbd cf5942 eaa339 493965',[
+[0,'空','M0 0H400V300H0Z',stars],
+[1,'残照','M0 97Q217 143 400 77V300H0Z'],
+[2,'太陽','',circle(129,129,68,'currentColor')+birds],
+[3,'台地','M0 154L68 132L84 109H120L137 164L211 186H0Z'],
+[1,'砂の丘','M0 151Q137 205 400 123V300H0Z'],
+[2,'砂の波','M0 249Q229 111 400 186V300H0Z'],
+[0,'オアシス','M0 244Q220 185 400 233Q277 265 0 269Z',glints],
+[3,'岸辺','M400 185L269 207L182 240L400 232Z'],
+[1,'前丘','M0 201Q106 263 400 248V300H0Z'],
+[2,'稜線','M0 206Q80 254 327 266Q113 263 0 235Z'],
+[0,'ヤシの葉','M301 81Q232 16 194 87Q243 59 301 92Q239 73 222 139Q259 100 301 94Q338 31 397 78Q349 66 308 92Q370 82 378 138Q341 103 299 96Z'],
+[3,'ヤシの幹','M249 229Q309 159 297 84L306 84Q323 155 272 230ZM300 89Q276 28 320 16L309 80Q336 14 371 36L307 93Z']
+]],
+['帆と白波','338faa e15b45 f4ac3c 264573',[
+[0,'空','M0 0H400V300H0Z',clouds],
+[2,'日輪','',circle(310,89,47,'currentColor')],
+[3,'島影','M400 114L370 105L304 152L247 162L400 178Z',birds],
+[0,'沖合','M0 153H400V300H0Z',glints],
+[3,'マスト','M186 24H191V224H186Z'],
+[1,'大帆','M181 36Q111 151 41 196L181 178Z',path('M174 68L166 172L79 183Q132 154 174 68Z','#fff6')],
+[2,'前帆','M197 60Q262 125 283 183L197 177Z',path('M199 85Q239 134 245 175L199 172Z',foam)],
+[1,'旗','M190 25L249 36L190 51Z'],
+[3,'船体','M56 204L306 187L260 237H89Z',path('M65 211L294 195L286 202L69 218Z',foam)],
+[2,'船窓','',many(6,i=>circle(111+i*27,222-i*2,5,'currentColor'))],
+[1,'夕映え','M400 205Q285 197 213 243L400 277Z'],
+[0,'うねり','M0 194Q152 286 279 233Q353 205 400 233V300H0Z',path('M0 195Q146 276 279 230Q349 205 400 231Q335 217 258 249Q135 284 0 213Z',foam)+glints]
+]]]
+const $=id=>document.getElementById(id),names=['青','朱','金','藍'],marks=['●','◆','✦','▲']
+let id=0,s,h=[],sel=-1,won=new Set(),memory=true
+const storage='atelier.c2.v1'
+try{
+ const a=JSON.parse(localStorage.getItem(storage)||'[]')
+ if(!Array.isArray(a)||!a.every(i=>Number.isInteger(i)&&i>=0&&i<30))throw Error()
+ won=new Set(a)
+}catch{memory=false}
+const scene=()=>scenes[id%6],palette=t=>t[1].split(' ').map(x=>'#'+x)
+function picture(t,q=['',''],prefix='m',fresh=-1){
+ let colors=palette(t),left=q.join(''),count=[0,0,0,0]
+ let defs=colors.map((c,i)=>`<linearGradient id="${prefix}${i}" x2="0.26" y2="1"><stop stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".62"/></linearGradient>`).join('')
+ return `<svg viewBox="0 0 400 300" role="img" aria-label="${t[0]}"><defs>${defs}</defs><rect width="400" height="300" fill="#fff7eb"/>`+t[2].map(([c,name,d,extra=''],i)=>{
+ let n=count[c]++,done=3-left.split(c).length+1,filled=n<done,active=n===done&&q.some(x=>x[0]==c)
+ let color=filled?colors[c]:['#b6d5e6','#e7c8bd','#f2dfba','#949fbb'][c]
+ return `<g data-part="${i}" class="${active?'active':''} ${i===fresh?'paint':''}" color="${color}"><title>${name}</title>${d?path(d,filled?'url(#'+prefix+c+')':color):''}${extra}</g>`
+ }).join('')+'</svg>'
+}
+function target(c){
+ let n=3-s.q.join('').split(c).length+1
+ return scene()[2].findIndex(([v])=>v==c&&n--===0)
+}
+const token=c=>`<i style="--c:${palette(scene())[c]}">${marks[c]}</i>`
+function draw(msg='',fresh=-1){
+ let done=!s.q.join(''),legal=moves(s)
+ $('title').textContent=scene()[0]
+ $('score').textContent=(done?'完成！':'彩色 '+(12-s.q.join('').length)+' / 12')+'　'+h.length+' 手'
+ $('art').innerHTML=picture(scene(),s.q,'a',fresh)
+ $('art').className=done?'finish':''
+ $('undo').disabled=!h.length
+ $('hint').textContent=done?'次の絵へ':'ヒント'
+ $('lanes').innerHTML=s.q.map((v,j)=>v?`<button data-i="${6+j}" aria-label="${names[v[0]]}を${scene()[2][target(v[0])][1]}へ">${token(v[0])}<span>${scene()[2][target(v[0])][1]}へ<small>${v.length>1?"次 "+[...v.slice(1,4)].map(c=>names[c]).join("・"):"最後の色"}</small></span></button>`:'<button disabled>彩色済み</button>').join('')
+ $('rack').innerHTML=s.a.map((v,i)=>`<button data-i="${i}" aria-label="${place(i)} ${[...v].map(c=>names[c]).join('、')||'空'}" class="${i>=4?'buf':''} ${sel===i?'sel':''}">${[...v].map(token).join('')}${i>=4&&!v?'<small>＋</small>':''}</button>`).join('')
+ for(let [i,j] of legal)if(i===sel)document.querySelector('[data-i="'+j+'"]').classList.add('go')
+ $('note').textContent=done?'完成しました　作品集で鑑賞できます':!legal.length?'置き場所がありません。戻すか最初から':msg||(sel<0?'上の色を選び、絵の下の同じ色へ':'届け先か仮置きを選んでください')
+}
+function start(n){
+ id=n;h=[];sel=-1
+ $('band').selectedIndex=Math.floor(n/10);$('level').selectedIndex=n%10
+ s=make(seeds.flat()[n]);draw()
+}
+function place(i){return i<4?'左から'+(i+1)+'番目':i<6?['左','右'][i-4]+'の仮置き':['左','右'][i-6]+'の枠'}
+function tap(j){
+ if(!s.q.join(''))return
+ if(sel===j){sel=-1;return draw()}
+ if(moves(s).some(([a,b])=>a===sel&&b===j)){
+ let fresh=j>=6?target(s.a[sel][0]):-1
+ h.push(s);s=step(s,[sel,j]);sel=-1
+ if(!s.q.join('')){
+ won.add(id)
+ if(memory)try{localStorage.setItem(storage,JSON.stringify([...won]))}catch{memory=false}
+ }
+ return draw('',fresh)
+ }
+ if(j<6&&s.a[j]){sel=j;return draw(moves(s).some(m=>m[0]===j)?'':'この色は今は動かせません')}
+ draw(j>=6?'先に同じ色の素材を選んでください':'先に山の上の色を選んでください')
+}
+document.querySelector('main').onclick=e=>{let b=e.target.closest('[data-i]');if(b)tap(+b.dataset.i)}
+$('level').innerHTML=many(10,i=>'<option>第'+(i+1)+'問</option>')
+$('level').onchange=()=>start($('band').selectedIndex*10+$('level').selectedIndex)
+$('band').onchange=()=>start($('band').selectedIndex*10)
+$('reset').onclick=()=>start(id)
+$('undo').onclick=()=>{if(h.length){s=h.pop();sel=-1;draw()}}
+function hint(cap){
+ if(!s.q.join(''))return start((id+1)%30)
+ let r=solve(s,cap)
+ sel=-1
+ if(!r.p)return draw(r.status==='dead'?'この先は詰みです。戻すか最初から':'探索上限です。詰みかどうかは未判定です')
+ let [i,j]=r.p[0];sel=i;draw(place(i)+' → '+place(j))
+}
+$('hint').onclick=()=>hint()
+const modal=document.querySelector('dialog')
+function show(title,html){
+ $('heading').textContent=title;$('body').innerHTML=html
+ if(!modal.open)modal.showModal()
+}
+$('close').onclick=()=>modal.close()
+$('preview').onclick=()=>show(scene()[0],picture(scene()))
+$('help').onclick=()=>show('遊び方','<p>山の一番上をタップし、絵の下にある同じ印の枠をタップ。光っている部分に色が広がります。左右のどちらからでも進められます。「次」はその枠に続く最大３色です。青●・朱◆・金✦・藍▲。</p><p>必要な色が下にあるときは右の仮置きへ。空か同じ色の場所に各２個まで置けます。仮置きからは絵にだけ送れます。</p><p>同じ場所を押すと選択解除。手数制限はありません。問題を切り替えると途中の手順は消えます。</p>')
+$('album').onclick=()=>{
+ let a=[...new Set([...won].map(i=>i%6))]
+ show('作品集　'+a.length+' / 6',(memory?'':'この画面を開いている間のみ記録します。')+(a.length?'<div class="grid">'+a.map(i=>`<button data-art="${i}">${picture(scenes[i],['',''],'g'+i)}${scenes[i][0]}</button>`).join('')+'</div>':'<p>完成した絵がここに並びます。</p>'))
+}
+$('body').onclick=e=>{let b=e.target.closest('[data-art]');if(b){let t=scenes[b.dataset.art];show(t[0],picture(t))}}
+start(0)
+</script></html>
