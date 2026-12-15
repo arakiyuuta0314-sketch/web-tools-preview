@@ -186,13 +186,13 @@
     {
       "id": "app-018",
       "name": "色彩アトリエ",
-      "subtitle": "色を整えて風景を完成",
+      "subtitle": "色をそろえて、花を咲かせよう",
       "emoji": "🎨",
       "stage": "Webプレビュー",
       "kind": "game",
-      "description": "3難易度・30問・6作品の色分けパズル試遊版。",
+      "description": "3難易度・1,000問・デイリー・作品集の色分けパズル試遊版。",
       "url": "./app-018/",
-      "version": "Web試遊版 C2",
+      "version": "Web試遊版 F1",
       "cta": "ゲームを開く"
     }
   ]
