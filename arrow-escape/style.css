@@ -330,5 +330,25 @@ main[data-screen^="v2-"]{--v2-ink:var(--ink);max-width:39rem}
 :root[data-photo=true] .photo-hero{padding-top:clamp(35px,9vh,90px)}
 @media(max-height:680px){:root[data-photo=true] .photo-hero{padding-top:12px}:root[data-photo=true] .photo-reveal-frame .photo-final{max-height:42dvh}}
 
+:root[data-aligned=true] body{background:radial-gradient(ellipse at 50% 22%,#353047,#172235 50%,#101724 100%)}
+:root[data-aligned=true] .photo-scene{width:min(100%,57dvh);background:radial-gradient(ellipse,#26324699,#10182755);border-radius:5px}
+:root[data-aligned=true] .photo-hero h1{letter-spacing:.035em}
+:root[data-aligned=true] .photo-scene #board{position:absolute;inset:0;overflow:hidden}
+:root[data-aligned=true] .v5-photo-base,:root[data-aligned=true] .v5-photo-released{pointer-events:none;transition:opacity .24s ease}
+:root[data-aligned=true] .satin-surface{filter:drop-shadow(0 .035px .04px #0008)}
+:root[data-aligned=true] .photo-reveal-frame{margin-inline:-16px}
+:root[data-aligned=true] .photo-reveal-info{padding:0 10px}
+@media(max-height:680px){:root[data-aligned=true] .photo-scene{width:min(100%,49dvh)}}
+@media(prefers-reduced-motion:reduce){:root[data-aligned=true] .v5-photo-base,:root[data-aligned=true] .v5-photo-released{transition:none}}
+
+:root[data-aligned=true] main[data-screen=photo-game]{display:flex;flex-direction:column;min-height:100dvh}
+:root[data-aligned=true] main[data-screen=photo-game] .photo-scene{margin:auto auto;flex:none}
+:root[data-aligned=true] main[data-screen=photo-game] .photo-controls{flex:none;margin-bottom:clamp(4px,2vh,18px)}
+:root[data-aligned=true] main[data-screen=photo-game] #photo-message{padding:12px 0}
+:root[data-aligned=true] main[data-screen=photo-home]{display:flex;flex-direction:column}
+:root[data-aligned=true] main[data-screen=photo-home] .photo-hero{flex:1;display:flex;flex-direction:column;justify-content:center;padding:20px 0}
+:root[data-aligned=true] main[data-screen=photo-home] .photo-home-actions{margin-bottom:8px}
+@media(max-height:680px){:root[data-aligned=true] main[data-screen=photo-game] #photo-message{padding:6px 0}:root[data-aligned=true] main[data-screen=photo-game] .photo-controls{margin-bottom:0}}
+
 [data-preview-version]{display:none;text-align:center;color:var(--muted);padding:0 8px 4px;font-size:.72rem}
 body:has(main[data-screen=home]) [data-preview-version]{display:block}
