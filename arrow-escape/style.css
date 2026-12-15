@@ -204,5 +204,25 @@ main[data-screen^="v2-"]{--v2-ink:var(--ink);max-width:39rem}
 #board[data-trial=true] .ribbon-direction{stroke-width:.060}
 .v2-winding{position:fixed;pointer-events:none;z-index:10;width:18px;height:18px;border-radius:50%;border:2px solid #fff8;box-shadow:0 1px 4px #0003,inset 0 0 0 2px #fff4}
 
+.v2-art-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.v2-art-grid button{display:flex;flex-direction:column;align-items:center;padding:8px;gap:5px;min-width:0;background:var(--paper);border-radius:14px}
+.v2-art-grid svg{display:block;width:100%;aspect-ratio:1;max-height:102px}
+.v2-old-label{font-size:1rem;margin-top:18px}
+.v2-artwork-shell{background:#fffaf4;border-color:#e5d9cc;padding:2px;box-shadow:0 5px 18px #937c6012,inset 0 0 25px #e9d8c524}
+:root[data-theme=dark] .v2-artwork-shell{background:var(--paper);border-color:var(--line)}
+@media(prefers-color-scheme:dark){:root[data-theme=system] .v2-artwork-shell{background:var(--paper);border-color:var(--line)}}
+#board[data-artwork=true]{--ribbon-width:.80;--ribbon-edge:.85;--ribbon-sheen:.095}
+#board[data-artwork=true] .art-ribbon-shadow{fill:none;stroke:#3e2938;stroke-opacity:.12;stroke-width:.87;stroke-linejoin:round;stroke-linecap:round;transform:translate(.025px,.055px)}
+#board[data-artwork=true] .ribbon-edge{stroke:color-mix(in srgb,currentColor 84%,#472c36);stroke-width:.85}
+#board[data-artwork=true] .shaft{stroke-width:.80}
+#board[data-artwork=true] .ribbon-sheen{stroke:#fff7eb;stroke-width:.095;opacity:.50}
+#board[data-artwork=true] .ribbon-fold{opacity:.14}
+#board[data-artwork=true] .ribbon-tip,#board[data-artwork=true] .ribbon-tail{stroke:color-mix(in srgb,currentColor 84%,#472c36)}
+#board[data-artwork=true] .ribbon-direction{stroke-width:.083;stroke:#fff;paint-order:stroke;filter:drop-shadow(0 0 .055px #271d29)}
+#board[data-artwork=true] .escape-halo{opacity:.12}
+
+.v2-artwork-shell{padding:9px}.v2-artwork-shell #board{height:min(53vh,calc((100vw - 42px)*1.18),560px)}
+@media(max-height:680px){.v2-artwork-shell #board{height:min(45vh,calc((100vw - 42px)*1.18))}}
+
 [data-preview-version]{display:none;text-align:center;color:var(--muted);padding:0 8px 4px;font-size:.72rem}
 body:has(main[data-screen=home]) [data-preview-version]{display:block}
