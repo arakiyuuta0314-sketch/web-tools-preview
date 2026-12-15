@@ -856,5 +856,9 @@ main[data-screen^="v2-"]{--v2-ink:var(--ink);max-width:39rem}
 :root[data-atelier=true] .atelier-page-nav span{font-size:.95rem;font-weight:750;color:#775a3d;text-align:center;background:#fff5dfaa;border:1px solid #c6a77e;border-radius:16px;padding:9px 0}
 @media(max-height:680px){:root[data-atelier=true] .photo-stage-list,:root[data-atelier=true] .photo-album-grid{gap:7px}:root[data-atelier=true] .photo-stage-thumb,:root[data-atelier=true] .photo-album-card img,:root[data-atelier=true] .photo-album-card.unknown>div{aspect-ratio:2/1}:root[data-atelier=true] .photo-album-card{padding:6px}:root[data-atelier=true] .atelier-page-nav{padding-top:5px;margin-bottom:0}:root[data-atelier=true] .atelier-page-nav button{height:44px;min-height:44px}:root[data-atelier=true] .atelier-collection-progress{height:3px;margin-top:3px}}
 
+/* Catalogue scaling: native select makes a far page reachable without repeated taps. */
+:root[data-atelier=true] .atelier-page-nav span{padding:0;display:block;min-height:44px}
+:root[data-atelier=true] .atelier-page-nav select{display:block;width:100%;min-height:44px;box-sizing:border-box;border:0;border-radius:15px;background:transparent;color:#775a3d;text-align:center;font:inherit;font-size:.95rem;font-weight:750;padding:6px 12px;cursor:pointer}
+
 [data-preview-version]{display:none;text-align:center;color:var(--muted);padding:0 8px 4px;font-size:.72rem}
 body:has(main[data-screen=home]) [data-preview-version]{display:block}

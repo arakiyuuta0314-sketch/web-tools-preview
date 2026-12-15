@@ -1,5 +1,5 @@
 // APP-019 preview: immutable versioned assets, network-first navigation and offline fallback.
-const assets=["./index.html?_previewAsset=22","./app.js?_previewAsset=22","./catalog.json?_previewAsset=22","./style.css?_previewAsset=22","./shared-layout.css?_previewAsset=22","./shared-feedback.css?_previewAsset=22","./arrow-mark.svg?_previewAsset=22","./manifest.webmanifest?_previewAsset=22"];
+const assets=["./index.html?_previewAsset=23","./app.js?_previewAsset=23","./catalog.json?_previewAsset=23","./style.css?_previewAsset=23","./shared-layout.css?_previewAsset=23","./shared-feedback.css?_previewAsset=23","./arrow-mark.svg?_previewAsset=23","./manifest.webmanifest?_previewAsset=23"];
 const index=new URL(assets[0],self.registration.scope).href;
 const prefix='app019:'+self.registration.scope+':';
 const key=prefix+new URL(index).searchParams.get('_previewAsset');
