@@ -394,5 +394,49 @@ main[data-screen^="v2-"]{--v2-ink:var(--ink);max-width:39rem}
 @media(prefers-reduced-motion:reduce){#board[data-material=mosaic] .mosaic-trace.trace-new,:root[data-mystery=true] .mystery-final-image{animation:none}}
 :root[data-motion=off][data-mystery=true] .mosaic-trace.trace-new,:root[data-motion=off][data-mystery=true] .mystery-final-image{animation:none}
 
+/* V6.3: art exhibition direction. Scene is the hero, not a card. */
+:root[data-mystery=true]{--bg:#0c1420;--paper:#182534;--ink:#f4efe7;--muted:#a6b6c6;--line:#34485a;--accent:#e5c391;--focus:#e8c58c}
+:root[data-mystery=true] body{background:radial-gradient(ellipse at 50% 40%,#34495c65 0%,transparent 60%),radial-gradient(ellipse at 12% 2%,#45526737,transparent 40%),radial-gradient(ellipse at 100% 85%,#513b4830,transparent 45%),linear-gradient(155deg,#1b2a3a,#101c29 50%,#0b1521);color:var(--ink)}
+:root[data-mystery=true] main{padding-inline:14px;max-width:35rem}
+:root[data-mystery=true] .photo-top{font-size:.7rem;letter-spacing:.10em}
+:root[data-mystery=true] .photo-header h1{font:500 1rem Georgia,serif;letter-spacing:.22em;color:#e7d5b5}
+:root[data-mystery=true] .photo-back{border-radius:16px;background:#ffffff08;border:1px solid #d4c6aa30;color:#ead6af}
+:root[data-mystery=true] .photo-meter{margin-top:12px;font-size:.8rem;color:#b4c3cf}
+:root[data-mystery=true] .photo-meter b{font-weight:650;font-size:1rem;color:#fff5e5}
+:root[data-mystery=true] .photo-progress{height:4px;margin:8px 0 10px;background:#c3d3df14}
+:root[data-mystery=true] .photo-progress i{background:linear-gradient(90deg,#a88a62,#e6c792);box-shadow:0 0 7px #e6c79236}
+:root[data-mystery=true] main[data-screen=photo-game] .photo-scene{width:min(calc(100% + 20px),calc(100vw - 8px),calc(100dvh - 178px),552px);max-width:none;align-self:center;margin:auto 0;flex-shrink:0;overflow:hidden;background:transparent}
+:root[data-mystery=true] main[data-screen=photo-game] #photo-message{font-size:.87rem;letter-spacing:.035em;color:#c4d1dc;min-height:2.45em;padding:9px 0;flex-shrink:0}
+:root[data-mystery=true] .photo-controls{gap:7px;padding:6px;border-radius:19px;background:#0b1420a6;border:1px solid #d7e6f019;box-shadow:0 5px 18px #07101a40}
+:root[data-mystery=true] .photo-controls button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;min-height:53px;font-size:.72rem;font-weight:500;letter-spacing:.01em;background:#203143;border:1px solid #8ba2b925;border-radius:13px;padding:4px 2px;color:#edf2f5;box-shadow:inset 0 1px 0 #ffffff09}
+:root[data-mystery=true] .photo-controls button:active{background:#41556b;transform:translateY(1px)}
+:root[data-mystery=true] .mystery-ui-icon{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:root[data-mystery=true] .photo-primary,:root[data-mystery=true] .photo-controls .mystery-next{background:linear-gradient(145deg,#f0d7ae,#c4a077);border:1px solid #e8c69a;color:#192633;box-shadow:inset 0 1px 0 #fff5,0 4px 14px #070c1530;font-weight:700}
+:root[data-mystery=true] .photo-secondary{background:linear-gradient(155deg,#2b3d50,#1c2b3b);border:1px solid #9ab4c92c;box-shadow:inset 0 1px 0 #fff0}
+:root[data-mystery=true] .photo-home-actions button,:root[data-mystery=true] .photo-reveal-actions button{display:flex;align-items:center;justify-content:center;gap:9px;border-radius:16px}
+:root[data-mystery=true] .photo-stage{background:linear-gradient(145deg,#26384a,#1b2939);border-color:#a9bdcf26;border-radius:17px}
+:root[data-mystery=true] .photo-stage-thumb,:root[data-mystery=true] .photo-album-card.unknown div{background:radial-gradient(ellipse at 35% 20%,#526477,#223247);color:#e2c69d}
+:root[data-mystery=true] .photo-stage small{color:#b2c1cf}
+:root[data-mystery=true] .mystery-emblem{transform:rotate(-5deg);gap:4px;filter:drop-shadow(0 10px 22px #0005)}
+:root[data-mystery=true] .mystery-emblem i{border-radius:9px}
+:root[data-mystery=true] .photo-hero h1{font-weight:500;letter-spacing:.10em}
+:root[data-mystery=true] .photo-kicker{letter-spacing:.28em;color:#d9bd96!important}
+:root[data-mystery=true] .photo-caption{color:#a8bbcb}
+:root[data-mystery=true] #board[data-material=mosaic] .mosaic-trace{opacity:.32;stroke-width:.76}
+:root[data-mystery=true] #board[data-material=mosaic] .mosaic-trace.trace-new{animation:trace-settle-v63 .35s ease-out both}
+@keyframes trace-settle-v63{from{opacity:.52}to{opacity:.32}}
+:root[data-mystery=true] #board[data-material=mosaic] .mosaic-body{stroke-width:.83}
+:root[data-mystery=true] #board[data-material=mosaic] .mosaic-cell{opacity:.045}
+:root[data-mystery=true] .mystery-final-image{animation:none!important;pointer-events:none;filter:none}
+:root[data-mystery=true] main[data-complete=true] #photo-message{color:#e5c593;font-weight:600}
+@media(max-height:680px){:root[data-mystery=true] main[data-screen=photo-game] .photo-controls{margin-bottom:0}:root[data-mystery=true] main[data-screen=photo-game] .photo-scene{width:min(calc(100% + 20px),calc(100vw - 8px),calc(100dvh - 178px),552px)}}
+@media(prefers-reduced-motion:reduce){:root[data-mystery=true] #board[data-material=mosaic] .mosaic-trace.trace-new{animation:none}}
+:root[data-motion=off][data-mystery=true] #board[data-material=mosaic] .mosaic-trace.trace-new{animation:none}
+
+:root[data-mystery=true] .photo-back span{font-size:1.9rem;line-height:1}
+:root[data-mystery=true] .photo-controls button:focus:not(:focus-visible){background:#203143;outline:none}
+:root[data-mystery=true] .photo-controls .mystery-next:focus:not(:focus-visible){background:linear-gradient(145deg,#f0d7ae,#c4a077)}
+:root[data-mystery=true] .photo-controls button:focus-visible{outline:2px solid #e5c391;outline-offset:1px}
+
 [data-preview-version]{display:none;text-align:center;color:var(--muted);padding:0 8px 4px;font-size:.72rem}
 body:has(main[data-screen=home]) [data-preview-version]{display:block}
