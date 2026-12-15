@@ -9,13 +9,13 @@ const sub=t=>String(t||'').replaceAll('【診断差し替え：DX-03 行き先�
 function render(title,body,opts,meta={}){
  if(S&&S.day<=6)title=title.replace(/日目の夜$/,'日目の晩').replace(/^最後の夜$/,'最後の晩');
  const p=e('section',undefined,'paper'+(meta.hero?' hero':'')),bar=e('div',undefined,'daybar');
- if(S){bar.append(e('span',S.day===0?'序章':S.day===8?'八日目':S.day+'日目','eyebrow'),e('span',S.day>=1&&S.day<=7?'時刻 '+T.format(S.minute):'●'.repeat(Math.min(S.day,7))+'○'.repeat(7-Math.min(S.day,7)),'holes'));p.append(bar);if(S.testAll)p.append(e('p','テスト用：時間制限なし','note'))}
+ if(S){bar.append(e('span',S.day===0?'序章':S.day===8?'八日目':S.day+'日目','eyebrow'),e('span',S.day>=1&&S.day<=7?'時刻 '+T.format(S.minute):'●'.repeat(Math.min(S.day,7))+'○'.repeat(7-Math.min(S.day,7)),'holes'));p.append(bar);if(S.testAll)p.append(e('p','テスト用：時間不足の行動も確認','note'))}
  p.append(e('h1',title));if(body)p.append(e('div',sub(body),'story'));
  const box=e('div',undefined,meta.menu?'menu':'stack');
- for(const [label,fn,cls] of opts){box.append(button(sub(label),()=>{for(const x of box.querySelectorAll('button'))x.disabled=true;fn()},cls))}
+ for(const [label,fn,cls,blocked] of opts){const b=button(sub(label),()=>{if(blocked)return;for(const x of box.querySelectorAll('button'))x.disabled=true;fn()},cls);b.disabled=!!blocked;if(blocked)b.title='残り時間不足';box.append(b)}
  p.append(box);root.dataset.choice=meta.choice||'';root.dataset.menu=meta.menu?'yes':'';root.dataset.scene=meta.scene||'';root.replaceChildren(p);window.scrollTo(0,0)
 }
-const screen=(title,body,opts,meta={})=>new Promise(resolve=>render(title,body,opts.map(([l,v,c])=>[l,()=>resolve(v),c]),meta));
+const screen=(title,body,opts,meta={})=>new Promise(resolve=>render(title,body,opts.map(([l,v,c,blocked])=>[l,()=>resolve(v),c,blocked]),meta));
 function lines(id,ranges){
  const a=[];for(let r of String(ranges).split(',')){if(!r)continue;const direct=r.startsWith('@');if(direct)r=r.slice(1);const [n,m=n]=r.split('-').map(Number);for(let i=n;i<=m;i++){const t=D[id].lines[direct?i:D[id].legacy[i]];if(typeof t==='string')a.push(t)}}
  return a
@@ -157,7 +157,7 @@ async function activity(id){
 const haruNames={'SC-HR-S0':'百貨店の福引き','SC-HR-E1':'大食堂','SC-HR-E2':'湯上がりの休憩所','SC-HR-E3':'射的屋','SC-YR-04':'芝居小屋','SC-YR-05':'混浴の露天','SC-YR-08':'百貨店の試着室','SC-HD-02':'鏡の迷路','SC-HR-S1〜S6':'ツグミと会う'};
 async function explore(){
  S.left=1;S.used=new Set();S.place='town';
- while(S.left>0&&(S.testAll||S.minute<T.limit(S.day))&&(S.day!==7||S.byes<2)){
+ while(S.left>0&&S.minute<T.limit(S.day)&&(S.day!==7||S.byes<2)){
  let opts=[];
  if(S.day===7){if(!S.byes){await show('SC-D7-F1','8-10');if(Object.keys(names).some(k=>!seen(k)))await show('SC-D7-F1','@14',x=>x.split('（未訪問の店')[0]);}opts=[['渡し場（ロク）','bye:roku'],['宿に戻る','bye:inn']];for(const id of [...new Set(S.visits.map(x=>x.id))])if(names[id]||id.startsWith('SC-AP-'))opts.push([(names[id]||apName(id))+'へ別れの挨拶','bye:'+id]);opts.push(['役所へ向かう','rest','primary'])}
  else if(S.place==='town'){
@@ -173,10 +173,12 @@ async function explore(){
  if(S.day===5&&!S.used.has('SC-FS-04'))opts.push(['花火師の手伝い','SC-FS-04']);
  opts.push(['七日町へ戻る','return'],['晴町で一日を終える','rest','primary'])
  }
- if(!S.testAll)opts=opts.filter(([,id])=>T.canFit(S.day,S.minute,id));
+ const available=opts.filter(([,id])=>T.canFit(S.day,S.minute,id));
+ opts=S.testAll?opts.map(([label,id,cls])=>T.canFit(S.day,S.minute,id)?[label,id,cls,false]:[label+'（時間不足）',id,cls,true]):available;
  const v=await screen(S.day===7?'最後の自由探索':S.place==='town'?'七日町':'晴町','',opts,{menu:true});
- const action={id:S.actions.length+1,day:S.day,scene:v,place:S.place,start:S.minute,offered:opts.map(x=>x[1]),testMode:S.testAll,overBudget:!T.canFit(S.day,S.minute,v),voluntary:true,completed:false};S.action=action;S.actions.push(action);
- const finish=()=>{S.minute=S.testAll?T.advanceTest(S.day,action.start,v):T.advance(S.day,action.start,v);action.completed=true;action.end=S.minute;action.destination=S.place;S.action=null;if(S.left===0){S.actions.push({id:S.actions.length+1,day:S.day,scene:'story-day-end',start:S.minute,end:T.limit(S.day),place:S.place,destination:S.place,voluntary:false,completed:true});S.minute=T.limit(S.day)}};
+ if(!available.some(x=>x[1]===v)||!T.canFit(S.day,S.minute,v))throw Error('Unavailable action');
+ const action={id:S.actions.length+1,day:S.day,scene:v,place:S.place,start:S.minute,offered:available.map(x=>x[1]),testMode:S.testAll,voluntary:true,completed:false};S.action=action;S.actions.push(action);
+ const finish=()=>{S.minute=T.advance(S.day,action.start,v);action.completed=true;action.end=S.minute;action.destination=S.place;S.action=null;if(S.left===0){S.actions.push({id:S.actions.length+1,day:S.day,scene:'story-day-end',start:S.minute,end:T.limit(S.day),place:S.place,destination:S.place,voluntary:false,completed:true});S.minute=T.limit(S.day)}};
  if(v==='rest'){if(S.day===7&&!S.byes)await show('SC-D7-F1','39-40');finish();break}
  if(v==='cross'){action.crossed=await cross();finish();continue}
  if(v==='return'){await show('SC-HR-02','6');await show('SC-HR-02',String(S.returns++===0?10:9),x=>x.replace(/^.*?：/,'').replace(/^無口。一言も喋らずに漕ぐ。靄の中で一度だけ振り返る。/,''));await show('SC-HR-02','14-16');S.place='town';finish();continue}
@@ -194,7 +196,7 @@ async function farewell(id){
 function resultScreen(){
  const r=S.result;return new Promise(resolve=>{
  const p=e('section',undefined,'paper hero');p.append(e('div','七日目・役所','eyebrow'),e('h1',r.title));
- if(S.testAll)p.append(e('p','時間制限なしのテストプレイによる結果です。通常プレイと比較する際はご注意ください。','note'));
+ if(S.testAll)p.append(e('p','テスト用表示でプレイしました。行動条件・時間制限・診断は通常と同じです。','note'));
  if(r.summary)p.append(e('p',r.summary,'story'));
  if(r.partial)p.append(e('p','今回の行動だけでは、まだ一つの人物像にまとめられません。'));
  for(const ch of r.chapters){const z=e('div',undefined,'sub');z.append(e('h2',ch.heading),e('p',ch.paragraph));const d=e('details');d.append(e('summary','この結果につながった場面'));for(const ev of ch.evidence)d.append(e('p',(ev.day?ev.day+'日目':'序章')+'　'+D[ev.scene].title+'：'+ev.label,'note'));z.append(d);p.append(z)}
@@ -234,6 +236,6 @@ async function ending(){
  const p=e('section',undefined,'paper hero');p.append(e('h1','――FIME'),button('もう一度、診断結果を見る',async()=>{await resultScreen();root.replaceChildren(p)},'primary'),button('最初に戻る',home));root.replaceChildren(p)
 }
 async function play(name,sex,testAll=false){S={name,sex,testAll:TEST_TOOLS_ENABLED&&testAll===true,day:0,events:[],actions:[],action:null,minute:T.start,choices:{},visits:[],ap:new Set(),role:'undecided',lantern:'none',money:6,boats:0,crosses:0,returns:0,bells:0,tsugumiMeet:0,byes:0,result:null};try{await prologue();for(let d=1;d<=7;d++){S.day=d;S.minute=T.start;S.place='town';await morning(d);await explore();if(d<7)await night(d)}await ending()}catch(err){console.error(err);render('読み込みに失敗しました','試遊版の不具合です。',[['最初に戻る',home,'primary']])}}
-function home(){S=null;root.dataset.choice='';root.dataset.menu='';const p=e('section',undefined,'paper hero');p.append(e('div','物語原稿・統合試遊','eyebrow'),e('h1','七日町'),e('p','画面に、薄い紙が一枚。役所の書類のような、罫線だけの紙。'),e('p','お名前'));const n=e('input');n.maxLength=20;n.placeholder='あなた';n.setAttribute('aria-label','名前');p.append(n,e('p','性別'));const s=e('select');s.setAttribute('aria-label','性別');for(const v of ['指定しない','男性','女性'])s.append(e('option',v));p.append(s);const test=e('input');test.type='checkbox';test.checked=false;test.setAttribute('aria-label','テスト用：行動を一括表示');if(TEST_TOOLS_ENABLED){const label=e('label');label.className='test-option';label.append(test,e('span','テスト用：行動を一括表示'));p.append(label,e('p','時間が足りない行動も選べます。物語の解放条件は維持します。診断結果は確認用です。','note'))}p.append(button('物語を始める',()=>play(n.value.trim()||'あなた',s.value,test.checked),'primary'),e('p','ゲーム内の時刻は行動で進みます。読む速さや放置時間では進みません。背景・ミニゲーム・途中保存は未実装です。','note'),e('p',FIMEStorySource.manuscript+' ／ '+FIMEStorySource.choices,'note'));root.replaceChildren(p);window.scrollTo(0,0)}
+function home(){S=null;root.dataset.choice='';root.dataset.menu='';const p=e('section',undefined,'paper hero');p.append(e('div','物語原稿・統合試遊','eyebrow'),e('h1','七日町'),e('p','画面に、薄い紙が一枚。役所の書類のような、罫線だけの紙。'),e('p','お名前'));const n=e('input');n.maxLength=20;n.placeholder='あなた';n.setAttribute('aria-label','名前');p.append(n,e('p','性別'));const s=e('select');s.setAttribute('aria-label','性別');for(const v of ['指定しない','男性','女性'])s.append(e('option',v));p.append(s);const test=e('input');test.type='checkbox';test.checked=false;test.setAttribute('aria-label','テスト用：行動を一括表示');if(TEST_TOOLS_ENABLED){const label=e('label');label.className='test-option';label.append(test,e('span','テスト用：行動を一括表示'));p.append(label,e('p','時間が足りない行動も確認できますが、選択できません。時間制限と物語の解放条件は通常と同じです。','note'))}p.append(button('物語を始める',()=>play(n.value.trim()||'あなた',s.value,test.checked),'primary'),e('p','ゲーム内の時刻は行動で進みます。読む速さや放置時間では進みません。背景・ミニゲーム・途中保存は未実装です。','note'),e('p',FIMEStorySource.manuscript+' ／ '+FIMEStorySource.choices,'note'));root.replaceChildren(p);window.scrollTo(0,0)}
 home()
 })();
