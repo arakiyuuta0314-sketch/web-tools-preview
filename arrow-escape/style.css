@@ -860,5 +860,58 @@ main[data-screen^="v2-"]{--v2-ink:var(--ink);max-width:39rem}
 :root[data-atelier=true] .atelier-page-nav span{padding:0;display:block;min-height:44px}
 :root[data-atelier=true] .atelier-page-nav select{display:block;width:100%;min-height:44px;box-sizing:border-box;border:0;border-radius:15px;background:transparent;color:#775a3d;text-align:center;font:inherit;font-size:.95rem;font-weight:750;padding:6px 12px;cursor:pointer}
 
+/* V7.7: separate banner lane and safe-area aware viewport. No live web ads. */
+:root[data-ad-reserve=true]{--atelier-ad-height:50px;--atelier-ad-gap:12px;--atelier-content-height:calc(100dvh - var(--atelier-ad-height) - var(--atelier-ad-gap) - env(safe-area-inset-bottom))}
+:root[data-ad-reserve=true] body{height:100dvh;min-height:0;overflow:hidden}
+:root[data-ad-reserve=true] main,:root[data-ad-reserve=true] main[data-screen=photo-home],:root[data-ad-reserve=true] main[data-screen=photo-game],:root[data-ad-reserve=true] main[data-screen=photo-stages],:root[data-ad-reserve=true] main[data-screen=photo-album]{height:var(--atelier-content-height);min-height:0;flex:0 0 var(--atelier-content-height);max-height:var(--atelier-content-height);padding-top:max(10px,env(safe-area-inset-top));padding-bottom:10px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+:root[data-ad-reserve=true] #banner{height:calc(var(--atelier-ad-height) + var(--atelier-ad-gap) + env(safe-area-inset-bottom));min-height:0;flex:none;padding:var(--atelier-ad-gap) 0 env(safe-area-inset-bottom);border:0;display:flex;align-items:center;justify-content:center;background:#e6d7bd}
+:root[data-ad-reserve=true] #banner .atelier-banner-placeholder{height:50px;width:min(100%,320px);display:grid;place-items:center;background:#f1e9da;border:1px dashed #a99678;border-radius:0;color:#76664e;font-size:11px;pointer-events:none;user-select:none}
+:root[data-ad-reserve=true] body:has(main[data-screen=photo-game]) #banner{background:#20384b}
+:root[data-ad-reserve=true] body:has(main[data-screen=photo-game]) #banner .atelier-banner-placeholder{background:#2a4357;border-color:#678092;color:#b6c7d4}
+:root[data-ad-reserve=true] main[data-screen=photo-game]{overflow:hidden;gap:0}
+.photo-playfield{flex:1 1 0;min-height:0;position:relative;container-type:size;width:min(calc(100% + 24px),calc(100vw - 8px));align-self:center;display:grid;place-items:center}
+:root[data-ad-reserve=true] main[data-screen=photo-game] .photo-scene{width:min(100%,100cqh,552px);margin:0;align-self:center;aspect-ratio:1}
+:root[data-ad-reserve=true] main[data-screen=photo-game] #board{width:100%;height:100%;border-radius:0}
+:root[data-ad-reserve=true] main[data-screen=photo-game] #photo-message,:root[data-ad-reserve=true] main[data-screen=photo-game][data-complete=true] #photo-message{height:26px;min-height:26px;max-height:26px;font-size:.83rem;line-height:1.2;padding:0 2px}
+:root[data-ad-reserve=true] main[data-screen=photo-game] .photo-controls{display:grid;grid-template-rows:minmax(0,1fr);height:68px;min-height:68px;max-height:68px;flex:0 0 68px;align-items:stretch;gap:5px;padding:5px;margin:0 0 4px;overflow:visible;border-radius:15px}
+:root[data-ad-reserve=true] main[data-screen=photo-game] .photo-controls button,:root[data-ad-reserve=true] main[data-screen=photo-game] .photo-controls button:focus:not(:focus-visible){height:100%;min-height:0;max-height:none;border:1px solid #7896aa;border-radius:11px;padding:3px 1px;box-shadow:inset 0 1px 0 #bfd1df44,inset 0 -3px 0 #233f56;transform:none}
+:root[data-ad-reserve=true] main[data-screen=photo-game] .photo-controls button:active{transform:translateY(1px);box-shadow:inset 0 1px 0 #bfd1df44}
+:root[data-ad-reserve=true] main[data-screen=photo-game] .photo-controls .mystery-next{border-color:#e9cd97;box-shadow:inset 0 1px 0 #fff8,inset 0 -3px 0 #9e7445}
+:root[data-ad-reserve=true] .photo-reveal{min-height:0;height:100%;gap:8px}
+:root[data-ad-reserve=true] .photo-reveal-frame{min-height:0;flex:1;display:grid;place-items:center}
+:root[data-ad-reserve=true] .photo-final{max-height:100%;width:100%;height:100%;object-fit:contain}
+:root[data-ad-reserve=true] .photo-reveal-info{flex:none}
+:root[data-ad-reserve=true] .atelier-page-nav{margin-top:auto}
+:root[data-ad-reserve=true] .photo-stage-list,:root[data-ad-reserve=true] .photo-album-grid{margin-top:4px}
+.atelier-coach{position:absolute;inset:0;z-index:10;pointer-events:none}
+.atelier-coach-card{position:absolute;left:50%;transform:translateX(-50%);width:min(94%,290px);background:#fff5e1;color:#674b36;border:2px solid #d2aa69;border-radius:15px;box-shadow:0 4px 18px #071a3b88,inset 0 0 0 2px #fffaf0;padding:10px 12px;text-align:center}
+.atelier-coach-card strong{display:block;font-size:.98rem;font-weight:800;line-height:1.3}
+.atelier-coach-card p{font-size:.78rem;line-height:1.4;margin:4px 0;color:#674b36}
+.atelier-coach-count{display:block;font-size:.66rem;color:#836444;margin-bottom:3px}
+.atelier-coach-card button{pointer-events:auto;display:block;width:100%;min-height:44px;background:#426f92;color:#fff6e3;border:1px solid #345676;border-radius:10px;font-size:.84rem;padding:5px}
+:root[data-ad-reserve=true] main[data-coaching] #board .arrow:not(.coach-target){opacity:.45}
+:root[data-ad-reserve=true] main[data-coaching] #board .coach-target{filter:drop-shadow(0 0 4px #ffe0a4) drop-shadow(0 0 2px #fff)}
+:root[data-ad-reserve=true] main[data-coaching="2"] #board .arrow{opacity:.65}
+@media(max-height:720px){
+ :root[data-ad-reserve=true] main{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:8px}
+ :root[data-ad-reserve=true] .studio-heading{padding:2px 0 0}
+ :root[data-ad-reserve=true] .atelier-logo{width:min(100%,245px)}
+ :root[data-ad-reserve=true] .studio-heading p{font-size:.82rem}
+ :root[data-ad-reserve=true] .studio-collection{padding:5px 8px;margin-bottom:8px}
+ :root[data-ad-reserve=true] .photo-home-actions .mystery-resume{min-height:54px}
+ :root[data-ad-reserve=true] .mystery-menu-grid button{min-height:44px}
+ :root[data-ad-reserve=true] .photo-stage-thumb,:root[data-ad-reserve=true] .photo-album-card img,:root[data-ad-reserve=true] .photo-album-card.unknown>div{aspect-ratio:2.35/1}
+ :root[data-ad-reserve=true] .mystery-level{min-height:88px}
+ :root[data-ad-reserve=true] .photo-stage-list,:root[data-ad-reserve=true] .photo-album-grid{gap:6px}
+ :root[data-ad-reserve=true] main[data-screen=photo-game] .photo-controls{height:60px;min-height:60px;max-height:60px;flex-basis:60px}
+ :root[data-ad-reserve=true] main[data-screen=photo-game] #photo-message,:root[data-ad-reserve=true] main[data-screen=photo-game][data-complete=true] #photo-message{height:24px;min-height:24px;max-height:24px;font-size:.77rem}
+ .atelier-coach-card{padding:6px 8px}.atelier-coach-card strong{font-size:.85rem}.atelier-coach-card p{font-size:.72rem;margin:2px 0}
+}
+
+/* Override general game button styles only inside coach. */
+:root[data-ad-reserve=true] main[data-screen=photo-game] .atelier-coach-card button,:root[data-ad-reserve=true] main[data-screen=photo-game] .atelier-coach-card button:focus:not(:focus-visible){background:#345f80!important;color:#fff!important;border:1px solid #284c69;box-shadow:inset 0 1px 0 #ffffff35;border-radius:10px;font-weight:750;text-shadow:none}
+:root[data-ad-reserve=true] main[data-screen=photo-game] .photo-scene{background:none!important;box-shadow:none!important}
+:root[data-ad-reserve=true] main[data-screen=photo-game] .photo-controls button{height:100%;min-height:44px;max-height:none;box-shadow:inset 0 1px 0 #bfd1df44,inset 0 -2px 0 #233f56}
+
 [data-preview-version]{display:none;text-align:center;color:var(--muted);padding:0 8px 4px;font-size:.72rem}
 body:has(main[data-screen=home]) [data-preview-version]{display:block}
