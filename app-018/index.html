@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja" class="app-viewport native-ad-visible"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>水の色分けパズル</title>
-<meta name="preview-build" content="12">
-<script src="../preview-updater.js?_previewAsset=12-c2a758f21c4d7b87"></script>
+<meta name="preview-build" content="13">
+<script src="../preview-updater.js?_previewAsset=13-c2a758f21c4d7b87"></script>
 <style>
 [data-preview-version]{position:fixed;right:8px;bottom:2px;font-size:9px;line-height:10px;pointer-events:none;z-index:4;color:#426581;opacity:.8}
 *{box-sizing:border-box}
@@ -146,7 +146,7 @@ header strong{color:#103f72}
 <g fill="url(#sun)" opacity=".76"><ellipse cx="258" cy="510" rx="18" ry="1.5"/><ellipse cx="185.37417043167062" cy="510.54" rx="19.5" ry="1.63"/><ellipse cx="343.0209586893511" cy="512.16" rx="21" ry="1.76"/><ellipse cx="199.63529154396" cy="514.86" rx="22.5" ry="1.8900000000000001"/><ellipse cx="219.512894866814" cy="518.64" rx="24" ry="2.02"/><ellipse cx="326.99096306694173" cy="523.5" rx="25.5" ry="2.15"/><ellipse cx="156.6867906953906" cy="529.44" rx="27" ry="2.2800000000000002"/><ellipse cx="261.92333252432394" cy="536.46" rx="28.5" ry="2.41"/><ellipse cx="284.7312546742355" cy="544.56" rx="30" ry="2.54"/><ellipse cx="139.75634548323336" cy="553.74" rx="31.5" ry="2.67"/><ellipse cx="296.5504107641001" cy="564" rx="33" ry="2.8"/><ellipse cx="226.62857710969803" cy="575.34" rx="34.5" ry="2.93"/><ellipse cx="151.32057115822266" cy="587.76" rx="36" ry="3.06"/><ellipse cx="309.76973846772466" cy="601.26" rx="37.5" ry="3.19"/><ellipse cx="168.01730780800412" cy="615.84" rx="39" ry="3.3200000000000003"/><ellipse cx="184.95742285859606" cy="631.5" rx="40.5" ry="3.45"/><ellipse cx="294.64239551410475" cy="648.24" rx="42" ry="3.58"/><ellipse cx="124.39065337658519" cy="666.06" rx="43.5" ry="3.71"/><ellipse cx="227.35174937410733" cy="684.96" rx="45" ry="3.84"/><ellipse cx="253.0819025946326" cy="704.94" rx="46.5" ry="3.97"/><ellipse cx="106.56224383904947" cy="726" rx="48" ry="4.1"/><ellipse cx="262.4535094467429" cy="748.14" rx="49.5" ry="4.23"/><ellipse cx="195.2566438514968" cy="771.36" rx="51" ry="4.36"/><ellipse cx="117.28912159534599" cy="795.6600000000001" rx="52.5" ry="4.49"/></g>
 </svg>
 <main id="app"></main>
-<small data-preview-version>Web試遊版 H6 · Build 12</small>
+<small data-preview-version>Web試遊版 H7 · Build 13</small>
 <footer id="dock"><div role="img" aria-label="広告表示枠（試遊用）">広告表示枠（試遊用）</div></footer>
 <script>
 const full=s=>/^(.)\1{3}$/.test(s), won=b=>b.every(s=>!s||full(s))
@@ -275,7 +275,7 @@ const row=s=>'<div class="row">'+s+'</div>'
 const frame=(a,extra='')=>'<div class="art">'+a+extra+'</div>'
 function show(name,html){
  cancelDrag();clearPour()
- if(screen!==name||name==='gallery')app.scrollTop=0
+ if(screen!==name)app.scrollTop=0
  screen=name;app.dataset.screen=name;app.className=data?.still?'still':''
  app.innerHTML=(warning?'<p role="alert">'+warning+'</p>':'')+html
 }
@@ -292,7 +292,7 @@ function home(){
  return btn(l+'<br><small style="--progress:'+100*count/total+'%">'+(i+4)+'色 ・ '+count+'/'+total+'</small>',"start('"+i+"')")
  }).join(''))+
  btn('今日の一問　'+d.slice(5).replace('-','/')+(found(d)?'　完成済み':''),'start(today())','wide '+(last?'':'primary'))+
- row(btn('作品集　'+data.works.length,'gallery()')+btn('遊び方・設定','settings()'))+'')
+ btn('遊び方・設定','settings()','wide')+'')
 }
 function start(k,after){
  if(k.length>1&&found(k))return finish(found(k),true)
@@ -391,8 +391,8 @@ function helpMove(){if(won(b))return;
 }
 function swatches(w){return replay(w).filter(Boolean).map(s=>'<i class="swatch" style="background:'+palettes[w.id%4][s[0]]+'"></i>').join('')}
 function finish(w,view=false,celebrate=false){
- show('finish','<header>'+homeBtn()+'<strong>'+(view?'作品鑑賞':'クリア！作品完成')+'</strong>'+btn('作品集','gallery()')+'</header><h2>'+title(w)+'</h2><div class="sub">'+w.moves.length+' 手</div>'+frame(painting(replay(w),w.id))+'<div>'+swatches(w)+'</div>'+
- '<p>'+btn(w.day&&data.runs[tier(w.id)]?'通常の続きへ':'次の問題へ',`start('${tier(w.id)}',${w.id})`,'primary wide')+'</p>')
+ show('finish','<header>'+homeBtn()+'<strong>'+(view?'クリア済み':'クリア！')+'</strong>'+'</header><h2>'+title(w)+'</h2><div class="sub">'+w.moves.length+' 手</div>'+frame(painting(replay(w),w.id))+'<div>'+swatches(w)+'</div>'+
+ '<p>'+(view?btn('ホームへ戻る','home()','primary wide'):btn(w.day&&data.runs[tier(w.id)]?'通常の続きへ':'次の問題へ',`start('${tier(w.id)}',${w.id})`,'primary wide'))+'</p>')
  if(celebrate&&!view)reward(bottles(),true)
 }
 function reward(list,final){
@@ -415,19 +415,13 @@ function reward(list,final){
  fx.animate([{opacity:0,transform:final?'scale(1)':'scale(.65)'},{opacity:1,offset:.24},{opacity:.92,offset:.52},{opacity:0,transform:final?'scale(1)':'scale(1.25)'}],timing).onfinish=()=>fx.remove()
  })
 }
-function gallery(page=0){
- let a=data.works.length
- show('gallery','<header>'+homeBtn()+'<strong>作品集　'+a+' 点</strong></header>'+(!a?'<div class="empty">'+painting(replay({id:650,day:'',moves:bank[650].p}),650,false,false,true)+'<strong>まだ作品がありません</strong><p>完成した作品がここに並びます。</p></div>':'')+
- '<div class="grid">'+rep(Math.min(8,a-page*8),i=>{let j=a-page*8-1-i,w=data.works[j];return btn(painting(replay(w),w.id)+title(w)+'<br>'+swatches(w)+ '<br>'+w.moves.length+' 手','finish(data.works['+j+'],true)')})+'</div>'+
- row((page?btn('新しい作品','gallery('+(page-1)+')'):'')+(a>(page+1)*8?btn('以前の作品','gallery('+(page+1)+')'):'')))
-}
 function toggle(k,inGame){data[k]=!data[k];save();settings(inGame)}
 function settings(inGame=false){
  const switchState=on=>'<span class="'+(on?'on':'off')+'">'+(on?'オン':'オフ')+'</span>'
  show('settings','<header>'+btn('戻る',inGame?'won(b)?finish(run):game()':'home()')+'<strong>遊び方・設定</strong></header>'+
  btn('色の記号'+switchState(data.marks),"toggle('marks',"+inGame+")",'wide')+
  btn('動きを減らす'+switchState(data.still),"toggle('still',"+inGame+")",'wide')+
- '<div class="panel">① 瓶をドラッグして別の瓶で離します。注ぐ瓶、受ける瓶の順にタップしても遊べます。<p>② 空の瓶か、一番上が同じ色の瓶に注げます。上から続く同じ色が、入る分だけ移ります。</p>③ 同じ色で4段満たすと瓶が輝きます。そろった色も空の瓶に移せます。すべての色をそろえて作品を完成させましょう。<p>迷ったらヒントで移す元と先を表示。解けないときは「戻す」で一手前へ。</p></div><small>端末の動きを減らす設定にも対応 ・ 音は鳴りません<br>毎日、日本時間の午前0時に更新。進行は難易度・日付別にこのブラウザに保存します。</small>')
+ '<div class="panel">① 瓶をドラッグして別の瓶で離します。注ぐ瓶、受ける瓶の順にタップしても遊べます。<p>② 空の瓶か、一番上が同じ色の瓶に注げます。上から続く同じ色が、入る分だけ移ります。</p>③ 同じ色で4段満たすと瓶が輝きます。そろった色も空の瓶に移せます。すべての色をそろえるとクリアです。<p>迷ったらヒントで移す元と先を表示。解けないときは「戻す」で一手前へ。</p></div><small>端末の動きを減らす設定にも対応 ・ 音は鳴りません<br>毎日、日本時間の午前0時に更新。進行は難易度・日付別にこのブラウザに保存します。</small>')
 }
 function recover(){
  if(!confirm('元のデータを退避して新しく始めますか？'))return
@@ -515,12 +509,12 @@ function pour(old,i,j,offset=[0,0],final=false){
  stream.setAttribute('stroke-width',6*S)
  stream.setAttribute('stroke-linecap','round')
  svg.insertBefore(stream,source)
- const timing={duration:650,fill:'both',easing:'ease-in-out'}
+ const timing={duration:850,fill:'both',easing:'linear'}
  const transform=(a,c,r=0)=>`translate(${a}px,${c}px) rotate(${r}deg) scale(${S})`
  // Local lip (0,-73) rotates towards the receiving bottle.
  const pose=transform(u+side*73*S,v-115*S,-90*side)
  const lift=(a,c)=>transform(Math.max(85*S,Math.min(400-85*S,a)),Math.max(90*S,c-54*S),-30*side)
- const motion=source.animate([transform(x+offset[0],y+offset[1]),lift(x+offset[0],y+offset[1]),pose,pose,lift(x,y),transform(x,y)].map((transform,k)=>({transform,offset:[0,.13,.32,.68,.87,1][k]})),timing)
+ const motion=source.animate([transform(x+offset[0],y+offset[1]),lift(x+offset[0],y+offset[1]),pose,pose,lift(x,y),transform(x,y)].map((transform,k)=>({transform,offset:[0,.10,.25,.75,.90,1][k]})),timing)
  // Continue the stream inside the neck to the receding surface.
  const neck=stream.cloneNode()
  neck.setAttribute('d','M0 -73v'+(141-b[i].length*28))
@@ -528,9 +522,9 @@ function pour(old,i,j,offset=[0,0],final=false){
  neck.style.transformOrigin='0px -73px'
  source.append(neck)
  const startLength=(141-old[i].length*28)/(141-b[i].length*28)
- neck.animate([startLength,startLength,1,1].map((r,k)=>({transform:'scaleY('+r+')',offset:[0,.33,.67,1][k]})),timing)
- for(const el of [stream,neck])el.animate([0,0,1,1,0,0].map((opacity,k)=>({opacity,offset:[0,.32,.36,.64,.68,1][k]})),timing)
- const reveal=(el,reverse=false)=>el.animate([0,0,1,1].map((alpha,k)=>({opacity:reverse?1-alpha:alpha,offset:[0,.44,.56,1][k]})),timing)
+ neck.animate([startLength,startLength,1,1].map((r,k)=>({transform:'scaleY('+r+')',offset:[0,.26,.74,1][k]})),timing)
+ for(const el of [stream,neck])el.animate([0,0,1,1,0,0].map((opacity,k)=>({opacity,offset:[0,.25,.29,.71,.75,1][k]})),timing)
+ const reveal=(el,reverse=false)=>el.animate([0,0,1,1].map((alpha,k)=>({opacity:reverse?1-alpha:alpha,offset:[0,.37,.63,1][k]})),timing)
  dest.querySelectorAll('use').forEach(el=>reveal(el))
  source.querySelectorAll('use').forEach(el=>reveal(el,true))
  Array.from(dest.querySelectorAll('text')).slice(old[j].length).forEach(el=>reveal(el))
@@ -538,7 +532,7 @@ function pour(old,i,j,offset=[0,0],final=false){
  const amount=old[i].length-b[i].length
  stream.style.transformOrigin=u+'px '+(v-115*S)+'px'
  const stretch=(183-old[j].length*28)/(183-b[j].length*28)
- stream.animate([stretch,stretch,1,1].map((r,k)=>({transform:'scaleY('+r+')',offset:[0,.33,.67,1][k]})),timing)
+ stream.animate([stretch,stretch,1,1].map((r,k)=>({transform:'scaleY('+r+')',offset:[0,.26,.74,1][k]})),timing)
  source.firstElementChild.style.visibility='hidden'
  for(const [g,s,delta] of [[source,old[i],-amount],[dest,b[j],amount]]){
  const layer=[...g.querySelectorAll('.layer')].at(-1)
@@ -546,7 +540,7 @@ function pour(old,i,j,offset=[0,0],final=false){
  while(s.at(-1-count)===s.at(-1))count++
  const ratio=1-amount/count
  const [a,z]=delta<0?[1,ratio]:[ratio,1]
- layer.animate([a,a,z,z].map((r,k)=>({transform:'scaleY('+r+')',offset:[0,.33,.67,1][k]})),timing)
+ layer.animate([a,a,z,z].map((r,k)=>({transform:'scaleY('+r+')',offset:[0,.26,.74,1][k]})),timing)
  }
  const color=stream.getAttribute('stroke')
  dest.insertAdjacentHTML('beforeend',`<g class="landing" fill="${color}" pointer-events="none">
@@ -554,8 +548,8 @@ function pour(old,i,j,offset=[0,0],final=false){
  <ellipse rx="17" ry="4" stroke="white" stroke-width="1.3" fill="none" stroke-dasharray="32 5 21 7"/>
  <path d="M-12 -6q-7 -4 -5 -10q8 4 5 10M10 -8q-2 -7 6 -12q1 6 -6 12" stroke="white"/></g>`)
  const landing=dest.lastElementChild
- landing.animate([old[j],old[j],b[j],b[j]].map((s,k)=>({transform:'translateY('+(68-s.length*28)+'px)',offset:[0,.33,.67,1][k]})),timing)
- landing.animate([0,0,1,1,0,0].map((opacity,k)=>({opacity,offset:[0,.34,.43,.67,.8,1][k]})),timing)
+ landing.animate([old[j],old[j],b[j],b[j]].map((s,k)=>({transform:'translateY('+(68-s.length*28)+'px)',offset:[0,.26,.74,1][k]})),timing)
+ landing.animate([0,0,1,1,0,0].map((opacity,k)=>({opacity,offset:[0,.27,.35,.74,.86,1][k]})),timing)
  motion.onfinish=()=>{if(overlay===svg){clearPour();if(final)return finish(run,false,true);if(full(b[j])&&screen==='game')reward([bottles()[j]],false)}}
 }
 
@@ -564,9 +558,5 @@ try{raw=localStorage.getItem(key)}catch{warning='保存が使えません。今�
 try{data=raw==null?fresh():validate(JSON.parse(raw));home()}catch{app.dataset.screen='error';app.innerHTML='<p>保存を読み込めません。元のデータは残っています。</p>'+btn('退避して始める','recover()')}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&screen==='home')home()})
 setInterval(()=>{if(screen==='home')home()},60000)
-
-
-
-
 
 </script></html>
