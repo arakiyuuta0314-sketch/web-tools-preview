@@ -162,14 +162,14 @@
     {
         "id": "app-031",
         "name": "FIME",
-        "subtitle": "五つの物語",
+        "subtitle": "人物診断",
         "emoji": "📖",
         "stage": "開発中",
         "kind": "game",
-        "description": "物語を選んで、五つの診断を一つずつ体験できます。",
+        "description": "自由な寄り道と選択を通じて、V2の人物診断を試せます。",
         "url": "./app-031/",
-        "version": "ST01行動選択 R106 Web試遊版",
-        "cta": "物語を選ぶ"
+        "version": "V2 診断試遊版",
+        "cta": "診断を試す"
     },
     {
       "id": "arrow-escape",
