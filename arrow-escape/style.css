@@ -564,5 +564,21 @@ main[data-screen^="v2-"]{--v2-ink:var(--ink);max-width:39rem}
 
 @media(max-height:680px){:root[data-mystery=true] .mystery-hero-art{width:100px}:root[data-mystery=true] .mystery-title-rule{margin-bottom:3px;font-size:.52rem}:root[data-mystery=true] main[data-screen=photo-home] .photo-hero{padding:4px 0 8px}:root[data-mystery=true] .mystery-footer{padding:0}:root[data-mystery=true] .photo-top{height:38px}}
 
+/* V6.6 release-facing copy and interaction polish. */
+:root[data-mystery=true] .photo-top .mystery-help{width:44px;min-height:44px;border-radius:50%;font:600 1.15rem Georgia,serif;color:#e9cda2;background:#203547;border:1px solid #a7bed13e;padding:0}
+:root[data-mystery=true] .photo-hero .mystery-tagline{font-size:clamp(1.17rem,5vw,1.44rem);font-weight:650;letter-spacing:.045em;color:#f5e6cf;line-height:1.5;margin:0 0 5px}
+:root[data-mystery=true] .photo-hero .mystery-subline{font-size:.81rem;letter-spacing:.02em;color:#c5d3dc;line-height:1.6;max-width:300px;margin:0 auto}
+:root[data-mystery=true] .mystery-footer .mystery-guide-link{min-height:44px;border:0;background:none;font-size:.82rem;color:#b5c5d1;padding:0 15px;text-decoration:underline;text-underline-offset:4px}
+:root[data-mystery=true] .photo-home-actions .photo-primary{font-size:1.24rem;letter-spacing:.12em}
+:root[data-mystery=true] .photo-controls .mystery-next{letter-spacing:.01em}
+:root[data-mystery=true] .mystery-help-content{display:grid;gap:13px;margin:auto 0}
+.mystery-help-diagram{width:min(100%,270px);margin:0 auto}.mystery-help-diagram svg{width:100%;display:block}
+.mystery-help-step{display:flex;align-items:center;gap:13px;background:#24394d99;border:1px solid #b6c7d02b;border-radius:14px;padding:12px}
+.mystery-help-step b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#d9b98c;color:#192a39;flex:none;font:600 1.1rem Georgia,serif}
+.mystery-help-step strong{font-size:.96rem;color:#f7ead3}.mystery-help-step p{margin:4px 0 0;font-size:.82rem;color:#c3d0d9;line-height:1.45}
+:root[data-mystery=true] main[data-screen=photo-help]{display:flex;flex-direction:column;gap:14px}
+:root[data-mystery=true] .mystery-help-home{min-height:54px;margin-top:auto;flex:none}
+@media(max-height:680px){:root[data-mystery=true] .photo-hero .mystery-tagline{font-size:1.05rem;margin-bottom:3px}:root[data-mystery=true] .photo-hero .mystery-subline{font-size:.74rem;line-height:1.45}:root[data-mystery=true] .mystery-help-content{gap:7px}.mystery-help-diagram{width:180px}.mystery-help-step{padding:8px}.mystery-help-step p{font-size:.77rem}}
+
 [data-preview-version]{display:none;text-align:center;color:var(--muted);padding:0 8px 4px;font-size:.72rem}
 body:has(main[data-screen=home]) [data-preview-version]{display:block}
