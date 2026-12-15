@@ -194,6 +194,18 @@
       "url": "./app-018/",
       "version": "Web試遊版 H12",
       "cta": "ゲームを開く"
+    },
+    {
+      "id": "word-search",
+      "name": "単語探しパズル",
+      "subtitle": "ひらがな・カタカナの文字探し",
+      "emoji": "🔎",
+      "stage": "Webプレビュー",
+      "kind": "game",
+      "description": "3難易度・通常36問・デイリー30問の初回試遊版。",
+      "url": "./word-search/",
+      "version": "Web試遊版 v0.1 · dfd04a2",
+      "cta": "ゲームを開く"
     }
   ]
 }
