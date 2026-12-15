@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-const D=FIMEStory,R=FIMEStoryReport,root=document.getElementById('app');
+const D=FIMEStory,R=FIMEStoryReport,T=FIMETime,root=document.getElementById('app');
 let S=null;
 const e=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x};
 const button=(t,f,cls)=>{const b=e('button',t,cls);b.type='button';b.onclick=f;return b};
@@ -8,7 +8,7 @@ const sub=t=>String(t||'').replaceAll('【診断差し替え：DX-03 行き先�
 function render(title,body,opts,meta={}){
  if(S&&S.day<=6)title=title.replace(/日目の夜$/,'日目の晩').replace(/^最後の夜$/,'最後の晩');
  const p=e('section',undefined,'paper'+(meta.hero?' hero':'')),bar=e('div',undefined,'daybar');
- if(S){bar.append(e('span',S.day===0?'序章':S.day===8?'八日目':S.day+'日目','eyebrow'),e('span','●'.repeat(Math.min(S.day,7))+'○'.repeat(7-Math.min(S.day,7)),'holes'));p.append(bar)}
+ if(S){bar.append(e('span',S.day===0?'序章':S.day===8?'八日目':S.day+'日目','eyebrow'),e('span',S.day>=1&&S.day<=7?'時刻 '+T.format(S.minute):'●'.repeat(Math.min(S.day,7))+'○'.repeat(7-Math.min(S.day,7)),'holes'));p.append(bar)}
  p.append(e('h1',title));if(body)p.append(e('div',sub(body),'story'));
  const box=e('div',undefined,meta.menu?'menu':'stack');
  for(const [label,fn,cls] of opts){box.append(button(sub(label),()=>{for(const x of box.querySelectorAll('button'))x.disabled=true;fn()},cls))}
@@ -29,13 +29,13 @@ async function pick(id,n=1,filter,overrides={}){
  const offered=rows.filter(o=>!filter||filter.includes(o.id));
  const v=await screen(D[id].title,'',offered.map(o=>[overrides[o.id]||o.label,o.id]),{choice:key,scene:id});
  const o=offered.find(x=>x.id===v);
- S.events.push({day:S.day,scene:id,choiceId:key,optionId:v,label:overrides[v]||o.label,eligible:o.eligible,after:!!S.result,presented:offered.map(x=>x.id),opportunity:S.events.length+1});
+ S.events.push({day:S.day,scene:id,choiceId:key,optionId:v,label:overrides[v]||o.label,eligible:o.eligible,after:!!S.result,presented:offered.map(x=>x.id),opportunity:S.events.length+1,minute:S.minute??null,actionId:S.action?.id??null,place:S.place??null});
  S.choices[key]=v;return v
 }
 async function b(id,n,before,branches,after,filter,overrides){if(before)await show(id,before);const v=await pick(id,n,filter,overrides);if(branches[v])await show(id,branches[v]);if(after)await show(id,after);return v}
 async function inspect(id,items){
  const seen=new Set();
- while(true){const v=await screen(D[id].title,'調べる',items.map(([i,l])=>[l+(seen.has(i)?' ✓':''),i]).concat([['先へ進む',null,'primary']]),{scene:id});if(v===null)return;seen.add(v);const item=items.find(x=>x[0]===v);await show(id,String(v),t=>t.replace(/^.*?：/,'').replace(/（※.*?）/g,''));if(item[2])item[2]();}
+ while(true){const v=await screen(D[id].title,'調べる',items.map(([i,l])=>[l+(seen.has(i)?' ✓':''),i]).concat([['先へ進む',null,'primary']]),{scene:id});if(v===null)return;const first=!seen.has(v);seen.add(v);if(first&&S.action){S.action.inspected??=[];S.action.inspected.push({scene:id,line:v});S.minute=Math.min(T.limit(S.day),S.minute+5)}const item=items.find(x=>x[0]===v);await show(id,String(v),t=>t.replace(/^.*?：/,'').replace(/（※.*?）/g,''));if(item[2])item[2]();}
 }
 const selected=(id,n=1)=>S.choices[id+'-C'+n];
 const mio=()=>S.day>=1&&S.day<=5&&selected('SC-D1-E1')==='a';
@@ -74,12 +74,12 @@ async function morning(d){
  if(S.manekiDay===d)await show('SC-CH-01b','9');
  if(d===1){await b('SC-D1-M',1,'6-8,'+(S.room==='a'?'10':'11')+',13-45',{a:'53-54',b:'56-57',c:'59-60',d:'62'},'64-66')}
  if(d===2)await show('SC-D2-M','8-38,42-55');
- if(d===3){const q=await b('SC-D3-M',1,'6-22',{b:'28'});if(q==='a'){S.tanabe=await b('SC-D3-E1',1,'8-32',{a:'39-40',b:'43-47',c:'49'})==='a';}}
+ if(d===3){const q=await b('SC-D3-M',1,'6-22',{b:'28'});if(q==='a'){S.tanabe=await b('SC-D3-E1',1,'8-32',{a:'39-40',b:'43-47',c:'49'})==='a';S.minute=T.advance(S.day,S.minute,'morning-escort');}}
  if(d===4)await show('SC-D4-M','6-26');
  if(d===5){await show('SC-D5-M','8-32,'+({shop:'35',help:'37',watch:'39',undecided:'39'}[S.role]));}
  if(d===6){await show('SC-D6-M','8-10');if(S.firework)await show('SC-D6-M','13',x=>x.replace(/^[^：]*：/,'').replace('{猫／ネギ／金色の丸／何かの字／白い小さな花}',{a:'猫',b:'ネギ',c:'金色の丸',d:'何かの字',e:'白い小さな花'}[S.firework]));else if(S.weatherOpened)await show('SC-D6-M','14',x=>x.replace(/^.*?：/,'').replace('{晴れ／雨／雪}',{a:'晴れ',b:'雨',c:'雪'}[S.weather]).replace('（晴れの場合）',''));else if(S.cat==='a')await show('SC-D6-M','16',x=>x.replace(/^.*?：/,''));await b('SC-D6-M',1,'18-36,'+(selected('SC-D1-E1')==='a'?'39':selected('SC-D1-E1')==='b'?'42':'45-49'),{a:'55',b:'58-60'},'63-75')}
  if(d===7){await show('SC-D7-M','6-8');await inspect('SC-D7-M',[[11,'七日札']]);await show('SC-D7-M','13-23');const headline=await pick('SC-D7-M',2);if(headline==='c')S.headlineText=await inputText('新聞の一面','見出しを書く');await show('SC-D7-M',String({a:31,b:32,c:33,d:34}[headline]));await show('SC-D7-M','36-38');await b('SC-D7-M',1,'',{a:'44',b:'45'});}
- if(d<=2&&!S.headline&&await screen('朝の座敷','',[['新聞の一面を書く',true],['自由探索へ',false,'primary']])){S.headline=await b('SC-YR-01',1,'8-10',{},'18');S.headlineDay=d+1}
+ if(d<=2&&!S.headline&&await screen('朝の座敷','',[['新聞の一面を書く',true],['自由探索へ',false,'primary']])){S.headline=await b('SC-YR-01',1,'8-10',{},'18');S.headlineDay=d+1;S.minute=T.advance(S.day,S.minute,'morning-newspaper')}
 }
 function inputText(title,label){return new Promise(resolve=>{const p=e('section',undefined,'paper');p.append(e('h1',title));const x=e('input');x.maxLength=40;x.setAttribute('aria-label',label);p.append(x,button('決定',()=>resolve(x.value.trim()),'primary'));root.replaceChildren(p);root.dataset.choice='';root.dataset.menu='';window.scrollTo(0,0)})}
 async function night(d){
@@ -92,7 +92,7 @@ async function night(d){
  if(d<6&&!S.bedding&&await screen('宿','',[['布団に入る',false,'primary'],['眠らずに宿を歩く',true]])){S.bedding=true;const q=await b('SC-YR-03',1,'8-16',{a:'23',b:'25-27',c:'29-30'});if(q==='c')await b('SC-YR-03',2,'',{a:'32',b:'33'})}
 }
 async function chooseHelp(){const a=[...S.ap].map(x=>apName(x));S.help=await screen('どこの店がいい？','',(a.length?a:['二番目屋']).map(x=>[x,x]));}
-async function bellHaru(){await show('SC-HR-03','6-14,'+(!S.bells?'17-18,':'')+'20-22,@24,@26');S.bells++;S.bellDay=S.day}
+async function bellHaru(){S.actions.push({id:S.actions.length+1,day:S.day,scene:'SC-HR-03',start:S.minute,end:S.minute,place:'haru',destination:'town',voluntary:false,completed:true});await show('SC-HR-03','6-14,'+(!S.bells?'17-18,':'')+'20-22,@24,@26');S.bells++;S.bellDay=S.day}
 async function apprentice(id){
  let n=Number(id.slice(-2)),q;
  switch(n){
@@ -155,8 +155,8 @@ async function activity(id){
 }
 const haruNames={'SC-HR-S0':'百貨店の福引き','SC-HR-E1':'大食堂','SC-HR-E2':'湯上がりの休憩所','SC-HR-E3':'射的屋','SC-YR-04':'芝居小屋','SC-YR-05':'混浴の露天','SC-YR-08':'百貨店の試着室','SC-HD-02':'鏡の迷路','SC-HR-S1〜S6':'ツグミと会う'};
 async function explore(){
- S.left=S.day===7?2:3;S.used=new Set();S.place='town';
- while(S.left>0){
+ S.left=1;S.used=new Set();S.place='town';
+ while(S.left>0&&S.minute<T.limit(S.day)&&(S.day!==7||S.byes<2)){
  let opts=[];
  if(S.day===7){if(!S.byes){await show('SC-D7-F1','8-10');if(Object.keys(names).some(k=>!seen(k)))await show('SC-D7-F1','@14',x=>x.split('（未訪問の店')[0]);}opts=[['渡し場（ロク）','bye:roku'],['宿に戻る','bye:inn']];for(const id of [...new Set(S.visits.map(x=>x.id))])if(names[id]||id.startsWith('SC-AP-'))opts.push([(names[id]||apName(id))+'へ別れの挨拶','bye:'+id]);opts.push(['役所へ向かう','rest','primary'])}
  else if(S.place==='town'){
@@ -172,12 +172,14 @@ async function explore(){
  if(S.day===5&&!S.used.has('SC-FS-04'))opts.push(['花火師の手伝い','SC-FS-04']);
  opts.push(['七日町へ戻る','return'],['晴町で一日を終える','rest','primary'])
  }
- const v=await screen(S.day===7?'最後の自由探索':S.place==='town'?'七日町':'晴町','残りの行動：'+S.left+'回',opts,{menu:true});
- if(v==='rest'){if(S.day===7&&!S.byes)await show('SC-D7-F1','39-40');break}
- if(v==='cross'){S.left--;await cross();continue}
- if(v==='return'){S.left--;await show('SC-HR-02','6');await show('SC-HR-02',String(S.returns++===0?10:9),x=>x.replace(/^.*?：/,'').replace(/^無口。一言も喋らずに漕ぐ。靄の中で一度だけ振り返る。/,''));await show('SC-HR-02','14-16');S.place='town';continue}
- if(v.startsWith('bye:')){S.left--;S.byes++;await farewell(v.slice(4));continue}
- S.left--;S.used.add(v);S.visits.push({id:v,day:S.day});await activity(v)
+ const v=await screen(S.day===7?'最後の自由探索':S.place==='town'?'七日町':'晴町','',opts,{menu:true});
+ const action={id:S.actions.length+1,day:S.day,scene:v,place:S.place,start:S.minute,offered:opts.map(x=>x[1]),voluntary:true,completed:false};S.action=action;S.actions.push(action);
+ const finish=()=>{action.completed=true;S.minute=T.advance(S.day,S.minute,v,S.left===0);action.end=S.minute;action.destination=S.place;S.action=null;};
+ if(v==='rest'){if(S.day===7&&!S.byes)await show('SC-D7-F1','39-40');finish();break}
+ if(v==='cross'){action.crossed=await cross();finish();continue}
+ if(v==='return'){await show('SC-HR-02','6');await show('SC-HR-02',String(S.returns++===0?10:9),x=>x.replace(/^.*?：/,'').replace(/^無口。一言も喋らずに漕ぐ。靄の中で一度だけ振り返る。/,''));await show('SC-HR-02','14-16');S.place='town';finish();continue}
+ if(v.startsWith('bye:')){S.byes++;await farewell(v.slice(4));finish();continue}
+ S.used.add(v);S.visits.push({id:v,day:S.day,minute:S.minute,actionId:action.id});await activity(v);finish()
  }
  if(S.day<7&&S.day!==5&&S.place==='haru'){await bellHaru();S.place='town'}
 }
@@ -190,8 +192,10 @@ async function farewell(id){
 function resultScreen(){
  const r=S.result;return new Promise(resolve=>{
  const p=e('section',undefined,'paper hero');p.append(e('div','七日目・役所','eyebrow'),e('h1',r.title));
+ if(r.summary)p.append(e('p',r.summary,'story'));
  if(r.partial)p.append(e('p','今回の行動だけでは、まだ一つの人物像にまとめられません。'));
  for(const ch of r.chapters){const z=e('div',undefined,'sub');z.append(e('h2',ch.heading),e('p',ch.paragraph));const d=e('details');d.append(e('summary','この結果につながった場面'));for(const ev of ch.evidence)d.append(e('p',(ev.day?ev.day+'日目':'序章')+'　'+D[ev.scene].title+'：'+ev.label,'note'));z.append(d);p.append(z)}
+ if(r.observation)p.append(e('p',r.observation,'note'));
  p.append(e('div',r.world,'world'),e('p','物語上の暫定診断。標準化された心理検査ではありません。','note'),button('次へ',resolve,'primary'));root.replaceChildren(p);root.dataset.choice='';root.dataset.menu='';window.scrollTo(0,0)
  })}
 async function ending(){
@@ -217,7 +221,7 @@ async function ending(){
  if(letters.length>(count('haru')?1:2)&&await screen('ご近所照会','',[['ほかの手紙を読む',true],['次へ',false,'primary']]))for(const l of letters.slice(count('haru')?1:2))await show('SC-D7-02',l);
  if(S.photo&&!S.refused){await show('SC-D7-02','@74-78');await screen('アルバム',[...new Set(S.visits.filter(v=>names[v.id]||v.id.startsWith('SC-AP-')).map(v=>names[v.id]||apName(v.id)))].join('、'),[['次へ',true,'primary']]);await show('SC-D7-02','@85')}
  if(S.hearthDay){await show('SC-D7-02b','8-20',x=>x.replace('四日目',S.hearthDay+'日目'));await pick('SC-D7-02b');await show('SC-D7-02b','29-43')}
- await show('SC-D7-03','@8-10');S.result=R.analyze(S.events);await resultScreen();await show('SC-D7-03','@18-26');if(S.tomorrow)await screen(D['SC-D7-03'].title,'福引き所の金色の玉を、思い出した。',[['次へ',true,'primary']]);
+ await show('SC-D7-03','@8-10');S.result=R.analyze(S.events,S.actions);await resultScreen();await show('SC-D7-03','@18-26');if(S.tomorrow)await screen(D['SC-D7-03'].title,'福引き所の金色の玉を、思い出した。',[['次へ',true,'primary']]);
  const q=await b('SC-D7-03',1,'',{c:'@33-36'});let stay=false;
  if(q==='b')stay=await b('SC-EX02',1,'@10-20',{})==='b';
  if(stay){await show('SC-EX02','@30-34,@40,'+(S.mask?'@43':'@46-47')+',@49-61,@67-71');await b('SC-EX02',2,'',{a:'@78',b:'@79',c:'@80'});await b('SC-EX02',3,'',{a:'@87',b:'@88',c:'@89'},'@91-103');S.day=8;await show('SC-EX02','@109-127,'+(S.tomorrow?'@130,':'')+'@132-136');await b('SC-EX02',4,'',{a:'@143',b:'@144',c:'@145'},'@147-159')}
@@ -226,7 +230,7 @@ async function ending(){
  await show('SC-E02','@6-14,'+(stay?'':'@17,')+'@19');await b('SC-E02',1,'',{a:'@25',b:'@26'},'@28-44');if(stay)await show('SC-E02','@46');await show('SC-E02','@48-59'+(stay?',@61':'')+',@63-73'+(stay?',@75':'')+',@77-89');
  const p=e('section',undefined,'paper hero');p.append(e('h1','――FIME'),button('もう一度、診断結果を見る',async()=>{await resultScreen();root.replaceChildren(p)},'primary'),button('最初に戻る',home));root.replaceChildren(p)
 }
-async function play(name,sex){S={name,sex,day:0,events:[],choices:{},visits:[],ap:new Set(),role:'undecided',lantern:'none',money:6,boats:0,crosses:0,returns:0,bells:0,tsugumiMeet:0,byes:0,result:null};try{await prologue();for(let d=1;d<=7;d++){S.day=d;await morning(d);await explore();if(d<7)await night(d)}await ending()}catch(err){console.error(err);render('読み込みに失敗しました','試遊版の不具合です。',[['最初に戻る',home,'primary']])}}
-function home(){S=null;root.dataset.choice='';root.dataset.menu='';const p=e('section',undefined,'paper hero');p.append(e('div','物語原稿・統合試遊','eyebrow'),e('h1','七日町'),e('p','画面に、薄い紙が一枚。役所の書類のような、罫線だけの紙。'),e('p','お名前'));const n=e('input');n.maxLength=20;n.placeholder='あなた';n.setAttribute('aria-label','名前');p.append(n,e('p','性別'));const s=e('select');s.setAttribute('aria-label','性別');for(const v of ['指定しない','男性','女性'])s.append(e('option',v));p.append(s,button('物語を始める',()=>play(n.value.trim()||'あなた',s.value),'primary'),e('p','背景・ミニゲームは未実装です。途中保存はまだありません。','note'),e('p',FIMEStorySource.manuscript+' ／ '+FIMEStorySource.choices,'note'));root.replaceChildren(p);window.scrollTo(0,0)}
+async function play(name,sex){S={name,sex,day:0,events:[],actions:[],action:null,minute:T.start,choices:{},visits:[],ap:new Set(),role:'undecided',lantern:'none',money:6,boats:0,crosses:0,returns:0,bells:0,tsugumiMeet:0,byes:0,result:null};try{await prologue();for(let d=1;d<=7;d++){S.day=d;S.minute=T.start;S.place='town';await morning(d);await explore();if(d<7)await night(d)}await ending()}catch(err){console.error(err);render('読み込みに失敗しました','試遊版の不具合です。',[['最初に戻る',home,'primary']])}}
+function home(){S=null;root.dataset.choice='';root.dataset.menu='';const p=e('section',undefined,'paper hero');p.append(e('div','物語原稿・統合試遊','eyebrow'),e('h1','七日町'),e('p','画面に、薄い紙が一枚。役所の書類のような、罫線だけの紙。'),e('p','お名前'));const n=e('input');n.maxLength=20;n.placeholder='あなた';n.setAttribute('aria-label','名前');p.append(n,e('p','性別'));const s=e('select');s.setAttribute('aria-label','性別');for(const v of ['指定しない','男性','女性'])s.append(e('option',v));p.append(s,button('物語を始める',()=>play(n.value.trim()||'あなた',s.value),'primary'),e('p','ゲーム内の時刻は行動で進みます。読む速さや放置時間では進みません。背景・ミニゲーム・途中保存は未実装です。','note'),e('p',FIMEStorySource.manuscript+' ／ '+FIMEStorySource.choices,'note'));root.replaceChildren(p);window.scrollTo(0,0)}
 home()
 })();
