@@ -224,5 +224,44 @@ main[data-screen^="v2-"]{--v2-ink:var(--ink);max-width:39rem}
 .v2-artwork-shell{padding:9px}.v2-artwork-shell #board{height:min(53vh,calc((100vw - 42px)*1.18),560px)}
 @media(max-height:680px){.v2-artwork-shell #board{height:min(45vh,calc((100vw - 42px)*1.18))}}
 
+:root[data-atelier=true]{--bg:#f2ece4;--paper:#fffaf4;--ink:#302632;--muted:#77656a;--line:#dfd1c7;--accent:#724257;--accent-text:#fff8f2;--focus:#9f442b}
+:root[data-atelier=true] body{background:radial-gradient(ellipse at 50% 18%,#fffdf8 0%,#f2ece4 62%,#e8ded4 100%);font-family:-apple-system,BlinkMacSystemFont,"Yu Gothic UI",sans-serif}
+:root[data-atelier=true] main{max-width:32rem;padding:clamp(10px,2vw,20px) 16px 18px}
+:root[data-atelier=true] .v2-home-top{font-size:.77rem;letter-spacing:.08em}
+:root[data-atelier=true] .v2-hero{padding:clamp(10px,3vh,32px) 0 18px}
+:root[data-atelier=true] .v2-hero .v2-art{width:clamp(130px,30vh,260px);filter:drop-shadow(0 9px 12px #72525d24)}
+:root[data-atelier=true] .atelier-kicker{font-size:.64rem;letter-spacing:.29em;margin-top:16px;color:#986e77}
+:root[data-atelier=true] .v2-hero h1{font-family:Georgia,"Yu Mincho",serif;font-size:2.15rem;letter-spacing:.05em}
+:root[data-atelier=true] .v2-primary{min-height:60px;background:linear-gradient(150deg,#935c70,#63394d);box-shadow:0 5px 11px #67354b28;border:1px solid #643a4c;color:#fff8f2}
+:root[data-atelier=true] .v2-wide{border:1px solid #d8c8bc;box-shadow:0 2px 5px #5c3d2a0a}
+:root[data-atelier=true] .v2-art-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+:root[data-atelier=true] .v2-art-grid button{border-radius:18px;padding:12px;background:linear-gradient(155deg,#fffdf7,#f4e8df);box-shadow:0 3px 9px #48302712}
+:root[data-atelier=true] .v2-art-grid svg{max-height:140px;filter:drop-shadow(0 3px 3px #69465023)}
+:root[data-atelier=true] .v2-artwork-shell{padding:12px 5px;border-radius:24px;background:radial-gradient(ellipse at 45% 35%,#fffcf5,#f3e8db);border:1px solid #e0d0c0;box-shadow:0 8px 18px #60493918,inset 0 1px 0 #fff}
+:root[data-atelier=true] #board{height:min(56vh,calc((100vw - 44px)*1.15),540px)}
+:root[data-atelier=true] .satin-surface{pointer-events:none}
+:root[data-atelier=true] .arrow:focus-visible .satin-surface{filter:drop-shadow(0 0 .12px #a04417)}
+:root[data-atelier=true] .v2-work{background:#fffaf3;border-radius:16px}
+:root[data-atelier=true] .v2-result{background:linear-gradient(150deg,#fffdf6,#f4e9df);border:1px solid #e0d0c2;box-shadow:0 10px 25px #5a3a2714;padding:26px 14px}
+:root[data-atelier=true] .v2-result .v2-art{width:220px;margin-bottom:18px}
+:root[data-atelier=true] .clear-progress{height:4px;background:#e0d3c9}
+:root[data-atelier=true] .clear-progress span{background:#aa7186}
+@media(max-height:680px){:root[data-atelier=true] #board{height:min(43vh,calc((100vw - 42px)*1.15))}:root[data-atelier=true] .v2-hero .v2-art{width:112px}}
+@media(prefers-color-scheme:dark){:root[data-atelier=true]{color-scheme:dark;--bg:#231e25;--paper:#322a32;--ink:#f8eae5;--muted:#c1a9b3;--line:#5c4653;--accent:#c78ca6;--accent-text:#241825}
+:root[data-atelier=true] body{background:radial-gradient(ellipse at top,#3e303b,#211c25)}
+:root[data-atelier=true] .v2-artwork-shell,:root[data-atelier=true] .v2-art-grid button,:root[data-atelier=true] .v2-result,:root[data-atelier=true] .v2-work{background:linear-gradient(150deg,#43323c,#2d2631);border-color:#604b59}
+}
+
+:root[data-atelier=true] .v2-artwork-shell{border:1px solid #e3d7ca;box-shadow:0 5px 16px #60493910,inset 0 1px 0 #fff}
+:root[data-atelier=true] .v2-board-shell #board{height:min(60vh,calc((100vw - 42px)*1.28),570px)}
+:root[data-atelier=true] .v2-art-grid button{background:linear-gradient(160deg,#fffaf3,#f8eee5)}
+:root[data-atelier=true] .v2-variants button{font-size:.82rem}
+:root[data-atelier=true] .v2-game-controls{gap:8px}
+@media(max-height:680px){:root[data-atelier=true] .v2-board-shell #board{height:min(43vh,calc((100vw - 42px)*1.15))}}
+@media(prefers-color-scheme:dark){:root[data-atelier=true] .v2-art-grid button{background:linear-gradient(150deg,#43323c,#2d2631)}}
+
+.atelier-gallery-art.pending{filter:grayscale(1);opacity:.24}
+.atelier-preview{position:relative}.atelier-preview>svg{filter:grayscale(1);opacity:.22}.atelier-preview>div{position:absolute;inset:0}.atelier-preview svg{display:block;width:100%;height:auto}
+
 [data-preview-version]{display:none;text-align:center;color:var(--muted);padding:0 8px 4px;font-size:.72rem}
 body:has(main[data-screen=home]) [data-preview-version]{display:block}
