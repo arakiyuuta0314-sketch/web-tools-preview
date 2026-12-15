@@ -983,7 +983,7 @@
       case "home": {
         const recent = state.sessions[state.recent];
         const detail = recent?.mode === "daily" ? recent.dayKey : recent?.mode === "tutorial" || state.tutorialState === "new" ? t.tutorial : label(recent ? puzzles.get(recent.puzzleId) : bestNext());
-        return '<header class="home-top"><span class="progress">' + t.total + " <strong>" + Object.keys(state.cleared).length + "</strong> / " + groups.flat().length + "</span>" + btn("settings", icons.settings, "icon", 'aria-label="' + t.settings + '"') + '</header><section class="hero"><img src="./arrow-mark.svg?_previewAsset=12" width="106" height="106" alt=""><h1 tabindex="-1">' + t.title + "</h1><p>" + t.subtitle + '</p></section><div class="home-actions">' + btn("play", "<strong>" + (recent ? t.resume : t.play) + "</strong><small>" + detail + "</small>", "primary play") + '<a class="v2-entry" href="?v2=1">' + (locale === "ja" ? "\u65B0\u3057\u3044\u30EA\u30DC\u30F3\u307B\u3069\u304D V2 \u3092\u8A66\u3059" : "Try Ribbon V2") + "</a>" + tile("stages", t.stages, t.stageHelp) + '<div class="home-grid">' + tile("daily", t.daily, t.today) + tile("calendar", t.calendar) + tile("records", t.records) + "</div></div>";
+        return '<header class="home-top"><span class="progress">' + t.total + " <strong>" + Object.keys(state.cleared).length + "</strong> / " + groups.flat().length + "</span>" + btn("settings", icons.settings, "icon", 'aria-label="' + t.settings + '"') + '</header><section class="hero"><img src="./arrow-mark.svg?_previewAsset=13" width="106" height="106" alt=""><h1 tabindex="-1">' + t.title + "</h1><p>" + t.subtitle + '</p></section><div class="home-actions">' + btn("play", "<strong>" + (recent ? t.resume : t.play) + "</strong><small>" + detail + "</small>", "primary play") + '<a class="v2-entry" href="?v2=1">' + (locale === "ja" ? "\u65B0\u3057\u3044\u30EA\u30DC\u30F3\u307B\u3069\u304D V2 \u3092\u8A66\u3059" : "Try Ribbon V2") + "</a>" + tile("stages", t.stages, t.stageHelp) + '<div class="home-grid">' + tile("daily", t.daily, t.today) + tile("calendar", t.calendar) + tile("records", t.records) + "</div></div>";
       }
       case "stages": {
         const group = groups[tier];
@@ -1049,7 +1049,7 @@
     const audio = createGameAudio();
     let catalog;
     try {
-      const response = await fetch("./catalog.json?_previewAsset=12");
+      const response = await fetch("./catalog.json?_previewAsset=13");
       if (!response.ok) throw Error("Catalog unavailable");
       catalog = await response.json();
     } catch {
@@ -1346,7 +1346,7 @@
     window.addEventListener("pageshow", clockStart);
     go(loaded.damaged ? "recovery" : "home");
     if (loaded.recovered) feedback.notify(t.recovered);
-    if (!native && "serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=12").catch(() => {
+    if (!native && "serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=13").catch(() => {
     });
   }
 
@@ -1554,7 +1554,7 @@
       }
     });
     showHome();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=12").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=13").catch(() => {
     });
   }
 
@@ -1739,7 +1739,7 @@
       }
     });
     showHome();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=12").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=13").catch(() => {
     });
   }
 
@@ -1908,7 +1908,7 @@
       }
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=12").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=13").catch(() => {
     });
   }
 
@@ -2074,7 +2074,7 @@
       }
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=12").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=13").catch(() => {
     });
   }
 
@@ -2118,7 +2118,7 @@
     };
     const symbols = { hint: '<path d="M9 18h6M10 22h4M9 14a6 6 0 1 1 6 0l-1 2h-4z"/>', zoom: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M10.5 7.5v6M7.5 10.5h6"/>', fit: '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>', reset: '<path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/>', home: '<path d="m3 11 9-8 9 8M5 10v11h5v-6h4v6h5V10"/>', album: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-3 5 5"/>', stages: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>' };
     const btn2 = (act, label, cls = "") => '<button data-photo-action="' + act + '" class="' + cls + '">' + (symbols[act] && cls !== "photo-back" ? '<svg class="mystery-ui-icon" viewBox="0 0 24 24" aria-hidden="true">' + symbols[act] + "</svg>" : "") + "<span>" + label + "</span></button>";
-    const head = (title, act = "home") => '<header class="photo-header">' + btn2(act, "\u2039", "photo-back") + "<h1>" + title + "</h1><span></span></header>";
+    const head = (title, act = "home", right = "") => '<header class="photo-header"><button data-photo-action="' + act + '" class="photo-back" aria-label="\u623B\u308B"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button><h1>' + title + '</h1><span class="mystery-header-end">' + right + "</span></header>";
     const num = (p) => String(p.photoIndex + 1).padStart(2, "0");
     const next = () => v5Catalog.find((p) => !state.done.includes(p.id)) ?? v5Catalog[0];
     const img = (p, cls = "", alt = "") => '<img class="' + cls + '" src="' + v5Assets[p.photoIndex].image + '" alt="' + alt + '" draggable="false">';
@@ -2127,17 +2127,22 @@
       locked = false;
       delete root.dataset.complete;
       root.dataset.screen = "photo-home";
-      root.innerHTML = '<header class="photo-top"><a href="?v5=1">\u2039 V5\u3068\u6BD4\u8F03</a><span>ART MYSTERY \xB7 V6.3</span></header><div class="photo-hero"><div class="mystery-emblem" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b>?</b></div><p class="photo-kicker">MOSAIC \xB7 MYSTERY</p><h1>\u7D75\u306E\u6B63\u4F53</h1><p>\u3059\u3079\u3066\u6D88\u3059\u3068\u3001\u7D75\u304C\u73FE\u308C\u308B\u3002</p></div><div class="photo-home-actions">' + btn2(state.session ? "resume" : "stage:" + next().id, state.session ? "\u7D9A\u304D\u304B\u3089" : "\u7D75\u3092\u898B\u3064\u3051\u308B", "photo-primary") + btn2("stages", "\u7D75\u3092\u9078\u3076", "photo-secondary") + btn2("album", "\u767A\u898B\u30A2\u30EB\u30D0\u30E0\u3000" + state.done.length + " / " + v5Catalog.length, "photo-secondary") + '</div><p class="photo-caption">5\u3064\u306E\u672A\u77E5\u306E\u7D75\u3002\u3059\u3079\u3066\u306E\u30D4\u30FC\u30B9\u3092\u6D88\u3059\u3068\u3001\u5B8C\u6210\u753B\u50CF\u304C\u73FE\u308C\u307E\u3059\u3002</p>';
+      const found = state.done.length, total = v5Catalog.length;
+      const mark = '<svg viewBox="0 0 180 154" class="mystery-mark" aria-hidden="true"><defs><linearGradient id="mark-a" x2="1" y2="1"><stop stop-color="#e6c5a1"/><stop offset="1" stop-color="#ba7c76"/></linearGradient><linearGradient id="mark-b" x2="1" y2="1"><stop stop-color="#9cd2e3"/><stop offset="1" stop-color="#507eab"/></linearGradient><linearGradient id="mark-c" x2="1" y2="1"><stop stop-color="#e0bbdb"/><stop offset="1" stop-color="#9d80b6"/></linearGradient></defs><g transform="translate(90 77) rotate(-12) translate(-90 -77)"><rect x="19" y="9" width="142" height="136" rx="30" fill="#172c40" stroke="#88a8c2" stroke-opacity=".25"/><path d="M44 105V48Q44 38 54 38H86V67H70V105Z" fill="url(#mark-a)"/><path d="M96 38H126Q136 38 136 48V78H111V64H96Z" fill="url(#mark-b)"/><path d="M80 78H101V92H136V106Q136 116 126 116H80Z" fill="url(#mark-c)"/><g fill="#fff8eb"><path d="m78 44 8 8-8 8z"/><path d="m118 70 6 8 6-8z"/><path d="m128 98 8 8-8 8z"/></g><circle cx="90" cy="70" r="2" fill="#ffedc6"/></g><g fill="#f4d6ac"><path d="M151 13v18m-9-9h18" stroke="#f4d6ac" stroke-width="1.7" stroke-linecap="round"/><circle cx="30" cy="133" r="2"/><circle cx="165" cy="118" r="2"/></g></svg>';
+      root.innerHTML = '<header class="photo-top"><span class="mystery-brand"><i></i> \u30A2\u30FC\u30C8\u30D1\u30BA\u30EB</span><small>\u8A66\u904A\u7248 6.4</small></header><div class="photo-hero"><div class="mystery-hero-art">' + mark + '</div><h1>\u7D75\u306E\u6B63\u4F53</h1><p>\u3072\u3068\u3064\u305A\u3064\u6D88\u3059\u3002<br>\u6700\u5F8C\u306B\u3001\u4E00\u679A\u306E\u7D75\u3068\u51FA\u4F1A\u3046\u3002</p></div><div class="mystery-home-center"><div class="mystery-collection-line"><span>\u4F5C\u54C1\u306E\u767A\u898B</span><strong>' + found + " <small>/ " + total + '</small></strong></div><div class="mystery-collection-pips" aria-label="' + found + " / " + total + ' \u679A\u767A\u898B">' + v5Catalog.map((p) => '<i class="' + (state.done.includes(p.id) ? "found" : "") + '"></i>').join("") + '</div><div class="photo-home-actions">' + btn2(state.session ? "resume" : "stage:" + next().id, state.session ? "\u7D9A\u304D\u304B\u3089" : "\u306F\u3058\u3081\u308B", "photo-primary") + '<div class="mystery-menu-grid">' + btn2("stages", "\u4F5C\u54C1\u3092\u9078\u3076", "photo-secondary") + btn2("album", "\u30A2\u30EB\u30D0\u30E0", "photo-secondary") + '</div></div></div><footer class="mystery-footer"><a href="?v5=1">\u65E7\u8A66\u904A\u7248</a></footer>';
     }
     function stages() {
       screen = "stages";
       root.dataset.screen = "photo-stages";
-      root.innerHTML = head("\u7D75\u3092\u9078\u3076") + '<p class="photo-caption">\u5358\u4F53\u306E\u56F3\u67C4\u304B\u3089\u3001\u5E83\u304C\u308B\u4E00\u679A\u7D75\u3078\u3002</p><div class="photo-stage-list">' + v5Catalog.map((p) => '<button data-photo-action="stage:' + p.id + '" class="photo-stage"><div class="photo-stage-thumb">' + (state.done.includes(p.id) ? img(p, "", v5Assets[p.photoIndex].title) : "<span>?</span>") + "</div><div><small>SCENE " + num(p) + "</small><strong>" + titles3[p.photoIndex] + "</strong><small>" + p.arrows.length + " \u500B\u306E\u30D4\u30FC\u30B9" + (state.done.includes(p.id) ? " \xB7 \u767A\u898B\u6E08\u307F" : "") + "</small></div><b>\u203A</b></button>").join("") + "</div>";
+      root.innerHTML = head("\u4F5C\u54C1\u3092\u9078\u3076") + '<div class="mystery-page-intro"><p>\u3069\u3093\u306A\u7D75\u304C\u5F85\u3063\u3066\u3044\u308B\uFF1F</p><strong>' + state.done.length + " / " + v5Catalog.length + ' <small>\u767A\u898B\u6E08\u307F</small></strong></div><div class="photo-stage-list">' + v5Catalog.map((p) => {
+        const found = state.done.includes(p.id), resume = state.session?.id === p.id;
+        return '<button data-photo-action="stage:' + p.id + '" aria-label="\u4F5C\u54C1 ' + num(p) + " " + titles3[p.photoIndex] + (resume ? " \u9014\u4E2D\u304B\u3089" : found ? " \u767A\u898B\u6E08\u307F" : "") + '" class="photo-stage' + (resume ? " resume" : found ? " discovered" : "") + '"><div class="photo-stage-thumb">' + (found ? img(p, "", v5Assets[p.photoIndex].title) : '<span class="mystery-unknown-number">' + num(p) + "</span>") + '</div><div class="mystery-stage-copy"><strong>' + titles3[p.photoIndex] + "</strong><small>" + p.arrows.length + " \u30D4\u30FC\u30B9" + (resume ? " \u30FB \u9014\u4E2D\u304B\u3089" : found ? " \u30FB \u767A\u898B\u6E08\u307F" : "") + '</small></div><b class="mystery-stage-arrow" aria-hidden="true">\u203A</b></button>';
+      }).join("") + "</div>";
     }
     function album() {
       screen = "album";
       root.dataset.screen = "photo-album";
-      root.innerHTML = head("\u767A\u898B\u30A2\u30EB\u30D0\u30E0") + '<p class="photo-caption">' + state.done.length + " / " + v5Catalog.length + ' \u679A\u767A\u898B</p><div class="photo-album-grid">' + v5Catalog.map((p) => state.done.includes(p.id) ? '<button class="photo-album-card" data-photo-action="show:' + p.id + '">' + img(p, "", v5Assets[p.photoIndex].title) + "<span>" + v5Assets[p.photoIndex].title + "</span></button>" : '<div class="photo-album-card unknown"><div>?</div><span>\u672A\u767A\u898B ' + num(p) + "</span></div>").join("") + "</div>";
+      root.innerHTML = head("\u767A\u898B\u30A2\u30EB\u30D0\u30E0") + '<div class="mystery-page-intro"><p>\u3042\u306A\u305F\u304C\u51FA\u4F1A\u3063\u305F\u7D75</p><strong>' + state.done.length + " / " + v5Catalog.length + ' <small>\u679A</small></strong></div><div class="photo-album-grid">' + v5Catalog.map((p) => state.done.includes(p.id) ? '<button class="photo-album-card" data-photo-action="show:' + p.id + '">' + img(p, "", v5Assets[p.photoIndex].title) + "<span>" + v5Assets[p.photoIndex].title + "</span></button>" : '<div class="photo-album-card unknown"><div><span class="mystery-unknown-number">' + num(p) + "</span></div><span>\u672A\u767A\u898B</span></div>").join("") + "</div>";
     }
     function start2(p, restore = false) {
       if (!p) return;
@@ -2154,7 +2159,7 @@
       screen = "game";
       delete root.dataset.complete;
       root.dataset.screen = "photo-game";
-      root.innerHTML = head("SCENE " + num(p)) + '<div class="photo-meter"><span>\u6B8B\u308A <b id="photo-remaining"></b></span><span id="photo-pct"></span><span>\u30DF\u30B9 <b id="photo-miss"></b></span></div><div class="photo-progress"><i id="photo-progress"></i></div><section class="photo-scene" style="--ratio:' + p.width / p.height + ";--cols:" + p.width + ";--rows:" + p.height + '"><div id="board" tabindex="-1"></div></section><p id="photo-message" role="status">\u3069\u3093\u306A\u7D75\u304C\u73FE\u308C\u308B\uFF1F</p><div class="photo-controls">' + btn2("hint", "\u30D2\u30F3\u30C8") + btn2("zoom", "\u62E1\u5927") + btn2("fit", "\u5168\u4F53") + btn2("reset", "\u3084\u308A\u76F4\u3057") + "</div>";
+      root.innerHTML = head("\u4F5C\u54C1 " + num(p), "home", "\u5168 " + v5Catalog.length + " \u4F5C") + '<div class="mystery-hud"><div class="photo-meter"><span>\u6B8B\u308A <b id="photo-remaining"></b> \u500B</span><span id="photo-pct"></span><span>\u30DF\u30B9 <b id="photo-miss"></b></span></div><div class="photo-progress" role="progressbar" aria-label="\u5B8C\u6210\u307E\u3067" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="photo-progress"></i></div></div><section class="photo-scene" style="--ratio:' + p.width / p.height + ";--cols:" + p.width + ";--rows:" + p.height + '"><div id="board" tabindex="-1"></div></section><p id="photo-message" role="status">\u3069\u3093\u306A\u7D75\u304C\u73FE\u308C\u308B\uFF1F</p><div class="photo-controls">' + btn2("hint", "\u30D2\u30F3\u30C8") + btn2("zoom", "\u62E1\u5927") + btn2("fit", "\u5168\u4F53") + btn2("reset", "\u3084\u308A\u76F4\u3057") + "</div>";
       const preload = new Image();
       preload.src = v5Assets[p.photoIndex].image;
       prepared = preload.decode ? preload.decode().catch(() => {
@@ -2169,6 +2174,7 @@
       root.querySelector("#photo-pct").textContent = percent + "%";
       root.querySelector("#photo-miss").textContent = s.misses;
       root.querySelector("#photo-progress").style.width = percent + "%";
+      root.querySelector(".photo-progress").setAttribute("aria-valuenow", String(percent));
       const b = board(puzzle, s.removed);
       view.emphasize(b.arrows.length <= 5 ? b.arrows.filter((a) => !b.blocker(a)).map((a) => a.id) : []);
     }
@@ -2248,7 +2254,7 @@
         traces?.remove();
         screen = "complete";
         root.dataset.complete = "true";
-        root.querySelector("#photo-message").textContent = asset.title + "\u3000\u767A\u898B\uFF01";
+        root.querySelector("#photo-message").textContent = asset.title + "\u3000\u30FB\u3000\u767A\u898B\uFF01";
         root.querySelector(".photo-controls").innerHTML = btn2(n ? "stage:" + n.id : "album", n ? "\u6B21\u306E\u7D75\u3078" : "\u30A2\u30EB\u30D0\u30E0", "mystery-next") + btn2("fit", "\u5168\u4F53") + btn2("home", "\u30DB\u30FC\u30E0");
         locked = false;
       };
@@ -2275,7 +2281,7 @@
       locked = false;
       root.dataset.screen = "photo-clear";
       const asset = v5Assets[p.photoIndex], n = v5Catalog[p.photoIndex + 1];
-      root.innerHTML = '<section class="photo-reveal"><div class="photo-reveal-back" aria-hidden="true">' + img(p) + '</div><header class="photo-reveal-header">' + btn2(fromAlbum ? "album" : "home", "\u2039", "photo-back") + "<small>" + (fromAlbum ? "\u30A2\u30EB\u30D0\u30E0" : "\u767A\u898B\uFF01") + " \xB7 SCENE " + num(p) + '</small><span></span></header><div class="photo-reveal-frame">' + img(p, "photo-final", asset.title) + '</div><div class="photo-reveal-info"><p class="photo-kicker">' + (fromAlbum ? "COLLECTION" : "DISCOVERED") + "</p><h1>" + asset.title + "</h1><p>" + state.done.length + " / " + v5Catalog.length + ' \u679A\u767A\u898B</p><span class="photo-credit">AI\u751F\u6210\u30A4\u30E1\u30FC\u30B8</span></div><div class="photo-reveal-actions">' + (n && !fromAlbum ? btn2("stage:" + n.id, "\u6B21\u306E\u7D75\u3078", "photo-primary") : "") + btn2("album", "\u30A2\u30EB\u30D0\u30E0\u3092\u898B\u308B", "photo-secondary") + btn2("home", "\u30DB\u30FC\u30E0", "photo-secondary") + "</div></section>";
+      root.innerHTML = '<section class="photo-reveal"><div class="photo-reveal-back" aria-hidden="true">' + img(p) + '</div><header class="photo-reveal-header">' + btn2(fromAlbum ? "album" : "home", "\u2039", "photo-back") + "<small>\u4F5C\u54C1 " + num(p) + '</small><span></span></header><div class="photo-reveal-frame">' + img(p, "photo-final", asset.title) + '</div><div class="photo-reveal-info"><p class="photo-kicker">' + (fromAlbum ? "\u767A\u898B\u3057\u305F\u4F5C\u54C1" : "\u767A\u898B\uFF01") + "</p><h1>" + asset.title + "</h1><p>" + state.done.length + " / " + v5Catalog.length + ' \u679A\u767A\u898B</p><span class="photo-credit">AI\u751F\u6210\u30A4\u30E1\u30FC\u30B8</span></div><div class="photo-reveal-actions">' + (n && !fromAlbum ? btn2("stage:" + n.id, "\u6B21\u306E\u7D75\u3078", "photo-primary") : "") + btn2("album", "\u30A2\u30EB\u30D0\u30E0\u3092\u898B\u308B", "photo-secondary") + btn2("home", "\u30DB\u30FC\u30E0", "photo-secondary") + "</div></section>";
     }
     root.addEventListener("click", (e) => {
       const b = e.target.closest("[data-photo-action]");
@@ -2300,7 +2306,7 @@
       }
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=12").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=13").catch(() => {
     });
   }
 

@@ -438,5 +438,87 @@ main[data-screen^="v2-"]{--v2-ink:var(--ink);max-width:39rem}
 :root[data-mystery=true] .photo-controls .mystery-next:focus:not(:focus-visible){background:linear-gradient(145deg,#f0d7ae,#c4a077)}
 :root[data-mystery=true] .photo-controls button:focus-visible{outline:2px solid #e5c391;outline-offset:1px}
 
+/* V6.4 — quiet gallery, consistent visual hierarchy and thumb-friendly controls. */
+:root[data-mystery=true]{--bg:#101d2b;--ink:#f7f2e9;--muted:#bac9d5;--accent:#eed4aa;--gallery-panel:#203449;--gallery-border:#92acc233}
+:root[data-mystery=true] body{background:radial-gradient(ellipse at 50% 34%,#344d62 0%,#22374a 32%,#142536 63%,#0e1926 100%);color:var(--ink)}
+:root[data-mystery=true] main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif}
+:root[data-mystery=true] .photo-top{height:44px;flex-shrink:0;font-size:.8rem;color:#bdcbd6;letter-spacing:.035em}
+.mystery-brand{display:flex;align-items:center;gap:8px;font-weight:600}.mystery-brand i{display:block;width:9px;height:9px;border:1.5px solid #edcda4;transform:rotate(45deg);border-radius:2px}
+.photo-top small{font-size:.7rem;color:#a8b9c8}
+:root[data-mystery=true] main[data-screen=photo-home]{justify-content:center}
+:root[data-mystery=true] main[data-screen=photo-home] .photo-hero{flex:1;min-height:0;padding:12px 0 16px;gap:0;justify-content:center}
+.mystery-hero-art{position:relative;width:min(52vw,192px);margin:0 auto 15px;aspect-ratio:180/154}
+.mystery-hero-art:before{content:"";position:absolute;inset:-18%;background:radial-gradient(ellipse,#a9cce51c,transparent 68%);pointer-events:none}
+.mystery-mark{position:relative;width:100%;height:100%;filter:drop-shadow(0 10px 15px #0b152760)}
+:root[data-mystery=true] .photo-hero h1{font-family:Georgia,"Yu Mincho","Hiragino Mincho ProN",serif;font-size:clamp(2.2rem,10vw,3.15rem);letter-spacing:.13em;margin:0 0 10px;color:#f8efdf;text-shadow:0 2px 14px #0d1a2d40}
+:root[data-mystery=true] .photo-hero p{font-size:1rem;line-height:1.8;color:#cfdae4;letter-spacing:.035em;margin:0}
+.mystery-home-center{width:min(100%,340px);margin:0 auto;flex:none}
+.mystery-collection-line{display:flex;align-items:center;justify-content:space-between;color:#cbd8e1;font-size:.85rem;margin:0 2px 9px}
+.mystery-collection-line strong{font-size:1.3rem;color:#f4dfb9;font-variant-numeric:tabular-nums}.mystery-collection-line small{font-size:.86rem;color:#b8c8d7}
+.mystery-collection-pips{display:flex;gap:5px;margin-bottom:23px}.mystery-collection-pips i{height:4px;flex:1;background:#8fa4b634;border-radius:4px}.mystery-collection-pips i.found{background:#e5c596}
+:root[data-mystery=true] .photo-home-actions{gap:12px;margin:0}
+.mystery-menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+:root[data-mystery=true] .photo-primary,:root[data-mystery=true] .photo-controls .mystery-next{background:#e8cba3;color:#192a39;border:1px solid #f6dfbd;font-weight:750;box-shadow:0 3px 0 #a98b67,0 8px 20px #08132130}
+:root[data-mystery=true] .photo-home-actions .photo-primary{min-height:60px;font-size:1.15rem;letter-spacing:.07em;border-radius:20px}
+:root[data-mystery=true] .photo-secondary{background:#243a4f;border:1px solid #9dbbd137;color:#eff4f7;box-shadow:none}
+:root[data-mystery=true] .mystery-menu-grid button{min-height:60px;display:flex;flex-direction:column;gap:5px;font-size:.86rem;border-radius:17px}
+.mystery-footer{flex-shrink:0;text-align:center;padding:20px 0 6px;font-size:.72rem}.mystery-footer a{color:#adbecb;text-decoration:none;display:inline-flex;min-height:44px;align-items:center}
+:root[data-mystery=true] .photo-header{height:48px;grid-template-columns:46px 1fr 46px;flex-shrink:0}
+:root[data-mystery=true] .photo-header h1{font:650 1.16rem -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif;color:#f5f0e7;letter-spacing:.065em;white-space:nowrap}
+:root[data-mystery=true] .photo-back{width:46px;min-height:46px;border-radius:15px;border:1px solid #9bb5c72e;background:#223548;color:#ead0a6;display:grid;place-items:center;padding:0}
+:root[data-mystery=true] .photo-back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mystery-header-end{font-size:.7rem;color:#adbecb;white-space:nowrap;justify-self:end}
+.mystery-hud{padding:2px 4px 0;flex-shrink:0}
+:root[data-mystery=true] .photo-meter{margin-top:6px;font-size:.82rem;align-items:baseline;color:#c7d5df}
+:root[data-mystery=true] .photo-meter b{font-size:1.18rem;color:#f8f1e5}
+:root[data-mystery=true] #photo-pct{font-size:1rem;font-weight:700;color:#eed5ad;font-variant-numeric:tabular-nums}
+:root[data-mystery=true] .photo-progress{height:5px;margin:6px 0 8px;background:#a5bed124}
+:root[data-mystery=true] .photo-progress i{background:#e8c89b;box-shadow:none}
+:root[data-mystery=true] main[data-screen=photo-game] .photo-scene{width:min(calc(100% + 24px),calc(100vw - 8px),calc(100dvh - 178px),552px)}
+:root[data-mystery=true] main[data-screen=photo-game] #photo-message{font-size:.95rem;font-weight:500;color:#d1dce5;letter-spacing:.015em;min-height:2.45em;padding:8px 0}
+:root[data-mystery=true] .photo-controls{border:0;box-shadow:none;background:none;padding:0;gap:8px;min-height:60px}
+:root[data-mystery=true] .photo-controls button{min-height:60px;gap:5px;border-radius:17px;font-size:.82rem;font-weight:550;border:1px solid #9bb8d135;background:#24394d;color:#edf3f7}
+:root[data-mystery=true] .photo-controls .mystery-next{font-size:1rem}
+:root[data-mystery=true] .mystery-ui-icon{width:23px;height:23px;stroke-width:1.7}
+:root[data-mystery=true] .photo-controls button:focus:not(:focus-visible){background:#24394d}
+:root[data-mystery=true] .photo-controls .mystery-next:focus:not(:focus-visible){background:#e8cba3}
+:root[data-mystery=true] button:active{transform:translateY(1px);filter:brightness(1.08)}
+.mystery-page-intro{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:17px 2px 14px;color:#cbd7e1}
+.mystery-page-intro p{font-size:.9rem;margin:0}.mystery-page-intro strong{font-size:1.12rem;white-space:nowrap;color:#efdbb9}.mystery-page-intro small{font-size:.76rem;color:#bccdd9;font-weight:400}
+:root[data-mystery=true] .photo-stage-list{gap:9px}
+:root[data-mystery=true] .photo-stage{min-height:78px;grid-template-columns:60px 1fr 20px;gap:14px;padding:9px 12px;border-radius:17px;background:#203449;border:1px solid #97b1c92e}
+:root[data-mystery=true] .photo-stage.resume{border-color:#e8cba3}
+:root[data-mystery=true] .photo-stage-thumb{width:60px;border:1px solid #a7bed638;border-radius:12px;background:linear-gradient(140deg,#344d64,#22344a)}
+:root[data-mystery=true] .mystery-stage-copy strong{font-size:1rem;color:#f5f1e9;margin:3px 0}
+:root[data-mystery=true] .photo-stage small{font-size:.75rem;color:#bbcad5}
+.mystery-unknown-number{font:400 1.45rem Georgia,serif;letter-spacing:.05em;color:#e0c59f}
+.mystery-stage-arrow{font-size:1.5rem;font-weight:400;color:#a9bfd1}
+:root[data-mystery=true] .photo-album-grid{gap:12px}
+:root[data-mystery=true] .photo-album-card{border:1px solid #9db6cc38;border-radius:17px;background:#203449}
+:root[data-mystery=true] .photo-album-card.unknown div{background:radial-gradient(ellipse at 38% 26%,#3d546c,#26384d);aspect-ratio:4/3}
+:root[data-mystery=true] .photo-album-card span{font-size:.9rem;padding:10px 5px;color:#dbe4eb}
+:root[data-mystery=true] .photo-album-card .mystery-unknown-number{font-size:1.6rem;color:#e0c59f}
+:root[data-mystery=true] main[data-complete=true] #photo-message{color:#f4d9ad;font-size:1rem}
+@media(max-height:680px){:root[data-mystery=true] .mystery-hero-art{width:100px;margin-bottom:8px}:root[data-mystery=true] .photo-hero h1{font-size:2rem;margin-bottom:5px}:root[data-mystery=true] .photo-hero p{font-size:.9rem;line-height:1.5}:root[data-mystery=true] .mystery-collection-pips{margin-bottom:12px}:root[data-mystery=true] .mystery-footer{padding:3px 0}:root[data-mystery=true] .photo-home-actions .photo-primary{min-height:52px}:root[data-mystery=true] .mystery-menu-grid button{min-height:54px}:root[data-mystery=true] .photo-controls button{min-height:54px}:root[data-mystery=true] .photo-controls{min-height:54px}:root[data-mystery=true] .photo-stage-list{gap:6px}:root[data-mystery=true] .photo-stage{min-height:66px;grid-template-columns:46px 1fr 16px;gap:10px;padding:6px 10px}:root[data-mystery=true] .photo-stage-thumb{width:46px}.mystery-page-intro{padding:9px 2px}}
+
+/* Compact gallery geometry; keep all five sample works reachable. */
+.mystery-collection-line strong{display:flex;align-items:baseline;gap:5px;white-space:nowrap}
+.mystery-collection-line strong small{display:inline;white-space:nowrap}
+:root[data-mystery=true] .photo-album-card img,:root[data-mystery=true] .photo-album-card.unknown div{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;min-height:0}
+@media(max-height:680px){:root[data-mystery=true] .photo-album-grid{gap:8px}:root[data-mystery=true] .photo-album-card img,:root[data-mystery=true] .photo-album-card.unknown div{aspect-ratio:16/10;max-height:100px}:root[data-mystery=true] .photo-album-card span{padding:7px 4px;font-size:.82rem}:root[data-mystery=true] .photo-album-card.unknown div .mystery-unknown-number{font-size:1.4rem}}
+
+.mystery-page-intro strong{display:flex;align-items:baseline;gap:5px;white-space:nowrap}
+.mystery-page-intro strong small{display:inline;white-space:nowrap}
+:root[data-mystery=true] .photo-album-card.unknown div{position:relative;isolation:isolate;overflow:hidden}
+:root[data-mystery=true] .photo-album-card.unknown div:before{content:"";position:absolute;z-index:-1;width:64%;aspect-ratio:1;transform:rotate(-26deg);border-radius:18%;border:1px solid #bfd2e51a;background:linear-gradient(135deg,#c3dcf408,#0b1b2b20)}
+:root[data-mystery=true] .photo-stage.discovered .photo-stage-thumb{border-color:#e5c59688}
+:root[data-mystery=true] .photo-stage-copy strong{margin:0 0 6px}
+:root[data-mystery=true] .photo-reveal-header small{font-size:1rem;font-weight:650;color:#f5f0e7}
+:root[data-mystery=true] .photo-reveal-info h1{color:#f3e3ca}
+
+/* Fixed status geometry: a longer completion caption must not move the art. */
+:root[data-mystery=true] main[data-screen=photo-game] #photo-message,:root[data-mystery=true] main[data-screen=photo-game][data-complete=true] #photo-message{box-sizing:border-box;height:42px;min-height:42px;max-height:42px;display:flex;align-items:center;justify-content:center;padding:0 3px;margin:0;font-size:.95rem;line-height:1.2;text-align:center}
+@media(max-height:680px){:root[data-mystery=true] main[data-screen=photo-game] #photo-message,:root[data-mystery=true] main[data-screen=photo-game][data-complete=true] #photo-message{height:34px;min-height:34px;max-height:34px;font-size:.85rem}}
+
 [data-preview-version]{display:none;text-align:center;color:var(--muted);padding:0 8px 4px;font-size:.72rem}
 body:has(main[data-screen=home]) [data-preview-version]{display:block}
