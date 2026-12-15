@@ -14,5 +14,7 @@ globalThis.FIMETime=Object.freeze({
   if(['SC-D1-E1','SC-D1-E2','SC-D2-E1','SC-D4-E1','SC-D6-E1'].includes(id))return 75;
   return 70;
  },
- advance(day,minute,id,finish=false){const end=this.limit(day);if(!Number.isInteger(minute)||minute<this.start||minute>end)throw Error('Invalid clock');return finish||id==='rest'?end:Math.min(end,minute+this.cost(id))}
+ canFit(day,minute,id){return Number.isInteger(minute)&&minute>=this.start&&minute<=this.limit(day)&&(id==='rest'||minute+this.cost(id)<=this.limit(day))},
+ advanceTest(day,minute,id){if(!Number.isInteger(minute)||minute<this.start||minute>this.limit(day))throw Error('Invalid clock');return id==='rest'?this.limit(day):Math.min(this.limit(day),minute+this.cost(id))},
+ advance(day,minute,id){if(!this.canFit(day,minute,id))throw Error('Action exceeds exploration time');return id==='rest'?this.limit(day):minute+this.cost(id)}
 });
