@@ -983,7 +983,7 @@
       case "home": {
         const recent = state.sessions[state.recent];
         const detail = recent?.mode === "daily" ? recent.dayKey : recent?.mode === "tutorial" || state.tutorialState === "new" ? t.tutorial : label(recent ? puzzles.get(recent.puzzleId) : bestNext());
-        return '<header class="home-top"><span class="progress">' + t.total + " <strong>" + Object.keys(state.cleared).length + "</strong> / " + groups.flat().length + "</span>" + btn("settings", icons.settings, "icon", 'aria-label="' + t.settings + '"') + '</header><section class="hero"><img src="./arrow-mark.svg?_previewAsset=25" width="106" height="106" alt=""><h1 tabindex="-1">' + t.title + "</h1><p>" + t.subtitle + '</p></section><div class="home-actions">' + btn("play", "<strong>" + (recent ? t.resume : t.play) + "</strong><small>" + detail + "</small>", "primary play") + '<a class="v2-entry" href="?v2=1">' + (locale === "ja" ? "\u65B0\u3057\u3044\u30EA\u30DC\u30F3\u307B\u3069\u304D V2 \u3092\u8A66\u3059" : "Try Ribbon V2") + "</a>" + tile("stages", t.stages, t.stageHelp) + '<div class="home-grid">' + tile("daily", t.daily, t.today) + tile("calendar", t.calendar) + tile("records", t.records) + "</div></div>";
+        return '<header class="home-top"><span class="progress">' + t.total + " <strong>" + Object.keys(state.cleared).length + "</strong> / " + groups.flat().length + "</span>" + btn("settings", icons.settings, "icon", 'aria-label="' + t.settings + '"') + '</header><section class="hero"><img src="./arrow-mark.svg?_previewAsset=26" width="106" height="106" alt=""><h1 tabindex="-1">' + t.title + "</h1><p>" + t.subtitle + '</p></section><div class="home-actions">' + btn("play", "<strong>" + (recent ? t.resume : t.play) + "</strong><small>" + detail + "</small>", "primary play") + '<a class="v2-entry" href="?v2=1">' + (locale === "ja" ? "\u65B0\u3057\u3044\u30EA\u30DC\u30F3\u307B\u3069\u304D V2 \u3092\u8A66\u3059" : "Try Ribbon V2") + "</a>" + tile("stages", t.stages, t.stageHelp) + '<div class="home-grid">' + tile("daily", t.daily, t.today) + tile("calendar", t.calendar) + tile("records", t.records) + "</div></div>";
       }
       case "stages": {
         const group = groups[tier];
@@ -1049,7 +1049,7 @@
     const audio = createGameAudio();
     let catalog;
     try {
-      const response = await fetch("./catalog.json?_previewAsset=25");
+      const response = await fetch("./catalog.json?_previewAsset=26");
       if (!response.ok) throw Error("Catalog unavailable");
       catalog = await response.json();
     } catch {
@@ -1346,7 +1346,7 @@
     window.addEventListener("pageshow", clockStart);
     go(loaded.damaged ? "recovery" : "home");
     if (loaded.recovered) feedback.notify(t.recovered);
-    if (!native && "serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=25").catch(() => {
+    if (!native && "serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=26").catch(() => {
     });
   }
 
@@ -1554,7 +1554,7 @@
       }
     });
     showHome();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=25").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=26").catch(() => {
     });
   }
 
@@ -1739,7 +1739,7 @@
       }
     });
     showHome();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=25").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=26").catch(() => {
     });
   }
 
@@ -1908,7 +1908,7 @@
       }
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=25").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=26").catch(() => {
     });
   }
 
@@ -2074,7 +2074,7 @@
       }
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=25").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=26").catch(() => {
     });
   }
 
@@ -2313,20 +2313,20 @@
       }
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=25").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=26").catch(() => {
     });
   }
 
   // app019:C:\Users\User\source\repos\arrow-escape-puzzle-ios\src\app019\v78-tutorial.mjs
   var svg2 = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
 <defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#547b9e"/><stop offset=".65" stop-color="#f0c897"/><stop offset="1" stop-color="#f7e8c9"/></linearGradient><linearGradient id="sea" x2="0" y2="1"><stop stop-color="#74a2ae"/><stop offset="1" stop-color="#244d72"/></linearGradient><linearGradient id="sail"><stop stop-color="#fff2cd"/><stop offset="1" stop-color="#e4c19b"/></linearGradient><radialGradient id="sun"><stop stop-color="#fff3b5"/><stop offset="1" stop-color="#efac67"/></radialGradient></defs>
-<rect width="512" height="512" fill="url(#sky)"/><circle cx="382" cy="132" r="66" fill="url(#sun)"/><path d="M0 267 90 218 162 245 247 195 343 264 432 225 512 263V335H0Z" fill="#69899a" opacity=".67"/><path d="M0 282Q120 266 256 281T512 277V512H0Z" fill="url(#sea)"/><g fill="none" stroke="#ecd5b2" opacity=".65" stroke-linecap="round"><path d="M338 300h89m-70 17h104m-140 20h122m-104 27h92m-290 34h55m-108 24h136m-92 31h75" stroke-width="4"/><path d="M35 325h100m184 99h122m-40 40h65" stroke-width="2"/></g><path d="M130 365h250l-55 48H183Z" fill="#7f4a3d" stroke="#263c50" stroke-width="4"/><path d="M155 379h200" stroke="#f5c49c" stroke-width="5"/><path d="M259 119V365" stroke="#715548" stroke-width="7" stroke-linecap="round"/><path d="M250 137 126 349H250Z" fill="url(#sail)" stroke="#c9a78a" stroke-width="3"/><path d="M269 184 360 349H269Z" fill="#e8a083" stroke="#b76e63" stroke-width="3"/><path d="M260 122q42 3 57 24l-57 7z" fill="#b65e60"/><path d="M159 427q100 23 191 0" fill="none" stroke="#9fc9c6" stroke-width="4" stroke-linecap="round"/></svg>`;
+<rect width="512" height="512" fill="url(#sky)"/><circle cx="382" cy="132" r="80" fill="url(#sun)"/><path d="M0 267 90 218 162 245 247 195 343 264 432 225 512 263V335H0Z" fill="#69899a" opacity=".67"/><path d="M0 282Q120 266 256 281T512 277V512H0Z" fill="url(#sea)"/><g fill="none" stroke="#ecd5b2" opacity=".65" stroke-linecap="round"><path d="M338 300h89m-70 17h104m-140 20h122m-104 27h92m-290 34h55m-108 24h136m-92 31h75" stroke-width="4"/><path d="M35 325h100m184 99h122m-40 40h65" stroke-width="2"/></g><path d="M130 350H380L330 421H180Z" fill="#7f4a3d" stroke="#263c50" stroke-width="4"/><path d="M155 376h200" stroke="#f5c49c" stroke-width="5"/><path d="M259 119V365" stroke="#715548" stroke-width="7" stroke-linecap="round"/><path d="M250 100 150 349H250Z" fill="url(#sail)" stroke="#c9a78a" stroke-width="3"/><path d="M269 170 385 349H269Z" fill="#e8a083" stroke="#b76e63" stroke-width="3"/><path d="M260 122q42 3 57 24l-57 7z" fill="#b65e60"/><path d="M159 427q100 23 191 0" fill="none" stroke="#9fc9c6" stroke-width="4" stroke-linecap="round"/></svg>`;
   var tutorialAsset = { title: "\u5915\u66AE\u308C\u306E\u30E8\u30C3\u30C8", image: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg2) };
-  var tutorialPuzzle = { id: "v78-practice-only", version: 1, difficulty: 0, photoIndex: -1, width: 6, height: 6, artwork: true, palette: ["#9eafc1", "#edbd89", "#6c9eab", "#9b7767"], arrows: [
-    { id: 0, cells: [[0, 0], [1, 0], [2, 0], [2, 1], [1, 1], [0, 1], [0, 2], [1, 2], [2, 2]], photoColor: "#a6b5bd", colorSlot: 0 },
-    { id: 1, cells: [[3, 0], [4, 0], [5, 0], [5, 1], [4, 1], [3, 1], [3, 2], [4, 2], [5, 2]], photoColor: "#e7bd91", colorSlot: 1 },
-    { id: 2, cells: [[2, 3], [1, 3], [0, 3], [0, 4], [1, 4], [2, 4], [2, 5], [1, 5], [0, 5]], photoColor: "#668f9f", colorSlot: 2 },
-    { id: 3, cells: [[3, 3], [4, 3], [5, 3], [5, 4], [4, 4], [3, 4], [3, 5], [4, 5], [5, 5]], photoColor: "#997c73", colorSlot: 3 }
+  var tutorialPuzzle = { id: "v78-practice-only", version: 1, difficulty: 0, photoIndex: -1, width: 12, height: 12, artwork: true, palette: ["#f0d6ab", "#e8a083", "#885344", "#f3c278"], arrows: [
+    { id: 0, cells: [[5, 3], [5, 4], [5, 5], [5, 6], [4, 6], [4, 7], [5, 7]], photoColor: "#f0d6ab", colorSlot: 0 },
+    { id: 1, cells: [[6, 4], [6, 5], [6, 6], [7, 6], [7, 7], [8, 7]], photoColor: "#e8a083", colorSlot: 1 },
+    { id: 2, cells: [[3, 8], [4, 8], [4, 9], [5, 9], [5, 8], [6, 8], [6, 9], [7, 9], [7, 8], [8, 8]], photoColor: "#885344", colorSlot: 2 },
+    { id: 3, cells: [[9, 3], [10, 3], [10, 2], [9, 2], [9, 1], [8, 1], [8, 2], [7, 2], [7, 3], [8, 3], [8, 4], [9, 4]], photoColor: "#f3c278", colorSlot: 3 }
   ] };
 
   // app019:C:\Users\User\source\repos\arrow-escape-puzzle-ios\src\app019\v74-art.mjs
@@ -2838,7 +2838,7 @@
       if (["home", "settings", "difficulty", "level", "stages", "album", "show", "stage-page", "album-page"].includes(a)) transition();
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=25").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=26").catch(() => {
     });
   }
 
