@@ -294,7 +294,7 @@
   var NS = "http://www.w3.org/2000/svg";
   function svg(tag, attributes = {}) {
     const node = document.createElementNS(NS, tag);
-    for (const [key5, value] of Object.entries(attributes)) node.setAttribute(key5, value);
+    for (const [key6, value] of Object.entries(attributes)) node.setAttribute(key6, value);
     return node;
   }
   var center = ([x, y]) => [x + 0.5, y + 0.5];
@@ -331,7 +331,7 @@
     }
     return d;
   }
-  function createBoard(host, puzzle, { activate, label, motion, trial = false, premium = false, material = "silk", revealImage = null }) {
+  function createBoard(host, puzzle, { activate, label, motion, trial = false, premium = false, material = "silk", revealImage = null, mosaic = false }) {
     const image = svg("svg", { viewBox: "0 0 " + puzzle.width + " " + puzzle.height, "aria-label": label() });
     const guides = svg("g", { "aria-hidden": "true" }), layer = svg("g");
     const groups = /* @__PURE__ */ new Map(), paths = /* @__PURE__ */ new Map();
@@ -343,7 +343,7 @@
     const line = art2 ? (pts) => rounded(pts, 0.4) : trial ? rounded : pathData;
     const slot = (a) => a.colorSlot ?? a.id % colors.length;
     const ribbonColor = (a) => a.photoColor ?? puzzle.palette?.[slot(a)];
-    host.dataset.material = "ribbon";
+    host.dataset.material = mosaic ? "mosaic" : "ribbon";
     host.dataset.dense = String(dense);
     const effects = svg("g", { class: "escape-effects", "aria-hidden": "true" });
     for (let y = 0; y < puzzle.height; y++) for (let x = 0; x < puzzle.width; x++) guides.append(svg("circle", { cx: x + 0.5, cy: y + 0.5, r: 0.045, class: "grid-dot" }));
@@ -374,6 +374,27 @@
     }
     image.append(guides, layer, effects);
     host.replaceChildren(image);
+    function mosaicSurface(points) {
+      const g = svg("g", { class: "mosaic-surface", "aria-hidden": "true" });
+      const shadow = svg("path", { class: "mosaic-shadow" }), edge = svg("path", { class: "mosaic-edge" }), body = svg("path", { class: "mosaic-body" }), tiles = svg("g", { class: "mosaic-cells" }), tip = svg("path", { class: "mosaic-tip" });
+      g.append(shadow, edge, body, tiles, tip);
+      function paint(pts) {
+        const d = rounded(pts, 0.18);
+        for (const el2 of [shadow, edge, body]) el2.setAttribute("d", d);
+        const cells = pts.slice(0, -1);
+        while (tiles.children.length < cells.length) tiles.append(svg("rect", { width: 0.65, height: 0.65, rx: 0.09, class: "mosaic-cell" }));
+        while (tiles.children.length > cells.length) tiles.lastChild.remove();
+        cells.forEach(([x2, y2], i) => {
+          tiles.children[i].setAttribute("x", x2 - 0.325);
+          tiles.children[i].setAttribute("y", y2 - 0.325);
+        });
+        const [x, y] = pts.at(-1), [px, py] = pts.at(-2), l = Math.hypot(x - px, y - py) || 1, dx = (x - px) / l, dy = (y - py) / l;
+        const at = (u, v) => [x + dx * u - dy * v, y + dy * u + dx * v];
+        tip.setAttribute("d", pathData([at(-0.24, -0.29), at(0.28, 0), at(-0.24, 0.29)]) + "Z");
+      }
+      paint(points);
+      return { g, paint };
+    }
     for (const a of puzzle.arrows) {
       const points = a.cells.map(center);
       paths.set(a.id, points);
@@ -381,10 +402,11 @@
       const shape2 = headShape(x, y, dx, dy, half);
       const d = line(points);
       const group = svg("g", { class: "arrow " + colors[slot(a)], role: "button", tabindex: "0", "aria-label": label(a), "data-arrow": a.id });
-      if (art2) group.style.color = ribbonColor(a);
-      if (premium) group.append(satinGroup(points, ribbonColor(a), material).g);
+      if (art2) group.style.color = mosaic ? "color-mix(in srgb, " + ribbonColor(a) + " 88%, #dce6ef)" : ribbonColor(a);
+      if (mosaic) group.append(mosaicSurface(points).g);
+      else if (premium) group.append(satinGroup(points, ribbonColor(a), material).g);
       else if (art2) group.append(svg("path", { d, class: "art-ribbon-shadow" }));
-      if (!premium) group.append(svg("path", { d, class: "ribbon-edge" }), svg("path", { d, class: "shaft" }), svg("path", { d, class: "ribbon-sheen" }), svg("path", { d: foldData(points, half), class: "ribbon-fold" }), svg("path", { d: tailShape(points, half), class: "ribbon-tail" }), svg("path", { d: pathData(shape2) + "Z", class: "tip ribbon-tip" }), svg("path", { d: directionMark(x, y, dx, dy, half), class: "ribbon-direction" }));
+      if (!premium && !mosaic) group.append(svg("path", { d, class: "ribbon-edge" }), svg("path", { d, class: "shaft" }), svg("path", { d, class: "ribbon-sheen" }), svg("path", { d: foldData(points, half), class: "ribbon-fold" }), svg("path", { d: tailShape(points, half), class: "ribbon-tail" }), svg("path", { d: pathData(shape2) + "Z", class: "tip ribbon-tip" }), svg("path", { d: directionMark(x, y, dx, dy, half), class: "ribbon-direction" }));
       group.addEventListener("click", (e) => {
         if (e.detail === 0) activate(a.id);
       });
@@ -444,7 +466,7 @@
       const travel = Math.ceil(edge) + points.length + 1;
       for (let i = 1; i <= travel + 1; i++) track.push([x + dx * i, y + dy * i]);
       const flight = svg("g", { class: "escape-flight " + color });
-      if (art2) flight.style.color = ribbonColor(arrow);
+      if (art2) flight.style.color = mosaic ? "color-mix(in srgb, " + ribbonColor(arrow) + " 88%, #dce6ef)" : ribbonColor(arrow);
       const halo = svg("path", { class: "escape-halo" });
       const edgePath = svg("path", { class: "ribbon-edge" });
       const ghost = svg("path", { class: "shaft escape-shaft" });
@@ -453,7 +475,7 @@
       const tail = svg("path", { class: "ribbon-tail" });
       const head = svg("path", { class: "tip ribbon-tip escape-head" });
       const mark2 = svg("path", { class: "ribbon-direction" });
-      const satin = premium ? satinGroup(points, ribbonColor(arrow), material) : null;
+      const satin = mosaic ? mosaicSurface(points) : premium ? satinGroup(points, ribbonColor(arrow), material) : null;
       if (satin) flight.append(satin.g);
       else flight.append(halo, edgePath, ghost, sheen, folds, tail, head, mark2);
       effects.append(flight);
@@ -512,10 +534,10 @@
   }
 
   // app019:C:\Users\User\source\repos\arrow-escape-puzzle-ios\src\lib\migration.mjs
-  function createVersionedStore({ store, key: key5, currentVersion, validators, migrations = {}, createInitial }) {
+  function createVersionedStore({ store, key: key6, currentVersion, validators, migrations = {}, createInitial }) {
     if (!store || !["getItem", "setItem", "removeItem"].every((x) => typeof store[x] === "function"))
       throw new TypeError("Migration: Storage API required");
-    if (typeof key5 !== "string" || !/^[A-Za-z0-9_.-]{3,160}$/.test(key5))
+    if (typeof key6 !== "string" || !/^[A-Za-z0-9_.-]{3,160}$/.test(key6))
       throw new Error("Migration: valid namespaced storage key required");
     if (!Number.isSafeInteger(currentVersion) || currentVersion < 1) throw new Error("Migration: invalid current version");
     if (!validators || typeof validators !== "object" || typeof validators[currentVersion] !== "function" || typeof createInitial !== "function") throw new Error("Migration: validators and initializer required");
@@ -530,7 +552,7 @@
       try {
         state = JSON.parse(raw);
       } catch {
-        throw new Error("Migration: malformed stored JSON: " + key5);
+        throw new Error("Migration: malformed stored JSON: " + key6);
       }
       if (!Number.isSafeInteger(state?.version) || state.version < 1) throw new Error("Migration: missing/invalid version");
       return state;
@@ -553,17 +575,17 @@
     function migrateAndCommit(raw) {
       const result = evaluate(raw);
       if (!result.changed) return result.state;
-      const backupKey = key5 + ".before-v" + result.originalVersion + "-to-v" + currentVersion;
+      const backupKey = key6 + ".before-v" + result.originalVersion + "-to-v" + currentVersion;
       const existingBackup = store.getItem(backupKey);
       if (existingBackup !== null && existingBackup !== raw)
         throw new Error("Migration: existing rollback backup differs, refusing overwrite");
       if (existingBackup === null) store.setItem(backupKey, raw);
-      store.setItem(key5, JSON.stringify(result.state));
+      store.setItem(key6, JSON.stringify(result.state));
       return result.state;
     }
     return {
       read() {
-        const raw = store.getItem(key5);
+        const raw = store.getItem(key6);
         if (raw === null) {
           const initial = createInitial();
           check2(initial, currentVersion);
@@ -572,7 +594,7 @@
         return migrateAndCommit(raw);
       },
       previewMigration() {
-        const raw = store.getItem(key5);
+        const raw = store.getItem(key6);
         if (raw === null) {
           const initial = createInitial();
           check2(initial, currentVersion);
@@ -583,7 +605,7 @@
       },
       write(state) {
         check2(state, currentVersion);
-        store.setItem(key5, JSON.stringify(state));
+        store.setItem(key6, JSON.stringify(state));
         return state;
       },
       importJson(raw) {
@@ -596,10 +618,10 @@
         return JSON.stringify(this.read(), null, 2);
       },
       clear() {
-        store.removeItem(key5);
+        store.removeItem(key6);
       },
       backupKeyFor(version) {
-        return key5 + ".before-v" + version + "-to-v" + currentVersion;
+        return key6 + ".before-v" + version + "-to-v" + currentVersion;
       }
     };
   }
@@ -618,15 +640,15 @@
     if (!(date instanceof Date) || !Number.isFinite(+date)) throw new RangeError("Invalid date");
     return [String(date.getFullYear()).padStart(4, "0"), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
   }
-  function dayIndex(key5) {
-    if (typeof key5 !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(key5)) throw new RangeError("Invalid day");
-    const d = /* @__PURE__ */ new Date(key5 + "T00:00:00Z");
-    if (!Number.isFinite(+d) || d.toISOString().slice(0, 10) !== key5) throw new RangeError("Invalid day");
+  function dayIndex(key6) {
+    if (typeof key6 !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(key6)) throw new RangeError("Invalid day");
+    const d = /* @__PURE__ */ new Date(key6 + "T00:00:00Z");
+    if (!Number.isFinite(+d) || d.toISOString().slice(0, 10) !== key6) throw new RangeError("Invalid day");
     return +d / DAY;
   }
-  function shiftDay(key5, delta) {
+  function shiftDay(key6, delta) {
     if (!Number.isSafeInteger(delta)) throw new RangeError("Invalid day offset");
-    const result = new Date((dayIndex(key5) + delta) * DAY).toISOString();
+    const result = new Date((dayIndex(key6) + delta) * DAY).toISOString();
     if (!/^\d{4}-/.test(result)) throw new RangeError("Invalid result");
     return result.slice(0, 10);
   }
@@ -678,23 +700,23 @@
       check(["new", "seen"].includes(s.tutorialState));
       check(["auto", "ja", "en"].includes(s.settings.language) && ["system", "light", "dark"].includes(s.settings.theme));
       for (const k of ["sound", "vibration", "motion"]) check(typeof s.settings[k] === "boolean");
-      for (const [key5, session] of Object.entries(s.sessions)) {
+      for (const [key6, session] of Object.entries(s.sessions)) {
         check(object(session) && typeof session.id === "string" && session.id.length > 0);
         const puzzle = puzzles.get(session.puzzleId);
-        check(puzzle && sessionKey(session) === key5 && Array.isArray(session.removedIds) && session.removedIds.length < puzzle.arrows.length && session.status === "active");
+        check(puzzle && sessionKey(session) === key6 && Array.isArray(session.removedIds) && session.removedIds.length < puzzle.arrows.length && session.status === "active");
         check(["misses", "hints", "activeMs"].every((k) => nat(session[k])));
-        check(session.mode === "daily" ? dailyPuzzle(catalog, key5)?.id === puzzle.id : session.dayKey === null && (session.mode === "classic" ? classic.has(key5) : session.mode === "tutorial" && key5 === catalog.tutorial.id));
+        check(session.mode === "daily" ? dailyPuzzle(catalog, key6)?.id === puzzle.id : session.dayKey === null && (session.mode === "classic" ? classic.has(key6) : session.mode === "tutorial" && key6 === catalog.tutorial.id));
         check(replay(puzzle, session.removedIds));
       }
-      for (const [key5, r] of Object.entries(s.cleared)) check(classic.has(key5) && validResult(r));
-      for (const [key5, r] of Object.entries(s.daily)) check(dailyPuzzle(catalog, key5) && validResult(r));
+      for (const [key6, r] of Object.entries(s.cleared)) check(classic.has(key6) && validResult(r));
+      for (const [key6, r] of Object.entries(s.daily)) check(dailyPuzzle(catalog, key6) && validResult(r));
       check(s.recent === null || typeof s.recent === "string" && Object.hasOwn(s.sessions, s.recent));
       check(object(s.adState) && ["pending", "lastBreak", "highWater"].every((k) => nat(s.adState[k])) && s.adState.lastBreak <= s.adState.highWater);
     }
     const primary = createVersionedStore({ store: storage, key: SAVE_KEY, currentVersion: 1, validators: { 1: validate }, createInitial: initial });
     const backupKey = SAVE_KEY + ".previous";
     let raw = null, storedRaw = null, locked = false;
-    function load5() {
+    function load6() {
       try {
         storedRaw = storage.getItem(SAVE_KEY);
         if (storedRaw === null && storage.getItem(backupKey) !== null) throw Error("Primary save is missing");
@@ -722,7 +744,7 @@
       }
     }
     return {
-      load: load5,
+      load: load6,
       puzzles,
       save(state) {
         if (locked || storage.getItem(SAVE_KEY) !== storedRaw) throw Error("Save needs recovery or reload");
@@ -745,18 +767,18 @@
     };
   }
   function complete(state, session, now = Date.now()) {
-    const key5 = sessionKey(session);
-    if (state.sessions[key5]?.id !== session.id) return { changed: false, opportunity: false };
-    delete state.sessions[key5];
-    if (state.recent === key5) state.recent = Object.keys(state.sessions).at(-1) ?? null;
+    const key6 = sessionKey(session);
+    if (state.sessions[key6]?.id !== session.id) return { changed: false, opportunity: false };
+    delete state.sessions[key6];
+    if (state.recent === key6) state.recent = Object.keys(state.sessions).at(-1) ?? null;
     if (session.mode === "tutorial") {
       state.tutorialState = "seen";
       return { changed: true, opportunity: false };
     }
     const table = session.mode === "daily" ? state.daily : state.cleared;
-    const prior = table[key5];
+    const prior = table[key6];
     const perfect = session.misses === 0;
-    table[key5] = { id: prior?.id ?? session.id, ms: Math.min(prior?.ms ?? Infinity, session.activeMs), perfect: perfect || Boolean(prior?.perfect) };
+    table[key6] = { id: prior?.id ?? session.id, ms: Math.min(prior?.ms ?? Infinity, session.activeMs), perfect: perfect || Boolean(prior?.perfect) };
     if (prior || session.mode !== "classic") return { changed: true, opportunity: false };
     const ad = state.adState;
     const count = Object.keys(state.cleared).length;
@@ -923,7 +945,7 @@
     locked: ["\u672A\u89E3\u653E", "Locked"],
     loadError: ["\u30D1\u30BA\u30EB\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u30DA\u30FC\u30B8\u3092\u518D\u8AAD\u307F\u8FBC\u307F\u3057\u3066\u304F\u3060\u3055\u3044\u3002", "Could not load puzzles. Reload the page to try again."]
   };
-  var translations = Object.fromEntries(["ja", "en"].map((lang, i) => [lang, Object.fromEntries(Object.entries(pairs).map(([key5, values]) => [key5, values[i]]))]));
+  var translations = Object.fromEntries(["ja", "en"].map((lang, i) => [lang, Object.fromEntries(Object.entries(pairs).map(([key6, values]) => [key6, values[i]]))]));
   var levels = { ja: ["\u304B\u3093\u305F\u3093", "\u3075\u3064\u3046", "\u3080\u305A\u304B\u3057\u3044", "\u4E0A\u7D1A", "\u6FC0\u30E0\u30BA"], en: ["Easy", "Normal", "Hard", "Expert", "Extreme"] };
 
   // app019:C:\Users\User\source\repos\arrow-escape-puzzle-ios\src\app019\screens.mjs
@@ -938,7 +960,7 @@
       case "home": {
         const recent = state.sessions[state.recent];
         const detail = recent?.mode === "daily" ? recent.dayKey : recent?.mode === "tutorial" || state.tutorialState === "new" ? t.tutorial : label(recent ? puzzles.get(recent.puzzleId) : bestNext());
-        return '<header class="home-top"><span class="progress">' + t.total + " <strong>" + Object.keys(state.cleared).length + "</strong> / " + groups.flat().length + "</span>" + btn("settings", icons.settings, "icon", 'aria-label="' + t.settings + '"') + '</header><section class="hero"><img src="./arrow-mark.svg?_previewAsset=8" width="106" height="106" alt=""><h1 tabindex="-1">' + t.title + "</h1><p>" + t.subtitle + '</p></section><div class="home-actions">' + btn("play", "<strong>" + (recent ? t.resume : t.play) + "</strong><small>" + detail + "</small>", "primary play") + '<a class="v2-entry" href="?v2=1">' + (locale === "ja" ? "\u65B0\u3057\u3044\u30EA\u30DC\u30F3\u307B\u3069\u304D V2 \u3092\u8A66\u3059" : "Try Ribbon V2") + "</a>" + tile("stages", t.stages, t.stageHelp) + '<div class="home-grid">' + tile("daily", t.daily, t.today) + tile("calendar", t.calendar) + tile("records", t.records) + "</div></div>";
+        return '<header class="home-top"><span class="progress">' + t.total + " <strong>" + Object.keys(state.cleared).length + "</strong> / " + groups.flat().length + "</span>" + btn("settings", icons.settings, "icon", 'aria-label="' + t.settings + '"') + '</header><section class="hero"><img src="./arrow-mark.svg?_previewAsset=9" width="106" height="106" alt=""><h1 tabindex="-1">' + t.title + "</h1><p>" + t.subtitle + '</p></section><div class="home-actions">' + btn("play", "<strong>" + (recent ? t.resume : t.play) + "</strong><small>" + detail + "</small>", "primary play") + '<a class="v2-entry" href="?v2=1">' + (locale === "ja" ? "\u65B0\u3057\u3044\u30EA\u30DC\u30F3\u307B\u3069\u304D V2 \u3092\u8A66\u3059" : "Try Ribbon V2") + "</a>" + tile("stages", t.stages, t.stageHelp) + '<div class="home-grid">' + tile("daily", t.daily, t.today) + tile("calendar", t.calendar) + tile("records", t.records) + "</div></div>";
       }
       case "stages": {
         const group = groups[tier];
@@ -988,7 +1010,7 @@
       }
       case "settings": {
         const check2 = (k) => '<label class="option-row">' + t[k] + '<input type="checkbox" data-setting="' + k + '" ' + (state.settings[k] ? "checked" : "") + "></label>";
-        const select = (k, options) => '<label class="option-row">' + t[k] + '<select data-setting="' + k + '">' + Object.entries(options).map(([key5, value]) => '<option value="' + key5 + '" ' + (state.settings[k] === key5 ? "selected" : "") + ">" + value + "</option>").join("") + "</select></label>";
+        const select = (k, options) => '<label class="option-row">' + t[k] + '<select data-setting="' + k + '">' + Object.entries(options).map(([key6, value]) => '<option value="' + key6 + '" ' + (state.settings[k] === key6 ? "selected" : "") + ">" + value + "</option>").join("") + "</select></label>";
         return heading(t.settings) + '<div class="settings-card">' + select("language", { auto: t.system, ja: "\u65E5\u672C\u8A9E", en: "English" }) + select("theme", { system: t.system, light: t.light, dark: t.dark }) + check2("sound") + check2("vibration") + check2("motion") + '</div><div class="settings-card">' + btn("tutorial", t.tutorial, "setting-link") + btn("buy", t.ads, "setting-link", "disabled") + btn("restore", t.restore, "setting-link", "disabled") + '<p class="footnote">' + t.webPurchase + '</p></div><div class="settings-card"><a id="privacy-link" href="https://arakiyuuta0314-sketch.github.io/app-legal-pages/privacy/" target="_blank" rel="noopener noreferrer">' + t.privacy + '</a><a id="support-link" href="https://arakiyuuta0314-sketch.github.io/" target="_blank" rel="noopener noreferrer">' + t.support + '</a><p class="footnote">' + t.version + " 1.0</p></div>";
       }
       case "recovery":
@@ -1004,7 +1026,7 @@
     const audio = createGameAudio();
     let catalog;
     try {
-      const response = await fetch("./catalog.json?_previewAsset=8");
+      const response = await fetch("./catalog.json?_previewAsset=9");
       if (!response.ok) throw Error("Catalog unavailable");
       catalog = await response.json();
     } catch {
@@ -1110,11 +1132,11 @@
     }
     function begin(p, mode = "classic", day = null, from = "home") {
       if (!p) return;
-      const key5 = day ?? p.id, next = state.sessions[key5] ?? newSession(p, mode, day);
+      const key6 = day ?? p.id, next = state.sessions[key6] ?? newSession(p, mode, day);
       if (!edit((s) => {
-        delete s.sessions[key5];
-        s.sessions[key5] = next;
-        s.recent = key5;
+        delete s.sessions[key6];
+        s.sessions[key6] = next;
+        s.recent = key6;
       })) return;
       puzzle = p;
       session = next;
@@ -1278,15 +1300,15 @@
         root.querySelector("#range")?.focus();
         return;
       }
-      const key5 = e.target.dataset.setting;
-      if (!key5) return;
+      const key6 = e.target.dataset.setting;
+      if (!key6) return;
       const value = e.target.type === "checkbox" ? e.target.checked : e.target.value;
       if (edit((s) => {
-        s.settings[key5] = value;
+        s.settings[key6] = value;
       })) {
-        if (key5 === "sound" && !value) audio.stop();
+        if (key6 === "sound" && !value) audio.stop();
         draw();
-        root.querySelector('[data-setting="' + key5 + '"]')?.focus();
+        root.querySelector('[data-setting="' + key6 + '"]')?.focus();
       }
     });
     function background() {
@@ -1301,7 +1323,7 @@
     window.addEventListener("pageshow", clockStart);
     go(loaded.damaged ? "recovery" : "home");
     if (loaded.recovered) feedback.notify(t.recovered);
-    if (!native && "serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=8").catch(() => {
+    if (!native && "serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=9").catch(() => {
     });
   }
 
@@ -1509,7 +1531,7 @@
       }
     });
     showHome();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=8").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=9").catch(() => {
     });
   }
 
@@ -1694,7 +1716,7 @@
       }
     });
     showHome();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=8").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=9").catch(() => {
     });
   }
 
@@ -1863,7 +1885,7 @@
       }
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=8").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=9").catch(() => {
     });
   }
 
@@ -1919,7 +1941,7 @@
       screen = "home";
       locked = false;
       root.dataset.screen = "photo-home";
-      root.innerHTML = '<header class="photo-top"><a href="?v4=1">\u2039 V4\u3068\u6BD4\u8F03</a><span>ART REVEAL \xB7 V5</span></header><div class="photo-hero"><div class="photo-emblem" aria-hidden="true"><i></i><i></i><i></i><i></i><b>?</b></div><p class="photo-kicker">RIBBON \xB7 REVEAL</p><h1>\u30EA\u30DC\u30F3\u306E\u5411\u3053\u3046\u306B</h1><p>\u307B\u3069\u304F\u3068\u3001\u6B63\u4F53\u304C\u73FE\u308C\u308B\u3002</p></div><div class="photo-home-actions">' + btn2(state.session ? "resume" : "stage:" + next().id, state.session ? "\u7D9A\u304D\u304B\u3089" : "\u7D75\u3092\u898B\u3064\u3051\u308B", "photo-primary") + btn2("stages", "\u7D75\u3092\u9078\u3076", "photo-secondary") + btn2("album", "\u767A\u898B\u30A2\u30EB\u30D0\u30E0\u3000" + state.done.length + " / " + v5Catalog.length, "photo-secondary") + '</div><p class="photo-caption">5\u3064\u306E\u672A\u77E5\u306E\u7D75\u3002\u7B54\u3048\u3092\u60F3\u50CF\u3057\u3066\u3001\u6700\u5F8C\u306E\u4E00\u672C\u3092\u307B\u3069\u3053\u3046\u3002</p>';
+      root.innerHTML = '<header class="photo-top"><a href="?v4=1">\u2039 V4\u3068\u6BD4\u8F03</a><a href="?v6=1">\u7D75\u306E\u6B63\u4F53 V6</a></header><div class="photo-hero"><div class="photo-emblem" aria-hidden="true"><i></i><i></i><i></i><i></i><b>?</b></div><p class="photo-kicker">RIBBON \xB7 REVEAL</p><h1>\u30EA\u30DC\u30F3\u306E\u5411\u3053\u3046\u306B</h1><p>\u307B\u3069\u304F\u3068\u3001\u6B63\u4F53\u304C\u73FE\u308C\u308B\u3002</p></div><div class="photo-home-actions">' + btn2(state.session ? "resume" : "stage:" + next().id, state.session ? "\u7D9A\u304D\u304B\u3089" : "\u7D75\u3092\u898B\u3064\u3051\u308B", "photo-primary") + btn2("stages", "\u7D75\u3092\u9078\u3076", "photo-secondary") + btn2("album", "\u767A\u898B\u30A2\u30EB\u30D0\u30E0\u3000" + state.done.length + " / " + v5Catalog.length, "photo-secondary") + '</div><p class="photo-caption">5\u3064\u306E\u672A\u77E5\u306E\u7D75\u3002\u7B54\u3048\u3092\u60F3\u50CF\u3057\u3066\u3001\u6700\u5F8C\u306E\u4E00\u672C\u3092\u307B\u3069\u3053\u3046\u3002</p>';
     }
     function stages() {
       screen = "stages";
@@ -2029,13 +2051,173 @@
       }
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=8").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=9").catch(() => {
+    });
+  }
+
+  // app019:C:\Users\User\source\repos\arrow-escape-puzzle-ios\src\app019\v6-trial.mjs
+  var key5 = "app019.mosaic-mystery.1";
+  var titles3 = ["\u3072\u3068\u3064\u306E\u304B\u305F\u3061", "\u3075\u305F\u3064\u306E\u8272", "\u304B\u305F\u3061\u306E\u79D8\u5BC6", "\u5C0F\u3055\u306A\u65E5\u5E38", "\u5B63\u7BC0\u306E\u666F\u8272"];
+  var blank3 = () => ({ version: 1, done: [], session: null });
+  function load5() {
+    try {
+      const s = JSON.parse(localStorage.getItem(key5));
+      if (s?.version === 1 && Array.isArray(s.done) && s.done.every((id) => v5Catalog.some((p) => p.id === id)) && (!s.session || v5Catalog.some((p) => p.id === s.session.id && Array.isArray(s.session.removed) && s.session.removed.length < p.arrows.length && replay(p, s.session.removed) && Number.isInteger(s.session.misses) && s.session.misses >= 0))) return s;
+    } catch {
+    }
+    return blank3();
+  }
+  function startV6() {
+    const root = document.querySelector("main"), banner = document.querySelector("#banner"), audio = createGameAudio();
+    let state = load5(), puzzle, view, screen = "home", locked = false;
+    const settings = { sound: false, vibration: false, motion: true };
+    try {
+      const old = JSON.parse(localStorage.getItem("arrow-escape-puzzle.app019"));
+      for (const k of Object.keys(settings)) if (typeof old?.settings?.[k] === "boolean") settings[k] = old.settings[k];
+    } catch {
+    }
+    const motion = () => motionEnabled(settings);
+    document.documentElement.lang = "ja";
+    document.documentElement.dataset.photo = "true";
+    document.documentElement.dataset.aligned = "true";
+    document.documentElement.dataset.mystery = "true";
+    document.documentElement.dataset.theme = "dark";
+    document.documentElement.dataset.motion = settings.motion ? "on" : "off";
+    document.title = "\u7D75\u306E\u6B63\u4F53 \xB7 \u30A2\u30FC\u30C8\u30D1\u30BA\u30EB";
+    banner.hidden = true;
+    const save = () => {
+      try {
+        localStorage.setItem(key5, JSON.stringify(state));
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    const btn2 = (act, label, cls = "") => '<button data-photo-action="' + act + '" class="' + cls + '">' + label + "</button>";
+    const head = (title, act = "home") => '<header class="photo-header">' + btn2(act, "\u2039", "photo-back") + "<h1>" + title + "</h1><span></span></header>";
+    const num = (p) => String(p.photoIndex + 1).padStart(2, "0");
+    const next = () => v5Catalog.find((p) => !state.done.includes(p.id)) ?? v5Catalog[0];
+    const img = (p, cls = "", alt = "") => '<img class="' + cls + '" src="' + v5Assets[p.photoIndex].image + '" alt="' + alt + '" draggable="false">';
+    function home() {
+      screen = "home";
+      locked = false;
+      root.dataset.screen = "photo-home";
+      root.innerHTML = '<header class="photo-top"><a href="?v5=1">\u2039 V5\u3068\u6BD4\u8F03</a><span>ART MYSTERY \xB7 V6</span></header><div class="photo-hero"><div class="mystery-emblem" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b>?</b></div><p class="photo-kicker">MOSAIC \xB7 MYSTERY</p><h1>\u7D75\u306E\u6B63\u4F53</h1><p>\u3059\u3079\u3066\u6D88\u3059\u3068\u3001\u7D75\u304C\u73FE\u308C\u308B\u3002</p></div><div class="photo-home-actions">' + btn2(state.session ? "resume" : "stage:" + next().id, state.session ? "\u7D9A\u304D\u304B\u3089" : "\u7D75\u3092\u898B\u3064\u3051\u308B", "photo-primary") + btn2("stages", "\u7D75\u3092\u9078\u3076", "photo-secondary") + btn2("album", "\u767A\u898B\u30A2\u30EB\u30D0\u30E0\u3000" + state.done.length + " / " + v5Catalog.length, "photo-secondary") + '</div><p class="photo-caption">5\u3064\u306E\u672A\u77E5\u306E\u7D75\u3002\u3059\u3079\u3066\u306E\u30D4\u30FC\u30B9\u3092\u6D88\u3059\u3068\u3001\u5B8C\u6210\u753B\u50CF\u304C\u73FE\u308C\u307E\u3059\u3002</p>';
+    }
+    function stages() {
+      screen = "stages";
+      root.dataset.screen = "photo-stages";
+      root.innerHTML = head("\u7D75\u3092\u9078\u3076") + '<p class="photo-caption">\u5358\u4F53\u306E\u56F3\u67C4\u304B\u3089\u3001\u5E83\u304C\u308B\u4E00\u679A\u7D75\u3078\u3002</p><div class="photo-stage-list">' + v5Catalog.map((p) => '<button data-photo-action="stage:' + p.id + '" class="photo-stage"><div class="photo-stage-thumb">' + (state.done.includes(p.id) ? img(p, "", v5Assets[p.photoIndex].title) : "<span>?</span>") + "</div><div><small>SCENE " + num(p) + "</small><strong>" + titles3[p.photoIndex] + "</strong><small>" + p.arrows.length + " \u500B\u306E\u30D4\u30FC\u30B9" + (state.done.includes(p.id) ? " \xB7 \u767A\u898B\u6E08\u307F" : "") + "</small></div><b>\u203A</b></button>").join("") + "</div>";
+    }
+    function album() {
+      screen = "album";
+      root.dataset.screen = "photo-album";
+      root.innerHTML = head("\u767A\u898B\u30A2\u30EB\u30D0\u30E0") + '<p class="photo-caption">' + state.done.length + " / " + v5Catalog.length + ' \u679A\u767A\u898B</p><div class="photo-album-grid">' + v5Catalog.map((p) => state.done.includes(p.id) ? '<button class="photo-album-card" data-photo-action="show:' + p.id + '">' + img(p, "", v5Assets[p.photoIndex].title) + "<span>" + v5Assets[p.photoIndex].title + "</span></button>" : '<div class="photo-album-card unknown"><div>?</div><span>\u672A\u767A\u898B ' + num(p) + "</span></div>").join("") + "</div>";
+    }
+    function start2(p, restore = false) {
+      if (!p) return;
+      if (!restore && state.session?.id !== p.id) {
+        if (state.session && !confirm("\u5225\u306E\u7D75\u3092\u59CB\u3081\u307E\u3059\u304B\uFF1F \u73FE\u5728\u306E\u9014\u4E2D\u7D4C\u904E\u306F\u7D42\u4E86\u3057\u307E\u3059\u3002")) return;
+        state.session = { id: p.id, removed: [], misses: 0 };
+      }
+      if (!save()) {
+        home();
+        return;
+      }
+      puzzle = p;
+      locked = false;
+      screen = "game";
+      root.dataset.screen = "photo-game";
+      root.innerHTML = head("SCENE " + num(p)) + '<div class="photo-meter"><span>\u6B8B\u308A <b id="photo-remaining"></b></span><span id="photo-pct"></span><span>\u30DF\u30B9 <b id="photo-miss"></b></span></div><div class="photo-progress"><i id="photo-progress"></i></div><section class="photo-scene" style="--ratio:' + p.width / p.height + ";--cols:" + p.width + ";--rows:" + p.height + '"><div id="board" tabindex="-1"></div></section><p id="photo-message" role="status">\u3069\u3093\u306A\u7D75\u304C\u73FE\u308C\u308B\uFF1F</p><div class="photo-controls">' + btn2("hint", "\u30D2\u30F3\u30C8") + btn2("zoom", "\u62E1\u5927") + btn2("fit", "\u5168\u4F53") + btn2("reset", "\u3084\u308A\u76F4\u3057") + "</div>";
+      view = createBoard(root.querySelector("#board"), p, { activate: attempt, label: (a) => a ? "\u30D4\u30FC\u30B9 " + (a.id + 1) + " " + direction(a.cells).join(",") : "\u30E2\u30B6\u30A4\u30AF\u76E4\u9762", motion, trial: true, mosaic: true });
+      for (const id of state.session.removed) view.remove(p.arrows.find((a) => a.id === id));
+      update();
+    }
+    function update() {
+      const s = state.session, total = puzzle.arrows.reduce((n, a) => n + a.cells.length, 0), removed = s.removed.reduce((n, id) => n + puzzle.arrows.find((a) => a.id === id).cells.length, 0), t = removed / total, percent = Math.round(t * 100);
+      root.querySelector("#photo-remaining").textContent = puzzle.arrows.length - s.removed.length;
+      root.querySelector("#photo-pct").textContent = percent + "%";
+      root.querySelector("#photo-miss").textContent = s.misses;
+      root.querySelector("#photo-progress").style.width = percent + "%";
+    }
+    function attempt(id) {
+      if (screen !== "game" || locked) return;
+      const s = state.session, b = board(puzzle, s.removed), a = b.arrows.find((a2) => a2.id === id);
+      if (!a) return;
+      const obstruction2 = b.blocker(a);
+      view.clearMarks();
+      if (obstruction2) {
+        s.misses++;
+        save();
+        update();
+        view.mark(a, obstruction2);
+        root.querySelector("#photo-message").textContent = "\u5148\u306B\u9032\u8DEF\u3092\u7A7A\u3051\u3088\u3046";
+        return;
+      }
+      const before = s.removed.slice();
+      s.removed.push(id);
+      const finish = s.removed.length === puzzle.arrows.length;
+      if (!finish && !save()) {
+        s.removed = before;
+        root.querySelector("#photo-message").textContent = "\u4FDD\u5B58\u3067\u304D\u307E\u305B\u3093";
+        return;
+      }
+      view.remove(a, true);
+      update();
+      root.querySelector("#photo-message").textContent = finish ? "\u7D75\u304C\u73FE\u308C\u308B\u2026" : s.removed.length === puzzle.arrows.length - 1 ? "\u3042\u30681\u30D4\u30FC\u30B9\u3067\u7D75\u304C\u73FE\u308C\u308B\uFF01" : "\u3069\u3093\u306A\u7D75\u304C\u73FE\u308C\u308B\uFF1F";
+      if (settings.sound) void audio.play(settings, finish ? [523, 659, 784] : [523, 659], { duration: 0.09, volume: 0.045 });
+      vibrate(settings, finish ? [20, 30, 20] : 10);
+      if (finish) {
+        const p = puzzle, previous = state.done;
+        locked = true;
+        state.done = [.../* @__PURE__ */ new Set([...previous, p.id])];
+        state.session = null;
+        if (!save()) {
+          state.done = previous;
+          state.session = { id: p.id, removed: before, misses: s.misses };
+          start2(p, true);
+          return;
+        }
+        setTimeout(() => reveal(p), motion() ? 430 : 0);
+      }
+    }
+    function reveal(p, fromAlbum = false) {
+      screen = "clear";
+      locked = false;
+      root.dataset.screen = "photo-clear";
+      const asset = v5Assets[p.photoIndex], n = v5Catalog[p.photoIndex + 1];
+      root.innerHTML = '<section class="photo-reveal"><div class="photo-reveal-back" aria-hidden="true">' + img(p) + '</div><header class="photo-reveal-header">' + btn2(fromAlbum ? "album" : "home", "\u2039", "photo-back") + "<small>" + (fromAlbum ? "\u30A2\u30EB\u30D0\u30E0" : "\u767A\u898B\uFF01") + " \xB7 SCENE " + num(p) + '</small><span></span></header><div class="photo-reveal-frame">' + img(p, "photo-final", asset.title) + '</div><div class="photo-reveal-info"><p class="photo-kicker">' + (fromAlbum ? "COLLECTION" : "DISCOVERED") + "</p><h1>" + asset.title + "</h1><p>" + state.done.length + " / " + v5Catalog.length + ' \u679A\u767A\u898B</p><span class="photo-credit">AI\u751F\u6210\u30A4\u30E1\u30FC\u30B8</span></div><div class="photo-reveal-actions">' + (n && !fromAlbum ? btn2("stage:" + n.id, "\u6B21\u306E\u7D75\u3078", "photo-primary") : "") + btn2("album", "\u30A2\u30EB\u30D0\u30E0\u3092\u898B\u308B", "photo-secondary") + btn2("home", "\u30DB\u30FC\u30E0", "photo-secondary") + "</div></section>";
+    }
+    root.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-photo-action]");
+      if (!b || locked) return;
+      const [a, id] = b.dataset.photoAction.split(":");
+      if (a === "home") home();
+      else if (a === "stages") stages();
+      else if (a === "album") album();
+      else if (a === "resume") start2(v5Catalog.find((p) => p.id === state.session?.id), true);
+      else if (a === "stage") start2(v5Catalog.find((p) => p.id === id));
+      else if (a === "show") {
+        if (state.done.includes(id)) reveal(v5Catalog.find((p) => p.id === id), true);
+      } else if (a === "hint") {
+        const h = board(puzzle, state.session.removed).hint();
+        if (h) view.mark(h);
+      } else if (a === "zoom") view.zoomIn();
+      else if (a === "fit") view.reset();
+      else if (a === "reset" && confirm("\u6700\u521D\u304B\u3089\u3084\u308A\u76F4\u3057\u307E\u3059\u304B\uFF1F")) {
+        state.session = null;
+        start2(puzzle);
+      }
+    });
+    home();
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=9").catch(() => {
     });
   }
 
   // app019:C:\Users\User\source\repos\arrow-escape-puzzle-ios\src\main.mjs
   var q = new URLSearchParams(location.search);
-  if (q.get("v5") === "1") startV5();
+  if (q.get("v6") === "1") startV6();
+  else if (q.get("v5") === "1") startV5();
   else if (q.get("v4") === "1") startPhoto();
   else if (q.get("v3") === "1") startV3();
   else if (q.get("v2") === "1") startV2();

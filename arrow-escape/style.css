@@ -350,5 +350,24 @@ main[data-screen^="v2-"]{--v2-ink:var(--ink);max-width:39rem}
 :root[data-aligned=true] main[data-screen=photo-home] .photo-home-actions{margin-bottom:8px}
 @media(max-height:680px){:root[data-aligned=true] main[data-screen=photo-game] #photo-message{padding:6px 0}:root[data-aligned=true] main[data-screen=photo-game] .photo-controls{margin-bottom:0}}
 
+:root[data-mystery=true] body{background:radial-gradient(ellipse at 50% 22%,#293c53,#172438 55%,#0d1522)}
+:root[data-mystery=true] .photo-scene{background:transparent;box-shadow:none;border-radius:0}
+#board[data-material=mosaic] .mosaic-surface{pointer-events:none}
+#board[data-material=mosaic] .mosaic-shadow,#board[data-material=mosaic] .mosaic-edge,#board[data-material=mosaic] .mosaic-body{fill:none;stroke-linejoin:round;stroke-linecap:round}
+#board[data-material=mosaic] .mosaic-shadow{stroke:#07111f;stroke-width:.95;opacity:.38;transform:translateY(.045px)}
+#board[data-material=mosaic] .mosaic-edge{stroke:color-mix(in srgb,currentColor 68%,#172335);stroke-width:.91}
+#board[data-material=mosaic] .mosaic-body{stroke:currentColor;stroke-width:.80}
+#board[data-material=mosaic] .mosaic-cell{fill:#fff;opacity:.10}
+#board[data-material=mosaic] .mosaic-tip{fill:#fff9ef;stroke:#243044;stroke-width:.055;stroke-linejoin:round;paint-order:stroke fill}
+#board[data-material=mosaic] .arrow:focus-visible .mosaic-edge{stroke:#fff;stroke-width:.99}
+.mystery-emblem{position:relative;width:clamp(96px,34vw,150px);aspect-ratio:1;margin:0 auto 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:5px;transform:rotate(-8deg)}
+.mystery-emblem i{border-radius:8px;background:linear-gradient(150deg,#d6a36c,#af695e);box-shadow:0 3px 6px #0004,inset 0 1px 0 #fff5}
+.mystery-emblem i:nth-child(3n+2){background:linear-gradient(150deg,#87a9c8,#577a9c)}
+.mystery-emblem i:nth-child(3n){background:linear-gradient(150deg,#bca5c8,#886f9c)}
+.mystery-emblem b{position:absolute;inset:0;display:grid;place-items:center;font:3rem Georgia,serif;color:#fff9e9;text-shadow:0 3px 6px #132134}
+
+#board[data-material=mosaic] .mosaic-tip{stroke:#192333;stroke-width:.075;fill:#fff}
+#board[data-material=mosaic] .mosaic-cell{opacity:.075}
+
 [data-preview-version]{display:none;text-align:center;color:var(--muted);padding:0 8px 4px;font-size:.72rem}
 body:has(main[data-screen=home]) [data-preview-version]{display:block}
