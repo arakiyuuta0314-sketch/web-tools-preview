@@ -369,5 +369,13 @@ main[data-screen^="v2-"]{--v2-ink:var(--ink);max-width:39rem}
 #board[data-material=mosaic] .mosaic-tip{stroke:#192333;stroke-width:.075;fill:#fff}
 #board[data-material=mosaic] .mosaic-cell{opacity:.075}
 
+:root[data-mystery=true] .mystery-final-image{opacity:1;animation:mystery-float-in 1.35s cubic-bezier(.2,.65,.3,1) both;pointer-events:none}
+@keyframes mystery-float-in{from{opacity:0}to{opacity:1}}
+:root[data-mystery=true] main[data-complete=true] .photo-controls{grid-template-columns:2fr 1fr 1fr}
+:root[data-mystery=true] main[data-complete=true] .mystery-next{background:#d3ad76;color:#172438;border-color:#d3ad76}
+:root[data-mystery=true] main[data-complete=true] #photo-message{color:#f2d6a7;font-weight:700}
+@media(prefers-reduced-motion:reduce){:root[data-mystery=true] .mystery-final-image{animation:none}}
+:root[data-motion=off][data-mystery=true] .mystery-final-image{animation:none}
+
 [data-preview-version]{display:none;text-align:center;color:var(--muted);padding:0 8px 4px;font-size:.72rem}
 body:has(main[data-screen=home]) [data-preview-version]{display:block}
