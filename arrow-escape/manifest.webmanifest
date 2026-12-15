@@ -1,0 +1,11 @@
+{
+  "id": "./",
+  "name": "Arrow Untangle",
+  "short_name": "Arrow Untangle",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eaf4fc",
+  "theme_color": "#eaf4fc",
+  "icons": [{"src":"./arrow-mark.svg?_previewAsset=1","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}
