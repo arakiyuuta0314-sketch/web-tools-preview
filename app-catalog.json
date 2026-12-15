@@ -186,13 +186,13 @@
     {
       "id": "app-018",
       "name": "色彩アトリエ",
-      "subtitle": "ステンドグラス工房",
+      "subtitle": "色の手ざわり・操作比較",
       "emoji": "🎨",
       "stage": "Webプレビュー",
       "kind": "game",
-      "description": "3難易度・1,000問・デイリー・作品集のステンドグラス色分けパズル。",
+      "description": "連結・組立・光の接続の3つのコア体験比較版。",
       "url": "./app-018/",
-      "version": "Web試遊版 F2",
+      "version": "Web比較試遊版 G1",
       "cta": "ゲームを開く"
     }
   ]
