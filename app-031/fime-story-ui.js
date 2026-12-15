@@ -200,6 +200,7 @@ function resultScreen(){
  if(r.summary)p.append(e('p',r.summary,'story'));
  if(r.partial)p.append(e('p','今回の行動だけでは、まだ一つの人物像にまとめられません。'));
  for(const ch of r.chapters){const z=e('div',undefined,'sub');z.append(e('h2',ch.heading),e('p',ch.paragraph));const d=e('details');d.append(e('summary','この結果につながった場面'));for(const ev of ch.evidence)d.append(e('p',(ev.day?ev.day+'日目':'序章')+'　'+D[ev.scene].title+'：'+ev.label,'note'));z.append(d);p.append(z)}
+ for(const ch of r.perspectives||[]){const z=e('div',undefined,'sub');z.append(e('h2',ch.heading),e('p',ch.paragraph));if(ch.evidence.length){const d=e('details');d.append(e('summary','この結果につながった場面'));for(const ev of ch.evidence)d.append(e('p',D[ev.scene].title+'：'+ev.label,'note'));z.append(d)}p.append(z)}
  if(r.observation)p.append(e('p',r.observation,'note'));
  p.append(e('div',r.world,'world'),e('p','物語上の暫定診断。標準化された心理検査ではありません。','note'),button('次へ',resolve,'primary'));root.replaceChildren(p);root.dataset.choice='';root.dataset.menu='';window.scrollTo(0,0)
  })}
