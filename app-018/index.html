@@ -1,46 +1,63 @@
 <!doctype html>
-<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>色彩アトリエ</title>
-<meta name="preview-build" content="6">
-<script src="../preview-updater.js?_previewAsset=6-c2a758f21c4d7b87"></script>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>水の色分けパズル</title>
+<meta name="preview-build" content="7">
+<script src="../preview-updater.js?_previewAsset=7-c2a758f21c4d7b87"></script>
 <style>
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(#d9f3ff,#f5fbff);min-height:100svh;color:#193955;font:16px/1.55 system-ui,sans-serif;text-align:center}
-main{width:min(100%,460px);margin:auto;padding:max(9px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom))}
-button{font:inherit;font-weight:650;color:inherit;cursor:pointer;min-width:44px;min-height:46px;padding:8px 11px;border:none;border-radius:16px;background:#ffffffeb;box-shadow:0 3px 10px #27537510;touch-action:manipulation}
-button:active{filter:brightness(.92)}button:disabled{opacity:.45}button:focus-visible{outline:3px solid #ee6953}
-.row,header{display:flex;align-items:center;gap:7px;margin:9px 0} .row button,header strong{flex:1}header{margin:0 0 8px}
-.primary{background:#165778;color:white}.wide{width:100%;margin:4px 0}h1,h2{font-family:"Yu Mincho",serif;letter-spacing:.09em;margin:8px 0}h1{font-size:29px}small,.sub{font-size:13px;color:#49677f}p{margin:8px 0}.art{position:relative;margin:10px auto;width:min(100%,max(292px,100svh - 265px));border-radius:9%;box-shadow:0 10px 23px #14365625}
-svg{display:block;width:100%;border-radius:inherit}text{text-anchor:middle;font:bold 15px system-ui}
-.slot{position:absolute;transform:translate(-50%,-50%);width:17%;height:23.5%;padding:0;background:none;box-shadow:none;border-radius:25%}
-.chosen{outline:2px solid white;background:#ffffff12}.legal{outline:2px dashed #86ffe6}.suggest{outline:3px dashed #ffca54}
-.suggest:after{content:"↓";display:grid;place-items:center;position:absolute;right:-9px;top:-8px;border-radius:50%;width:23px;height:23px;color:#192442;background:#ffca54;font:bold 18px system-ui}
-#msg{font-size:14px;min-height:44px;display:grid;place-items:center}
-.hero{width:min(68%,29svh);margin:12px auto;border-radius:50%;box-shadow:0 6px 24px #11335130}
-.panel{text-align:left;background:#ffffffb8;padding:16px;border-radius:22px;margin:12px 0}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid button{padding:7px;font-size:13px}.grid svg{border-radius:12px;margin-bottom:6px}
-.swatch{display:inline-block;border-radius:50%;height:17px;width:17px;margin:4px 2px;vertical-align:middle}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}.still *{animation:none!important}
-@media(max-width:360px){button{font-size:14px;padding:7px}main{padding-inline:8px}header{font-size:14px}}
-@media(max-height:660px){.hero{width:24svh;margin:7px auto}.row{margin:6px 0}h1{margin:3px} .art{margin:6px auto}}
-
-body{background:linear-gradient(#e1f5ff,#f7fcff 75%);color:#183e60}
-button{border-radius:14px;box-shadow:0 2px 5px #25578915,inset 0 0 0 1px #c9e4f4}
-.primary{background:linear-gradient(#168ce3,#0968c8);box-shadow:0 4px 10px #1870b32e}
-.art,.hero,.grid svg{background:linear-gradient(150deg,#ffffffeb,#e6f6ff);border-radius:24px;box-shadow:inset 0 0 0 2px white,0 10px 26px #357bac12}
-.hero{width:min(76%,33svh,max(115px,100svh - 450px))}
-.art svg{overflow:visible}
-.slot{width:21%;height:41%;border-radius:18px;touch-action:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
-.chosen{outline:2px solid #188be1;background:#1daaff0b}.legal,.legalDrag{outline:2px dashed #009b96}.suggest{outline-color:#ed9900}
+[data-preview-version]{position:fixed;right:8px;bottom:2px;font-size:9px;line-height:10px;pointer-events:none;z-index:4;color:#426581;opacity:.8}
+*{box-sizing:border-box}
+body{margin:0;color:#123e61;font:16px/1.5 system-ui,sans-serif;text-align:center;background:linear-gradient(157deg,#abe4ff,#e6f7ff 46%,#fff 82%,#e0f6ff) fixed}
+body:before,body:after{content:"";position:fixed;z-index:-1;pointer-events:none}
+body:before{inset:0;background:radial-gradient(circle at 92% 18%,#fff3 3vw,#fffd 3.3vw,transparent 3.6vw),radial-gradient(circle at 6% 38%,#fff2 5vw,#fff9 5.3vw,transparent 5.6vw),radial-gradient(circle at 84% 21%,white 2px,transparent 4px),linear-gradient(120deg,transparent 16%,#ffffff50 22%,transparent 26%,#ffffff60 28%,transparent 38%)}
+body:after{width:160vw;height:40svh;top:68svh;left:-25vw;transform:rotate(-9deg);border-radius:50%;border-top:2px solid white;box-shadow:0 -14px 30px #fff9,inset 0 25px 55px #a8e5ff47,0 -32px 0 #ffffff45}
+main{margin:auto;max-width:540px;min-height:100svh;padding:max(12px,env(safe-area-inset-top)) 4vw max(14px,env(safe-area-inset-bottom));padding-inline:min(4vw,20px);display:flex;flex-direction:column;gap:clamp(9px,1.8svh,19px)}
+button{font:inherit;font-weight:700;color:inherit;cursor:pointer;min-width:44px;min-height:46px;padding:9px;border:0;border-radius:17px;background:#ffffffdb;box-shadow:inset 0 0 0 1px white,0 4px 14px #23659319,0 1px 2px #29649b26;touch-action:manipulation}
+button:active{filter:brightness(.91)}button:disabled{opacity:.48}button:focus-visible{outline:3px solid #ee6953}
+.row,header{display:flex;align-items:center;gap:8px}.row button,header strong{flex:1}header strong{font-size:clamp(16px,4.6vw,21px)}header button{min-width:20%;border-radius:24px;font-size:14px}
+.primary{background:linear-gradient(#139bee,#0764c8);color:white;box-shadow:inset 0 1px 2px #fff7,0 5px 14px #1269ba35}
+.wide{width:100%;min-height:clamp(46px,7svh,64px)}
+h1,h2,p{margin:0}h1{font-size:min(10vw,49px);font-weight:850;letter-spacing:.015em;text-shadow:0 3px 1px white;color:#065592}
+small,.sub{font-size:13px;color:#426581}.sub{font-size:15px;font-weight:600}
+svg{display:block;width:100%}text{text-anchor:middle;font:bold 15px system-ui}
+main:is([data-screen=home],[data-screen=finish],[data-screen=game]){height:100svh}
+[data-screen=home]{padding-block:max(4svh,env(safe-area-inset-top)) max(4svh,env(safe-area-inset-bottom))}
+.hero{flex:1;min-height:0;display:grid;place-items:center}.hero svg{height:100%;min-height:0;filter:drop-shadow(0 9px 6px #29709d21)}
+[data-screen=home] p{text-align:left;border-bottom:1px solid #458fb933;padding-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+[data-screen=home] .row button{padding:clamp(11px,2svh,21px) 0}
+[data-screen=home] .row small{font-size:clamp(11px,3vw,14px);font-weight:500}
+[data-screen=home] p+.row button:before{content:"";display:block;width:12px;height:15px;margin:0 auto 7px;background:linear-gradient(135deg,#fff8,transparent 60%),#14aae6;border-radius:100% 0 100% 100%;transform:rotate(-45deg)}
+[data-screen=home] p+.row button:nth-child(2):before{background-color:#ffac14}
+[data-screen=home] p+.row button:last-child:before{background-color:#aa64ef}
+.art{position:relative;min-height:0;flex:1}.art svg{height:100%}
+[data-screen=game]{gap:5px;padding-block:max(9px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom))}
+[data-screen=game] .art{margin-inline:max(-4vw,-20px)}
+[data-screen=game] .row button{height:clamp(46px,7svh,62px)}
+.slot{position:absolute;transform:translate(-50%,-50%);padding:0;background:none;box-shadow:none;width:21%;border-radius:18px;touch-action:none;user-select:none;-webkit-touch-callout:none;cursor:grab}
+.chosen{outline:2px solid #188be1;background:#1daaff0b}.legal,.legalDrag{outline:2px dashed #008983}.suggest{outline-color:#ed9900}
+.suggest:after{content:"↓";display:grid;place-items:center;position:absolute;right:-5px;top:-8px;border-radius:50%;width:23px;height:23px;color:#192442;background:#ffca54;font:bold 18px system-ui}
 .target{background:#22e8cc35;outline:3px solid #00a897}
 .lit{filter:drop-shadow(0 0 6px #ffcf4a)}
-.pop{animation:glow .44s ease-out}@keyframes glow{from{filter:drop-shadow(0 0 16px #ffbe00)}}
-#msg{font-weight:600;color:#245579}
-@media(min-height:740px){main{padding-top:max(26px,env(safe-area-inset-top))}.art{margin-block:24px}.row{margin-block:16px}}
-/* Reserve a real pouring zone above the board; small screens keep the original controls visible. */
-main[data-screen="game"] .art, main[data-screen="finish"] .art{--board-size:min(100%,max(260px,calc((100svh - 270px)*.84)));width:var(--board-size);margin-top:calc(var(--board-size)*.24 + 8px)}
-@media(max-height:660px){main[data-screen="game"] .art,main[data-screen="finish"] .art{margin-bottom:6px}main[data-screen="game"] #msg{min-height:38px}main[data-screen="finish"] .art{--board-size:min(100%,max(240px,calc((100svh - 270px)*.84)))}main[data-screen="finish"] h2{font-size:21px;margin:4px 0}}
+#msg{font-size:clamp(12px,3.6vw,16px);min-height:38px;display:grid;place-items:center;font-weight:600;color:#245579}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.grid button{padding:9px 3px;font-size:13px;background:#ffffff87}
+.swatch{display:inline-block;border-radius:50%;height:15px;width:15px;margin:4px 2px;vertical-align:middle}
+[data-screen=finish] .swatch{width:23px;height:23px;margin:5px}
+[data-screen=finish] h2{margin-top:2svh}
+.panel{text-align:left;line-height:1.85;padding:8px}.panel p{margin:1em 0}
+[data-screen=settings] small{text-align:left;padding:8px}
+[data-screen=settings] .wide{display:flex;justify-content:space-between;align-items:center;padding-inline:20px}
+@media(max-width:360px){button{font-size:14px}header button{padding:6px}.grid button{font-size:12px}}
+
+[data-screen=settings] span{display:flex;align-items:center;gap:12px;font-size:14px}
+[data-screen=settings] span:after{content:"";width:44px;height:26px;border-radius:18px;background:radial-gradient(circle at 13px 50%,white 9px,transparent 10px),#85a5bb}
+[data-screen=settings] .on:after{background:radial-gradient(circle at 31px 50%,white 9px,transparent 10px),#087ad4}
+[data-screen=home] .hero{background:radial-gradient(ellipse closest-side,#fff9,transparent)}
+@media(min-height:740px){
+[data-screen=home]{padding-top:max(7svh,env(safe-area-inset-top));gap:2.4svh}
+[data-screen=game]{padding-block:max(2.5svh,env(safe-area-inset-top)) max(3svh,env(safe-area-inset-bottom));gap:1.3svh}
+[data-screen=finish]{padding-block:max(3svh,env(safe-area-inset-top)) max(4svh,env(safe-area-inset-bottom))}
+}
 </style>
 <main id="app"></main>
-<small data-preview-version>Web試遊版 H2 · Build 6</small>
+<small data-preview-version>Web試遊版 H3 · Build 7</small>
 <script>
 const full=s=>/^(.)\1{3}$/.test(s), won=b=>b.every(s=>!s||full(s))
 function move(b,i,j){
@@ -78,11 +95,12 @@ const bank=[{"b":["0011","1202","","3332","","3102"],"p":[[5,4],[1,4],[5,1],[0,5
 
 </script><script>
 const palettes=['ff4269 00bd96 ffb914 8852ef 159df6 ff7126','ff8024 08a7ed e441ac 76c718 f53d4c 784bef','f63880 ffbe09 00ade5 8848ed 32c561 ff6723','ff5043 486aff ffc117 00b998 b943e6 10c7ed'].map(s=>s.split(' ').map(c=>'#'+c))
-const names=['山の朝','光の回廊','潮の満ち引き'],marks='●▲■◆★✚'
+const marks='●▲■◆★✚'
 const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
-function point(i,n){
+let H=460,S=.92
+function point(i,n,unused,play=true){
  const split=Math.ceil(n/2),bottom=i>=split,count=bottom?n-split:split
- return [200+((bottom?i-split:i)-(count-1)/2)*(count===4?97:116),bottom?293:101]
+ return [200+((bottom?i-split:i)-(count-1)/2)*(count===4?97:116),play?(bottom?H:H/2)-83*S:bottom?293:101]
 }
 function materials(){
  return `<svg width="0" height="0" style="position:absolute"><defs>
@@ -113,12 +131,12 @@ function vessel(s,id,marked){
  ${marked?rep(s.length,k=>`<text y="${59-28*k}" fill="white" stroke="#193750" stroke-width="2.8" paint-order="stroke">${marks[s[k]]}</text>`):''}
  ${full(s)?'<use href="#star" x="24" y="-48"/><use href="#star" transform="translate(12 -34) scale(.55)"/>':''}</g>`
 }
-function painting(a,id,play=false,marked=false){
+function painting(a,id,play=false,marked=false,hero=false){
  const items=play?a:a.filter(Boolean)
- return `<svg viewBox="0 0 400 400" aria-hidden="true">${play?'':rep(2,i=>`<rect x="12" y="${176+i*192}" width="376" height="13" rx="6" fill="#b6dcef" stroke="white" stroke-width="3"/>`)}
+ return `<svg viewBox="0 0 400 ${play?H:hero?242:400}" aria-hidden="true">${play||hero?'':rep(2,i=>`<rect x="12" y="${176+i*192}" width="376" height="13" rx="6" fill="#b6dcef" stroke="white" stroke-width="3"/>`)}
  ${items.map((s,i)=>{
- const [x,y]=point(i,items.length)
- return `<g transform="translate(${x} ${y})"><ellipse cy="75" rx="34" ry="5" fill="#347caa24"/>${vessel(s,id,marked)}</g>`
+ const [x,y]=hero?[200+(i-(items.length-1)/2)*65,120+39*Math.cos(i*2*Math.PI/(items.length-1))]:point(i,items.length,null,play)
+ return `<g transform="translate(${x} ${y}) scale(${play?S:hero ? .96 : 1})"><ellipse cy="75" rx="34" ry="5" fill="#347caa24"/>${vessel(s,id,marked)}</g>`
  }).join('')}</svg>`
 }
 
@@ -158,17 +176,17 @@ function show(name,html){
  screen=name;app.dataset.screen=name;app.className=data?.still?'still':''
  app.innerHTML=(warning?'<p role="alert">'+warning+'</p>':'')+html
 }
-const title=r=>names[r.id%3]+'　#'+String(r.id+1).padStart(4,'0')
+const title=r=>r.day||levels[tier(r.id)]+' 第'+(r.id-starts[tier(r.id)]+1)+'問'
 const found=d=>data.works.find(w=>w.day===d)
 function home(){
  let d=today(),last=data.runs[data.last],w=data.works.at(-1)
- show('home','<h1>色彩アトリエ</h1><div class="sub">水の色分けパズル</div><div class="hero">'+
- (w?painting(replay(w),w.id):painting(replay({id:650,day:'',moves:bank[650].p}),650))+'</div>'+
+ show('home','<h1>水の色分けパズル</h1><div class="hero">'+
+ (w?painting(replay(w),w.id,false,false,true):painting(replay({id:650,day:'',moves:bank[650].p}),650,false,false,true))+'</div>'+
  (last?btn('続きから　'+title(last),'start(data.last)','wide primary'):'')+
  '<p><strong>難易度を選ぶ</strong>　<small>全 '+bank.length.toLocaleString('ja-JP')+' 問</small></p>'+
  row(levels.map((l,i)=>btn(l+'<br><small>'+(i+4)+'色 ・ '+data.works.filter(w=>!w.day&&tier(w.id)===i).length+'/'+(starts[i+1]-starts[i])+'</small>',"start('"+i+"')")).join(''))+
  btn('今日の一問　'+d.slice(5).replace('-','/')+(found(d)?'　完成済み':''),'start(today())','wide '+(last?'':'primary'))+
- row(btn('作品集　'+data.works.length,'gallery()')+btn('遊び方・設定','settings()'))+'<small>H2　・　オフライン試遊版</small>')
+ row(btn('作品集　'+data.works.length,'gallery()')+btn('遊び方・設定','settings()'))+'')
 }
 function start(k,after){
  if(k.length>1&&found(k))return finish(found(k),true)
@@ -185,21 +203,45 @@ function start(k,after){
  }
  data.last=k;b=replay(run);sel=-1;hint=null;save();game()
 }
-function game(note='',pop=-1){
+function game(note=''){
  let id=run.id,n=b.length
  let slots=b.map((s,i)=>{
  let [x,y]=point(i,n,id%3),legal=sel>=0&&move(b,sel,i)
- return `<button class="slot ${sel===i?'chosen':legal?'legal':''} ${hint?.[1]===i?'suggest':''}" style="left:${x/4}%;top:${y/4}%" aria-label="${i+1}番、${s.length}個、上から${[...s].reverse().map(c=>marks[c]).join(' ')||'空'}${legal?'、移動可':''}" aria-pressed="${sel===i}" onclick="tap(${i})"></button>`
+ return `<button class="slot ${sel===i?'chosen':legal?'legal':''} ${hint?.[1]===i?'suggest':''}" style="left:${x/4}%;top:${100*y/H}%" aria-label="${i+1}番、${s.length}個、上から${[...s].reverse().map(c=>marks[c]).join(' ')||'空'}${legal?'、移動可':''}" aria-pressed="${sel===i}" onclick="tap(${i})"></button>`
  }).join('')
  let msg=note||(sel<0?'瓶をドラッグ、または順にタップ':full(b[sel])?'そろった瓶も空の瓶に注げます':'点線の瓶に注ぐ ・ 同じ瓶で解除')
+ if(won(b))msg='すべての色がそろいました'
  if(!note&&sel>=0&&!b.some((_,j)=>move(b,sel,j)))msg='移動先がありません。同じ場所で解除'
- show('game','<header>'+homeBtn()+'<strong>'+title(run)+'</strong>'+btn('設定','settings(true)')+'</header><div class="sub">'+(run.day?run.day+' ・ ':levels[tier(id)]+' ・ ')+run.moves.length+' 手　　完成 '+b.filter(full).length+' / '+(n-2)+'</div>'+
+ show('game','<header>'+homeBtn()+'<strong>'+title(run)+'</strong>'+btn('設定','settings(true)')+'</header><div class="sub">'+run.moves.length+' 手　　完成 '+b.filter(full).length+' / '+(n-2)+'</div>'+
  frame(painting(b,id,true,data.marks),slots)+'<div role="status" id="msg">'+msg+'</div>'+
- row('<button onclick="undo()" '+(!run.moves.length?'disabled':'')+'>戻す</button>'+btn('ヒント','helpMove()','primary')+btn('やり直す','restart()'))+
- '<small>各瓶を同じ色で満たしましょう</small>')
- bottles().forEach((el,i)=>{if(full(b[i]))el.classList.add('lit');if(i===pop)el.classList.add('pop')})
+ row('<button onclick="undo()" '+(!run.moves.length?'disabled':'')+'>戻す</button>'+btn('ヒント','helpMove()','primary')+btn('やり直す','restart()')))
+ if(won(b))app.querySelectorAll(".slot,.row button").forEach(el=>el.disabled=true)
+ fitBoard()
+ bottles().forEach((el,i)=>{if(full(b[i]))el.classList.add('lit')})
 }
+function fitBoard(){
+ const art=app.querySelector('.art')
+ const box=art.getBoundingClientRect()
+ H=400*box.height/box.width
+ S=Math.min(1.12,H/494)
+ const svg=art.firstElementChild
+ svg.setAttribute('viewBox','0 0 400 '+H)
+ app.querySelectorAll('.slot').forEach((el,i)=>{
+ const [x,y]=point(i,b.length)
+ el.style.top=100*y/H+'%'
+ el.style.height=158*S/H*100+'%'
+ svg.children[i].setAttribute('transform','translate('+x+' '+y+') scale('+S+')')
+ })
+}
+window.addEventListener('resize',()=>{
+ if(screen!=='game')return
+ const box=app.querySelector('.art').getBoundingClientRect()
+ if(H===400*box.height/box.width)return
+ if(won(b))return finish(run)
+ cancelDrag();clearPour();fitBoard()
+})
 function tap(i,offset){
+ if(won(b))return
  if(sel===i){sel=-1;hint=null;return game()}
  if(sel<0){if(!b[i])return game('空です。先に色を選んでください');sel=i;return game()}
  let next=move(b,sel,i)
@@ -210,13 +252,14 @@ function tap(i,offset){
  let index=data.works.findIndex(w=>uid(w)===uid(run))
  if(index>=0)data.works.splice(index,1)
  data.works.push(run)
- delete data.runs[slot(run)];data.last=Object.keys(data.runs).at(-1)||'';save();finish(run);return pour(old,from,i,offset)
+ delete data.runs[slot(run)];data.last=Object.keys(data.runs).at(-1)||'';save();if(reduced())return finish(run)
+ game();return pour(old,from,i,offset,true)
  }
- save();game('',full(b[i])?i:-1);pour(old,from,i,offset)
+ save();game();pour(old,from,i,offset)
 }
-function undo(){run.moves.pop();b=replay(run);sel=-1;hint=null;save();game()}
-function restart(){if(confirm('この問題を最初からやり直しますか？')){run.moves=[];undo()}}
-function helpMove(){
+function undo(){if(won(b))return;run.moves.pop();b=replay(run);sel=-1;hint=null;save();game()}
+function restart(){if(won(b))return;if(confirm('この問題を最初からやり直しますか？')){run.moves=[];undo()}}
+function helpMove(){if(won(b))return;
  let p=bank[run.id].p
  let route=run.moves.every(([i,j],k)=>p[k]?.[0]===i&&p[k][1]===j)?p.slice(run.moves.length):solve(b)
  sel=-1;hint=null
@@ -225,20 +268,21 @@ function helpMove(){
 }
 function swatches(w){return replay(w).filter(Boolean).map(s=>'<i class="swatch" style="background:'+palettes[w.id%4][s[0]]+'"></i>').join('')}
 function finish(w,view=false){
- show('finish','<header>'+homeBtn()+'<strong>'+(view?'作品鑑賞':'作品完成')+'</strong>'+btn('作品集','gallery()')+'</header><h2>'+title(w)+'</h2><div class="sub">'+(w.day||levels[tier(w.id)])+'　・　'+w.moves.length+' 手</div>'+frame(painting(replay(w),w.id))+swatches(w)+
+ show('finish','<header>'+homeBtn()+'<strong>'+(view?'作品鑑賞':'作品完成')+'</strong>'+btn('作品集','gallery()')+'</header><h2>'+title(w)+'</h2><div class="sub">'+w.moves.length+' 手</div>'+frame(painting(replay(w),w.id))+'<div>'+swatches(w)+'</div>'+
  '<p>'+btn(w.day&&data.runs[tier(w.id)]?'通常の続きへ':'次の問題へ',`start('${tier(w.id)}',${w.id})`,'primary wide')+'</p>')
 }
 function gallery(page=0){
  let a=data.works.length
  show('gallery','<header>'+homeBtn()+'<strong>作品集　'+a+' 点</strong></header>'+(!a?'<p>作品を完成させると、ここに作品が残ります。</p>':'')+
- '<div class="grid">'+rep(Math.min(8,a-page*8),i=>{let j=a-page*8-1-i,w=data.works[j];return btn(painting(replay(w),w.id)+title(w)+'<br>'+swatches(w)+'<br>'+(w.day||levels[tier(w.id)]),'finish(data.works['+j+'],true)')})+'</div>'+
+ '<div class="grid">'+rep(Math.min(8,a-page*8),i=>{let j=a-page*8-1-i,w=data.works[j];return btn(painting(replay(w),w.id)+title(w)+'<br>'+swatches(w)+ '<br>'+w.moves.length+' 手','finish(data.works['+j+'],true)')})+'</div>'+
  row((page?btn('新しい作品','gallery('+(page-1)+')'):'')+(a>(page+1)*8?btn('以前の作品','gallery('+(page+1)+')'):'')))
 }
 function toggle(k,inGame){data[k]=!data[k];save();settings(inGame)}
 function settings(inGame=false){
- show('settings','<header>'+btn('戻る',inGame?'game()':'home()')+'<strong>遊び方・設定</strong></header>'+
- btn('色の記号　'+(data.marks?'オン':'オフ'),"toggle('marks',"+inGame+")",'wide')+
- btn('動きを減らす　'+(data.still?'オン':'オフ'),"toggle('still',"+inGame+")",'wide')+
+ const switchState=on=>'<span class="'+(on?'on':'off')+'">'+(on?'オン':'オフ')+'</span>'
+ show('settings','<header>'+btn('戻る',inGame?'won(b)?finish(run):game()':'home()')+'<strong>遊び方・設定</strong></header>'+
+ btn('色の記号'+switchState(data.marks),"toggle('marks',"+inGame+")",'wide')+
+ btn('動きを減らす'+switchState(data.still),"toggle('still',"+inGame+")",'wide')+
  '<div class="panel">① 瓶をドラッグして別の瓶で離します。注ぐ瓶、受ける瓶の順にタップしても遊べます。<p>② 空の瓶か、一番上が同じ色の瓶に注げます。上から続く同じ色が、入る分だけ移ります。</p>③ 同じ色で4段満たすと瓶が輝きます。そろった色も空の瓶に移せます。すべての色をそろえて作品を完成させましょう。<p>迷ったらヒントで移す元と先を表示。解けないときは「戻す」で一手前へ。</p></div><small>端末の動きを減らす設定にも対応 ・ 音は鳴りません<br>毎日、日本時間の午前0時に更新。進行は難易度・日付別にこのブラウザに保存します。</small>')
 }
 function recover(){
@@ -266,7 +310,7 @@ function targetAt(e){
  return [...app.querySelectorAll('.slot')].indexOf(hit)
 }
 app.addEventListener('pointerdown',e=>{
- if(drag||e.button!==0||!e.isPrimary||!e.target.matches('.slot'))return
+ if((screen==='game'&&won(b))||drag||e.button!==0||!e.isPrimary||!e.target.matches('.slot'))return
  clearPour()
  const i=targetAt(e)
  if(!b[i])return
@@ -284,8 +328,8 @@ function track(e){
  d.el.style.filter='drop-shadow(0 7px 5px #164e783d)'
  }
  const [cx,cy]=point(d.i,b.length)
- d.offset=[Math.max(34-cx,Math.min(366-cx,x*d.scale)),Math.max(-8-cy,Math.min(320-cy,y*d.scale-24))]
- d.el.setAttribute('transform','translate('+d.offset.join(' ')+')')
+ d.offset=[Math.max(34-cx,Math.min(366-cx,x*d.scale)),Math.max(80*S-cy,Math.min(H-80*S-cy,y*d.scale-24))]
+ d.el.setAttribute('transform','translate('+d.offset.map(v=>v/S).join(' ')+')')
  const j=targetAt(e)
  app.querySelectorAll('.slot').forEach((el,k)=>{
  const legal=!!move(b,d.i,k)
@@ -308,7 +352,7 @@ for(const type of ['lostpointercapture','pointercancel'])app.addEventListener(ty
  if(drag?.id===e.pointerId){const moved=drag.offset;cancelDrag();if(moved)game()}
 })
 window.addEventListener('blur',()=>{if(drag){cancelDrag();game()}})
-function pour(old,i,j,offset=[0,0]){
+function pour(old,i,j,offset=[0,0],final=false){
  if(reduced())return
  const art=app.querySelector('.art')
  if(!art)return
@@ -322,19 +366,34 @@ function pour(old,i,j,offset=[0,0]){
  svg.append(source)
  dest.querySelector('.bottle').outerHTML=vessel(b[j],run.id,data.marks)
  const stream=document.createElementNS(svg.namespaceURI,'path')
- stream.setAttribute('d',`M${u} ${v-101}v${169-b[j].length*28}`)
+ stream.setAttribute('d',`M${u} ${v-115*S}v${(183-b[j].length*28)*S}`)
  stream.setAttribute('stroke',palettes[run.id%4][old[i].at(-1)])
- stream.setAttribute('stroke-width',7)
+ stream.setAttribute('stroke-width',6*S)
  stream.setAttribute('stroke-linecap','round')
  svg.insertBefore(stream,source)
  const timing={duration:650,fill:'both',easing:'ease-in-out'}
- const pose=`translate(${u+side*70}px,${v-119}px) rotate(${-105*side}deg)`
- const rest=`translate(${x}px,${y}px)`
- const motion=source.animate([{transform:`translate(${x+offset[0]}px,${y+offset[1]}px)`},{transform:pose,offset:.32},{transform:pose,offset:.68},{transform:rest}],timing)
- stream.animate([0,0,1,1,0,0].map((opacity,k)=>({opacity,offset:[0,.32,.36,.64,.68,1][k]})),timing)
+ const transform=(a,c,r=0)=>`translate(${a}px,${c}px) rotate(${r}deg) scale(${S})`
+ // Local lip (0,-73) rotates towards the receiving bottle.
+ const pose=transform(u+side*73*S,v-115*S,-90*side)
+ const lift=(a,c)=>transform(Math.max(85*S,Math.min(400-85*S,a)),Math.max(90*S,c-54*S),-30*side)
+ const motion=source.animate([transform(x+offset[0],y+offset[1]),lift(x+offset[0],y+offset[1]),pose,pose,lift(x,y),transform(x,y)].map((transform,k)=>({transform,offset:[0,.13,.32,.68,.87,1][k]})),timing)
+ // Continue the stream inside the neck to the receding surface.
+ const neck=stream.cloneNode()
+ neck.setAttribute('d','M0 -73v'+(141-b[i].length*28))
+ neck.setAttribute('stroke-width',6)
+ neck.style.transformOrigin='0px -73px'
+ source.append(neck)
+ const startLength=(141-old[i].length*28)/(141-b[i].length*28)
+ neck.animate([startLength,startLength,1,1].map((r,k)=>({transform:'scaleY('+r+')',offset:[0,.33,.67,1][k]})),timing)
+ for(const el of [stream,neck])el.animate([0,0,1,1,0,0].map((opacity,k)=>({opacity,offset:[0,.32,.36,.64,.68,1][k]})),timing)
+ const reveal=(el,reverse=false)=>el.animate([0,0,1,1].map((alpha,k)=>({opacity:reverse?1-alpha:alpha,offset:[0,.44,.56,1][k]})),timing)
+ dest.querySelectorAll('use').forEach(el=>reveal(el))
+ source.querySelectorAll('use').forEach(el=>reveal(el,true))
+ Array.from(dest.querySelectorAll('text')).slice(old[j].length).forEach(el=>reveal(el))
+ Array.from(source.querySelectorAll('text')).slice(b[i].length).forEach(el=>reveal(el,true))
  const amount=old[i].length-b[i].length
- stream.style.transformOrigin=u+'px '+(v-101)+'px'
- const stretch=(169-old[j].length*28)/(169-b[j].length*28)
+ stream.style.transformOrigin=u+'px '+(v-115*S)+'px'
+ const stretch=(183-old[j].length*28)/(183-b[j].length*28)
  stream.animate([stretch,stretch,1,1].map((r,k)=>({transform:'scaleY('+r+')',offset:[0,.33,.67,1][k]})),timing)
  source.firstElementChild.style.visibility='hidden'
  for(const [g,s,delta] of [[source,old[i],-amount],[dest,b[j],amount]]){
@@ -345,7 +404,7 @@ function pour(old,i,j,offset=[0,0]){
  const [a,z]=delta<0?[1,ratio]:[ratio,1]
  layer.animate([a,a,z,z].map((r,k)=>({transform:'scaleY('+r+')',offset:[0,.33,.67,1][k]})),timing)
  }
- motion.onfinish=()=>{if(overlay===svg){clearPour();if(full(b[j])&&screen==='game')bottles()[j].animate([{filter:'drop-shadow(0 0 15px gold)'},{filter:'drop-shadow(0 0 6px gold)'}],360)}}
+ motion.onfinish=()=>{if(overlay===svg){clearPour();if(final)return finish(run);if(full(b[j])&&screen==='game')bottles()[j].animate([{filter:'drop-shadow(0 0 15px gold)'},{filter:'drop-shadow(0 0 6px gold)'}],360)}}
 }
 
 app.insertAdjacentHTML('beforebegin',materials())
@@ -353,6 +412,7 @@ try{raw=localStorage.getItem(key)}catch{warning='保存が使えません。今�
 try{data=raw==null?fresh():validate(JSON.parse(raw));home()}catch{app.innerHTML='<p>保存を読み込めません。元のデータは残っています。</p>'+btn('退避して始める','recover()')}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&screen==='home')home()})
 setInterval(()=>{if(screen==='home')home()},60000)
+
 
 
 
