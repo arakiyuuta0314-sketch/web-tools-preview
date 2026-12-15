@@ -1,0 +1,10 @@
+{
+  "manuscript": "02_物語本編_v3.7.md",
+  "choices": "05_選択肢一覧_v1.7.csv",
+  "storySHA256": "855f8329eb032ea46236af9eb892185f1a563c31c1908d0d762a7a85d6ae80b0",
+  "choiceSHA256": "775ff09c5451670ee988fb75f1609e200f183668c1292ecf08587e69d440bc3c",
+  "scenes": 96,
+  "choiceGroups": 108,
+  "options": 327,
+  "structureSHA256": "002524414cc26f1927b99933a11cee0891b34333dd974333a4249442d944216e"
+}
