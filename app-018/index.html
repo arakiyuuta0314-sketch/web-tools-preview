@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja" class="app-viewport native-ad-visible"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>水の色分けパズル</title>
-<meta name="preview-build" content="15">
-<script src="../preview-updater.js?_previewAsset=15-c2a758f21c4d7b87"></script>
+<meta name="preview-build" content="16">
+<script src="../preview-updater.js?_previewAsset=16-c2a758f21c4d7b87"></script>
 <style>
 [data-preview-version]{position:fixed;right:8px;bottom:2px;font-size:9px;line-height:10px;pointer-events:none;z-index:4;color:#426581;opacity:.8}
 *{box-sizing:border-box}
@@ -134,6 +134,27 @@ header strong{color:#103f72}
 [data-screen=finish] .row button{min-height:44px;font-size:13px}
 #app[data-screen=finish] .art{min-height:80px}
 @media(max-height:620px){#app[data-screen=special] .rule{font-size:11px;min-height:24px}#app[data-screen=special] #msg{min-height:28px}.stars{font-size:30px}}
+/* H10 stage selection and coach */
+#app[data-screen=stages]{height:var(--stage);padding-block:max(8px,env(safe-area-inset-top)) 10px;gap:clamp(5px,1.2svh,12px)}
+[data-screen=stages] header strong{font-size:clamp(13px,4vw,19px)}
+.stage-count{font-size:12px;white-space:nowrap;color:#325b7c}
+.stage-note{font-size:12px;line-height:1.35;color:#315575}
+.stage-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(5,minmax(46px,1fr));gap:6px;flex:1;min-height:254px}
+.stage-grid .stage-tile{min-width:44px;min-height:46px;padding:4px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;line-height:1.25;gap:3px;font-size:clamp(11px,3.4vw,14px)}
+.stage-tile small{font-size:clamp(10px,3vw,12px);line-height:1.1;white-space:nowrap}
+.stage-tile.done small{color:#976b19;font-weight:bold}
+.stage-tile.resume{box-shadow:inset 0 0 0 2px #1383d9!important}
+.stage-tile.special-tile{background:linear-gradient(#f8f5ff,#e7dffb)!important;color:#64479a}
+.stage-tile.locked{opacity:.66;background:#e4edf3!important;box-shadow:none!important}
+.stage-pages{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.stage-pages button{flex:1;padding:6px;font-size:13px}.stage-pages span{font-weight:700;min-width:64px;font-size:13px}
+#coach-layer{position:fixed;z-index:50;overflow:hidden;isolation:isolate;touch-action:manipulation}
+.coach-hole{position:absolute;box-shadow:0 0 0 150vmax #0d345dcc;border:3px solid #f9d268;border-radius:18px;pointer-events:none}
+.coach-card{position:absolute;left:12px;right:12px;padding:13px 15px 15px;background:#fff;border:1px solid #c8dce9;border-radius:20px;box-shadow:0 8px 30px #102e5b55;text-align:left;color:#153d61}
+.coach-card h2{font-size:20px;margin:0 0 5px}.coach-card p{font-size:15px;line-height:1.45;margin-bottom:13px}
+.coach-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}.coach-top button{font-size:12px;min-height:44px;box-shadow:none;padding:3px 9px;color:#43647c}
+.coach-card .row button{min-height:46px}
+@media(max-height:640px){.coach-card{padding:8px 12px 10px}.coach-card h2{font-size:18px}.coach-card p{font-size:14px;margin-bottom:8px}.coach-top{margin:0}.stage-note{font-size:11px}}
 </style>
 <svg class="studio" aria-hidden="true" viewBox="0 0 400 850" preserveAspectRatio="none">
 <defs>
@@ -164,7 +185,7 @@ header strong{color:#103f72}
 <g fill="url(#sun)" opacity=".76"><ellipse cx="258" cy="510" rx="18" ry="1.5"/><ellipse cx="185.37417043167062" cy="510.54" rx="19.5" ry="1.63"/><ellipse cx="343.0209586893511" cy="512.16" rx="21" ry="1.76"/><ellipse cx="199.63529154396" cy="514.86" rx="22.5" ry="1.8900000000000001"/><ellipse cx="219.512894866814" cy="518.64" rx="24" ry="2.02"/><ellipse cx="326.99096306694173" cy="523.5" rx="25.5" ry="2.15"/><ellipse cx="156.6867906953906" cy="529.44" rx="27" ry="2.2800000000000002"/><ellipse cx="261.92333252432394" cy="536.46" rx="28.5" ry="2.41"/><ellipse cx="284.7312546742355" cy="544.56" rx="30" ry="2.54"/><ellipse cx="139.75634548323336" cy="553.74" rx="31.5" ry="2.67"/><ellipse cx="296.5504107641001" cy="564" rx="33" ry="2.8"/><ellipse cx="226.62857710969803" cy="575.34" rx="34.5" ry="2.93"/><ellipse cx="151.32057115822266" cy="587.76" rx="36" ry="3.06"/><ellipse cx="309.76973846772466" cy="601.26" rx="37.5" ry="3.19"/><ellipse cx="168.01730780800412" cy="615.84" rx="39" ry="3.3200000000000003"/><ellipse cx="184.95742285859606" cy="631.5" rx="40.5" ry="3.45"/><ellipse cx="294.64239551410475" cy="648.24" rx="42" ry="3.58"/><ellipse cx="124.39065337658519" cy="666.06" rx="43.5" ry="3.71"/><ellipse cx="227.35174937410733" cy="684.96" rx="45" ry="3.84"/><ellipse cx="253.0819025946326" cy="704.94" rx="46.5" ry="3.97"/><ellipse cx="106.56224383904947" cy="726" rx="48" ry="4.1"/><ellipse cx="262.4535094467429" cy="748.14" rx="49.5" ry="4.23"/><ellipse cx="195.2566438514968" cy="771.36" rx="51" ry="4.36"/><ellipse cx="117.28912159534599" cy="795.6600000000001" rx="52.5" ry="4.49"/></g>
 </svg>
 <main id="app"></main>
-<small data-preview-version>Web試遊版 H9 · Build 15</small>
+<small data-preview-version>Web試遊版 H10 · Build 16</small>
 <footer id="dock"><div role="img" aria-label="広告表示枠（試遊用）">広告表示枠（試遊用）</div></footer>
 <script>
 const full=s=>/^(.)\1{3}$/.test(s), won=b=>b.every(s=>!s||full(s))
@@ -428,7 +449,7 @@ function spHint(){
 function spRetry(id){const x=spData(),s=specialBank[id];if(!s||!x.done[id])return home();if(x.pending[s.tier]!=null&&x.pending[s.tier]!==id)return home();x.pending[s.tier]=id;x.runs[id]=spNew(id);spStart(id)}
 function spFinish(s,r){
  const score=spScore(s,r.spent),label=s.kind==='capacity'?'最少手数':'目標手数';
- show('finish','<header>'+homeBtn()+'<strong>特殊ステージ クリア！</strong></header>'+starView(score,r.spent,s.target,label)+frame(painting(spReplay(r),s.after))+btn('次の問題へ',"start('"+s.tier+"',"+s.after+")",'primary wide')+row(btn('もう一度挑戦','spRetry('+s.id+')')))
+ show('finish','<header>'+homeBtn()+'<strong>特殊ステージ クリア！</strong></header>'+starView(score,r.spent,s.target,label)+frame(painting(spReplay(r),s.after))+btn('次の問題へ',"start('"+s.tier+"',"+s.after+")",'primary wide')+row(btn('もう一度挑戦','spRetry('+s.id+')')+btn('ステージ選択','stageList('+s.tier+')')))
  if(!reduced())reward(bottles(),true)
 }
 function spPointerTarget(e){return [...app.querySelectorAll('.slot')].indexOf(document.elementFromPoint(e.clientX,e.clientY)?.closest('.slot'))}
@@ -451,6 +472,80 @@ function appPlaceholder(){document.addEventListener('DOMContentLoaded',()=>{
  for(const type of ['pointercancel','lostpointercapture'])a.addEventListener(type,e=>{if(sdrag?.id===e.pointerId){const moved=sdrag.offset;sdrag=null;if(moved)spGame()}});
  window.addEventListener('blur',()=>{if(sdrag){sdrag=null;spGame()}});
 })}
+
+</script><script>
+// Stage selection and first-play coach; original save schema is extended only by an optional boolean.
+const pageSize=20;
+let stageTier=0,stagePage=0,coachStep=-1,coachLayer=null,coachFocus=null,coachPrev=null;
+function stageEntries(t){
+ const out=[];for(let id=starts[t];id<starts[t+1];id++){
+ out.push({normal:id});const s=spByNormal.get(id);if(s!=null)out.push({special:s})
+ }return out
+}
+function normalDone(id){return data.works.some(w=>!w.day&&w.id===id)}
+function specialRecord(id){const x=data.specials,s=specialBank[id];return x?.done[id]??x?.done[s.legacyId]}
+function firstNormal(t){for(let i=starts[t];i<starts[t+1];i++)if(!normalDone(i))return i;return starts[t+1]}
+function stageAllowed(e,t){return e.normal!=null?normalDone(e.normal)||e.normal===firstNormal(t)||data.runs[t]?.id===e.normal:normalDone(specialBank[e.special].after)}
+function stageList(t,page){
+ stageTier=t;const all=stageEntries(t),next=firstNormal(t),current=data.runs[t]?.id,pending=spPending(t);
+ if(page==null){let i=all.findIndex(e=>pending!=null?e.special!=null&&(e.special===pending||specialBank[e.special].legacyId===pending):e.normal===(current??next));page=i<0?0:Math.floor(i/pageSize)}
+ const pages=Math.ceil(all.length/pageSize);stagePage=Math.max(0,Math.min(pages-1,page));
+ const items=all.slice(stagePage*pageSize,(stagePage+1)*pageSize).map(e=>{
+  const id=e.normal??e.special,isSp=e.special!=null,s=isSp?specialBank[id]:null,w=isSp?specialRecord(id):null,done=isSp?!!w:normalDone(id),score=isSp?w?.best:data.best?.['p'+id],resume=isSp?(pending===id||pending===s.legacyId)&&!!data.specials?.runs[pending]:current===id,allowed=stageAllowed(e,t);
+  const label=isSp?spNames[s.kind]:'第'+(id-starts[t]+1)+'問';
+  const sub=resume?'途中':done?(score?'★'.repeat(score)+'☆'.repeat(3-score):'クリア'):allowed?'未クリア':'未解放';
+  const fn=isSp?'selectSpecial('+id+')':'selectNormal('+id+')';
+  return '<button class="stage-tile '+(isSp?'special-tile ':'')+(done?'done ':'')+(resume?'resume ':'')+(!allowed?'locked':'')+'" '+(allowed?'onclick="'+fn+'"':'disabled')+' aria-label="'+label+' '+sub+'"><strong>'+label+'</strong><small>'+sub+'</small></button>'
+ }).join('');
+ show('stages','<header>'+homeBtn()+'<strong>'+levels[t]+'・ステージ選択</strong><span class="stage-count">'+(all.filter(e=>e.normal!=null?normalDone(e.normal):specialRecord(e.special)).length)+'/'+all.length+'</span></header><p class="stage-note">クリア済みは再挑戦できます。特殊ステージは任意です。</p><div class="stage-grid">'+items+'</div><div class="stage-pages"><button aria-label="前のページ" '+(stagePage?'onclick="stageList('+t+','+(stagePage-1)+')"':'disabled')+'>‹ 前へ</button><span>'+ (stagePage+1)+' / '+pages+'</span><button aria-label="次のページ" '+(stagePage+1<pages?'onclick="stageList('+t+','+(stagePage+1)+')"':'disabled')+'>次へ ›</button></div>')
+}
+function selectNormal(id){
+ const t=tier(id),k=String(t),old=data.runs[k];if(!stageAllowed({normal:id},t))return;
+ if(old&&old.id!==id&&old.moves.length&&!confirm('この難易度の途中の問題を置き換えますか？'))return;
+ if(!old||old.id!==id)data.runs[k]={id,day:'',moves:[],spent:0};
+ start(k);maybeCoach()
+}
+function selectSpecial(id){
+ const s=specialBank[id];if(!stageAllowed({special:id},s.tier))return;
+ const x=spData(),t=s.tier,old=x.pending[t],legacy=s.legacyId;
+ if(old!=null&&(old===id||old===legacy)){spStart(old);maybeCoach();return}
+ if(old!=null&&x.runs[old]?.moves.length){alert('途中の特殊ステージを終えるかスキップしてから選んでください。');return}
+ if(old!=null)delete x.runs[old];
+ const active=x.done[legacy]?legacy:id;x.skipped=x.skipped.filter(v=>v!==id&&v!==legacy);
+ x.pending[t]=active;x.runs[active]=spNew(active);spStart(active);maybeCoach()
+}
+function playFromHome(k){start(k);maybeCoach()}
+function playSpecialFromHome(id){spStart(id);maybeCoach()}
+function gameExit(t){if(screen==='special'){stageList(sspec.tier);return}if(run?.day)home();else stageList(t??tier(run.id))}
+function coachClose(mark=false){
+ if(coachLayer){coachLayer.remove();coachLayer=null;app.inert=false;if(coachPrev?.isConnected)coachPrev.focus({preventScroll:true});coachPrev=null}
+ coachStep=-1;if(mark){data.coachSeen=true;save()}
+}
+function maybeCoach(){if(data.coachSeen||data.works.length||Object.values(data.runs).some(r=>r.moves.length)||Object.keys(data.specials?.done??{}).length)return;if(screen==='game'||screen==='special')showCoach(0)}
+function showCoach(step){
+ if(!['game','special'].includes(screen))return;
+ const special=screen==='special',board=special?sboard:b;
+ const first=board.map((v,i)=>i).find(i=>board.some((_,j)=>special?spMove(sspec,srun,board,i,j):move(board,i,j)));
+ const target=first==null?null:board.map((_,j)=>j).find(j=>special?spMove(sspec,srun,board,first,j):move(board,first,j));
+ const slots=app.querySelectorAll('.slot'),controls=app.querySelector('.row');
+ const steps=[
+ {title:'瓶を選ぶ',body:'色の入った瓶をタップするか、指でドラッグします。',elements:[slots[first]]},
+ {title:'色を移す',body:'空の瓶か、上の色が同じ瓶に注げます。入る分だけ移ります。',elements:[slots[first],slots[target]]},
+ {title:'同じ色をそろえる',body:'すべての色を4段ずつそろえるとクリア。手数が少ないほど星が増えます。',elements:[app.querySelector('.sub')]},
+ {title:'困ったときは',body:'「戻す」で一手前に。「ヒント」で次の一手を確認できます。',elements:[controls]}];
+ if(coachLayer){coachLayer.remove();coachLayer=null}else coachPrev=document.activeElement;
+ coachStep=step;const item=steps[step],ar=app.getBoundingClientRect(),rects=item.elements.filter(Boolean).map(e=>e.getBoundingClientRect());
+ const x=Math.max(ar.left+3,Math.min(...rects.map(r=>r.left))-4),y=Math.max(ar.top+3,Math.min(...rects.map(r=>r.top))-4),r=Math.min(ar.right-3,Math.max(...rects.map(r=>r.right))+4),bottom=Math.min(ar.bottom-3,Math.max(...rects.map(r=>r.bottom))+4);
+ const layer=document.createElement('div');layer.id='coach-layer';layer.style.cssText='left:'+ar.left+'px;top:'+ar.top+'px;width:'+ar.width+'px;height:'+ar.height+'px';
+ layer.innerHTML='<div class="coach-hole" style="left:'+(x-ar.left)+'px;top:'+(y-ar.top)+'px;width:'+(r-x)+'px;height:'+(bottom-y)+'px"></div><section class="coach-card" role="dialog" aria-modal="true" aria-labelledby="coach-title"><div class="coach-top"><small>'+(step+1)+' / '+steps.length+'</small><button onclick="coachClose(true)">スキップ</button></div><h2 id="coach-title">'+item.title+'</h2><p>'+item.body+'</p><div class="row">'+(step?'<button onclick="showCoach('+(step-1)+')">戻る</button>':'')+'<button class="primary" onclick="'+(step===steps.length-1?'coachClose(true)':'showCoach('+(step+1)+')')+'">'+(step===steps.length-1?'はじめる':'次へ')+'</button></div></section>';
+ document.body.append(layer);coachLayer=layer;app.inert=true;
+ const card=layer.querySelector('.coach-card'),ch=card.offsetHeight,margin=12;
+ const above=y-ar.top-margin,below=ar.bottom-bottom-margin;
+ let top=below>=ch?bottom-ar.top+margin:above>=ch?y-ar.top-margin-ch:Math.max(margin,Math.min(ar.height-ch-margin,(ar.height-ch)/2));
+ card.style.top=top+'px';card.querySelector('.primary').focus({preventScroll:true});
+}
+window.addEventListener('resize',()=>{if(coachStep>=0)showCoach(coachStep)});
+document.addEventListener('keydown',e=>{if(coachStep<0)return;if(e.key==='Escape'){e.preventDefault();coachClose(true)}else if(e.key==='Tab'){const a=[...coachLayer.querySelectorAll('button')],i=a.indexOf(document.activeElement);e.preventDefault();a[(i+(e.shiftKey?-1:1)+a.length)%a.length].focus()}});
 
 </script><script>
 'use strict'
@@ -479,6 +574,7 @@ function validate(d){
  for(let [k,r] of Object.entries(d.runs)){check(k===slot(r)&&!won(replay(r)));scoreValidate(r)}
  check(d.last===''||typeof d.last==='string'&&Object.hasOwn(d.runs,d.last))
  if(Object.hasOwn(d,'best')){check(d.best&&Object.getPrototypeOf(d.best)===Object.prototype);for(const [id,n] of Object.entries(d.best))check(ids.has(id)&&Number.isInteger(n)&&n>=1&&n<=3)}
+ if(Object.hasOwn(d,'coachSeen'))check(typeof d.coachSeen==='boolean')
  spValidate(d)
  return d
 }
@@ -488,6 +584,7 @@ const homeBtn=()=>btn('ホーム','home()')
 const row=s=>'<div class="row">'+s+'</div>'
 const frame=(a,extra='')=>'<div class="art">'+a+extra+'</div>'
 function show(name,html){
+ if(coachLayer){if(name!==screen)coachClose();else queueMicrotask(()=>{if(coachStep>=0&&screen===name)showCoach(coachStep)})}
  cancelDrag();clearPour();spCancel()
  if(screen!==name)app.scrollTop=0
  screen=name;app.dataset.screen=name;app.className=data?.still?'still':''
@@ -499,14 +596,14 @@ function home(){
  let d=today(),last=data.runs[data.last],w=data.works.at(-1),sl=data.specials?.last,pending=Object.values(data.specials?.pending??{})[0]
  show('home','<h1>水の色分けパズル</h1><div class="hero">'+
  (w?painting(replay(w),w.id,false,false,true):painting(replay({id:650,day:'',moves:bank[650].p}),650,false,false,true))+'</div>'+
- (sl!=null?btn('続きから　'+spNames[specialBank[sl].kind],'spStart('+sl+')','wide primary'):last?btn('続きから　'+title(last),'start(data.last)','wide primary'):pending!=null?btn('特殊ステージに挑戦','spStart('+pending+')','wide primary'):'')+
+ (sl!=null?btn('続きから　'+spNames[specialBank[sl].kind],'playSpecialFromHome('+sl+')','wide primary'):last?btn('続きから　'+title(last),'playFromHome(data.last)','wide primary'):pending!=null?btn('特殊ステージに挑戦','playSpecialFromHome('+pending+')','wide primary'):'')+
  '<p><strong>難易度を選ぶ</strong>　<small>全 '+(bank.length+spActive.length).toLocaleString('ja-JP')+' 問</small></p>'+
  row(levels.map((l,i)=>{
  const count=data.works.filter(w=>!w.day&&tier(w.id)===i).length,total=starts[i+1]-starts[i]
  const stars=data.works.filter(w=>!w.day&&tier(w.id)===i).reduce((n,w)=>n+(data.best?.[uid(w)]??0),0)+Object.values(data.specials?.done??{}).filter(w=>specialBank[w.id].tier===i).reduce((n,w)=>n+w.best,0)
- return btn(l+'<br><small style="--progress:'+100*count/total+'%">'+(i+4)+'色 ・ '+count+'/'+total+'</small><span class="home-stars">★ '+stars+'</span>',"start('"+i+"')")
+ return btn(l+'<br><small style="--progress:'+100*count/total+'%">'+(i+4)+'色 ・ '+count+'/'+total+'</small><span class="home-stars">★ '+stars+'</span>',"stageList("+i+")")
  }).join(''))+
- btn('今日の一問　'+d.slice(5).replace('-','/')+(found(d)&&!data.runs[d]?'　完成済み':''),'start(today())','wide '+(last?'':'primary'))+
+ btn('今日の一問　'+d.slice(5).replace('-','/')+(found(d)&&!data.runs[d]?'　完成済み':''),'playFromHome(today())','wide '+(last?'':'primary'))+
  btn('遊び方・設定','settings()','wide')+'')
 }
 function start(k,after){
@@ -616,7 +713,7 @@ function finish(w,view=false,celebrate=false){
  const next=btn(w.day&&data.runs[tier(w.id)]?'通常の続きへ':'次の問題へ',`start('${tier(w.id)}',${w.id})`,'primary wide');
  const again=btn('もう一度挑戦','retryNormal(data.works['+data.works.indexOf(w)+'])');
  show('finish','<header>'+homeBtn()+'<strong>'+(view?'クリア済み':'クリア！')+'</strong></header><h2>'+title(w)+'</h2>'+starView(score,w.spent??w.moves.length,optimal[w.id])+frame(painting(replay(w),w.id))+
- (view?row(again+btn('ホームへ戻る','home()')):special!=null?btn('特殊ステージへ　'+spNames[specialBank[special].kind],'spStart('+special+')','primary wide')+row(again+btn('スキップして次へ','spSkip('+special+')')):next+row(again)))
+ (view?row(again+btn('ホームへ戻る','home()')):special!=null?btn('特殊ステージへ　'+spNames[specialBank[special].kind],'spStart('+special+')','primary wide')+row(again+btn('スキップして次へ','spSkip('+special+')')):next+row(again+(!w.day?btn('ステージ選択','stageList('+tier(w.id)+')'):'') )))
  if(celebrate&&!view)reward(bottles(),true)
 }
 function reward(list,final){
@@ -645,6 +742,7 @@ function settings(inGame=false){
  show('settings','<header>'+btn('戻る',inGame===2?'spGame()':inGame?'won(b)?finish(run):game()':'home()')+'<strong>遊び方・設定</strong></header>'+
  btn('色の記号'+switchState(data.marks),"toggle('marks',"+inGame+")",'wide')+
  btn('動きを減らす'+switchState(data.still),"toggle('still',"+inGame+")",'wide')+
+ (inGame?btn('操作ガイド',inGame===2?'spGame();showCoach(0)':'game();showCoach(0)','wide'):'')+
  '<div class="panel">① 瓶をドラッグして別の瓶で離します。注ぐ瓶、受ける瓶の順にタップしても遊べます。<p>② 空の瓶か、一番上が同じ色の瓶に注げます。上から続く同じ色が、入る分だけ移ります。</p>③ 同じ色で4段満たすと瓶が輝きます。そろった色も空の瓶に移せます。すべての色をそろえるとクリアです。<p>迷ったらヒントで移す元と先を表示。解けないときは「戻す」で一手前へ。</p></div><small>端末の動きを減らす設定にも対応 ・ 音は鳴りません<br>毎日、日本時間の午前0時に更新。進行は難易度・日付別にこのブラウザに保存します。</small>')
 }
 function recover(){
