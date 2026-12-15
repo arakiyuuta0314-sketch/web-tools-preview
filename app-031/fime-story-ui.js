@@ -1,143 +1,222 @@
 'use strict';
 (()=>{
-const D=globalThis.FIMEStory,R=globalThis.FIMEStoryReport,root=document.getElementById('app');
-const el=(tag,txt,cls)=>{let x=document.createElement(tag);if(txt!==undefined)x.textContent=txt;if(cls)x.className=cls;return x};
-const btn=(txt,fn,cls)=>{let b=el('button',txt,cls);b.type='button';b.onclick=fn;return b};
-let state=null;
-const txt=t=>String(t||'').replaceAll('{名前}',state?.name||'あなた').replace(/\*\*/g,'');
-function render(title,body,actions,opts={}){
- const p=el('section',undefined,'paper'+(opts.hero?' hero':'')),bar=el('div',undefined,'daybar');
- if(state){bar.append(el('span',state.day===0?'序章':state.day===8?'八日目':state.day+'日目','eyebrow'),el('span','●'.repeat(Math.min(state.day,7))+'○'.repeat(7-Math.min(state.day,7)),'holes'));p.append(bar)}
- p.append(el('h1',title));if(body)p.append(el('div',txt(body),'story'));
- const a=el('div',undefined,opts.menu?'menu':'stack');for(const [label,fn,cls] of actions){const b=btn(txt(label),()=>{for(const z of a.querySelectorAll('button'))z.disabled=true;fn()},cls);a.append(b)}
- root.dataset.choice=opts.choiceId||'';root.dataset.menu=opts.menu?'yes':'';p.append(a);if(opts.extra)p.append(opts.extra);root.replaceChildren(p);window.scrollTo(0,0);
+const D=FIMEStory,R=FIMEStoryReport,root=document.getElementById('app');
+let S=null;
+const e=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x};
+const button=(t,f,cls)=>{const b=e('button',t,cls);b.type='button';b.onclick=f;return b};
+const sub=t=>String(t||'').replaceAll('{名前}',S?.name||'あなた').replaceAll('【差し替え：主人公の行動の事実を一つ】',fact()).replaceAll('【DX-04 タナベの行き先名】の世界',S?.result?.tanabe||'').replaceAll('【DX-03 主人公の行き先名】の世界',S?.result?.world||'');
+function render(title,body,opts,meta={}){
+ const p=e('section',undefined,'paper'+(meta.hero?' hero':'')),bar=e('div',undefined,'daybar');
+ if(S){bar.append(e('span',S.day===0?'序章':S.day===8?'八日目':S.day+'日目','eyebrow'),e('span','●'.repeat(Math.min(S.day,7))+'○'.repeat(7-Math.min(S.day,7)),'holes'));p.append(bar)}
+ p.append(e('h1',title));if(body)p.append(e('div',sub(body),'story'));
+ const box=e('div',undefined,meta.menu?'menu':'stack');
+ for(const [label,fn,cls] of opts){box.append(button(sub(label),()=>{for(const x of box.querySelectorAll('button'))x.disabled=true;fn()},cls))}
+ p.append(box);root.dataset.choice=meta.choice||'';root.dataset.menu=meta.menu?'yes':'';root.dataset.scene=meta.scene||'';root.replaceChildren(p);window.scrollTo(0,0)
 }
-function screen(title,body,actions,opts){return new Promise(resolve=>render(title,body,actions.map(([label,value,cls])=>[label,()=>resolve(value),cls]),opts))}
-const page=(id,body,label='次へ')=>screen(D[id]?.title||id,body??D[id]?.intro,[[label,true,'primary']]);
-const say=(title,body)=>screen(title,body,[['次へ',true,'primary']]);
-function choose(scene,id,body,filter,overrides={}){
- const rows=D[scene].choices[id];if(!rows)throw Error('Missing '+id);
- const shown=rows.filter(x=>!filter||filter.includes(x.id));
- if(!shown.length)throw Error('No options '+id);
- return screen(D[scene].title,body??D[scene].intro,shown.map(o=>[overrides[o.id]||o.label,o.id]),{choiceId:id}).then(option=>{
- const o=shown.find(x=>x.id===option);
- state.events.push({day:state.day,scene,choiceId:id,optionId:option,label:overrides[option]||o.label,eligible:o.eligible,after:!!state.result,presented:shown.map(x=>x.id),opportunity:state.events.length+1});
- return option;
- });
+const screen=(title,body,opts,meta={})=>new Promise(resolve=>render(title,body,opts.map(([l,v,c])=>[l,()=>resolve(v),c]),meta));
+function lines(id,ranges){
+ const a=[];for(const r of String(ranges).split(',')){if(!r)continue;const [n,m=n]=r.split('-').map(Number);for(let i=n;i<=m;i++){const t=D[id].lines[i];if(t)a.push(t)}}
+ return a
 }
-const c=(scene,n=1,body,filter,overrides)=>choose(scene,scene+'-C'+n,body,filter,overrides);
-function visit(id){state.visits.push({id,day:state.day});state.used.add(id);state.left--}
-const desc={ 'SC-D1-E1':'ミオと地図を広げる','SC-D1-E2':'土手のタナベ','SC-IN-01':'宿の開かずの間','EP-01':'迷い路地','EP-02':'天気屋','EP-05':'二番目屋','EP-06':'とけい質','EP-08':'土手の釣り人','EP-09':'駄菓子屋'};
-const apprentices=['二番目屋','失せ物屋','とけい質','面屋','天気屋','ききみみ堂','写真館','駄菓子屋','壺屋','銭湯'];
-function apName(id){return apprentices[Number(id.slice(-2))-1]}
-function factual(){let counts=new Map();for(const v of state.visits){if(v.id.startsWith('SC-AP-'))return apName(v.id)+'で弟子をやってたね';counts.set(v.id,(counts.get(v.id)||0)+1)}if(state.festDone)return '祭りに顔を出してたね';if(counts.get('haru'))return '川向こうに'+counts.get('haru')+'回行ってたね';for(const [id,n] of counts)if(desc[id])return desc[id]+'に'+n+'回行ってたね';return '毎晩、ここに戻ってきてたね'}
+async function show(id,ranges,transform=x=>x){
+ const a=lines(id,ranges).map(transform).filter(Boolean);
+ // Page by paragraph count only. Never slice, summarize or rewrite prose.
+ for(let i=0;i<a.length;i+=5)await screen(D[id].title,a.slice(i,i+5).join('\n\n'),[['次へ',true,'primary']],{scene:id});
+}
+async function pick(id,n=1,filter,overrides={}){
+ const key=id+'-C'+n,rows=D[id].choices[key];if(!rows)throw Error('missing '+key);
+ const offered=rows.filter(o=>!filter||filter.includes(o.id));
+ const v=await screen(D[id].title,'',offered.map(o=>[overrides[o.id]||o.label,o.id]),{choice:key,scene:id});
+ const o=offered.find(x=>x.id===v);
+ S.events.push({day:S.day,scene:id,choiceId:key,optionId:v,label:overrides[v]||o.label,eligible:o.eligible,after:!!S.result,presented:offered.map(x=>x.id),opportunity:S.events.length+1});
+ S.choices[key]=v;return v
+}
+async function b(id,n,before,branches,after,filter,overrides){if(before)await show(id,before);const v=await pick(id,n,filter,overrides);if(branches[v])await show(id,branches[v]);if(after)await show(id,after);return v}
+async function inspect(id,items){
+ const seen=new Set();
+ while(true){const v=await screen(D[id].title,'調べる',items.map(([i,l])=>[l+(seen.has(i)?' ✓':''),i]).concat([['先へ進む',null,'primary']]),{scene:id});if(v===null)return;seen.add(v);const item=items.find(x=>x[0]===v);await show(id,String(v),t=>t.replace(/^.*?：/,'').replace(/（※.*?）/g,''));if(item[2])item[2]();}
+}
+const selected=(id,n=1)=>S.choices[id+'-C'+n];
+const seen=id=>S.visits.some(x=>x.id===id);
+const count=id=>S.visits.filter(x=>x.id===id).length;
+const apNames=['二番目屋','失せ物屋','とけい質','面屋','天気屋','ききみみ堂','写真館','駄菓子屋','壺屋','銭湯'];
+const apId=n=>'SC-AP-'+String(n).padStart(2,'0');
+const apName=id=>apNames[Number(id.slice(-2))-1];
+const names={'SC-D1-E1':'ミオと地図を広げる','SC-D1-E2':'土手のタナベ','SC-IN-01':'宿の開かずの間','EP-01':'迷い路地','EP-02':'天気屋','EP-03':'失せ物屋','EP-04':'ききみみ堂','EP-05':'二番目屋','EP-06':'とけい質','EP-07':'銭湯','EP-08':'土手の釣り人','EP-09':'駄菓子屋','EP-10':'面屋','SC-D2-E1':'路地の写真屋','SC-D4-E1':'面屋のゲン','SC-D6-E1':'手紙を書く店主たち','SC-HD-01':'道祖神','SC-YR-06':'におい屋'};
+function fact(){if(!S)return '';if(S.festDone==='shop')return '祭りで店を出してた';if(S.festDone==='help')return '祭りで店を手伝ってた';if(S.festDone==='watch')return '祭りを見物してた';if(S.ap.size)return apName([...S.ap][0])+'で弟子をやってた';const n=count('haru');if(n)return '川向こうに'+n+'回行ってた';for(const x of S.visits){if(names[x.id])return names[x.id]+'に行ってた'}return '毎晩、ここで飯を食べてた'}
 async function prologue(){
- const first=await c('SC-P01',1);const response={a:'ツグミ「うちも分からへんねん。看板には川端って書いてあるけどな」',b:'ツグミ「さあ。時計もないし、よう分からへんわ」',c:'ツグミさんは、買い物袋を足元に置いた。'}[first];const walk=await c('SC-P01',2,response+'\n\nツグミ「バス、来ぇへんしな。土手の道、歩いてみよか」');if(walk==='b')await say('川端のバス停','もう少し待ってみた。バスは来なかった。\n\nツグミ「ほな、歩いてみよか」');
- const river=await c('SC-P02');await say('土手の道',({a:'ツグミ「将棋が下手でなあ。負けたら盤ごとひっくり返すねん。駒拾うの、いっつもうちや」',b:'ツグミ「名前なんか、あってもなくても川は川や。ええ川やん」',c:'しばらくして、ツグミさんが鼻歌を歌いはじめた。'}[river])+'\n\nツグミ「あ、そや。飴ちゃんあげよ」\nべっこう色の包み紙の飴が手のひらに一つ、ころんと置かれた。');
- let v=await c('SC-P03');
- if(v==='b'){let q=await c('SC-EX01');if(q==='a'){await c('SC-HR-01a');await say('船着き場','ツグミ「ほな、またな。今度はちゃんと遊びにおいでや」\n\n舟は岸を離れ、七日町へ戻った。')}else await c('SC-P03a');}else await c('SC-P03a');
- await page('SC-P04');await page('SC-P05');await c('SC-P06');await c('SC-P06',2,'女将「一応、決まりを言っとくよ。お面をつけてるのが店の者。素顔なのがお客さん。覚えやすいだろ」');
+ await show('SC-P00','17');
+ await show('SC-P01','6-18');await inspect('SC-P01',[[21,'時刻表'],[22,'切符'],[23,'川']]);
+ await b('SC-P01',1,'25-31',{a:'38-40',b:'42',c:'44-45'},'47-53');
+ await b('SC-P01',2,'',{b:'59-61'});
+ await b('SC-P02',1,'8-18',{a:'25-26',b:'28',c:'30'},'32-36');
+ const v=await b('SC-P03',1,'6-34',{});
+ let went=false;if(v==='b')went=await cross(true);
+ if(!went)await b('SC-P03a',1,'6-30',{a:'36-37',b:'39'},'41');
+ await show('SC-P04','6-14');await inspect('SC-P04',[[17,'看板の板']]);await show('SC-P04','19-29');await show('SC-P05','8-40');
+ S.room=await b('SC-P06',1,'6-16',{},'24');await b('SC-P06',2,'',{a:'30-32',b:'34'},'36-40,44-52')
 }
-const apSecond={1:'ニバン「もしお前さん自身だったら、どうする？」',2:'ワスレ「瓶の宛名の札は、めくれば見られます」',3:'ネジ「……あなただったら……どうしますか」'};
-const apEnd={1:'ニバン「一番は、一番のままでもいい。食べたっていい。お前さんが決めることだ」',2:'ワスレ「言いそびれたものも、持ち物のうちですから」',3:'ネジ「……時間は……人によって……値が違います」',4:'カオ「顔なんて、毎日少しずつ彫っていくもんさ」',5:'カワズ「わしの最後の一瓶はね、この町に残るって決めた日の空だよ」',6:'キキ「いい聞き役だった。……いや、どれでも、あたしはそう言うんだけどね」',7:'ウツシ「顔が思い出せなくても、その人を見ていた時間は、ちゃんと残っているものです」',8:'アタリ「くじって、当たるまでが楽しいんだよ！」',9:'壺の中の小さな町で、小さな鐘が、ちりん、と鳴った。',10:'ノボセ「一言ってのはね、言葉じゃなくてもいいんだよ」'};
-async function apprentice(id){const n=Number(id.slice(-2)),v=await c(id);if(n===1&&v==='c'||n===3&&v==='c'||n===2&&v==='a')await c(id,2,apSecond[n]);if(n===5)state.weather=v;state.apprentices.add(id);await say(apName(id),apEnd[n]);}
-const reply={
- 'SC-D1-E1':{a:'ミオ「やった！　じゃあ、どっちから行く？」',b:'ミオ「いいね。じゃあ夜に報告会！」',c:'ミオ「うん、分かった。またね！」'},
- 'SC-D1-E2':{a:'二人で土手を歩いてみた。どこまで行っても圏外だった。\n\nタナベ「……ありがとうございます」',b:'タナベ「ですよね。……分かってはいるんです」',c:'川は、何事もなかったみたいに流れていた。'},
- 'EP-01':{a:'もう一度角を曲がると、知らない店の前に出た。',b:'来た道を引き返すと、横丁の入口だった。',c:'左へ曲がると、さっきまで見えなかったのれんがあった。'},
- 'EP-02':{a:'小さな瓶を手に取った。瓶の中で、天気が揺れていた。',b:'カワズは二つの瓶を混ぜた。空の色が見たことのない色に変わった。',c:'瓶の雨の音を聞いた。'},
- 'EP-05':{a:'ニバン「一番は、思い出の中に取っとくもんだ」',b:'不思議なほど、懐かしい味がした。',c:'ニバン「そうさ。二番目だ」'},
- 'EP-06':{a:'ゆっくりと時計の針が進んだ。',b:'ネジ「……その時間も……お預かりできますよ」'},
- 'EP-08':{a:'釣り人は、針のない糸を見せた。',b:'川を眺めながら、並んで座った。'},
- 'EP-09':{a:'味が次々に変わる。やがて、懐かしい味で止まった。',b:'飴を包み紙に戻した。'},
- 'SC-HR-E1':{a:'ツグミさんに料理を運ぶと、今度は向こうから箸が伸びてきた。',b:'ツグミ「おいしいやろ？」',c:'長い箸は、なかなか思うように動かなかった。',d:'普通の箸が運ばれてきた。'},
- 'SC-FS-01':{a:'猫を追いかけてのれんを取り戻した。帰ると、客が待っていてくれた。',b:'のれんのない店で、何の店か尋ねる客に答え続けた。猫は焼き魚をくわえて戻ってきた。',c:'戻ってみると、タナベが店を「臨時・会議室」にして、客の相談に乗っていた。'},
- 'SC-FS-02':{a:'四番目の鍋は、店主のまかないだった。客は「普通にうまい」と喜んだ。',b:'客は三番目を注文し、満足して帰っていった。',c:'三番目を少し冷まして出すと、客は「四番目っぽい」と喜んだ。',d:'客たちは待つ間にすっかり打ち解けて、注文を忘れていた。'},
- 'SC-FS-03':{a:'ウツシはレンズを受け取り、面にはめた。',b:'レンズ越しの祭りは、一枚の写真のように止まっていた。',c:'レンズの向こうには、ウツシではなく、自分の顔が写っていた。',d:'ウツシ「見ることはできます。でも、撮れないんです」'},
- 'SC-FS-04':{a:'夜の来ない空に、猫の形の花火が開いた。',b:'空いっぱいに、長ネギが開いた。',c:'大きな金色の丸が空に開いた。',d:'空に、自分の名前の字が浮かんだ。',e:'白い小さな花が空に開いた。'}
-};
+async function cross(prologue=false,secret=false){
+ if(secret){S.boats++;await show('SC-EX03b','8-10');await show('SC-EX03b',S.boats===1?'16-27':S.boats===2?'33-46':'52',x=>x.replace(/^例：「/,'').replace(/」$/,''))}
+ else if(S.crosses){await show('SC-EX01','21,27-31')}
+ else{if(await b('SC-EX01',1,'8-10',{})!=='a')return false;await show('SC-EX01','16-18');if(prologue)await show('SC-EX01','25');await show('SC-EX01','27-31')}
+ if(!secret)S.crosses++;
+ if(!S.haruEntered||!prologue&&!S.haruRegistered){await show('SC-HR-01','6-28');if(prologue)await show('SC-HR-01','31-36');else await show('SC-HR-01',S.haruEntered?'39,41,42-54':'39-40,42-54');S.haruEntered=true;
+ if(prologue)await b('SC-HR-01a',1,'6-8',{a:'15-16',b:'18',c:'20-21'},'23-29');else{await show('SC-HR-01b','6-16');S.haruRegistered=true}}
+ if(!prologue){S.place='haru';S.visits.push({id:'haru',day:S.day})}return true
+}
+async function morning(d){
+ if(S.headline&&S.headlineDay===d){await show('SC-YR-01',{a:'22-24',b:'26-27',c:'29-30',d:'32-34'}[S.headline]+',36')}
+ if(S.manekiDay===d)await show('SC-CH-01b','9');
+ if(d===1){await b('SC-D1-M',1,'6-8,'+(S.room==='a'?'10':'11')+',13-45',{a:'53-54',b:'56-57',c:'59-60',d:'62'},'64-66')}
+ if(d===2)await show('SC-D2-M','8-38,42-55');
+ if(d===3){const q=await b('SC-D3-M',1,'6-22',{b:'28'});if(q==='a'){S.tanabe=await b('SC-D3-E1',1,'8-32',{a:'39-40',b:'43-47',c:'49'})==='a';}}
+ if(d===4)await show('SC-D4-M','6-26');
+ if(d===5){await show('SC-D5-M','8-32,'+({shop:'35',help:'37',watch:'39',undecided:'39'}[S.role]));}
+ if(d===6){await show('SC-D6-M','8-10');if(S.firework)await show('SC-D6-M','13',x=>x.replace(/^[^：]*：/,'').replace('{猫／ネギ／金色の丸／何かの字／白い小さな花}',{a:'猫',b:'ネギ',c:'金色の丸',d:'何かの字',e:'白い小さな花'}[S.firework]));else if(S.weatherOpened)await show('SC-D6-M','14',x=>x.replace(/^.*?：/,'').replace('{晴れ／雨／雪}',{a:'晴れ',b:'雨',c:'雪'}[S.weather]).replace('（晴れの場合）',''));else if(S.cat==='a')await show('SC-D6-M','16',x=>x.replace(/^.*?：/,''));await b('SC-D6-M',1,'18-36,'+(selected('SC-D1-E1')==='a'?'39':selected('SC-D1-E1')==='b'?'42':'45-49'),{a:'55',b:'58-60'},'63-75')}
+ if(d===7){await show('SC-D7-M','6-8');await inspect('SC-D7-M',[[11,'七日札']]);await show('SC-D7-M','13-23');const headline=await pick('SC-D7-M',2);if(headline==='c')S.headlineText=await inputText('新聞の一面','見出しを書く');await show('SC-D7-M',String({a:31,b:32,c:33,d:34}[headline]));await show('SC-D7-M','36-38');await b('SC-D7-M',1,'',{a:'44',b:'45'});}
+ if(d<=3&&!S.headline&&await screen('朝の座敷','',[['新聞の一面を書く',true],['自由探索へ',false,'primary']])){S.headline=await b('SC-YR-01',1,'8-10',{},'18');S.headlineDay=d+1}
+}
+function inputText(title,label){return new Promise(resolve=>{const p=e('section',undefined,'paper');p.append(e('h1',title));const x=e('input');x.maxLength=40;x.setAttribute('aria-label',label);p.append(x,button('決定',()=>resolve(x.value.trim()),'primary'));root.replaceChildren(p);root.dataset.choice='';root.dataset.menu='';window.scrollTo(0,0)})}
+async function night(d){
+ if(d===1){S.role={a:'shop',b:'undecided',c:'watch'}[await b('SC-D1-N',1,'8-10,'+(selected('SC-D1-E1')==='b'?'13-14,':'')+(selected('SC-D1-E1')==='a'?'17,':'')+(selected('SC-D1-E2')==='a'?'20,':'')+(S.visits.filter(x=>x.day===1).length===0?'23,':'')+'27-49',{a:'56',b:'59',c:'62'},'67-73')]}
+ if(d===2){const q=await b('SC-D2-N',1,'6-8',{b:'14'});if(q==='a')await b('SC-D2-N',2,'19-21',{a:'28',b:'30',c:'32'},'34-44')}
+ if(d===3)await b('SC-D3-N',1,(selected('SC-D3-M')==='b'?'9-10,':S.tanabe?'13-14,':'')+'18-36',{a:'44',b:'45',c:'46',d:'47'},'49-53');
+ if(d===4){await show('SC-D4-N','8-18,'+(!seen('SC-D4-E1')?'21,':'')+'23-39');if(S.role==='shop'||S.role==='undecided'){await show('SC-D4-N2','10');if(S.role==='undecided'){S.role={a:'shop',b:'help',c:'watch'}[await b('SC-D4-N2',1,'13',{c:'17'})];if(S.role==='help')await chooseHelp()}if(S.role==='shop'){S.stall=await b('SC-D4-N2',2,'20',{a:'35-36',b:'35-36',c:'35-36',d:'35-36',e:'35-36',f:'31',g:'33'},'',S.ap.size?null:['b','c','d','e','f','g']);if(S.stall==='g'){S.role=await screen('何を出すか','',[['手伝いにします','help'],['見物にします','watch']]);if(S.role==='help')await chooseHelp()}}await show('SC-D4-N2',(S.role==='help'?'41,':S.role==='watch'?'44,':'')+'46')}}
+ if(d===5){if(S.weather&&['a','b','c'].includes(S.weather)){await show('SC-CH-02','10-16,'+{a:'19-26',b:'30-34',c:'37-44'}[S.weather]);S.weatherOpened=true}if(S.place==='haru'){await b('SC-HR-S5N',1,'6-12,'+(seen('SC-D1-E1')?'14,':'')+(S.tanabe||seen('SC-D1-E2')?'15,':'')+'16,18',{},'24,'+(S.fisher?'26':''));await bellHaru();S.place='town'}else await b('SC-D5-N',1,'6-8,16-36',{a:'42',b:'43'},'46,48-66,'+(S.fisher?'69-70,':'')+'72-76');if(S.role==='shop'&&S.festDone!=='shop')S.festDone='shop_absent'}
+ if(d===6){const q=await b('SC-D6-N',1,'8-18',{a:'24-25'});if(q==='a')await pick('SC-D6-N',2);S.tea=await b('SC-D6-N',3,'30-32',{})==='a';if(S.festDone==='shop')await b('SC-D6-N',4,'41',{a:'43',b:'44',c:'45'});else if(S.festDone==='help')await show('SC-D6-N','48');else if(S.festDone==='watch')await show('SC-D6-N','51');else if(S.festDone==='shop_absent')await show('SC-D6-N','54');await show('SC-D6-N','56-60,63');if(S.secret&&S.roomTag){await show('SC-D6-N','66-69');S.packet=true}await b('SC-D6-N',5,'72-82',{a:'89',b:'91-92',c:'94-96'},'98-102')}
+ if(d<6&&!S.bedding&&await screen('宿','',[['布団に入る',false,'primary'],['眠らずに宿を歩く',true]])){S.bedding=true;const q=await b('SC-YR-03',1,'8-16',{a:'23',b:'25-27',c:'29-30'});if(q==='c')await b('SC-YR-03',2,'',{a:'32',b:'33'})}
+}
+async function chooseHelp(){const a=[...S.ap].map(x=>apName(x));S.help=await screen('どこの店がいい？','',(a.length?a:['二番目屋']).map(x=>[x,x]));}
+async function bellHaru(){await show('SC-HR-03','6-14,'+(!S.bells?'17-24':''));S.bells++}
+async function apprentice(id){
+ let n=Number(id.slice(-2)),q;
+ switch(n){
+ case 1:q=await b(id,1,'8-30',{a:'38-42',b:'44-45',c:'47',d:'51'});if(q==='c'){await pick(id,2);await show(id,'49')}await show(id,'53');break;
+ case 2:q=await b(id,1,'8-22',{a:'30-31',b:'33',c:'35',d:'40'});if(q==='c')await b(id,2,'',{a:'37',b:'38'});await show(id,'42');break;
+ case 3:q=await b(id,1,'8-12,'+(S.tanabe||seen('SC-D1-E2')?'14-15':'17')+',19-29',{a:'37-38',b:'40-42',d:'47-48'});if(q==='c'){await pick(id,2);await show(id,'45')}await show(id,'50');break;
+ case 4:q=await b(id,1,'8-14',{a:'24',b:'27',c:'29',d:'31',e:'33'},'35-39');S.mask=true;break;
+ case 5:S.weather=await b(id,1,'8-22',{a:'31',b:'32',c:'33',d:'34',e:'35'},'39-51');break;
+ case 6:await b(id,1,'8-22',{a:'31',b:'32',c:'33',d:'34',e:'35'},'37-41');break;
+ case 7:await b(id,1,'8-28',{a:'36',b:'37',c:'38',d:'39'},'41-43');break;
+ case 8:S.lottery=await b(id,1,'8-18',{a:'27',b:'28',c:'29',d:'30',e:'31'},'',null);break;
+ case 9:await b(id,1,'10-20',{a:'29',b:'30',c:'31',d:'33-34',e:'32'},'36');break;
+ case 10:await b(id,1,'8-16',{a:'24',b:'25',c:'26',d:'27'},'29');break;
+ }S.ap.add(id)
+}
+
 async function activity(id){
- visit(id);if(id.startsWith('SC-AP-'))return apprentice(id);
- if(id==='SC-IN-01'){let v=await c(id);if(v==='a'){await c(id,2,'部屋の壁一面に、七日札が掛かっていた。女将が戸口に立っている。\n\n女将「……見ちまったかい」')}else await say('宿','紐には触れず、廊下に戻った。');return}
- if(id==='SC-EX03a'){let v=await c(id);if(v==='a'){await say('晴町','小舟は靄の中を進み、晴町の船着き場に着いた。');state.place='haru';state.visits.push({id:'haru',day:state.day})}return}
- if(id==='SC-HR-S0'){let v=await c(id);if(v==='b'){await c(id,2,'福引きの残念賞には、大きなつづらと小さなつづらがある。')}else await say('福引き','一等は「明日」。晴町には、明日が来ないのだという。');return}
- if(id==='SC-HR-S8'){await c(id);let v=await c(id,2,'ツグミ「代わりにお茶淹れたるわ」\n\n竈の湯気が上がっている。');state.hearth=v==='b';await say('ツグミの家',v==='b'?'茶碗に手を伸ばした瞬間、ツグミさんに背中を叩かれた。飲み込む前に吐き出した。\nツグミ「あほ！　あほ！」':'ツグミさんは、湯呑みを置いた。二人でお茶を飲んだ。');return}
- if(id==='SC-D5-E3'){if(await c(id)==='a'){state.lantern=await c(id,2,'灯籠が回る。窓のようなものに、見覚えのある景色と人の影が次々に浮かんだ。')==='a'?'full':'partial'}return}
- if(id==='SC-D5-E2'){let v=await c(id);state.festDone=true;if(v!=='d'){const q=await c('SC-FS-01');await say('猫どろぼう',reply['SC-FS-01'][q]);await c(id,2,'女将「店主の一晩は、どうだった」')}else await say('祭り','のれんを下ろして、横丁の人波に加わった。');return}
- let v=await c(id);if(id==='SC-FS-03'&&v==='c'){await c(id,2,'ウツシ「どうでした。ご自分の顔は」')}if(id.startsWith('SC-FS-'))state.festDone=true;if(reply[id]?.[v])await say(D[id].title,reply[id][v]);
+ const rv={'EP-02':[10,5],'EP-03':[11,2],'EP-04':[12,6],'SC-D2-E1':[13,7],'EP-10':[14,4],'EP-05':[15,1],'EP-06':[16,3],'EP-09':[17,8],'EP-07':[19,10],'SC-YR-06':[20,0]}[id];
+ if(rv&&count(id)>1){const row=D['SC-RV-01'].lines[rv[0]];const line=row?.[S.ap.has(apId(rv[1]))?1:S.day===6?2:count(id)===2?3:4];if(line&&line!=='―')await screen(D[id].title,line,[['次へ',true,'primary']],{scene:'SC-RV-01'})}
+ if(id.startsWith('SC-AP-'))return apprentice(id);
+ switch(id){
+ case 'SC-D1-E1':await b(id,1,'10-22',{a:'29',b:'32',c:'35'});break;
+ case 'SC-D1-E2':await b(id,1,'8-14',{a:'21-24',b:'26-28',c:'30-32'},'34');break;
+ case 'SC-D2-E1':{const q=await b(id,1,'10-24',{a:'31',b:'33-35',c:'38'},'40-42');S.refused=q==='b';S.photo=!S.refused;break}
+ case 'SC-D4-E1':await b(id,1,'11-31',{a:'38-40',b:'42-44',c:'46'},'48-52');break;
+ case 'SC-D6-E1':await show(id,'6-10,'+(seen('EP-02')?'13':'16'));await inspect(id,[[19,'店主たちの机']]);break;
+ case 'SC-IN-01':{const q=await b(id,1,'10-12',{b:'18'});if(q==='a'){await show(id,'23-33');await inspect(id,[[37,'札の数'],[39,'部屋の隅'],...(S.day>=4?[[36,'札']]:[]),...(S.secret?[[38,'穴のない札',()=>S.roomTag=true]]:[])]);await b(id,2,'41-47',{a:'54',b:'55',c:'56'},'58');S.opened=true}break}
+ case 'EP-01':{const q=await b(id,1,'8-10',{a:'17-18',b:'24',c:'26'});if(q==='a')await b(id,2,'',{a:'20-21'});break}
+ case 'EP-02':{await show(id,'6-14');await inspect(id,[[17,'瓶を振る'],[18,'奥の棚']]);const q=await pick(id);if(q==='a'){const w=await screen(D[id].title,'',[['晴れ','a'],['初雪','b']]);await show(id,'25,'+(w==='a'?'26':'27'));S.money-=2;S.weatherBuy=w}else if(q==='b'){await show(id,'29');await screen(D[id].title,'',[['晴れと雨を混ぜる',true],['雪と雨を混ぜる',true]]);await inputText(D[id].title,'作った天気の名前');await show(id,'31')}else await show(id,'34');if(count(id)>1)await show(id,'36');if(!S.bottles&&await screen(D[id].title,'',[['棚の瓶を見る',true],['店を出る',false,'primary']])){S.bottles=true;const v=await b('SC-YR-02',1,'6',{a:'13',b:'15',c:'19-37'});if(v==='c')S.bottlesDay=S.day}break}
+ case 'EP-03':{await show(id,'6-16');await inspect(id,[[19,'傘の山'],[20,'奥の小瓶'],[21,'片方の手袋']]);const q=await b(id,1,'',{a:'28,30-31',b:'34-36',c:'38'});if(q==='a'){const x=await pick(id,2);if(x==='a')S.money--}if(!S.glove){await show('SC-YR-07','6-10');S.glove=true}break}
+ case 'EP-04':{await show(id,'8-14,'+(S.day===1&&S.visits.length<3?'17':''));const choices={c:'宿で過ごした',d:'話したくない'};let allowed=['c','d'];if(seen('EP-02')){allowed.unshift('a');choices.a='天気屋で過ごした'}if(selected('SC-D1-E2')==='a'){allowed.unshift('b');choices.b='土手で、電波を探す人を手伝った'}const q=await pick(id,1,allowed,choices);if(q==='d')await show(id,'32-35');else{await show(id,'25-26');await pick(id,2);await show(id,'28-30')}S.money++;break}
+ case 'EP-05':await b(id,1,'8-16',{a:'23-24',b:'26-27',c:'29-31'},S.tanabe?'34-35':'');break;
+ case 'EP-06':await b(id,1,'6-16',{a:'22',b:'24-26'});await inspect(id,[[29,'奥の棚'],[30,'ネジの話'],[31,'取りに来る人']]);break;
+ case 'EP-07':await b(id,1,'6-10,'+({1:13,2:13,3:14,4:15,5:16,6:17,7:18}[S.day])+',20-22',{a:'29',b:'30',c:'31'});if(S.glove&&!S.gloveDone&&S.day>=2){await show('SC-YR-07','16-28');S.gloveDone=true}break;
+ case 'EP-08':if(count(id)===1)await show(id,'10',x=>x.replace(/（※.*?）/g,''));else{await b(id,1,'14-18',{a:'24-25',b:'27-30'},S.day>=4?'35-36':'');S.fisher=true}break;
+ case 'EP-09':if(S.manekiDay&&S.manekiDay<=S.day&&!S.maneki){S.maneki=await b('SC-CH-01b',1,'11-42',{a:'49-51',b:'54',c:'57-58'})==='b'?'kept':'returned'}await b(id,1,'6-14',{a:'20,22-23',b:'25'});break;
+ case 'EP-10':await show(id,'6-10');await inspect(id,[[13,'寝ぐせの面'],[14,'泣きぼくろの面'],[15,'鍋蓋の面']]);await b(id,1,'17',{a:'24-25',b:'24-25',c:'24-25'});break;
+ case 'SC-HD-01':{const n=count(id);if(n<3)await show(id,String(n===1?11:12),x=>x.replace(/^.*?：/,''));else{await b(id,1,'16-28',{a:'35-37',b:'39-40',c:'42'});S.secret=true}break}
+ case 'SC-EX03a':await show(id,'8-16');await inspect(id,[[19,'縄'],[20,'渡し場のほう'],[21,'向こう岸']]);if(await b(id,1,'',{b:'27'})==='a')await cross(false,true);break;
+ case 'SC-HR-S0':{await show(id,'8-16');await inspect(id,[[19,'一等の札']]);const q=await b(id,1,'',{a:'26-29',b:'31-33',c:'41'});if(q==='b')await b(id,2,'',{a:'36',b:'37',c:'38-39'});break}
+ case 'SC-HR-S7':await b(id,1,'10-38',{a:'45',b:'46-47',c:'48'});S.tomorrow=true;break;
+ case 'SC-HR-S8':{await b(id,1,'10-26',{a:'33',b:'34',c:'35'},'39-43');const q=await b(id,2,'',{a:'49-51',b:'57-83,87-95'});if(q==='b'){S.hearthDay=S.day;S.left=0;S.place='town'}break}
+ case 'SC-HR-E1':await b(id,1,'8-16,'+(S.day===2?'19-20':''),{a:'28',b:'29',c:'30',d:'31'});break;
+ case 'SC-HR-E2':await b(id,1,'8-22',{a:'28',b:'29'});break;
+ case 'SC-HR-E3':{const q=await b(id,1,'8-14',{a:'21',b:'27-45',c:'23'});if(q==='b'&&!S.manekiDay)S.manekiDay=S.day+1;break}
+ case 'SC-HR-S1〜S6':{const d=S.day;if(d===1)await b(id,1,'12-22',{a:'28',b:'29'});if(d===2)await b(id,2,'33-39',{a:'46',b:'47',c:'48'});if(d===3)await b(id,3,'52-58',{a:'64',b:'65'});if(d===4)await b(id,4,'69-77',{a:'83',b:'84'});if(d===5)await show(id,'88-92');if(d===6)await show(id,'98-110');S.tsugumiMeet++;break}
+ case 'SC-YR-06':await b(id,1,'6-22',{a:'29',b:'31',c:'33'},'35-39');break;
+ case 'SC-YR-04':await b(id,1,'6-14',{a:'22',b:'24',c:'26',d:'28'},'30-32');break;
+ case 'SC-YR-05':await b(id,1,'8-16',{a:'23-24',b:'26-27',c:'29'},'33-39');await b(id,2,'',{a:'46',b:'47',c:'48'},'50-52');break;
+ case 'SC-YR-08':await b(id,1,'6-18',{a:'27',b:'28',c:'29',d:'30',e:'31'},'33');break;
+ case 'SC-HD-02':await b(id,1,'8-18',{a:'26',b:'27',c:'28',d:'29'},'31-33');break;
+ case 'SC-D5-E1':await show(id,'8-16,'+(S.maneki==='kept'?'18,':'')+(S.lottery==='e'?'19,':'')+'21-27,'+(seen('SC-D1-E1')?'30-31,':'')+'34-40');await b(id,1,'',{a:'47-49',c:'51-52'});if(!S.festDone)S.festDone='watch';break;
+ case 'SC-D5-E2':{await show(id,'8,'+(S.mask?'10':'11')+',13');if(S.stall)await show(id,String({a:21,b:16,c:17,d:18,e:19,f:20}[S.stall]||20),x=>x.replace(/^.*?：/,''));const q=await b(id,1,'',{a:'29',b:'30',c:'31',d:'32'});if(q!=='d'){S.cat=await b('SC-FS-01',1,'8-14',{b:'21-23'});if(S.cat!=='b'){await show('SC-FS-01','30-50,'+(S.cat==='a'?'53-55':'59-62'),x=>S.cat==='c'&&!seen('SC-D1-E2')&&!S.tanabe?x.replaceAll('タナベさん','知らない背広の人').replaceAll('タナベ「','背広の人「'):x)}}await b(id,2,'34-36',{a:'43',b:'44',c:'45'});S.festDone='shop';break}
+ case 'SC-FS-02':{if(S.help==='天気屋'){await show(id,'48',x=>x.replace(/^.*?：/,''));await b(id,2,'',{a:'55',b:'56',c:'57'})}else if(S.help==='失せ物屋'||S.help==='面屋'){await show(id,S.help==='失せ物屋'?'60':'61',x=>x.replace(/^.*?：/,''))}else await b(id,1,'10-22',{a:'30-34',b:'36',c:'38-39',d:'41'},'43-45');S.festDone='help';break}
+ case 'SC-FS-03':{const q=await b(id,1,'10-22',{a:'30-31',b:'33-37',d:'39-42',c:'46-62'});if(q==='c'){await pick(id,2);await show(id,'69,'+(S.refused?'71':'70'));if(!S.refused)S.photo=true}S.festDone='watch';break}
+ case 'SC-FS-04':{S.firework=await b(id,1,'8-18',{},'27-29');await show(id,String({a:32,b:33,c:34,d:35,e:36}[S.firework]),x=>x.replace(/^\[[a-z]\]\s*[^：]+：/,''));S.festDone='harumachi';break}
+ case 'SC-D5-E3':{const q=await b(id,1,'10-18',{b:'24-25'});if(q==='a'){await show(id,'28-30');const images=[];for(const v of S.visits){if(v.id==='EP-02')images.push('瓶を振る手。');if(v.id==='EP-05')images.push('湯気の向こうの丼。');if(v.id==='SC-AP-04')images.push('白木の板とのみ。')}if(images.length)await screen(D[id].title,[...new Set(images)].join(''),[['次へ',true,'primary']]);S.lantern=await b(id,2,'34-38,42',{a:'53-58',b:'48-50'},'61-63')==='a'?'full':'partial'}break}
+ default:throw Error('Unknown scene '+id)
+ }
 }
+const haruNames={'SC-HR-S0':'百貨店の福引き','SC-HR-E1':'大食堂','SC-HR-E2':'湯上がりの休憩所','SC-HR-E3':'射的屋','SC-YR-04':'芝居小屋','SC-YR-05':'混浴の露天','SC-YR-08':'百貨店の試着室','SC-HD-02':'鏡の迷路','SC-HR-S1〜S6':'ツグミと会う'};
 async function explore(){
- state.left=state.day===7?1:3;state.used=new Set();state.place='town';
- while(state.left>0){
- const opts=[];
- if(state.place==='town'){
-  for(const [id,label] of Object.entries(desc)){if(state.day===7||state.used.has(id)||id.startsWith('SC-D1-')&&state.day!==1)continue;opts.push([label,id])}
-  if(state.day>=2&&state.day<=4)for(let n=1;n<=10;n++){const id='SC-AP-'+String(n).padStart(2,'0');if(!state.apprentices.has(id))opts.push([apName(id)+'で弟子入り',id])}
-  if(state.day===5){const id=state.role==='shop'?'SC-D5-E2':state.role==='help'?'SC-FS-02':'SC-FS-03';if(!state.used.has(id))opts.unshift([state.role==='shop'?'自分の店へ':state.role==='help'?'屋台を手伝う':'祭りを見物する',id]);if(!state.used.has('SC-D5-E3'))opts.unshift(['回り灯籠を見る','SC-D5-E3'])}
-  if(state.day<7){opts.push(['渡し場から晴町へ','cross']);if(state.day>=2&&!state.used.has('SC-EX03a'))opts.push(['葦原の小舟','SC-EX03a'])}
-  else for(const id of [...new Set(state.visits.filter(v=>desc[v.id]||v.id.startsWith('SC-AP-')).map(v=>v.id))])opts.push([(desc[id]||apName(id))+'へ別れの挨拶','bye:'+id]);
+ S.left=S.day===7?2:3;S.used=new Set();S.place='town';
+ while(S.left>0){
+ let opts=[];
+ if(S.day===7){await show('SC-D7-F1','8-10');opts=[['渡し場（ロク）','bye:roku'],['宿に戻る','bye:inn']];for(const id of [...new Set(S.visits.map(x=>x.id))])if(names[id]||id.startsWith('SC-AP-'))opts.push([(names[id]||apName(id))+'へ別れの挨拶','bye:'+id]);opts.push(['役所へ向かう','rest','primary'])}
+ else if(S.place==='town'){
+ for(const [id,label] of Object.entries(names)){if(S.used.has(id)||id.startsWith('SC-D1-')&&S.day!==1||id==='SC-D2-E1'&&(S.day<2||seen(id))||id==='SC-D4-E1'&&S.day!==4||id==='SC-D6-E1'&&S.day!==6||id==='EP-08'&&S.day>5||id==='SC-IN-01'&&S.opened)continue;opts.push([label,id])}
+ if(S.day>=2&&S.day<=4){for(let n=1;n<=10;n++){const id=apId(n);if(!S.ap.has(id))opts.push([apName(id)+'で弟子入り',id])}}
+ if(S.day===5){const id=S.role==='shop'?'SC-D5-E2':S.role==='help'?'SC-FS-02':'SC-FS-03';if(!S.used.has(id))opts.unshift([S.role==='shop'?'自分の店へ':S.role==='help'?'屋台を手伝う':'祭りを見物する',id]);if(!S.used.has('SC-D5-E1'))opts.unshift(['祭りの横丁','SC-D5-E1']);if(!S.used.has('SC-D5-E3'))opts.unshift(['回り灯籠を見る','SC-D5-E3'])}
+ opts.push(['渡し場から晴町へ','cross']);if(S.day>=2&&!S.used.has('SC-EX03a'))opts.push(['葦原の小舟','SC-EX03a']);
+ opts.push(['宿へ戻り、一日を終える','rest','primary'])
  }else{
-  if(!state.used.has('SC-HR-S0'))opts.push(['百貨店の福引き','SC-HR-S0']);
-  if(!state.used.has('SC-HR-E1'))opts.push(['大食堂','SC-HR-E1']);
-  if(state.day>=3&&!state.used.has('SC-HR-S8'))opts.push(['ツグミの家','SC-HR-S8']);
-  if(state.day===5&&!state.used.has('SC-FS-04'))opts.push(['花火師の手伝い','SC-FS-04']);
-  opts.push(['七日町へ戻る','return']);
+ for(const [id,label] of Object.entries(haruNames)){if(S.used.has(id)||id==='SC-HR-S0'&&(seen(id)||S.day===6))continue;opts.push([label,id])}
+ if(S.day>=3&&S.tsugumiMeet>=2&&!S.used.has('SC-HR-S8'))opts.push(['ツグミの家','SC-HR-S8']);
+ if(S.day===6&&!S.tomorrow)opts.push(['百貨店の福引き','SC-HR-S7']);
+ if(S.day===5&&!S.used.has('SC-FS-04'))opts.push(['花火師の手伝い','SC-FS-04']);
+ opts.push(['七日町へ戻る','return'],['晴町で一日を終える','rest','primary'])
  }
- opts.push([state.day===7?'役所へ向かう':'宿へ戻り、一日を終える','rest','primary']);
- const v=await screen(state.day===7?'最後の自由探索':state.place==='town'?'七日町':'晴町',(state.place==='town'?'提灯の並ぶ横丁。どこへ行こうか。':'太鼓と笛の音が響く大通り。どこへ行こうか。')+'\n\n残りの行動：'+state.left+'回',opts,{menu:true});
- if(v==='rest')break;
- if(v==='cross'){state.left--;state.visits.push({id:'cross',day:state.day});await say('渡し場','ロク「まだ渡らんほうがええとは言うたけど、遊びに行くんやったら、かまへん」');state.place='haru';state.visits.push({id:'haru',day:state.day});continue}
- if(v==='return'){state.left--;state.place='town';continue}
- if(v.startsWith('bye:')){state.left--;const id=v.slice(4);await say(desc[id]||apName(id),'店先で、別れの挨拶をした。\n\n「達者でな。また、いつか」');continue}
- await activity(v);
+ const v=await screen(S.day===7?'最後の自由探索':S.place==='town'?'七日町':'晴町','残りの行動：'+S.left+'回',opts,{menu:true});
+ if(v==='rest'){if(S.day===7&&!S.byes)await show('SC-D7-F1','39-40');break}
+ if(v==='cross'){S.left--;await cross();continue}
+ if(v==='return'){S.left--;await show('SC-HR-02','6');await show('SC-HR-02',String(S.returns++===0?10:9),x=>x.replace(/^.*?：/,'').replace(/^無口。一言も喋らずに漕ぐ。靄の中で一度だけ振り返る。/,''));await show('SC-HR-02','14-16');S.place='town';continue}
+ if(v.startsWith('bye:')){S.left--;S.byes++;await farewell(v.slice(4));continue}
+ S.left--;S.used.add(v);S.visits.push({id:v,day:S.day});await activity(v)
  }
- if(state.day!==7&&state.place==='haru')await say('七つの鐘','鐘が鳴った。気づくと、宿の布団のそばにいた。');
+ if(S.day<7&&S.day!==5&&S.place==='haru'){await bellHaru();S.place='town'}
 }
-async function morning(day){
- if(day===1||day===2||day===4||day===5)await page('SC-D'+day+'-M');
- if(day===3){let v=await c('SC-D3-M');if(v==='a'){await c('SC-D3-E1');await say('渡し場','ロク「向こう岸にしか着かへんで」\n\nタナベさんは、小さくうなずいた。')}}
- if(day===6){await c('SC-D6-M',1,'タナベ「本日の一面。……『ミオ、出発』」\nミオ「だめ。こう」\n\n『ミオ、いってきます』\n\nミオ「わたし、今日が七日目なんだ。これ、あげる。わたしの地図」');}
- if(day===7){await c('SC-D7-M',2,'タナベ「最後の一面、書きます？」',['a','b','d']);await c('SC-D7-M',1,'タナベ「……一緒に行きませんか、役所」');}
-}
-async function night(day){
- if(day===1){let v=await c('SC-D1-N',1,'晩ごはんの座敷。ゲンさんが七日目のことを話していた。\n\n女将「そうそう。五日目に、町の宵祭りがあるんだよ。店の連中が、こぞってくだらない屋台を出す」\n\n女将「客も、出したけりゃ一軒出していい。七日しかいないお客が、一晩だけ店主になるんだ」\n\n女将「あんたも、出してみるかい」');state.role=v==='a'?'shop':v==='b'?'undecided':'watch'}
- if(day===2){let v=await c('SC-D2-N');if(v==='a')await c('SC-D2-N',2,'女将「この町、どうだい」')}
- if(day===3){await c('SC-D3-N',1,'ゲン「明日、わしは七日目だ。残って、店を出すんだ。お面をつけてな。将棋屋をやりてえんだよ。……ばあさんに言ったら、怒られるかな」')}
- if(day===4){await page('SC-D4-N');if(state.role==='undecided'){const q=await c('SC-D4-N2',1,'女将「さて、明日だよ。どうする」');state.role={a:'shop',b:'help',c:'watch'}[q]}if(state.role==='shop'){const q=await c('SC-D4-N2',2,'女将「さて、明日だよ。何を出すか、決めたかい」',state.apprentices.size?['a','b','c','d','e','f','g']:['b','c','d','e','f','g'],{a:'弟子入りした店の真似をする',g:'やっぱり、手伝いにします'});if(q==='g')state.role='help';else state.stall=q}}
- if(day===5)await c('SC-D5-N',1,'川の向こう岸で、花火が上がった。\n\n向こう岸の人たちが鈴なりになっている。その中に、小さな人影が二つ。一人が、ネギを振っていた。');
- if(day===6){const v=await c('SC-D6-N');if(v==='a')await c('SC-D6-N',2,'新しい客「七日目には、何があるんですか」');await c('SC-D6-N',3,'縁側に出ると、女将がいた。\n女将「座んな」');if(state.role==='shop'&&state.festDone)await c('SC-D6-N',4,'女将「店主の一晩は、どうだった」');await c('SC-D6-N',5,'女将「あんた、'+factual()+'。見てたよ。宿屋だからね」\n\n女将「あたしはね、見送るのが好きなんだよ。来た人に飯を食わせて、布団に寝かせて、七日目に送り出す。それが好きで、ここに残った」')}
+async function farewell(id){
+ if(id==='roku'){await show('SC-D7-F1','31-32');if(S.packet){S.delivered=await b('SC-CH-03',1,'15',{a:'23-45',b:'21'})==='a'}return}
+ if(id==='inn'){await show('SC-D7-F1','36');return}
+ let n=id.startsWith('SC-AP-')?Number(id.slice(-2)):({'EP-02':5,'EP-03':2,'EP-04':6,'EP-05':1,'EP-06':3,'EP-07':10,'EP-09':8,'EP-10':4,'SC-D2-E1':7,'SC-D4-E1':11,'SC-YR-06':12}[id]);
+ let idx={1:22,2:16,3:23,4:21,5:15,6:17,7:S.refused?20:19,8:24,9:25,10:26,11:28,12:27}[n];if(idx)await show('SC-D7-F1',String(idx),x=>x.replace(/^.*?：/,'').replace(/^\s*-\s*/,'').replace(/^【.*?】/,'').replace(/（扉をくぐると消える）/,''))
 }
 function resultScreen(){
- const r=state.result;
- return new Promise(resolve=>{
- const p=el('section',undefined,'paper hero');p.append(el('div','七日目・役所','eyebrow'),el('h1',r.title),el('p','係「七日間のご様子から、お伝えしたいことがございます」'));
- if(r.partial)p.append(el('p','この七日間だけで、あなたの性格を一つの形に決めることはできません。何を選ぶかは、その日の気分や状況でも変わるものです。今回の町での過ごし方も、あなたの一つの時間として残しておきましょう。'));
- for(const ch of r.chapters){const s=el('div',undefined,'sub');s.append(el('h2',ch.heading),el('p',ch.paragraph));const d=el('details');d.append(el('summary','この結果につながった場面'));for(const e of ch.evidence)d.append(el('p',e.day===0?'序章　'+D[e.scene].title+'：'+e.label:e.day+'日目　'+D[e.scene].title+'：'+e.label,'note'));s.append(d);p.append(s)}
- p.append(el('p','係「以上のことから、あなたの行き先は――」'),el('div',r.world,'world'),el('p','行き先は物語上の表現です。試作の行動解釈であり、標準化された心理検査ではありません。','note'));
- p.append(btn('切符を受け取る',resolve,'primary'));root.replaceChildren(p);window.scrollTo(0,0);
- });
-}
-const closing='女将「人には向き不向きがある。得意なこともあれば、どうにも苦手なこともある」\n\n女将「何でもできる人間になる必要なんてないんだよ」\n\n女将「自分が何を好きで、何を大切にしたいのか」\n\n女将「たまには、自分の心の声にも耳を傾けておやり」';
+ const r=S.result;return new Promise(resolve=>{
+ const p=e('section',undefined,'paper hero');p.append(e('div','七日目・役所','eyebrow'),e('h1',r.title));
+ if(r.partial)p.append(e('p','今回の行動だけでは、まだ一つの人物像にまとめられません。'));
+ for(const ch of r.chapters){const z=e('div',undefined,'sub');z.append(e('h2',ch.heading),e('p',ch.paragraph));const d=e('details');d.append(e('summary','この結果につながった場面'));for(const ev of ch.evidence)d.append(e('p',(ev.day?ev.day+'日目':'序章')+'　'+D[ev.scene].title+'：'+ev.label,'note'));z.append(d);p.append(z)}
+ p.append(e('div',r.world,'world'),e('p','物語上の暫定診断。標準化された心理検査ではありません。','note'),button('次へ',resolve,'primary'));root.replaceChildren(p);root.dataset.choice='';root.dataset.menu='';window.scrollTo(0,0)
+ })}
 async function ending(){
- await page('SC-D7-01','本庁舎の窓口で、係が分厚い台帳を開いた。');
- await say('ご近所照会','係「店主の方々からお手紙が届いています」\n\n'+(state.visits.length?'「'+factual()+'」という町での記録が読み上げられた。':'係「女将さんから一通。『よく食べて、よく寝た。いい客だった』」'));
- if(state.hearth)await say('竈の照会','係「口には入れたが、飲み込んではいない。……でしたら、問題ございません」');
- state.result=R.analyze(state.events);await resultScreen();const v=await c('SC-D7-03',1,'切符の日付に、赤い印が押されていた。');
- let stayed=false;
- if(v==='b'&&await c('SC-EX02',1)==='b'){
- stayed=true;await say('面屋','カオ「残るのかい。今夜は白木の面をつけときな」');
- await c('SC-EX02',2,'宿の座敷に、新しい客が来ていた。\n新しい客「あの……お店の方ですか」');await c('SC-EX02',3,'新しい客「ここ、どこなんでしょう」');
- state.day=8;await say('八日目','鐘が八つ鳴った。翌朝、係が息を切らしてやって来た。\n係「手続きの誤りでございました！　日付は、ただ明日になるだけでして」');await c('SC-EX02',4,'女将「一晩だけの店主だったね。でも、店主は店主だ」');
- }
- if(!stayed){await say('裏手の扉','タナベさんが立ち止まった。\n\nタナベ「僕はここみたいです。'+state.result.tanabe+'……違う世界なんですね」');await c('SC-D7-05',1,'女将「あんた、七日間、どうだった」')}
- await say('見送り',closing+'\n\n扉が開いた。向こう側は、まぶしくて、何も見えなかった。');
- let body='ピッ、ピッ、と、規則正しい音がしていた。\n\n白い天井。カーテンのレール。消毒液の匂い。\n\n医師「……よかった。戻ってきましたね」\n\n医師「'+(stayed?'八':'七')+'日間、意識が戻らなかったんです。';
- if(state.lantern==='full')body+='一時は心臓が止まりかけました。……峠は越えましたよ」';else if(state.lantern==='partial')body+='一時は、本当に危なかった」';else body+='検査では、大きな異常は見つからなくて」';
- await say('目覚め',body+'\n\n右手には、べっこう色の包み紙の飴が、一つ。');
- await c('SC-E02',1,'それから七日が過ぎた。病院の売店の前で、どこかで見たような背広の人が電話をしていた。\n\n「……はい。今週は休みます。大丈夫です、回りますよ、僕がいなくても」');
- const end=el('section',undefined,'paper hero');end.append(el('div','終幕','eyebrow'),el('h1',state.result.world),el('p','窓の外に、川が見えた。どこにでもある、普通の川だった。'),el('p','同じ病院の、同じ廊下だった。違う扉をくぐったはずなのに。'),el('p','ちゃんと、日が沈んでいくところだった。'),el('p','明日が来る。'),btn('もう一度、診断結果を見る',async()=>{await resultScreen();root.replaceChildren(end)},'primary'),btn('最初に戻る',home));root.replaceChildren(end);window.scrollTo(0,0);
+ await b('SC-D7-01',1,'8-22',{a:'28-31',b:'33'},'35-51');
+ await show('SC-D7-02','8');
+ const letters=[];
+ if(S.ap.has(apId(1))&&selected(apId(1))==='c')letters.push('35');
+ if(S.ap.has(apId(3)))letters.push('36');
+ if(seen('EP-03')&&selected('EP-03')==='c')letters.push('22');
+ if(count('haru'))await show('SC-D7-02','25');
+ if(!letters.length&&!S.visits.some(x=>x.id.startsWith('EP-')||x.id.startsWith('SC-AP-')||x.id==='SC-D2-E1')&&!count('haru'))await show('SC-D7-02','29-30');
+ for(const l of letters.slice(0,2))await show('SC-D7-02',l);
+ if(S.festDone==='shop'||S.festDone==='watch')await show('SC-D7-02',S.festDone==='shop'?'39':'41',x=>x.replace(/^.*?：/,''));
+ else if(S.festDone==='help')await show('SC-D7-02','40',x=>x.replace(/^.*?：/,'').replace('○○',S.help));
+ await show('SC-D7-02','43-47,'+(S.tea&&selected('SC-D2-N')==='a'?'50':''));
+ if(letters.length>2&&await screen('ご近所照会','',[['ほかの手紙を読む',true],['次へ',false,'primary']]))for(const l of letters.slice(2))await show('SC-D7-02',l);
+ if(S.photo&&!S.refused){await show('SC-D7-02','54-58');await screen('アルバム',[...new Set(S.visits.filter(v=>names[v.id]||v.id.startsWith('SC-AP-')).map(v=>names[v.id]||apName(v.id)))].join('、'),[['次へ',true,'primary']]);await show('SC-D7-02','63-65')}
+ if(S.hearthDay){await show('SC-D7-02b','8-20',x=>x.replace('四日目',S.hearthDay+'日目'));await pick('SC-D7-02b');await show('SC-D7-02b','29-43')}
+ await show('SC-D7-03','6-8');S.result=R.analyze(S.events);await resultScreen();await show('SC-D7-03','16-18');await screen(D['SC-D7-03'].title,'係「'+S.result.world+' 行きです」',[['次へ',true,'primary']]);await show('SC-D7-03','22-24');
+ const q=await b('SC-D7-03',1,'',{c:'31-34'});let stay=false;
+ if(q==='b')stay=await b('SC-EX02',1,'10-20',{})==='b';
+ if(stay){await show('SC-EX02','30-34,40,'+(S.mask?'43':'46-47')+',49-61,67-71');await b('SC-EX02',2,'',{a:'78',b:'79',c:'80'});await b('SC-EX02',3,'',{a:'87',b:'88',c:'89'},'91-103');S.day=8;await show('SC-EX02','109-127,'+(S.tomorrow?'130,':'')+'132-136');await b('SC-EX02',4,'',{a:'143',b:'144',c:'145'},'147-153')}
+ else{await show('SC-D7-03','37-39');await show('SC-D7-04','8-10');await screen(D['SC-D7-04'].title,'「'+S.result.world+'」「'+S.result.tanabe+'」……。',[['次へ',true,'primary']]);await show('SC-D7-04','16-20');await screen(D['SC-D7-04'].title,S.result.tanabe,[['次へ',true,'primary']]);await show('SC-D7-04','24-30,'+(S.tanabe?'33,':'')+'35-37');await show('SC-D7-05','8-10');await show('SC-D7-05','13-14',x=>x.replace(/（SC-D7-M-C2で書いたもの）/g,''));await b('SC-D7-05',1,'18',{a:'26',b:'27',c:'28',d:'29'});if(S.mask)await b('SC-D7-05',2,'32',{a:'38',b:'39',c:'40'});await show('SC-D7-05','43-49,'+(S.opened?'51':'52')+(S.hearthDay?',54':'')+(S.delivered?',57-59':S.packet?',62':''))}
+ await show('SC-D7-05','64-82');
+ await show('SC-E01','8-22,'+({full:'27-30',partial:'33-34',none:'37-39'}[S.lantern])+',45-51',x=>stay?x.replace('七日間','八日間'):x);
+ await show('SC-E02','6-14');await screen(D['SC-E02'].title,'あの廊下で、あの人の扉には「'+S.result.tanabe+'」と書いてあった。',[['次へ',true,'primary']]);await b('SC-E02',1,'19',{a:'25',b:'26'},'28-34');await screen(D['SC-E02'].title,S.result.world+'だった。',[['次へ',true,'primary']]);await show('SC-E02','38-52');
+ const p=e('section',undefined,'paper hero');p.append(e('h1','――FIME'),button('もう一度、診断結果を見る',async()=>{await resultScreen();root.replaceChildren(p)},'primary'),button('最初に戻る',home));root.replaceChildren(p)
 }
-async function play(name,sex){state={name,sex,day:0,events:[],visits:[],apprentices:new Set(),role:'undecided',festDone:false,lantern:'none',result:null};try{await prologue();for(let day=1;day<=7;day++){state.day=day;await morning(day);await explore();if(day<7)await night(day)}await ending()}catch(e){console.error(e);render('読み込みに失敗しました','試遊の不具合です。最初からやり直してください。',[['最初に戻る',home,'primary']])}}
-function home(){state=null;const p=el('section',undefined,'paper hero');p.append(el('div','物語統合試遊','eyebrow'),el('h1','七日町'),el('p','見知らぬ川辺で目を覚ました。日付のない切符を手に、七日間だけの町へ。'),el('p','自由に過ごした七日間のあと、あなたの行き先が告げられます。'),el('p','名前（任意）','note'));const name=el('input');name.placeholder='あなた';name.maxLength=20;name.setAttribute('aria-label','名前');p.append(name);p.append(el('p','主人公の性別（任意）','note'));const sex=el('select');sex.setAttribute('aria-label','主人公の性別');for(const v of ['指定しない','男性','女性']){const o=el('option',v);sex.append(o)}p.append(sex,btn('物語を始める',()=>play(name.value.trim()||'あなた',sex.value),'primary'),el('p','短縮試遊版。背景・ミニゲームは未実装。選択に正解・不正解はありません。途中の保存はまだありません。','note'));root.replaceChildren(p);window.scrollTo(0,0)}
-home();
+async function play(name,sex){S={name,sex,day:0,events:[],choices:{},visits:[],ap:new Set(),role:'undecided',lantern:'none',money:6,boats:0,crosses:0,returns:0,bells:0,tsugumiMeet:0,byes:0,result:null};try{await prologue();for(let d=1;d<=7;d++){S.day=d;await morning(d);await explore();if(d<7)await night(d)}await ending()}catch(err){console.error(err);render('読み込みに失敗しました','試遊版の不具合です。',[['最初に戻る',home,'primary']])}}
+function home(){S=null;root.dataset.choice='';root.dataset.menu='';const p=e('section',undefined,'paper hero');p.append(e('div','物語原稿・統合試遊','eyebrow'),e('h1','七日町'),e('p','画面に、薄い紙が一枚。役所の書類のような、罫線だけの紙。'),e('p','お名前'));const n=e('input');n.maxLength=20;n.placeholder='あなた';n.setAttribute('aria-label','名前');p.append(n,e('p','性別'));const s=e('select');s.setAttribute('aria-label','性別');for(const v of ['指定しない','男性','女性'])s.append(e('option',v));p.append(s,button('物語を始める',()=>play(n.value.trim()||'あなた',s.value),'primary'),e('p','背景・ミニゲームは未実装です。途中保存はまだありません。','note'));root.replaceChildren(p);window.scrollTo(0,0)}
+home()
 })();
