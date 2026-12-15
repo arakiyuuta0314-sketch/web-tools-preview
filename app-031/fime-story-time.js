@@ -15,6 +15,5 @@ globalThis.FIMETime=Object.freeze({
   return 70;
  },
  canFit(day,minute,id){return Number.isInteger(minute)&&minute>=this.start&&minute<=this.limit(day)&&(id==='rest'||minute+this.cost(id)<=this.limit(day))},
- advanceTest(day,minute,id){if(!Number.isInteger(minute)||minute<this.start||minute>this.limit(day))throw Error('Invalid clock');return id==='rest'?this.limit(day):Math.min(this.limit(day),minute+this.cost(id))},
  advance(day,minute,id){if(!this.canFit(day,minute,id))throw Error('Action exceeds exploration time');return id==='rest'?this.limit(day):minute+this.cost(id)}
 });
