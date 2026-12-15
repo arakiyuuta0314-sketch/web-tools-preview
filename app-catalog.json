@@ -206,6 +206,18 @@
       "url": "./word-search/",
       "version": "Web試遊版 v0.1 · dfd04a2",
       "cta": "ゲームを開く"
+    },
+    {
+      "id": "app-021",
+      "name": "イラストロジック",
+      "subtitle": "数字を読み解き、絵を完成させる",
+      "emoji": "🧩",
+      "stage": "Webプレビュー",
+      "kind": "game",
+      "description": "4難易度・63問の検証済みイラストロジック。ヒント、途中保存、完成絵。",
+      "url": "./app-021/",
+      "version": "Web試遊版 B",
+      "cta": "ゲームを開く"
     }
   ]
 }
