@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>水の色分けパズル</title>
-<meta name="preview-build" content="8">
-<script src="../preview-updater.js?_previewAsset=8-c2a758f21c4d7b87"></script>
+<meta name="preview-build" content="10">
+<script src="../preview-updater.js?_previewAsset=10-c2a758f21c4d7b87"></script>
 <style>
 [data-preview-version]{position:fixed;right:8px;bottom:2px;font-size:9px;line-height:10px;pointer-events:none;z-index:4;color:#426581;opacity:.8}
 *{box-sizing:border-box}
@@ -69,36 +69,44 @@ h1{letter-spacing:.04em;color:#074c80;text-shadow:0 2px white,0 4px 10px #519fc6
 .panel,.grid button{background:#ffffffbd;border-radius:20px;padding:16px}
 .grid button{padding:9px 3px}
 .swatch{box-shadow:inset 0 -2px 3px #12345b30,0 0 0 2px white}
+
+button:not(.slot){box-shadow:0 1px 2px #21588833,0 5px 14px #15508619,inset 0 0 0 1px white;background:linear-gradient(155deg,#fff,#f4faffeb)}
+button.primary{background:linear-gradient(165deg,#1087e0,#0756bc);box-shadow:0 5px 14px #105bad38,inset 0 1px 1px #fff7,inset 0 -1px 2px #073d9033}
+h1{letter-spacing:.018em;color:#103f72;text-shadow:0 1px 1px white,0 5px 16px #29639d24}
+[data-screen=home] p+.row button{border-top-color:transparent;background:linear-gradient(175deg,#fff 43%,color-mix(in srgb,var(--tone) 10%,white));position:relative}
+[data-screen=home] p+.row button small:after{content:"";position:absolute;bottom:6%;left:22%;width:56%;height:3px;border-radius:4px;background:linear-gradient(to right,var(--tone) var(--progress),#20426919 var(--progress))}
+[data-screen=finish] header strong{font-size:clamp(14px,4.2vw,20px)}
 </style>
 <svg class="studio" aria-hidden="true" viewBox="0 0 400 850" preserveAspectRatio="none">
 <defs>
-<linearGradient id="air" x2=".3" y2="1"><stop stop-color="#8bcee9"/><stop offset=".48" stop-color="#dbf6ff"/><stop offset=".69" stop-color="#f8feff"/><stop offset="1" stop-color="#a3dbef"/></linearGradient>
-<linearGradient id="pool" x2=".12" y2="1"><stop stop-color="#96d9ec"/><stop offset=".32" stop-color="#d3f6fc"/><stop offset="1" stop-color="#bde4f5"/></linearGradient>
+<linearGradient id="air" x2=".3" y2="1"><stop stop-color="#80b9e4"/><stop offset=".48" stop-color="#c9e7fc"/><stop offset=".69" stop-color="#f8feff"/><stop offset="1" stop-color="#a3dbef"/></linearGradient>
+<linearGradient id="pool" x2=".12" y2="1"><stop stop-color="#80bee6"/><stop offset=".32" stop-color="#daf2ff"/><stop offset="1" stop-color="#a9d4f3"/></linearGradient>
 <radialGradient id="sun"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
-<filter id="soft"><feGaussianBlur stdDeviation="5"/></filter>
+<filter id="soft"><feGaussianBlur stdDeviation="8"/></filter>
 <path id="wave" d="M-30 0 Q40 -18 110 0 T260 0 T430 0" fill="none" stroke="white" stroke-width="2"/>
 </defs>
 <rect width="400" height="850" fill="url(#air)"/>
 <g filter="url(#soft)">
 <path d="M58 490V210 A205 205 0 0 1 468 210V490Z" fill="#fff" opacity=".36" stroke="#fff" stroke-width="19"/>
 <path d="M187 20V490M342 20V490M57 192H410M58 359H410" stroke="white" stroke-width="14" opacity=".73"/>
-<path d="M225 -10H375L-30 608V375ZM412 34V147L67 592H14Z" fill="white" opacity=".48"/>
+<path d="M225 -10H375L-30 608V375ZM412 34V147L67 592H14Z" fill="white" opacity=".28"/>
 <path d="M0 446Q84 442 171 477T400 422V510H0" fill="#8dcfe5" opacity=".28"/>
 </g>
-<ellipse cx="307" cy="115" rx="215" ry="230" fill="url(#sun)"/>
+<ellipse cx="307" cy="115" rx="165" ry="176" fill="url(#sun)"/>
 <path d="M0 506Q85 490 207 506T400 496V850H0" fill="url(#pool)"/>
-<ellipse cx="189" cy="520" rx="320" ry="265" fill="url(#sun)"/>
-<g opacity=".55">
+<ellipse cx="189" cy="520" rx="269" ry="183" fill="url(#sun)"/>
+<g opacity=".26">
 <use href="#wave" y="506"/><use href="#wave" transform="translate(10 521) scale(1 .45)"/>
 <use href="#wave" transform="translate(-55 600) scale(1.4 1.5)"/>
 <use href="#wave" transform="translate(0 614) scale(1.2 1.1)"/>
 <use href="#wave" transform="translate(-80 740) scale(1.5 1.35)" opacity=".42"/>
 <path d="M0 690Q81 722 215 677T420 657M-10 835Q140 765 271 819T440 805" fill="none" stroke="white" opacity=".52" stroke-width="13" filter="url(#soft)"/>
 </g>
-<g fill="white"><ellipse cx="72" cy="548" rx="43" ry="2"/><ellipse cx="323" cy="573" rx="57" ry="2"/><ellipse cx="280" cy="581" rx="19" ry="1.5"/><ellipse cx="36" cy="664" rx="27" ry="2"/></g>
+<g filter="url(#soft)" opacity=".32" fill="white"><path d="M184 505H332L218 850H66Z"/><path d="M352 505H394L322 850H256Z"/></g>
+<g fill="url(#sun)" opacity=".76"><ellipse cx="258" cy="510" rx="18" ry="1.5"/><ellipse cx="185.37417043167062" cy="510.54" rx="19.5" ry="1.63"/><ellipse cx="343.0209586893511" cy="512.16" rx="21" ry="1.76"/><ellipse cx="199.63529154396" cy="514.86" rx="22.5" ry="1.8900000000000001"/><ellipse cx="219.512894866814" cy="518.64" rx="24" ry="2.02"/><ellipse cx="326.99096306694173" cy="523.5" rx="25.5" ry="2.15"/><ellipse cx="156.6867906953906" cy="529.44" rx="27" ry="2.2800000000000002"/><ellipse cx="261.92333252432394" cy="536.46" rx="28.5" ry="2.41"/><ellipse cx="284.7312546742355" cy="544.56" rx="30" ry="2.54"/><ellipse cx="139.75634548323336" cy="553.74" rx="31.5" ry="2.67"/><ellipse cx="296.5504107641001" cy="564" rx="33" ry="2.8"/><ellipse cx="226.62857710969803" cy="575.34" rx="34.5" ry="2.93"/><ellipse cx="151.32057115822266" cy="587.76" rx="36" ry="3.06"/><ellipse cx="309.76973846772466" cy="601.26" rx="37.5" ry="3.19"/><ellipse cx="168.01730780800412" cy="615.84" rx="39" ry="3.3200000000000003"/><ellipse cx="184.95742285859606" cy="631.5" rx="40.5" ry="3.45"/><ellipse cx="294.64239551410475" cy="648.24" rx="42" ry="3.58"/><ellipse cx="124.39065337658519" cy="666.06" rx="43.5" ry="3.71"/><ellipse cx="227.35174937410733" cy="684.96" rx="45" ry="3.84"/><ellipse cx="253.0819025946326" cy="704.94" rx="46.5" ry="3.97"/><ellipse cx="106.56224383904947" cy="726" rx="48" ry="4.1"/><ellipse cx="262.4535094467429" cy="748.14" rx="49.5" ry="4.23"/><ellipse cx="195.2566438514968" cy="771.36" rx="51" ry="4.36"/><ellipse cx="117.28912159534599" cy="795.6600000000001" rx="52.5" ry="4.49"/></g>
 </svg>
 <main id="app"></main>
-<small data-preview-version>Web試遊版 H4 · Build 8</small>
+<small data-preview-version>Web試遊版 H5 · Build 10</small>
 <script>
 const full=s=>/^(.)\1{3}$/.test(s), won=b=>b.every(s=>!s||full(s))
 function move(b,i,j){
@@ -146,7 +154,13 @@ function point(i,n,unused,play=true){
 function materials(){
  return `<svg width="0" height="0" style="position:absolute"><defs>
  <linearGradient id="glass"><stop stop-color="#8ac7e3" stop-opacity=".55"/><stop offset=".16" stop-color="white" stop-opacity=".8"/><stop offset=".55" stop-color="white" stop-opacity=".12"/><stop offset="1" stop-color="#76b8da" stop-opacity=".5"/></linearGradient>
- <linearGradient id="shine"><stop stop-color="#102663" stop-opacity=".25"/><stop offset=".18" stop-color="white" stop-opacity=".21"/><stop offset=".46" stop-color="white" stop-opacity="0"/><stop offset=".84" stop-color="#071859" stop-opacity=".08"/><stop offset="1" stop-color="#091447" stop-opacity=".32"/></linearGradient>
+
+ <linearGradient id="shine"><stop stop-color="#102444" stop-opacity=".44"/><stop offset=".065" stop-color="#172353" stop-opacity=".11"/><stop offset=".13" stop-color="white" stop-opacity=".28"/><stop offset=".3" stop-color="white" stop-opacity=".08"/><stop offset=".56" stop-color="white" stop-opacity="0"/><stop offset=".87" stop-color="#151533" stop-opacity=".23"/><stop offset=".95" stop-color="white" stop-opacity=".19"/><stop offset="1" stop-color="#102847" stop-opacity=".38"/></linearGradient>
+ <linearGradient id="depth" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".19"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#200534" stop-opacity=".16"/></linearGradient>
+ <linearGradient id="edge"><stop stop-color="#487da1"/><stop offset=".26" stop-color="#fff"/><stop offset=".63" stop-color="#91bdd2"/><stop offset=".85" stop-color="#fff"/><stop offset="1" stop-color="#437397"/></linearGradient>
+ <linearGradient id="facet" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".32" stop-color="#ceeefe"/><stop offset=".65" stop-color="#72abc8"/><stop offset="1" stop-color="#edfaff"/></linearGradient>
+ <radialGradient id="contact"><stop stop-color="#133455" stop-opacity=".65"/><stop offset="1" stop-color="#23557f" stop-opacity="0"/></radialGradient>
+ <linearGradient id="flash" x1=".42" y1=".14" x2=".58" y2=".86"><stop stop-color="white" stop-opacity="0"/><stop offset=".55" stop-color="white" stop-opacity=".5"/><stop offset=".59" stop-color="white" stop-opacity=".2"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
  <linearGradient id="rim" x2="0" y2="1"><stop stop-color="#5083a5"/><stop offset=".48" stop-color="#b1dcec"/><stop offset="1" stop-color="white"/></linearGradient>
  <linearGradient id="surface" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".65"/><stop offset="1" stop-color="white" stop-opacity=".12"/></linearGradient>
  <clipPath id="inside"><rect x="-27" y="-54" width="54" height="123" rx="13"/></clipPath>
@@ -161,28 +175,30 @@ function vessel(s,id,marked){
  const y=68-end*28,color=palettes[id%4][s[k]]
  liquid+=`<g class="layer" style="transform-origin:0 ${68-k*28}px" fill="${color}">
  <rect x="-27" y="${y}" width="54" height="${(end-k)*28+2}"/>
+ <rect x="-27" y="${y}" width="54" height="${(end-k)*28+2}" fill="url(#depth)"/>
  <ellipse cy="${y}" rx="27" ry="4"/><ellipse cy="${y}" rx="27" ry="4" fill="url(#surface)"/>
- <path d="M-24 ${y}q24 8 48 0" stroke="#ffffff73" fill="none"/></g>`
+ <path d="M-24 ${y}q24 8 48 0M-19 ${y-1}q6 -2 16 -2" stroke="#ffffffa3" fill="none"/></g>`
  }
  return `<g class="bottle">
- <path d="M-22 -70V-60C-22 -54 -31 -54 -31 -41V55Q-31 74 -13 74H13Q31 74 31 55V-41C31 -54 22 -54 22 -60V-70Z" fill="url(#glass)" stroke="#538da9" stroke-width="2"/>
+ <path d="M-22 -70V-60C-22 -54 -31 -54 -31 -41V55Q-31 74 -13 74H13Q31 74 31 55V-41C31 -54 22 -54 22 -60V-70Z" fill="url(#glass)" stroke="url(#edge)" stroke-width="1.8"/>
  <g clip-path="url(#inside)">${liquid}<rect x="-27" y="-49" width="54" height="119" fill="url(#shine)" opacity="${s?1:.22}"/></g>
- <path d="M-20 -54Q-26 -50 -26 -42M-22 -34V27M-22 36v8" stroke="#ffffff91" stroke-width="3.5" stroke-linecap="round"/>
- <path d="M23 -32V51Q23 65 13 65" stroke="#ffffff6e" stroke-width="2" fill="none"/>
+ <path d="M-20 -54Q-26 -50 -26 -42M-21 -37V-13M-21 -9v5" stroke="#ffffffb0" stroke-width="3.5" stroke-linecap="round"/>
+ <path d="M22 -39V51Q22 65 13 65" stroke="#ffffff55" stroke-width="2" fill="none"/>
  <path d="M-29 -38V54Q-29 71 -13 71H13Q29 71 29 54V-38M-20 -62H20" stroke="white" opacity=".87" stroke-width="2" fill="none"/>
+ <path d="M-29 55Q-28 69 -12 68H13Q28 68 29 55Q29 74 13 74H-13Q-29 74 -29 55" fill="url(#facet)" stroke="#32618588"/>
  <path d="M-18 64Q-13 68 5 66M19 -54L24 -48" fill="none" stroke="#fff9" stroke-width="3" stroke-linecap="round"/>
- <rect x="-26" y="-75" width="52" height="10" rx="5" fill="#e4f6ff" stroke="#75a6c1" stroke-width="2"/>
- <ellipse cy="-73" rx="22" ry="2.6" fill="url(#rim)" stroke="white"/>
+ <rect x="-26" y="-75" width="52" height="10" rx="5" fill="url(#facet)" stroke="#6294af" stroke-width="1.2"/>
+ <ellipse cy="-73" rx="22" ry="2.6" fill="url(#rim)" stroke="white"/><path d="M-21 -64Q0 -59 21 -64M-17 -61v4" stroke="#43789677" fill="none"/>
  ${marked?rep(s.length,k=>`<text y="${59-28*k}" fill="white" stroke="#193750" stroke-width="2.8" paint-order="stroke">${marks[s[k]]}</text>`):''}
  ${full(s)?'<use href="#star" x="24" y="-48"/><use href="#star" transform="translate(12 -34) scale(.55)"/>':''}</g>`
 }
 function painting(a,id,play=false,marked=false,hero=false){
  const items=play?a:a.filter(Boolean)
- return `<svg viewBox="0 0 400 ${play?H:hero?242:400}" aria-hidden="true">${play||hero?'':rep(2,i=>`<rect x="12" y="${176+i*192}" width="376" height="13" rx="6" fill="#b6dcef" stroke="white" stroke-width="3"/>`)}
+ return `<svg viewBox="0 0 400 ${play?H:hero?242:400}" aria-hidden="true">${play||hero?'':rep(2,i=>`<g transform="translate(0 ${176+i*192})"><ellipse cx="200" cy="13" rx="188" ry="14" fill="url(#contact)" opacity=".39"/><path d="M12 4L34 -9H366L388 4Z" fill="#ffffffb8" stroke="white" stroke-width="2"/><rect x="12" y="4" width="376" height="10" rx="3" fill="url(#facet)" stroke="white"/><path d="M16 12H384" stroke="url(#edge)" stroke-width="2"/></g>`)}
  ${hero?'<g fill="white" stroke="#81cce9" stroke-width="1.2"><path d="M53 42Q54 54 63 55Q54 56 53 68Q52 56 43 55Q52 54 53 42M332 22Q333 40 346 41Q333 42 332 60Q331 42 318 41Q331 40 332 22M356 56Q357 64 363 65Q357 66 356 74Q355 66 349 65Q355 64 356 56"/><circle cx="32" cy="72" r="3"/><circle cx="72" cy="32" r="5" fill="none"/></g>':''}
  ${items.map((s,i)=>{
  const [x,y]=hero?[200+(i-(items.length-1)/2)*65,120+39*Math.cos(i*2*Math.PI/(items.length-1))]:point(i,items.length,null,play)
- return `<g transform="translate(${x} ${y}) scale(${play?S:hero ? .96 : 1})"><ellipse cy="75" rx="34" ry="5" fill="#286c953d"/>${vessel(s,id,marked)}</g>`
+ return `<g transform="translate(${x} ${y}) scale(${play?S:hero ? .96 : 1})"><g><ellipse cy="75" rx="39" ry="6" fill="url(#contact)"/>${!play&&s?`<ellipse cy="76" rx="26" ry="4" fill="${palettes[id%4][s[0]]}" opacity=".24" style="filter:blur(2px)"/><path d="M-24 82h48l-7 4h-38Z" fill="${palettes[id%4][s[0]]}" opacity=".16"/>`:""}</g>${vessel(s,id,marked)}</g>`
  }).join('')}</svg>`
 }
 
@@ -230,7 +246,10 @@ function home(){
  (w?painting(replay(w),w.id,false,false,true):painting(replay({id:650,day:'',moves:bank[650].p}),650,false,false,true))+'</div>'+
  (last?btn('続きから　'+title(last),'start(data.last)','wide primary'):'')+
  '<p><strong>難易度を選ぶ</strong>　<small>全 '+bank.length.toLocaleString('ja-JP')+' 問</small></p>'+
- row(levels.map((l,i)=>btn(l+'<br><small>'+(i+4)+'色 ・ '+data.works.filter(w=>!w.day&&tier(w.id)===i).length+'/'+(starts[i+1]-starts[i])+'</small>',"start('"+i+"')")).join(''))+
+ row(levels.map((l,i)=>{
+ const count=data.works.filter(w=>!w.day&&tier(w.id)===i).length,total=starts[i+1]-starts[i]
+ return btn(l+'<br><small style="--progress:'+100*count/total+'%">'+(i+4)+'色 ・ '+count+'/'+total+'</small>',"start('"+i+"')")
+ }).join(''))+
  btn('今日の一問　'+d.slice(5).replace('-','/')+(found(d)?'　完成済み':''),'start(today())','wide '+(last?'':'primary'))+
  row(btn('作品集　'+data.works.length,'gallery()')+btn('遊び方・設定','settings()'))+'')
 }
@@ -314,7 +333,7 @@ function helpMove(){if(won(b))return;
 }
 function swatches(w){return replay(w).filter(Boolean).map(s=>'<i class="swatch" style="background:'+palettes[w.id%4][s[0]]+'"></i>').join('')}
 function finish(w,view=false,celebrate=false){
- show('finish','<header>'+homeBtn()+'<strong>'+(view?'作品鑑賞':'作品完成')+'</strong>'+btn('作品集','gallery()')+'</header><h2>'+title(w)+'</h2><div class="sub">'+w.moves.length+' 手</div>'+frame(painting(replay(w),w.id))+'<div>'+swatches(w)+'</div>'+
+ show('finish','<header>'+homeBtn()+'<strong>'+(view?'作品鑑賞':'クリア！作品完成')+'</strong>'+btn('作品集','gallery()')+'</header><h2>'+title(w)+'</h2><div class="sub">'+w.moves.length+' 手</div>'+frame(painting(replay(w),w.id))+'<div>'+swatches(w)+'</div>'+
  '<p>'+btn(w.day&&data.runs[tier(w.id)]?'通常の続きへ':'次の問題へ',`start('${tier(w.id)}',${w.id})`,'primary wide')+'</p>')
  if(celebrate&&!view)reward(bottles(),true)
 }
@@ -325,13 +344,17 @@ function reward(list,final){
  const duration=final?870:480
  const timing={duration,delay:final?index*36:0,fill:'both'}
  bottle.insertAdjacentHTML('afterend',`<g class="reward" pointer-events="none" aria-hidden="true" fill="${color}">
- <ellipse rx="37" ry="76" opacity=".16" style="filter:blur(8px)"/>
+ <ellipse rx="37" ry="76" opacity=".1" style="filter:blur(8px)"/>
  <ellipse rx="39" ry="12" fill="none" stroke="${color}" stroke-width="3"/>
  <ellipse rx="39" ry="10" fill="none" stroke="white" stroke-width="2"/>
- ${rep(final?12:7,k=>`<g transform="translate(${Math.cos(k*2.4)*(49+k%3*6)} ${Math.sin(k*2.4)*(90+k%3*8)}) rotate(${k*17})"><path d="M0 -10Q1 0 7 0Q1 1 0 10Q-1 1 -7 0Q-1 0 0 -10" stroke="white" stroke-width="1.6"/></g>`)}</g>`)
+ ${rep(4,k=>`<g transform="translate(${final?[-40,33,43,-32][k]:Math.cos(k*2.4)*(49+k%3*6)} ${final?[-19,-81,33,55][k]:Math.sin(k*2.4)*(90+k%3*8)}) rotate(${k*17}) scale(${k%2?.86:.58})"><path d="M0 -10Q1 0 7 0Q1 1 0 10Q-1 1 -7 0Q-1 0 0 -10" stroke="white" stroke-width="1.6"/></g>`)}</g>`)
  const fx=bottle.nextElementSibling
- for(const ring of [...fx.children].slice(1,3))ring.animate([{transform:'translateY(62px) scale(.6)'},{transform:'translateY(-68px) scale(1.24)'}],timing)
- fx.animate([{opacity:0,transform:'scale(.65)'},{opacity:1,offset:.24},{opacity:.92,offset:.52},{opacity:0,transform:'scale(1.25)'}],timing).onfinish=()=>fx.remove()
+ if(final){
+ fx.children[1].remove();fx.children[1].remove()
+ fx.insertAdjacentHTML('beforeend','<g clip-path="url(#inside)"><rect class="sweep" x="-28" width="56" height="46" fill="url(#flash)"/></g>')
+ fx.querySelector('.sweep').animate([{transform:'translateY(74px)'},{transform:'translateY(-106px)'}],timing)
+ }else for(const ring of [...fx.children].slice(1,3))ring.animate([{transform:'translateY(62px) scale(.6)'},{transform:'translateY(-68px) scale(1.24)'}],timing)
+ fx.animate([{opacity:0,transform:final?'scale(1)':'scale(.65)'},{opacity:1,offset:.24},{opacity:.92,offset:.52},{opacity:0,transform:final?'scale(1)':'scale(1.25)'}],timing).onfinish=()=>fx.remove()
  })
 }
 function gallery(page=0){
@@ -470,7 +493,7 @@ function pour(old,i,j,offset=[0,0],final=false){
  const color=stream.getAttribute('stroke')
  dest.insertAdjacentHTML('beforeend',`<g class="landing" fill="${color}" pointer-events="none">
  <ellipse rx="17" ry="4" stroke="${color}" stroke-width="3" fill="none"/>
- <ellipse rx="17" ry="4" stroke="white" stroke-width="1.6" fill="none"/>
+ <ellipse rx="17" ry="4" stroke="white" stroke-width="1.3" fill="none" stroke-dasharray="32 5 21 7"/>
  <path d="M-12 -6q-7 -4 -5 -10q8 4 5 10M10 -8q-2 -7 6 -12q1 6 -6 12" stroke="white"/></g>`)
  const landing=dest.lastElementChild
  landing.animate([old[j],old[j],b[j],b[j]].map((s,k)=>({transform:'translateY('+(68-s.length*28)+'px)',offset:[0,.33,.67,1][k]})),timing)
