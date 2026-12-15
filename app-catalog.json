@@ -166,9 +166,9 @@
         "emoji": "📖",
         "stage": "開発中",
         "kind": "game",
-        "description": "既存のビッグファイブ尺度（IPIP-50）を用いた人物診断の基準確認版。",
+        "description": "既存IPIP-NEO-120による人物診断の研究試遊。架空人物の結果と原典回答を確認できます。",
         "url": "./app-031/",
-        "version": "IPIP-50 基準診断",
+        "version": "人物診断・30特性",
         "cta": "診断を試す"
     },
     {
