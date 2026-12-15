@@ -170,6 +170,18 @@
         "url": "./app-031/",
         "version": "ST01行動選択 R106 Web試遊版",
         "cta": "物語を選ぶ"
+    },
+    {
+      "id": "arrow-escape",
+      "name": "矢印ほどきパズル",
+      "subtitle": "矢印をタップして盤面をほどこう",
+      "emoji": "↗️",
+      "stage": "Webプレビュー",
+      "kind": "game",
+      "description": "5段階・検証済み1,000問、デイリーパズルと無料ヒント。",
+      "url": "./arrow-escape/",
+      "version": "Web試遊版 v1.0 · 76a5136",
+      "cta": "ゲームを開く"
     }
   ]
 }
