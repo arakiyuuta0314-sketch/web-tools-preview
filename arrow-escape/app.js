@@ -983,7 +983,7 @@
       case "home": {
         const recent = state.sessions[state.recent];
         const detail = recent?.mode === "daily" ? recent.dayKey : recent?.mode === "tutorial" || state.tutorialState === "new" ? t.tutorial : label(recent ? puzzles.get(recent.puzzleId) : bestNext());
-        return '<header class="home-top"><span class="progress">' + t.total + " <strong>" + Object.keys(state.cleared).length + "</strong> / " + groups.flat().length + "</span>" + btn("settings", icons.settings, "icon", 'aria-label="' + t.settings + '"') + '</header><section class="hero"><img src="./arrow-mark.svg?_previewAsset=19" width="106" height="106" alt=""><h1 tabindex="-1">' + t.title + "</h1><p>" + t.subtitle + '</p></section><div class="home-actions">' + btn("play", "<strong>" + (recent ? t.resume : t.play) + "</strong><small>" + detail + "</small>", "primary play") + '<a class="v2-entry" href="?v2=1">' + (locale === "ja" ? "\u65B0\u3057\u3044\u30EA\u30DC\u30F3\u307B\u3069\u304D V2 \u3092\u8A66\u3059" : "Try Ribbon V2") + "</a>" + tile("stages", t.stages, t.stageHelp) + '<div class="home-grid">' + tile("daily", t.daily, t.today) + tile("calendar", t.calendar) + tile("records", t.records) + "</div></div>";
+        return '<header class="home-top"><span class="progress">' + t.total + " <strong>" + Object.keys(state.cleared).length + "</strong> / " + groups.flat().length + "</span>" + btn("settings", icons.settings, "icon", 'aria-label="' + t.settings + '"') + '</header><section class="hero"><img src="./arrow-mark.svg?_previewAsset=20" width="106" height="106" alt=""><h1 tabindex="-1">' + t.title + "</h1><p>" + t.subtitle + '</p></section><div class="home-actions">' + btn("play", "<strong>" + (recent ? t.resume : t.play) + "</strong><small>" + detail + "</small>", "primary play") + '<a class="v2-entry" href="?v2=1">' + (locale === "ja" ? "\u65B0\u3057\u3044\u30EA\u30DC\u30F3\u307B\u3069\u304D V2 \u3092\u8A66\u3059" : "Try Ribbon V2") + "</a>" + tile("stages", t.stages, t.stageHelp) + '<div class="home-grid">' + tile("daily", t.daily, t.today) + tile("calendar", t.calendar) + tile("records", t.records) + "</div></div>";
       }
       case "stages": {
         const group = groups[tier];
@@ -1049,7 +1049,7 @@
     const audio = createGameAudio();
     let catalog;
     try {
-      const response = await fetch("./catalog.json?_previewAsset=19");
+      const response = await fetch("./catalog.json?_previewAsset=20");
       if (!response.ok) throw Error("Catalog unavailable");
       catalog = await response.json();
     } catch {
@@ -1346,7 +1346,7 @@
     window.addEventListener("pageshow", clockStart);
     go(loaded.damaged ? "recovery" : "home");
     if (loaded.recovered) feedback.notify(t.recovered);
-    if (!native && "serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=19").catch(() => {
+    if (!native && "serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=20").catch(() => {
     });
   }
 
@@ -1554,7 +1554,7 @@
       }
     });
     showHome();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=19").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=20").catch(() => {
     });
   }
 
@@ -1739,7 +1739,7 @@
       }
     });
     showHome();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=19").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=20").catch(() => {
     });
   }
 
@@ -1908,7 +1908,7 @@
       }
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=19").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=20").catch(() => {
     });
   }
 
@@ -2074,7 +2074,7 @@
       }
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=19").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=20").catch(() => {
     });
   }
 
@@ -2313,7 +2313,7 @@
       }
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=19").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=20").catch(() => {
     });
   }
 
@@ -2380,6 +2380,7 @@
     document.documentElement.dataset.difficulty = "true";
     document.documentElement.dataset.theme = "light";
     document.documentElement.dataset.gallery = "true";
+    document.documentElement.dataset.studio = "true";
     document.documentElement.dataset.motion = settings.motion ? "on" : "off";
     document.title = "\u7D75\u306E\u6B63\u4F53 \xB7 \u77E2\u5370\u30D1\u30BA\u30EB";
     banner.hidden = true;
@@ -2410,14 +2411,26 @@
     const labelProgress = (p) => state.sessions[p.id]?.removed.length ? "\u9014\u4E2D " + progress(p) + "%" : state.done.includes(p.id) ? "\u30AF\u30EA\u30A2\u6E08\u307F" : "\u672A\u30D7\u30EC\u30A4";
     const next = () => works(state.level).find((p) => !state.done.includes(p.id)) ?? works(state.level)[0];
     const img = (p, cls = "", alt = "") => '<img class="' + cls + '" src="' + v7Assets[p.photoIndex].image + '" alt="' + alt + '" draggable="false">';
+    function studioArt() {
+      const paths = [
+        ["M51 131V55Q51 40 66 40H121V82H93V131", "#e9b37a", "#b87552", "M85 119l8 12 8-12"],
+        ["M133 40H204Q220 40 220 56V100H177V73H133", "#8dc4d5", "#397b9d", "M165 65l12 8-12 8"],
+        ["M231 55H260V146H219V121H231", "#d8a4b7", "#8c5e85", "M211 138l8 12 8-12"],
+        ["M51 148H112V180H164V212H68Q51 212 51 195Z", "#9ebed7", "#5077a5", "M152 204l12 8-12 8"],
+        ["M125 94H163V128H204V180H168V161H125Z", "#d18f8c", "#98566c", "M156 153l12 8-12 8"],
+        ["M181 193H254V218H181Z", "#edca87", "#ad8551", "M242 211l12 7-12 7"]
+      ];
+      const defs = paths.map((r, i) => '<linearGradient id="studio-tile-' + i + '" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="' + r[1] + '"/><stop offset="1" stop-color="' + r[2] + '"/></linearGradient>').join("");
+      return '<svg class="studio-art" viewBox="0 0 360 255" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="studio-paper" x2=".7" y2="1"><stop stop-color="#ffe5b4"/><stop offset="1" stop-color="#b98550"/></linearGradient><linearGradient id="studio-surface" x2="1" y2="1"><stop stop-color="#3c596b"/><stop offset="1" stop-color="#132536"/></linearGradient><linearGradient id="studio-mat" x2="1" y2="1"><stop stop-color="#fcf2e2"/><stop offset="1" stop-color="#b9a38a"/></linearGradient>' + defs + '</defs><g transform="translate(29 -8) rotate(9 180 130)"><rect x="63" y="22" width="255" height="221" rx="13" fill="#0c1927" opacity=".4"/><rect x="61" y="17" width="255" height="221" rx="13" fill="url(#studio-paper)"/><rect x="70" y="26" width="237" height="203" rx="7" fill="#c6a78a"/><rect x="78" y="34" width="221" height="187" rx="3" fill="#a2b6c3"/><path d="M78 176Q125 94 186 150T299 86V221H78Z" fill="#e1c9a4"/><path d="M78 192Q165 139 208 180T299 133V221H78Z" fill="#6d879b"/></g><g transform="translate(17 -3) rotate(-7 157 128)"><rect x="27" y="12" width="266" height="236" rx="17" fill="#0b1725" opacity=".55"/><rect x="23" y="6" width="266" height="236" rx="15" fill="url(#studio-mat)"/><rect x="33" y="16" width="246" height="216" rx="9" fill="#172838"/><rect x="37" y="20" width="238" height="208" rx="6" fill="url(#studio-surface)"/>' + paths.map((r, i) => '<g><path d="' + r[0] + '" transform="translate(0 3)" fill="#091521" stroke="#091521" stroke-width="3" stroke-linejoin="round" opacity=".6"/><path d="' + r[0] + '" fill="url(#studio-tile-' + i + ')" stroke="#101f2b" stroke-width="2" stroke-linejoin="round"/><path d="' + r[0] + '" fill="none" stroke="#fff" stroke-width="1" stroke-linejoin="round" opacity=".14"/><path d="' + r[3] + '" fill="#fff5e4" stroke="#fff5e4" stroke-width="1" stroke-linejoin="round"/></g>').join("") + '</g><g fill="#f6d4a2"><path d="M319 26l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M24 192l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g></svg>';
+    }
     function home() {
       screen = "home";
       locked = false;
       delete root.dataset.complete;
       root.dataset.screen = "photo-home";
       const count = foundCount(), total = v7Assets.length, resume = latest(), rp = v7Catalog.find((p) => p.id === resume?.id), np = next();
-      const mark = '<svg viewBox="0 0 280 240" class="mystery-mark" aria-hidden="true"><defs><linearGradient id="m65-gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1c9"/><stop offset=".48" stop-color="#cba373"/><stop offset="1" stop-color="#845f42"/></linearGradient><radialGradient id="m65-blue"><stop stop-color="#7cc9e0"/><stop offset="1" stop-color="#27536b"/></radialGradient><linearGradient id="m65-rose" x2="1" y2="1"><stop stop-color="#e4a593"/><stop offset="1" stop-color="#80536e"/></linearGradient><linearGradient id="m65-ivory" x2="1" y2="1"><stop stop-color="#f2dfb3"/><stop offset="1" stop-color="#ae825a"/></linearGradient><radialGradient id="m65-bg"><stop stop-color="#2f495c"/><stop offset="1" stop-color="#14222f"/></radialGradient></defs><circle cx="140" cy="120" r="104" fill="none" stroke="#d5b382" stroke-opacity=".28"/><circle cx="140" cy="120" r="94" fill="url(#m65-bg)" stroke="url(#m65-gold)" stroke-width="1.5"/><g transform="translate(140 120) rotate(-12)"><g stroke="#14222f" stroke-width="3" stroke-linejoin="round"><path d="M-70 -42Q-70 -60 -52 -60H-13V-18H-36V15H-70Z" fill="url(#m65-ivory)"/><path d="M-8 -60H29Q50 -60 50 -39V-8H18V-24H-8Z" fill="url(#m65-blue)"/><path d="M55 -29H70V31Q70 48 53 48H28V10H55Z" fill="url(#m65-rose)"/><path d="M-65 21H-33V43H3V65H-49Q-65 65 -65 49Z" fill="url(#m65-blue)"/><path d="M-26 -12H12V17H24V54H9V37H-26Z" fill="url(#m65-rose)"/><path d="M30 54H62Q57 66 41 66H17V54Z" fill="url(#m65-ivory)"/></g><g fill="#fff5df"><path d="m-52 5 0 10-7-5z"/><path d="m30 -20 8 12 8-12z"/><path d="m58 33 10 0-5 8z"/><path d="m-10 48 12 6-12 6z"/><path d="m17 43 7 10-14 0z"/></g></g><g stroke="url(#m65-gold)" fill="none" stroke-linecap="round"><path d="M140 5v12m-6-6h12M140 223v12m-6-6h12M25 120h12m-6-6v12M243 120h12m-6-6v12"/><path d="M57 39l8 8m150 146 8 8M223 39l-8 8M65 193l-8 8" opacity=".6"/></g><g fill="#f4d7a4"><circle cx="231" cy="46" r="2"/><circle cx="48" cy="192" r="2"/><circle cx="46" cy="55" r="1.5"/><circle cx="235" cy="184" r="1.5"/></g></svg>';
-      root.innerHTML = '<header class="photo-top"><span class="mystery-brand"><i></i> \u77E2\u5370\u30D1\u30BA\u30EB</span><div class="gallery-top-actions">' + btn2("help", "\u904A\u3073\u65B9", "gallery-icon-button") + btn2("settings", "\u8A2D\u5B9A", "gallery-icon-button") + '</div></header><div class="photo-hero"><div class="gallery-hero-stage"><div class="gallery-orbit"></div><div class="mystery-hero-art">' + mark + '</div><span class="gallery-spark one">\u2726</span><span class="gallery-spark two">\u2727</span></div><div class="mystery-title-rule"><i></i><span>ART MYSTERY</span><i></i></div><h1>\u7D75\u306E\u6B63\u4F53</h1><p class="mystery-tagline">\u77E2\u5370\u3092\u6D88\u3059\u3068\u3001\u7D75\u304C\u73FE\u308C\u308B\u3002</p><p class="mystery-subline">\u30D1\u30BA\u30EB\u3092\u89E3\u3044\u3066\u3001\u7F8E\u3057\u3044\u4F5C\u54C1\u3092\u96C6\u3081\u3088\u3046\u3002</p></div><div class="mystery-home-center"><div class="gallery-collection"><div class="mystery-collection-line"><span>\u767A\u898B\u3057\u305F\u4F5C\u54C1</span><strong>' + count + " <small>/ " + total + '</small></strong></div><div class="mystery-collection-pips" aria-label="' + count + " / " + total + ' \u679A\u767A\u898B">' + works(0).map((p) => '<i class="' + (found(p) ? "found" : "") + '"></i>').join("") + '</div></div><div class="photo-home-actions">' + (rp ? '<button data-photo-action="resume" class="photo-primary mystery-resume"><strong>\u7D9A\u304D\u304B\u3089</strong><small>' + levels2[rp.difficulty] + " \u30FB \u4F5C\u54C1 " + num(rp) + " \u30FB " + progress(rp) + "%</small></button>" : '<button data-photo-action="stage:' + np.id + '" class="photo-primary mystery-resume"><strong>' + (state.done.length === v7Catalog.length ? "\u3082\u3046\u4E00\u5EA6\u904A\u3076" : "\u30D7\u30EC\u30A4") + "</strong><small>" + levels2[np.difficulty] + " \u30FB \u4F5C\u54C1 " + num(np) + "</small></button>") + '<div class="mystery-menu-grid">' + btn2("difficulty", "\u96E3\u6613\u5EA6\u30FB\u4F5C\u54C1", "photo-secondary") + btn2("album", "\u30A2\u30EB\u30D0\u30E0", "photo-secondary") + "</div></div></div>";
+      const mark = studioArt();
+      root.innerHTML = '<header class="photo-top"><span class="mystery-brand"><i></i> \u77E2\u5370\u30D1\u30BA\u30EB</span><div class="gallery-top-actions">' + btn2("help", "\u904A\u3073\u65B9", "gallery-icon-button") + btn2("settings", "\u8A2D\u5B9A", "gallery-icon-button") + '</div></header><div class="studio-heading"><h1>\u7D75\u306E\u6B63\u4F53<span>.</span></h1><p class="mystery-tagline">\u77E2\u5370\u3092\u6D88\u3059\u3068\u3001\u7D75\u304C\u73FE\u308C\u308B\u3002</p></div><div class="studio-hero" aria-hidden="true">' + mark + '<div class="studio-hero-caption"><span>ART MYSTERY</span><span>PUZZLE / GALLERY</span></div></div><div class="mystery-home-center"><div class="studio-collection"><div><strong>\u767A\u898B\u3057\u305F\u4F5C\u54C1</strong><small>' + count + " / " + total + ' \u679A</small></div><div class="studio-collection-icons">' + works(0).map((p) => '<span class="' + (found(p) ? "found" : "") + '">' + (found(p) ? img(p, "", v7Assets[p.photoIndex].title) : '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m7 16 4-5 3 3 3-4"/></svg>') + "</span>").join("") + '</div></div><div class="photo-home-actions">' + (rp ? '<button data-photo-action="resume" class="photo-primary mystery-resume"><div><strong>\u7D9A\u304D\u304B\u3089</strong><small>' + levels2[rp.difficulty] + " \u30FB \u4F5C\u54C1 " + num(rp) + " \u30FB " + progress(rp) + '%</small></div><span class="studio-play-arrow" aria-hidden="true">\u25B6</span></button>' : '<button data-photo-action="stage:' + np.id + '" class="photo-primary mystery-resume"><div><strong>' + (state.done.length === v7Catalog.length ? "\u3082\u3046\u4E00\u5EA6\u904A\u3076" : "\u30D7\u30EC\u30A4") + "</strong><small>" + levels2[np.difficulty] + " \u30FB \u4F5C\u54C1 " + num(np) + '</small></div><span class="studio-play-arrow" aria-hidden="true">\u25B6</span></button>') + '<div class="mystery-menu-grid">' + btn2("difficulty", "\u96E3\u6613\u5EA6\u30FB\u4F5C\u54C1", "photo-secondary") + btn2("album", "\u30A2\u30EB\u30D0\u30E0", "photo-secondary") + "</div></div></div>";
     }
     function help() {
       screen = "help";
@@ -2432,7 +2445,7 @@
       const notes = ["\u4E3B\u5F79\u3060\u3051\u306E\u5927\u304D\u306A\u30D4\u30FC\u30B9", "\u4E3B\u5F79\u3068\u5468\u308A\u306E\u30E2\u30C1\u30FC\u30D5", "\u80CC\u666F\u307E\u3067\u3001\u7D75\u306E\u5168\u4F53"];
       root.innerHTML = head("\u96E3\u6613\u5EA6\u3092\u9078\u3076") + '<div class="mystery-page-intro"><p>\u597D\u304D\u306A\u96E3\u6613\u5EA6\u304B\u3089\u904A\u3079\u307E\u3059</p></div><div class="mystery-level-list">' + levels2.map((name, i) => {
         const ps = works(i), counts = ps.map((p) => p.arrows.length);
-        return '<button data-photo-action="level:' + i + '" class="mystery-level"><div class="mystery-level-mark" aria-hidden="true">' + Array.from({ length: i + 1 }, () => "<i></i>").join("") + "</div><div><strong>" + name + (i === 0 ? " <em>\u306F\u3058\u3081\u3066\u306B\u304A\u3059\u3059\u3081</em>" : "") + "</strong><small>" + notes[i] + "</small><small>" + Math.min(...counts) + "\u301C" + Math.max(...counts) + " \u30D4\u30FC\u30B9 \u30FB " + ps.filter((p) => state.done.includes(p.id)).length + "/" + ps.length + ' \u30AF\u30EA\u30A2</small><div class="mystery-mini-progress" aria-hidden="true"><i style="width:' + 100 * ps.filter((p) => state.done.includes(p.id)).length / ps.length + '%"></i></div></div><span>\u203A</span></button>';
+        return '<button data-photo-action="level:' + i + '" class="mystery-level"><div class="mystery-level-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="3" y="3" width="58" height="58" rx="12" fill="#eaf0f8"/>' + ['<path d="M17 43V19H45"/>', '<path d="M14 14H34V30H49M14 26V49H36"/>', '<path d="M12 14H26V28H45V14H53M12 28V51H29V40H43V51H53"/>'][i] + '<g fill="#345e90"><path d="m' + [45, 49, 53][i] + " " + [19, 30, 14][i] + '-7-5v10z"/></g></svg></div><div><strong>' + name + (i === 0 ? " <em>\u306F\u3058\u3081\u3066\u306B\u304A\u3059\u3059\u3081</em>" : "") + "</strong><small>" + notes[i] + "</small><small>" + Math.min(...counts) + "\u301C" + Math.max(...counts) + " \u30D4\u30FC\u30B9 \u30FB " + ps.filter((p) => state.done.includes(p.id)).length + "/" + ps.length + ' \u30AF\u30EA\u30A2</small><div class="mystery-mini-progress" aria-hidden="true"><i style="width:' + 100 * ps.filter((p) => state.done.includes(p.id)).length / ps.length + '%"></i></div></div><span>\u203A</span></button>';
       }).join("") + "</div>";
     }
     function stages() {
@@ -2669,7 +2682,7 @@
       if (["home", "settings", "help", "difficulty", "level", "stages", "album", "show"].includes(a)) transition();
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=19").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=20").catch(() => {
     });
   }
 
