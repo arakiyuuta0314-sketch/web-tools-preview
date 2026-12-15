@@ -377,5 +377,22 @@ main[data-screen^="v2-"]{--v2-ink:var(--ink);max-width:39rem}
 @media(prefers-reduced-motion:reduce){:root[data-mystery=true] .mystery-final-image{animation:none}}
 :root[data-motion=off][data-mystery=true] .mystery-final-image{animation:none}
 
+/* V6.2 — quiet, non-interactive traces and a same-coordinate dissolve. */
+#board[data-material=mosaic] .mosaic-trace{fill:none;stroke-width:.78;stroke-linejoin:round;stroke-linecap:round;opacity:.17;pointer-events:none}
+#board[data-material=mosaic] .mosaic-trace.trace-new{animation:trace-settle .3s ease-out both}
+@keyframes trace-settle{from{opacity:.38}to{opacity:.17}}
+#board[data-material=mosaic] .mosaic-edge{stroke-width:.92;stroke:color-mix(in srgb,currentColor 58%,#101b2b)}
+#board[data-material=mosaic] .mosaic-tip{stroke-width:.085}
+#board[data-material=mosaic] .mosaic-ready .mosaic-body{stroke:color-mix(in srgb,currentColor 83%,#fff)}
+#board[data-material=mosaic] .mosaic-ready .mosaic-tip{fill:#fff;stroke:#101b2b}
+:root[data-mystery=true] .mystery-seed-image{pointer-events:none;animation:mystery-seed .92s ease-out both}
+:root[data-mystery=true] .mystery-final-image{animation:mystery-finish .92s ease-in-out both}
+:root[data-mystery=true] .mystery-dissolve .mosaic-traces{animation:mystery-traces-out .82s ease-in-out both}
+@keyframes mystery-seed{0%{opacity:0;filter:blur(2px)}35%{opacity:.65;filter:blur(.6px)}100%{opacity:0;filter:none}}
+@keyframes mystery-finish{0%,20%{opacity:0;filter:blur(2px)}65%{opacity:.82;filter:blur(.5px)}100%{opacity:1;filter:none}}
+@keyframes mystery-traces-out{0%{opacity:1}20%{opacity:1;filter:brightness(1.2)}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#board[data-material=mosaic] .mosaic-trace.trace-new,:root[data-mystery=true] .mystery-final-image{animation:none}}
+:root[data-motion=off][data-mystery=true] .mosaic-trace.trace-new,:root[data-motion=off][data-mystery=true] .mystery-final-image{animation:none}
+
 [data-preview-version]{display:none;text-align:center;color:var(--muted);padding:0 8px 4px;font-size:.72rem}
 body:has(main[data-screen=home]) [data-preview-version]{display:block}

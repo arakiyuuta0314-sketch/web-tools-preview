@@ -289,6 +289,13 @@
       update();
     } };
   }
+  function mosaicHit(point, paths) {
+    const x = Math.floor(point.x), y = Math.floor(point.y);
+    for (const a2 of paths) if (a2.points.some((p) => Math.floor(p[0]) === x && Math.floor(p[1]) === y)) return a2.id;
+    const ranked = paths.map((a2) => [a2.id, Math.min(...a2.points.map(([x2, y2]) => Math.hypot(point.x - x2, point.y - y2)))]).sort((a2, b2) => a2[1] - b2[1]);
+    const [a, b] = ranked;
+    return a && a[1] <= 0.74 && (!b || b[1] - a[1] > 0.14) ? a[0] : void 0;
+  }
 
   // app019:C:\Users\User\source\repos\arrow-escape-puzzle-ios\src\app019\renderer.mjs
   var NS = "http://www.w3.org/2000/svg";
@@ -372,6 +379,8 @@
         else base.setAttribute("filter", "url(#v5-image-blur)");
       };
     }
+    const traces = svg("g", { class: "mosaic-traces", "aria-hidden": "true", "pointer-events": "none" });
+    if (mosaic) image.append(traces);
     image.append(guides, layer, effects);
     host.replaceChildren(image);
     function mosaicSurface(points) {
@@ -390,7 +399,7 @@
         });
         const [x, y] = pts.at(-1), [px, py] = pts.at(-2), l = Math.hypot(x - px, y - py) || 1, dx = (x - px) / l, dy = (y - py) / l;
         const at = (u, v) => [x + dx * u - dy * v, y + dy * u + dx * v];
-        tip.setAttribute("d", pathData([at(-0.24, -0.29), at(0.28, 0), at(-0.24, 0.29)]) + "Z");
+        tip.setAttribute("d", pathData([at(-0.29, -0.34), at(0.32, 0), at(-0.29, 0.34)]) + "Z");
       }
       paint(points);
       return { g, paint };
@@ -429,6 +438,12 @@
       tap(point) {
         const matrix = image.getScreenCTM();
         if (!matrix) return;
+        if (mosaic) {
+          const local = new DOMPoint(point.x, point.y).matrixTransform(matrix.inverse());
+          const id2 = mosaicHit(local, [...groups.keys()].map((id3) => ({ id: id3, points: paths.get(id3) })));
+          if (id2 !== void 0) activate(id2);
+          return;
+        }
         const list = [...groups.keys()].map((id2) => ({ id: id2, points: paths.get(id2).map((p) => screen(p, matrix)) }));
         const id = hitTest(point, list, Math.hypot(matrix.a, matrix.b));
         if (id !== void 0) activate(id);
@@ -455,6 +470,10 @@
       const group = groups.get(arrow.id);
       if (!group) return;
       groups.delete(arrow.id);
+      if (mosaic) {
+        const trace = svg("path", { d: rounded(paths.get(arrow.id), 0.18), class: "mosaic-trace" + (animate && motion() ? " trace-new" : ""), "data-trace": arrow.id, stroke: ribbonColor(arrow) });
+        traces.append(trace);
+      }
       const hadFocus = document.activeElement === group;
       group.remove();
       if (hadFocus) (groups.values().next().value ?? host).focus();
@@ -530,7 +549,11 @@
       }
       frame(start2);
     }
-    return { remove, mark, clearMarks, updateReveal, ...gesture };
+    function emphasize(ids) {
+      const set = new Set(ids);
+      for (const [id, g] of groups) g.classList.toggle("mosaic-ready", mosaic && set.has(id));
+    }
+    return { remove, mark, clearMarks, updateReveal, emphasize, ...gesture };
   }
 
   // app019:C:\Users\User\source\repos\arrow-escape-puzzle-ios\src\lib\migration.mjs
@@ -960,7 +983,7 @@
       case "home": {
         const recent = state.sessions[state.recent];
         const detail = recent?.mode === "daily" ? recent.dayKey : recent?.mode === "tutorial" || state.tutorialState === "new" ? t.tutorial : label(recent ? puzzles.get(recent.puzzleId) : bestNext());
-        return '<header class="home-top"><span class="progress">' + t.total + " <strong>" + Object.keys(state.cleared).length + "</strong> / " + groups.flat().length + "</span>" + btn("settings", icons.settings, "icon", 'aria-label="' + t.settings + '"') + '</header><section class="hero"><img src="./arrow-mark.svg?_previewAsset=10" width="106" height="106" alt=""><h1 tabindex="-1">' + t.title + "</h1><p>" + t.subtitle + '</p></section><div class="home-actions">' + btn("play", "<strong>" + (recent ? t.resume : t.play) + "</strong><small>" + detail + "</small>", "primary play") + '<a class="v2-entry" href="?v2=1">' + (locale === "ja" ? "\u65B0\u3057\u3044\u30EA\u30DC\u30F3\u307B\u3069\u304D V2 \u3092\u8A66\u3059" : "Try Ribbon V2") + "</a>" + tile("stages", t.stages, t.stageHelp) + '<div class="home-grid">' + tile("daily", t.daily, t.today) + tile("calendar", t.calendar) + tile("records", t.records) + "</div></div>";
+        return '<header class="home-top"><span class="progress">' + t.total + " <strong>" + Object.keys(state.cleared).length + "</strong> / " + groups.flat().length + "</span>" + btn("settings", icons.settings, "icon", 'aria-label="' + t.settings + '"') + '</header><section class="hero"><img src="./arrow-mark.svg?_previewAsset=11" width="106" height="106" alt=""><h1 tabindex="-1">' + t.title + "</h1><p>" + t.subtitle + '</p></section><div class="home-actions">' + btn("play", "<strong>" + (recent ? t.resume : t.play) + "</strong><small>" + detail + "</small>", "primary play") + '<a class="v2-entry" href="?v2=1">' + (locale === "ja" ? "\u65B0\u3057\u3044\u30EA\u30DC\u30F3\u307B\u3069\u304D V2 \u3092\u8A66\u3059" : "Try Ribbon V2") + "</a>" + tile("stages", t.stages, t.stageHelp) + '<div class="home-grid">' + tile("daily", t.daily, t.today) + tile("calendar", t.calendar) + tile("records", t.records) + "</div></div>";
       }
       case "stages": {
         const group = groups[tier];
@@ -1026,7 +1049,7 @@
     const audio = createGameAudio();
     let catalog;
     try {
-      const response = await fetch("./catalog.json?_previewAsset=10");
+      const response = await fetch("./catalog.json?_previewAsset=11");
       if (!response.ok) throw Error("Catalog unavailable");
       catalog = await response.json();
     } catch {
@@ -1323,7 +1346,7 @@
     window.addEventListener("pageshow", clockStart);
     go(loaded.damaged ? "recovery" : "home");
     if (loaded.recovered) feedback.notify(t.recovered);
-    if (!native && "serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=10").catch(() => {
+    if (!native && "serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=11").catch(() => {
     });
   }
 
@@ -1531,7 +1554,7 @@
       }
     });
     showHome();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=10").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=11").catch(() => {
     });
   }
 
@@ -1716,7 +1739,7 @@
       }
     });
     showHome();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=10").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=11").catch(() => {
     });
   }
 
@@ -1885,7 +1908,7 @@
       }
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=10").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=11").catch(() => {
     });
   }
 
@@ -2051,7 +2074,7 @@
       }
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=10").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=11").catch(() => {
     });
   }
 
@@ -2103,7 +2126,7 @@
       locked = false;
       delete root.dataset.complete;
       root.dataset.screen = "photo-home";
-      root.innerHTML = '<header class="photo-top"><a href="?v5=1">\u2039 V5\u3068\u6BD4\u8F03</a><span>ART MYSTERY \xB7 V6.1</span></header><div class="photo-hero"><div class="mystery-emblem" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b>?</b></div><p class="photo-kicker">MOSAIC \xB7 MYSTERY</p><h1>\u7D75\u306E\u6B63\u4F53</h1><p>\u3059\u3079\u3066\u6D88\u3059\u3068\u3001\u7D75\u304C\u73FE\u308C\u308B\u3002</p></div><div class="photo-home-actions">' + btn2(state.session ? "resume" : "stage:" + next().id, state.session ? "\u7D9A\u304D\u304B\u3089" : "\u7D75\u3092\u898B\u3064\u3051\u308B", "photo-primary") + btn2("stages", "\u7D75\u3092\u9078\u3076", "photo-secondary") + btn2("album", "\u767A\u898B\u30A2\u30EB\u30D0\u30E0\u3000" + state.done.length + " / " + v5Catalog.length, "photo-secondary") + '</div><p class="photo-caption">5\u3064\u306E\u672A\u77E5\u306E\u7D75\u3002\u3059\u3079\u3066\u306E\u30D4\u30FC\u30B9\u3092\u6D88\u3059\u3068\u3001\u5B8C\u6210\u753B\u50CF\u304C\u73FE\u308C\u307E\u3059\u3002</p>';
+      root.innerHTML = '<header class="photo-top"><a href="?v5=1">\u2039 V5\u3068\u6BD4\u8F03</a><span>ART MYSTERY \xB7 V6.2</span></header><div class="photo-hero"><div class="mystery-emblem" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b>?</b></div><p class="photo-kicker">MOSAIC \xB7 MYSTERY</p><h1>\u7D75\u306E\u6B63\u4F53</h1><p>\u3059\u3079\u3066\u6D88\u3059\u3068\u3001\u7D75\u304C\u73FE\u308C\u308B\u3002</p></div><div class="photo-home-actions">' + btn2(state.session ? "resume" : "stage:" + next().id, state.session ? "\u7D9A\u304D\u304B\u3089" : "\u7D75\u3092\u898B\u3064\u3051\u308B", "photo-primary") + btn2("stages", "\u7D75\u3092\u9078\u3076", "photo-secondary") + btn2("album", "\u767A\u898B\u30A2\u30EB\u30D0\u30E0\u3000" + state.done.length + " / " + v5Catalog.length, "photo-secondary") + '</div><p class="photo-caption">5\u3064\u306E\u672A\u77E5\u306E\u7D75\u3002\u3059\u3079\u3066\u306E\u30D4\u30FC\u30B9\u3092\u6D88\u3059\u3068\u3001\u5B8C\u6210\u753B\u50CF\u304C\u73FE\u308C\u307E\u3059\u3002</p>';
     }
     function stages() {
       screen = "stages";
@@ -2141,6 +2164,8 @@
       root.querySelector("#photo-pct").textContent = percent + "%";
       root.querySelector("#photo-miss").textContent = s.misses;
       root.querySelector("#photo-progress").style.width = percent + "%";
+      const b = board(puzzle, s.removed);
+      view.emphasize(b.arrows.length <= 5 ? b.arrows.filter((a) => !b.blocker(a)).map((a) => a.id) : []);
     }
     function attempt(id) {
       if (screen !== "game" || locked) return;
@@ -2188,7 +2213,30 @@
       const svg2 = root.querySelector("#board svg");
       const picture2 = document.createElementNS("http://www.w3.org/2000/svg", "image");
       for (const [k, v] of Object.entries({ href: asset.image, x: 0, y: 0, width: p.width, height: p.height, preserveAspectRatio: "none", class: "mystery-final-image", role: "img", "aria-label": asset.title })) picture2.setAttribute(k, v);
-      svg2.append(picture2);
+      const ns2 = "http://www.w3.org/2000/svg";
+      const defs = document.createElementNS(ns2, "defs"), clip = document.createElementNS(ns2, "clipPath");
+      clip.setAttribute("id", "mystery-trace-mask");
+      clip.setAttribute("clipPathUnits", "userSpaceOnUse");
+      const mask = document.createElementNS(ns2, "path");
+      mask.setAttribute("d", p.arrows.flatMap((a) => a.cells).map(([x, y]) => "M" + x + " " + y + "h1v1h-1Z").join(""));
+      clip.append(mask);
+      defs.append(clip);
+      svg2.append(defs);
+      const seed = picture2.cloneNode(false);
+      seed.setAttribute("class", "mystery-seed-image");
+      seed.setAttribute("clip-path", "url(#mystery-trace-mask)");
+      seed.setAttribute("aria-hidden", "true");
+      seed.removeAttribute("role");
+      seed.removeAttribute("aria-label");
+      svg2.append(seed, picture2);
+      svg2.classList.add("mystery-dissolve");
+      const clean = () => {
+        seed.remove();
+        defs.remove();
+        svg2.querySelector(".mosaic-traces")?.remove();
+      };
+      if (motion()) setTimeout(clean, 1e3);
+      else clean();
       screen = "complete";
       root.dataset.complete = "true";
       root.querySelector("#photo-message").textContent = asset.title + "\u3000\u767A\u898B\uFF01";
@@ -2225,7 +2273,7 @@
       }
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=10").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=11").catch(() => {
     });
   }
 
