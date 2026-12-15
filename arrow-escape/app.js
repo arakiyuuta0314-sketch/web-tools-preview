@@ -983,7 +983,7 @@
       case "home": {
         const recent = state.sessions[state.recent];
         const detail = recent?.mode === "daily" ? recent.dayKey : recent?.mode === "tutorial" || state.tutorialState === "new" ? t.tutorial : label(recent ? puzzles.get(recent.puzzleId) : bestNext());
-        return '<header class="home-top"><span class="progress">' + t.total + " <strong>" + Object.keys(state.cleared).length + "</strong> / " + groups.flat().length + "</span>" + btn("settings", icons.settings, "icon", 'aria-label="' + t.settings + '"') + '</header><section class="hero"><img src="./arrow-mark.svg?_previewAsset=15" width="106" height="106" alt=""><h1 tabindex="-1">' + t.title + "</h1><p>" + t.subtitle + '</p></section><div class="home-actions">' + btn("play", "<strong>" + (recent ? t.resume : t.play) + "</strong><small>" + detail + "</small>", "primary play") + '<a class="v2-entry" href="?v2=1">' + (locale === "ja" ? "\u65B0\u3057\u3044\u30EA\u30DC\u30F3\u307B\u3069\u304D V2 \u3092\u8A66\u3059" : "Try Ribbon V2") + "</a>" + tile("stages", t.stages, t.stageHelp) + '<div class="home-grid">' + tile("daily", t.daily, t.today) + tile("calendar", t.calendar) + tile("records", t.records) + "</div></div>";
+        return '<header class="home-top"><span class="progress">' + t.total + " <strong>" + Object.keys(state.cleared).length + "</strong> / " + groups.flat().length + "</span>" + btn("settings", icons.settings, "icon", 'aria-label="' + t.settings + '"') + '</header><section class="hero"><img src="./arrow-mark.svg?_previewAsset=16" width="106" height="106" alt=""><h1 tabindex="-1">' + t.title + "</h1><p>" + t.subtitle + '</p></section><div class="home-actions">' + btn("play", "<strong>" + (recent ? t.resume : t.play) + "</strong><small>" + detail + "</small>", "primary play") + '<a class="v2-entry" href="?v2=1">' + (locale === "ja" ? "\u65B0\u3057\u3044\u30EA\u30DC\u30F3\u307B\u3069\u304D V2 \u3092\u8A66\u3059" : "Try Ribbon V2") + "</a>" + tile("stages", t.stages, t.stageHelp) + '<div class="home-grid">' + tile("daily", t.daily, t.today) + tile("calendar", t.calendar) + tile("records", t.records) + "</div></div>";
       }
       case "stages": {
         const group = groups[tier];
@@ -1049,7 +1049,7 @@
     const audio = createGameAudio();
     let catalog;
     try {
-      const response = await fetch("./catalog.json?_previewAsset=15");
+      const response = await fetch("./catalog.json?_previewAsset=16");
       if (!response.ok) throw Error("Catalog unavailable");
       catalog = await response.json();
     } catch {
@@ -1346,7 +1346,7 @@
     window.addEventListener("pageshow", clockStart);
     go(loaded.damaged ? "recovery" : "home");
     if (loaded.recovered) feedback.notify(t.recovered);
-    if (!native && "serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=15").catch(() => {
+    if (!native && "serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=16").catch(() => {
     });
   }
 
@@ -1554,7 +1554,7 @@
       }
     });
     showHome();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=15").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=16").catch(() => {
     });
   }
 
@@ -1739,7 +1739,7 @@
       }
     });
     showHome();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=15").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=16").catch(() => {
     });
   }
 
@@ -1908,7 +1908,7 @@
       }
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=15").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=16").catch(() => {
     });
   }
 
@@ -2074,7 +2074,7 @@
       }
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=15").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=16").catch(() => {
     });
   }
 
@@ -2106,7 +2106,7 @@
     document.documentElement.dataset.mystery = "true";
     document.documentElement.dataset.theme = "dark";
     document.documentElement.dataset.motion = settings.motion ? "on" : "off";
-    document.title = "\u7D75\u306E\u6B63\u4F53 \xB7 \u30A2\u30FC\u30C8\u30D1\u30BA\u30EB";
+    document.title = "\u7D75\u306E\u6B63\u4F53 \xB7 \u77E2\u5370\u30D1\u30BA\u30EB";
     banner.hidden = true;
     const save = () => {
       try {
@@ -2129,7 +2129,7 @@
       root.dataset.screen = "photo-home";
       const found = state.done.length, total = v5Catalog.length;
       const mark = '<svg viewBox="0 0 280 240" class="mystery-mark" aria-hidden="true"><defs><linearGradient id="m65-gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1c9"/><stop offset=".48" stop-color="#cba373"/><stop offset="1" stop-color="#845f42"/></linearGradient><radialGradient id="m65-blue"><stop stop-color="#7cc9e0"/><stop offset="1" stop-color="#27536b"/></radialGradient><linearGradient id="m65-rose" x2="1" y2="1"><stop stop-color="#e4a593"/><stop offset="1" stop-color="#80536e"/></linearGradient><linearGradient id="m65-ivory" x2="1" y2="1"><stop stop-color="#f2dfb3"/><stop offset="1" stop-color="#ae825a"/></linearGradient><radialGradient id="m65-bg"><stop stop-color="#2f495c"/><stop offset="1" stop-color="#14222f"/></radialGradient></defs><circle cx="140" cy="120" r="104" fill="none" stroke="#d5b382" stroke-opacity=".28"/><circle cx="140" cy="120" r="94" fill="url(#m65-bg)" stroke="url(#m65-gold)" stroke-width="1.5"/><g transform="translate(140 120) rotate(-12)"><g stroke="#14222f" stroke-width="3" stroke-linejoin="round"><path d="M-70 -42Q-70 -60 -52 -60H-13V-18H-36V15H-70Z" fill="url(#m65-ivory)"/><path d="M-8 -60H29Q50 -60 50 -39V-8H18V-24H-8Z" fill="url(#m65-blue)"/><path d="M55 -29H70V31Q70 48 53 48H28V10H55Z" fill="url(#m65-rose)"/><path d="M-65 21H-33V43H3V65H-49Q-65 65 -65 49Z" fill="url(#m65-blue)"/><path d="M-26 -12H12V17H24V54H9V37H-26Z" fill="url(#m65-rose)"/><path d="M30 54H62Q57 66 41 66H17V54Z" fill="url(#m65-ivory)"/></g><g fill="#fff5df"><path d="m-52 5 0 10-7-5z"/><path d="m30 -20 8 12 8-12z"/><path d="m58 33 10 0-5 8z"/><path d="m-10 48 12 6-12 6z"/><path d="m17 43 7 10-14 0z"/></g></g><g stroke="url(#m65-gold)" fill="none" stroke-linecap="round"><path d="M140 5v12m-6-6h12M140 223v12m-6-6h12M25 120h12m-6-6v12M243 120h12m-6-6v12"/><path d="M57 39l8 8m150 146 8 8M223 39l-8 8M65 193l-8 8" opacity=".6"/></g><g fill="#f4d7a4"><circle cx="231" cy="46" r="2"/><circle cx="48" cy="192" r="2"/><circle cx="46" cy="55" r="1.5"/><circle cx="235" cy="184" r="1.5"/></g></svg>';
-      root.innerHTML = '<header class="photo-top"><span class="mystery-brand"><i></i> ART PUZZLE</span><button class="mystery-help" data-photo-action="help" aria-label="\u904A\u3073\u65B9">?</button></header><div class="photo-hero"><div class="mystery-hero-art">' + mark + '</div><div class="mystery-title-rule"><i></i><span>ART MYSTERY</span><i></i></div><h1>\u7D75\u306E\u6B63\u4F53</h1><p class="mystery-tagline">\u3053\u306E\u7D75\u306E\u6B63\u4F53\u3001\u308F\u304B\u308B\uFF1F</p><p class="mystery-subline">\u77E2\u5370\u3092\u6D88\u3057\u3066\u3001\u96A0\u3055\u308C\u305F\u30A2\u30FC\u30C8\u3092\u89E3\u304D\u660E\u304B\u305D\u3046\u3002</p></div><div class="mystery-home-center"><div class="mystery-collection-line"><span>\u30B3\u30EC\u30AF\u30B7\u30E7\u30F3</span><strong>' + found + " <small>/ " + total + '</small></strong></div><div class="mystery-collection-pips" aria-label="' + found + " / " + total + ' \u679A\u767A\u898B">' + v5Catalog.map((p) => '<i class="' + (state.done.includes(p.id) ? "found" : "") + '"></i>').join("") + '</div><div class="photo-home-actions">' + btn2(state.session ? "resume" : "stage:" + next().id, state.session ? "\u7D9A\u304D\u304B\u3089" : found === total ? "\u3082\u3046\u4E00\u5EA6\u904A\u3076" : "\u30D7\u30EC\u30A4", "photo-primary") + '<div class="mystery-menu-grid">' + btn2("stages", "\u4F5C\u54C1\u4E00\u89A7", "photo-secondary") + btn2("album", "\u30A2\u30EB\u30D0\u30E0", "photo-secondary") + '</div></div></div><footer class="mystery-footer"><button data-photo-action="help" class="mystery-guide-link">\u904A\u3073\u65B9</button></footer>';
+      root.innerHTML = '<header class="photo-top"><span class="mystery-brand"><i></i> \u77E2\u5370\u30D1\u30BA\u30EB</span><button class="mystery-help" data-photo-action="help" aria-label="\u904A\u3073\u65B9">?</button></header><div class="photo-hero"><div class="mystery-hero-art">' + mark + '</div><div class="mystery-title-rule"><i></i><span>ART MYSTERY</span><i></i></div><h1>\u7D75\u306E\u6B63\u4F53</h1><p class="mystery-tagline">\u77E2\u5370\u3092\u6D88\u3059\u3068\u3001\u7D75\u304C\u73FE\u308C\u308B\u3002</p><p class="mystery-subline">\u30D1\u30BA\u30EB\u3092\u89E3\u3044\u3066\u3001\u7F8E\u3057\u3044\u4F5C\u54C1\u3092\u96C6\u3081\u3088\u3046\u3002</p></div><div class="mystery-home-center"><div class="mystery-collection-line"><span>\u30B3\u30EC\u30AF\u30B7\u30E7\u30F3</span><strong>' + found + " <small>/ " + total + '</small></strong></div><div class="mystery-collection-pips" aria-label="' + found + " / " + total + ' \u679A\u767A\u898B">' + v5Catalog.map((p) => '<i class="' + (state.done.includes(p.id) ? "found" : "") + '"></i>').join("") + '</div><div class="photo-home-actions">' + btn2(state.session ? "resume" : "stage:" + next().id, state.session ? "\u7D9A\u304D\u304B\u3089" : found === total ? "\u3082\u3046\u4E00\u5EA6\u904A\u3076" : "\u30D7\u30EC\u30A4", "photo-primary") + '<div class="mystery-menu-grid">' + btn2("stages", "\u4F5C\u54C1\u4E00\u89A7", "photo-secondary") + btn2("album", "\u30A2\u30EB\u30D0\u30E0", "photo-secondary") + '</div></div></div><footer class="mystery-footer"><button data-photo-action="help" class="mystery-guide-link">\u904A\u3073\u65B9</button></footer>';
     }
     function help() {
       screen = "help";
@@ -2208,7 +2208,7 @@
       }
       view.remove(a, true);
       update();
-      root.querySelector("#photo-message").textContent = finish ? "\u7D75\u304C\u73FE\u308C\u308B\u2026" : s.removed.length === puzzle.arrows.length - 1 ? "\u3042\u30681\u30D4\u30FC\u30B9\u3067\u5B8C\u6210\uFF01" : "\u3053\u306E\u7D75\u306E\u6B63\u4F53\u3001\u308F\u304B\u308B\uFF1F";
+      root.querySelector("#photo-message").textContent = finish ? "\u7D75\u304C\u73FE\u308C\u308B\u2026" : s.removed.length === puzzle.arrows.length - 1 ? "\u3042\u30681\u30D4\u30FC\u30B9\u3067\u5B8C\u6210\uFF01" : "\u3069\u3093\u306A\u7D75\u304C\u96A0\u308C\u3066\u3044\u308B\uFF1F";
       if (settings.sound) void audio.play(settings, finish ? [523, 659, 784] : [523, 659], { duration: 0.09, volume: 0.045 });
       vibrate(settings, finish ? [20, 30, 20] : 10);
       if (finish) {
@@ -2313,7 +2313,7 @@
       }
     });
     home();
-    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=15").catch(() => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=16").catch(() => {
     });
   }
 
