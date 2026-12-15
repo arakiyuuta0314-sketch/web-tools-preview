@@ -219,13 +219,33 @@
   }
   var center = ([x, y]) => [x + 0.5, y + 0.5];
   var pathData = (pts) => pts.map(([x, y], i) => (i ? "L" : "M") + x + " " + y).join(" ");
-  var colors = ["navy", "teal", "slate", "indigo"];
-  var headShape = (x, y, dx, dy) => [[x + 0.4 * dx, y + 0.4 * dy], [x - 0.12 * dx - 0.34 * dy, y - 0.12 * dy + 0.34 * dx], [x - 0.12 * dx + 0.34 * dy, y - 0.12 * dy - 0.34 * dx]];
+  var colors = ["rose", "sky", "amber", "violet", "aqua", "coral"];
+  var headShape = (x, y, dx, dy, w) => [[x + 0.43 * dx, y + 0.43 * dy], [x - 0.08 * dx - w * dy, y - 0.08 * dy + w * dx], [x - 0.37 * dx - w * dy, y - 0.37 * dy + w * dx], [x - 0.37 * dx + w * dy, y - 0.37 * dy - w * dx], [x - 0.08 * dx + w * dy, y - 0.08 * dy - w * dx]];
+  var directionMark = (x, y, dx, dy, w) => pathData([[x - 0.14 * dx - w * 0.6 * dy, y - 0.14 * dy + w * 0.6 * dx], [x + 0.11 * dx, y + 0.11 * dy], [x - 0.14 * dx + w * 0.6 * dy, y - 0.14 * dy - w * 0.6 * dx]]);
+  function tailShape(points, w) {
+    const [x, y] = points[0], next = points.find((p) => Math.hypot(p[0] - x, p[1] - y) > 1e-4);
+    if (!next) return "";
+    const l = Math.hypot(next[0] - x, next[1] - y), dx = (next[0] - x) / l, dy = (next[1] - y) / l;
+    const at = (a, b) => [x + a * dx - b * dy, y + a * dy + b * dx];
+    return pathData([at(-0.32, w), at(0.12, w), at(0.12, -w), at(-0.32, -w), at(-0.055, 0)]) + "Z";
+  }
+  function foldData(points, w) {
+    let d = "";
+    for (let i = 1; i < points.length - 1; i++) {
+      const [x, y] = points[i], a = points[i - 1], b = points[i + 1], u = [x - a[0], y - a[1]], v = [b[0] - x, b[1] - y];
+      if (Math.abs(u[0] * v[1] - u[1] * v[0]) < 1e-3) continue;
+      const lu = Math.hypot(...u), lv = Math.hypot(...v), k = Math.min(w * 0.88, lu, lv);
+      d += pathData([[x - k * (u[0] / lu + v[0] / lv), y - k * (u[1] / lu + v[1] / lv)], [x + k * (u[0] / lu + v[0] / lv), y + k * (u[1] / lu + v[1] / lv)]]);
+    }
+    return d;
+  }
   function createBoard(host, puzzle, { activate, label, motion }) {
     const image = svg("svg", { viewBox: "0 0 " + puzzle.width + " " + puzzle.height, "aria-label": label() });
     const guides = svg("g", { "aria-hidden": "true" }), layer = svg("g");
     const groups = /* @__PURE__ */ new Map(), paths = /* @__PURE__ */ new Map();
     const dense = puzzle.arrows.length >= 60;
+    const half = dense ? 0.225 : 0.285;
+    host.dataset.material = "ribbon";
     host.dataset.dense = String(dense);
     const effects = svg("g", { class: "escape-effects", "aria-hidden": "true" });
     for (let y = 0; y < puzzle.height; y++) for (let x = 0; x < puzzle.width; x++) guides.append(svg("circle", { cx: x + 0.5, cy: y + 0.5, r: 0.045, class: "grid-dot" }));
@@ -235,9 +255,10 @@
       const points = a.cells.map(center);
       paths.set(a.id, points);
       const [x, y] = points.at(-1), [dx, dy] = direction(a.cells);
-      const shape = headShape(x, y, dx, dy);
-      const group = svg("g", { class: "arrow " + colors[a.id % 4], role: "button", tabindex: "0", "aria-label": label(a), "data-arrow": a.id });
-      group.append(svg("path", { d: pathData(points), class: "shaft" }), svg("path", { d: pathData(shape) + "Z", class: "tip" }));
+      const shape = headShape(x, y, dx, dy, half);
+      const d = pathData(points);
+      const group = svg("g", { class: "arrow " + colors[a.id % colors.length], role: "button", tabindex: "0", "aria-label": label(a), "data-arrow": a.id });
+      group.append(svg("path", { d, class: "ribbon-edge" }), svg("path", { d, class: "shaft" }), svg("path", { d, class: "ribbon-sheen" }), svg("path", { d: foldData(points, half), class: "ribbon-fold" }), svg("path", { d: tailShape(points, half), class: "ribbon-tail" }), svg("path", { d: pathData(shape) + "Z", class: "tip ribbon-tip" }), svg("path", { d: directionMark(x, y, dx, dy, half), class: "ribbon-direction" }));
       group.addEventListener("click", (e) => {
         if (e.detail === 0) activate(a.id);
       });
@@ -291,16 +312,21 @@
       if (hadFocus) (groups.values().next().value ?? host).focus();
       if (!animate || !motion()) return;
       const points = paths.get(arrow.id), [dx, dy] = direction(arrow.cells), [x, y] = points.at(-1);
-      const color = colors[arrow.id % 4];
+      const color = colors[arrow.id % colors.length];
       const track = [...points];
       const edge = dx > 0 ? puzzle.width - x : dx < 0 ? x : dy > 0 ? puzzle.height - y : y;
       const travel = Math.ceil(edge) + points.length + 1;
       for (let i = 1; i <= travel + 1; i++) track.push([x + dx * i, y + dy * i]);
       const flight = svg("g", { class: "escape-flight " + color });
       const halo = svg("path", { class: "escape-halo" });
+      const edgePath = svg("path", { class: "ribbon-edge" });
       const ghost = svg("path", { class: "shaft escape-shaft" });
-      const head = svg("path", { class: "tip escape-head" });
-      flight.append(halo, ghost, head);
+      const sheen = svg("path", { class: "ribbon-sheen" });
+      const folds = svg("path", { class: "ribbon-fold" });
+      const tail = svg("path", { class: "ribbon-tail" });
+      const head = svg("path", { class: "tip ribbon-tip escape-head" });
+      const mark2 = svg("path", { class: "ribbon-direction" });
+      flight.append(halo, edgePath, ghost, sheen, folds, tail, head, mark2);
       effects.append(flight);
       const burst = (bx, by) => {
         const g = svg("g", { class: "escape-burst " + color });
@@ -336,10 +362,13 @@
         const mix = (a, b) => [a[0] + (b[0] - a[0]) * fraction, a[1] + (b[1] - a[1]) * fraction];
         const last = i + points.length - 1;
         const tip = mix(track[last], track[last + 1]);
-        const d = pathData([mix(track[i], track[i + 1]), ...slice, tip]);
-        halo.setAttribute("d", d);
-        ghost.setAttribute("d", d);
-        head.setAttribute("d", pathData(headShape(...tip, dx, dy)) + "Z");
+        const moving = [mix(track[i], track[i + 1]), ...slice, tip];
+        const d = pathData(moving);
+        for (const part of [halo, edgePath, ghost, sheen]) part.setAttribute("d", d);
+        folds.setAttribute("d", foldData(moving, half));
+        tail.setAttribute("d", tailShape(moving, half));
+        head.setAttribute("d", pathData(headShape(...tip, dx, dy, half)) + "Z");
+        mark2.setAttribute("d", directionMark(...tip, dx, dy, half));
         requestAnimationFrame(frame);
       }
       frame(start2);
@@ -693,7 +722,7 @@
   // app019:C:\Users\User\source\repos\arrow-escape-puzzle-ios\src\app019\strings.mjs
   var pairs = {
     title: ["\u77E2\u5370\u307B\u3069\u304D\u30D1\u30BA\u30EB", "Arrow Untangle"],
-    subtitle: ["\u77E2\u5370\u306E\u5148\u3092\u898B\u3066\u3001\u76E4\u9762\u3092\u307B\u3069\u3053\u3046\u3002", "Follow the arrows and clear the board."],
+    subtitle: ["\u30EA\u30DC\u30F3\u306E\u5148\u3092\u898B\u3066\u3001\u3059\u3079\u3066\u307B\u3069\u3053\u3046\u3002", "Follow the ribbon tips and untangle them all."],
     play: ["\u30D1\u30BA\u30EB\u3092\u59CB\u3081\u308B", "Start puzzle"],
     resume: ["\u7D9A\u304D\u304B\u3089", "Continue"],
     stages: ["\u30B9\u30C6\u30FC\u30B8\u9078\u629E", "Stage select"],
@@ -709,11 +738,11 @@
     continue: ["\u518D\u958B", "Resume"],
     tutorial: ["\u904A\u3073\u65B9", "How to play"],
     skip: ["\u30B9\u30AD\u30C3\u30D7", "Skip"],
-    coach0: ["\u5149\u3063\u3066\u3044\u308B\u77E2\u5370\u3092\u30BF\u30C3\u30D7\u3002\u5148\u7AEF\u306E\u9032\u8DEF\u3092\u5225\u306E\u77E2\u5370\u304C\u3075\u3055\u3044\u3067\u3044\u307E\u3059\u3002", "Tap the highlighted arrow. Another arrow is in its way."],
-    coach1: ["\u5149\u3063\u3066\u3044\u308B\u77E2\u5370\u3092\u30BF\u30C3\u30D7\u3002\u5148\u7AEF\u304B\u3089\u76E4\u5916\u307E\u3067\u7A7A\u3044\u3066\u3044\u308C\u3070\u8131\u51FA\u3057\u307E\u3059\u3002", "Tap the highlighted arrow. It can escape when its path is clear."],
-    coach2: ["\u3075\u3055\u3044\u3067\u3044\u305F\u77E2\u5370\u304C\u6D88\u3048\u307E\u3057\u305F\u3002\u6B8B\u308A\u3082\u5168\u90E8\u5916\u3057\u307E\u3057\u3087\u3046\u3002", "The blocker is gone. Remove the remaining arrows."],
+    coach0: ["\u5149\u3063\u3066\u3044\u308B\u30EA\u30DC\u30F3\u3092\u30BF\u30C3\u30D7\u3002\u5148\u7AEF\u306E\u9032\u8DEF\u3092\u5225\u306E\u30EA\u30DC\u30F3\u304C\u3075\u3055\u3044\u3067\u3044\u307E\u3059\u3002", "Tap the highlighted ribbon. Another ribbon is in its way."],
+    coach1: ["\u5149\u3063\u3066\u3044\u308B\u30EA\u30DC\u30F3\u3092\u30BF\u30C3\u30D7\u3002\u5148\u7AEF\u304B\u3089\u76E4\u5916\u307E\u3067\u7A7A\u3044\u3066\u3044\u308C\u3070\u8131\u51FA\u3057\u307E\u3059\u3002", "Tap the highlighted ribbon. It can escape when its path is clear."],
+    coach2: ["\u3075\u3055\u3044\u3067\u3044\u305F\u30EA\u30DC\u30F3\u304C\u6D88\u3048\u307E\u3057\u305F\u3002\u6B8B\u308A\u3082\u5168\u90E8\u5916\u3057\u307E\u3057\u3087\u3046\u3002", "The blocker is gone. Remove the remaining ribbons."],
     blocked: ["\u9032\u8DEF\u304C\u3075\u3055\u304C\u3063\u3066\u3044\u307E\u3059", "The way is blocked"],
-    hinted: ["\u5149\u3063\u3066\u3044\u308B\u77E2\u5370\u304C\u8131\u51FA\u3067\u304D\u307E\u3059", "The highlighted arrow can escape"],
+    hinted: ["\u5149\u3063\u3066\u3044\u308B\u30EA\u30DC\u30F3\u304C\u8131\u51FA\u3067\u304D\u307E\u3059", "The highlighted ribbon can escape"],
     left: ["\u6B8B\u308A", "Remaining"],
     misses: ["\u30DF\u30B9", "Mistakes"],
     hint: ["\u30D2\u30F3\u30C8", "Hint"],
@@ -754,7 +783,7 @@
     previous: ["\u524D\u306E\u6708", "Previous month"],
     following: ["\u6B21\u306E\u6708", "Next month"],
     board: ["\u30D1\u30BA\u30EB\u76E4\u9762", "Puzzle board"],
-    arrow: ["\u77E2\u5370", "Arrow"],
+    arrow: ["\u30EA\u30DC\u30F3", "Ribbon"],
     range: ["\u30B9\u30C6\u30FC\u30B8\u7BC4\u56F2", "Stage range"],
     locked: ["\u672A\u89E3\u653E", "Locked"],
     loadError: ["\u30D1\u30BA\u30EB\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u30DA\u30FC\u30B8\u3092\u518D\u8AAD\u307F\u8FBC\u307F\u3057\u3066\u304F\u3060\u3055\u3044\u3002", "Could not load puzzles. Reload the page to try again."]
@@ -774,7 +803,7 @@
       case "home": {
         const recent = state.sessions[state.recent];
         const detail = recent?.mode === "daily" ? recent.dayKey : recent?.mode === "tutorial" || state.tutorialState === "new" ? t.tutorial : label(recent ? puzzles.get(recent.puzzleId) : bestNext());
-        return '<header class="home-top"><span class="progress">' + t.total + " <strong>" + Object.keys(state.cleared).length + "</strong> / " + groups.flat().length + "</span>" + btn("settings", icons.settings, "icon", 'aria-label="' + t.settings + '"') + '</header><section class="hero"><img src="./arrow-mark.svg?_previewAsset=2" width="106" height="106" alt=""><h1 tabindex="-1">' + t.title + "</h1><p>" + t.subtitle + '</p></section><div class="home-actions">' + btn("play", "<strong>" + (recent ? t.resume : t.play) + "</strong><small>" + detail + "</small>", "primary play") + tile("stages", t.stages, t.stageHelp) + '<div class="home-grid">' + tile("daily", t.daily, t.today) + tile("calendar", t.calendar) + tile("records", t.records) + "</div></div>";
+        return '<header class="home-top"><span class="progress">' + t.total + " <strong>" + Object.keys(state.cleared).length + "</strong> / " + groups.flat().length + "</span>" + btn("settings", icons.settings, "icon", 'aria-label="' + t.settings + '"') + '</header><section class="hero"><img src="./arrow-mark.svg?_previewAsset=3" width="106" height="106" alt=""><h1 tabindex="-1">' + t.title + "</h1><p>" + t.subtitle + '</p></section><div class="home-actions">' + btn("play", "<strong>" + (recent ? t.resume : t.play) + "</strong><small>" + detail + "</small>", "primary play") + tile("stages", t.stages, t.stageHelp) + '<div class="home-grid">' + tile("daily", t.daily, t.today) + tile("calendar", t.calendar) + tile("records", t.records) + "</div></div>";
       }
       case "stages": {
         const group = groups[tier];
@@ -840,7 +869,7 @@
     const audio = createGameAudio();
     let catalog;
     try {
-      const response = await fetch("./catalog.json?_previewAsset=2");
+      const response = await fetch("./catalog.json?_previewAsset=3");
       if (!response.ok) throw Error("Catalog unavailable");
       catalog = await response.json();
     } catch {
@@ -1137,7 +1166,7 @@
     window.addEventListener("pageshow", clockStart);
     go(loaded.damaged ? "recovery" : "home");
     if (loaded.recovered) feedback.notify(t.recovered);
-    if (!native && "serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=2").catch(() => {
+    if (!native && "serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=3").catch(() => {
     });
   }
 

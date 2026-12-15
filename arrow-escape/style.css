@@ -142,5 +142,27 @@ body:has(#banner[hidden]) main{padding-bottom:max(16px,env(safe-area-inset-botto
 .celebration i:nth-child(11){--cx:-64px;--cy:-31px;--cr:517deg;animation-delay:0.05s}
 .celebration i:nth-child(12){--cx:-34px;--cy:-52px;--cr:564deg;animation-delay:0.0s}
 
+/* Ribbon material trial: broad satin strips, fine edges and folded corners. */
+#board[data-material=ribbon]{--ribbon-width:.57;--ribbon-edge:.64;--ribbon-sheen:.16}
+#board[data-material=ribbon][data-dense=true]{--ribbon-width:.45;--ribbon-edge:.52;--ribbon-sheen:.12}
+#board[data-material=ribbon] .grid-dot{opacity:.08}
+#board .rose{color:#b94c76}#board .sky{color:#487fc0}#board .amber{color:#aa6829}#board .violet{color:#8056b1}#board .aqua{color:#357e89}#board .coral{color:#c45b4c}
+#board[data-material=ribbon] .ribbon-edge,#board[data-material=ribbon] .shaft,#board[data-material=ribbon] .ribbon-sheen{fill:none;stroke-linecap:butt;stroke-linejoin:round}
+#board[data-material=ribbon] .ribbon-edge{stroke:color-mix(in srgb,currentColor 70%,#243049);stroke-width:var(--ribbon-edge)}
+#board[data-material=ribbon] .shaft{stroke:currentColor;stroke-width:var(--ribbon-width)}
+#board[data-material=ribbon] .ribbon-sheen{stroke:#fff;stroke-width:var(--ribbon-sheen);opacity:.30}
+#board[data-material=ribbon] .ribbon-fold{fill:none;stroke:#18273e;stroke-width:.05;stroke-linecap:butt;opacity:.26}
+#board[data-material=ribbon] .ribbon-tip{fill:currentColor;stroke:color-mix(in srgb,currentColor 70%,#243049);stroke-width:.045;stroke-linejoin:round}
+#board[data-material=ribbon] .ribbon-direction{fill:none;stroke:#fff;stroke-width:.085;stroke-linecap:round;stroke-linejoin:round}
+#board[data-material=ribbon] .arrow:focus-visible .ribbon-edge{stroke:var(--focus);stroke-width:calc(var(--ribbon-edge) + .09)}
+#board[data-material=ribbon] .arrow:focus-visible .shaft{stroke:currentColor}
+#board[data-material=ribbon] .arrow:focus-visible .tip{fill:currentColor}
+#board[data-material=ribbon] .escape-halo{stroke-width:.82;opacity:.20}
+#board[data-material=ribbon] .escape-shaft{opacity:1}
+
+#board[data-material=ribbon] .ribbon-tail{fill:currentColor;stroke:color-mix(in srgb,currentColor 70%,#243049);stroke-width:.035;stroke-linejoin:round}
+#board[data-material=ribbon] .ribbon-sheen{opacity:.23}
+#board[data-material=ribbon] .ribbon-fold{opacity:.38}
+
 [data-preview-version]{display:none;text-align:center;color:var(--muted);padding:0 8px 4px;font-size:.72rem}
 body:has(main[data-screen=home]) [data-preview-version]{display:block}
