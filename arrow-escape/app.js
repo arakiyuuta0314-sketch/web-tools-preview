@@ -214,11 +214,23 @@
   var NS = "http://www.w3.org/2000/svg";
   function svg(tag, attributes = {}) {
     const node = document.createElementNS(NS, tag);
-    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    for (const [key2, value] of Object.entries(attributes)) node.setAttribute(key2, value);
     return node;
   }
   var center = ([x, y]) => [x + 0.5, y + 0.5];
   var pathData = (pts) => pts.map(([x, y], i) => (i ? "L" : "M") + x + " " + y).join(" ");
+  function rounded(pts, r = 0.28) {
+    if (pts.length < 3) return pathData(pts);
+    let d = "M" + pts[0].join(" ");
+    for (let i = 1; i < pts.length - 1; i++) {
+      const a = pts[i - 1], b = pts[i], c = pts[i + 1];
+      const l = Math.hypot(b[0] - a[0], b[1] - a[1]), m = Math.hypot(c[0] - b[0], c[1] - b[1]);
+      if (l < 1e-4 || m < 1e-4) continue;
+      const k = Math.min(r, l / 2, m / 2);
+      d += "L" + [b[0] + (a[0] - b[0]) * k / l, b[1] + (a[1] - b[1]) * k / l].join(" ") + "Q" + b.join(" ") + " " + [b[0] + (c[0] - b[0]) * k / m, b[1] + (c[1] - b[1]) * k / m].join(" ");
+    }
+    return d + "L" + pts.at(-1).join(" ");
+  }
   var colors = ["rose", "sky", "amber", "violet", "aqua", "coral"];
   var headShape = (x, y, dx, dy, w) => [[x + 0.43 * dx, y + 0.43 * dy], [x - 0.08 * dx - w * dy, y - 0.08 * dy + w * dx], [x - 0.37 * dx - w * dy, y - 0.37 * dy + w * dx], [x - 0.37 * dx + w * dy, y - 0.37 * dy - w * dx], [x - 0.08 * dx + w * dy, y - 0.08 * dy - w * dx]];
   var directionMark = (x, y, dx, dy, w) => pathData([[x - 0.14 * dx - w * 0.6 * dy, y - 0.14 * dy + w * 0.6 * dx], [x + 0.11 * dx, y + 0.11 * dy], [x - 0.14 * dx + w * 0.6 * dy, y - 0.14 * dy - w * 0.6 * dx]]);
@@ -239,12 +251,14 @@
     }
     return d;
   }
-  function createBoard(host, puzzle, { activate, label, motion }) {
+  function createBoard(host, puzzle, { activate, label, motion, trial = false }) {
     const image = svg("svg", { viewBox: "0 0 " + puzzle.width + " " + puzzle.height, "aria-label": label() });
     const guides = svg("g", { "aria-hidden": "true" }), layer = svg("g");
     const groups = /* @__PURE__ */ new Map(), paths = /* @__PURE__ */ new Map();
     const dense = puzzle.arrows.length >= 60;
-    const half = dense ? 0.225 : 0.285;
+    const half = trial ? 0.3 : dense ? 0.225 : 0.285;
+    if (trial) host.dataset.trial = "true";
+    const line = trial ? rounded : pathData;
     host.dataset.material = "ribbon";
     host.dataset.dense = String(dense);
     const effects = svg("g", { class: "escape-effects", "aria-hidden": "true" });
@@ -256,7 +270,7 @@
       paths.set(a.id, points);
       const [x, y] = points.at(-1), [dx, dy] = direction(a.cells);
       const shape = headShape(x, y, dx, dy, half);
-      const d = pathData(points);
+      const d = line(points);
       const group = svg("g", { class: "arrow " + colors[a.id % colors.length], role: "button", tabindex: "0", "aria-label": label(a), "data-arrow": a.id });
       group.append(svg("path", { d, class: "ribbon-edge" }), svg("path", { d, class: "shaft" }), svg("path", { d, class: "ribbon-sheen" }), svg("path", { d: foldData(points, half), class: "ribbon-fold" }), svg("path", { d: tailShape(points, half), class: "ribbon-tail" }), svg("path", { d: pathData(shape) + "Z", class: "tip ribbon-tip" }), svg("path", { d: directionMark(x, y, dx, dy, half), class: "ribbon-direction" }));
       group.addEventListener("click", (e) => {
@@ -298,8 +312,8 @@
       }
       const [dx, dy] = direction(arrow.cells);
       const end = blocker ? [blocker.x + 0.5, blocker.y + 0.5] : [x + dx * Math.max(puzzle.width, puzzle.height), y + dy * Math.max(puzzle.width, puzzle.height)];
-      const line = svg("path", { d: pathData([[x, y], end]), class: "mark " + (blocker ? "blocked" : "route") });
-      image.insertBefore(line, layer);
+      const line2 = svg("path", { d: pathData([[x, y], end]), class: "mark " + (blocker ? "blocked" : "route") });
+      image.insertBefore(line2, layer);
       if (blocker) image.append(svg("circle", { cx: end[0], cy: end[1], r: 0.37, class: "mark obstacle" }));
       else image.append(svg("circle", { cx: x, cy: y, r: 0.46, class: "mark guide-ring" }));
     }
@@ -363,7 +377,7 @@
         const last = i + points.length - 1;
         const tip = mix(track[last], track[last + 1]);
         const moving = [mix(track[i], track[i + 1]), ...slice, tip];
-        const d = pathData(moving);
+        const d = line(moving);
         for (const part of [halo, edgePath, ghost, sheen]) part.setAttribute("d", d);
         folds.setAttribute("d", foldData(moving, half));
         tail.setAttribute("d", tailShape(moving, half));
@@ -377,10 +391,10 @@
   }
 
   // app019:C:\Users\User\source\repos\arrow-escape-puzzle-ios\src\lib\migration.mjs
-  function createVersionedStore({ store, key, currentVersion, validators, migrations = {}, createInitial }) {
+  function createVersionedStore({ store, key: key2, currentVersion, validators, migrations = {}, createInitial }) {
     if (!store || !["getItem", "setItem", "removeItem"].every((x) => typeof store[x] === "function"))
       throw new TypeError("Migration: Storage API required");
-    if (typeof key !== "string" || !/^[A-Za-z0-9_.-]{3,160}$/.test(key))
+    if (typeof key2 !== "string" || !/^[A-Za-z0-9_.-]{3,160}$/.test(key2))
       throw new Error("Migration: valid namespaced storage key required");
     if (!Number.isSafeInteger(currentVersion) || currentVersion < 1) throw new Error("Migration: invalid current version");
     if (!validators || typeof validators !== "object" || typeof validators[currentVersion] !== "function" || typeof createInitial !== "function") throw new Error("Migration: validators and initializer required");
@@ -395,7 +409,7 @@
       try {
         state = JSON.parse(raw);
       } catch {
-        throw new Error("Migration: malformed stored JSON: " + key);
+        throw new Error("Migration: malformed stored JSON: " + key2);
       }
       if (!Number.isSafeInteger(state?.version) || state.version < 1) throw new Error("Migration: missing/invalid version");
       return state;
@@ -418,17 +432,17 @@
     function migrateAndCommit(raw) {
       const result = evaluate(raw);
       if (!result.changed) return result.state;
-      const backupKey = key + ".before-v" + result.originalVersion + "-to-v" + currentVersion;
+      const backupKey = key2 + ".before-v" + result.originalVersion + "-to-v" + currentVersion;
       const existingBackup = store.getItem(backupKey);
       if (existingBackup !== null && existingBackup !== raw)
         throw new Error("Migration: existing rollback backup differs, refusing overwrite");
       if (existingBackup === null) store.setItem(backupKey, raw);
-      store.setItem(key, JSON.stringify(result.state));
+      store.setItem(key2, JSON.stringify(result.state));
       return result.state;
     }
     return {
       read() {
-        const raw = store.getItem(key);
+        const raw = store.getItem(key2);
         if (raw === null) {
           const initial = createInitial();
           check2(initial, currentVersion);
@@ -437,7 +451,7 @@
         return migrateAndCommit(raw);
       },
       previewMigration() {
-        const raw = store.getItem(key);
+        const raw = store.getItem(key2);
         if (raw === null) {
           const initial = createInitial();
           check2(initial, currentVersion);
@@ -448,7 +462,7 @@
       },
       write(state) {
         check2(state, currentVersion);
-        store.setItem(key, JSON.stringify(state));
+        store.setItem(key2, JSON.stringify(state));
         return state;
       },
       importJson(raw) {
@@ -461,10 +475,10 @@
         return JSON.stringify(this.read(), null, 2);
       },
       clear() {
-        store.removeItem(key);
+        store.removeItem(key2);
       },
       backupKeyFor(version) {
-        return key + ".before-v" + version + "-to-v" + currentVersion;
+        return key2 + ".before-v" + version + "-to-v" + currentVersion;
       }
     };
   }
@@ -483,15 +497,15 @@
     if (!(date instanceof Date) || !Number.isFinite(+date)) throw new RangeError("Invalid date");
     return [String(date.getFullYear()).padStart(4, "0"), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
   }
-  function dayIndex(key) {
-    if (typeof key !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(key)) throw new RangeError("Invalid day");
-    const d = /* @__PURE__ */ new Date(key + "T00:00:00Z");
-    if (!Number.isFinite(+d) || d.toISOString().slice(0, 10) !== key) throw new RangeError("Invalid day");
+  function dayIndex(key2) {
+    if (typeof key2 !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(key2)) throw new RangeError("Invalid day");
+    const d = /* @__PURE__ */ new Date(key2 + "T00:00:00Z");
+    if (!Number.isFinite(+d) || d.toISOString().slice(0, 10) !== key2) throw new RangeError("Invalid day");
     return +d / DAY;
   }
-  function shiftDay(key, delta) {
+  function shiftDay(key2, delta) {
     if (!Number.isSafeInteger(delta)) throw new RangeError("Invalid day offset");
-    const result = new Date((dayIndex(key) + delta) * DAY).toISOString();
+    const result = new Date((dayIndex(key2) + delta) * DAY).toISOString();
     if (!/^\d{4}-/.test(result)) throw new RangeError("Invalid result");
     return result.slice(0, 10);
   }
@@ -543,23 +557,23 @@
       check(["new", "seen"].includes(s.tutorialState));
       check(["auto", "ja", "en"].includes(s.settings.language) && ["system", "light", "dark"].includes(s.settings.theme));
       for (const k of ["sound", "vibration", "motion"]) check(typeof s.settings[k] === "boolean");
-      for (const [key, session] of Object.entries(s.sessions)) {
+      for (const [key2, session] of Object.entries(s.sessions)) {
         check(object(session) && typeof session.id === "string" && session.id.length > 0);
         const puzzle = puzzles.get(session.puzzleId);
-        check(puzzle && sessionKey(session) === key && Array.isArray(session.removedIds) && session.removedIds.length < puzzle.arrows.length && session.status === "active");
+        check(puzzle && sessionKey(session) === key2 && Array.isArray(session.removedIds) && session.removedIds.length < puzzle.arrows.length && session.status === "active");
         check(["misses", "hints", "activeMs"].every((k) => nat(session[k])));
-        check(session.mode === "daily" ? dailyPuzzle(catalog, key)?.id === puzzle.id : session.dayKey === null && (session.mode === "classic" ? classic.has(key) : session.mode === "tutorial" && key === catalog.tutorial.id));
+        check(session.mode === "daily" ? dailyPuzzle(catalog, key2)?.id === puzzle.id : session.dayKey === null && (session.mode === "classic" ? classic.has(key2) : session.mode === "tutorial" && key2 === catalog.tutorial.id));
         check(replay(puzzle, session.removedIds));
       }
-      for (const [key, r] of Object.entries(s.cleared)) check(classic.has(key) && validResult(r));
-      for (const [key, r] of Object.entries(s.daily)) check(dailyPuzzle(catalog, key) && validResult(r));
+      for (const [key2, r] of Object.entries(s.cleared)) check(classic.has(key2) && validResult(r));
+      for (const [key2, r] of Object.entries(s.daily)) check(dailyPuzzle(catalog, key2) && validResult(r));
       check(s.recent === null || typeof s.recent === "string" && Object.hasOwn(s.sessions, s.recent));
       check(object(s.adState) && ["pending", "lastBreak", "highWater"].every((k) => nat(s.adState[k])) && s.adState.lastBreak <= s.adState.highWater);
     }
     const primary = createVersionedStore({ store: storage, key: SAVE_KEY, currentVersion: 1, validators: { 1: validate }, createInitial: initial });
     const backupKey = SAVE_KEY + ".previous";
     let raw = null, storedRaw = null, locked = false;
-    function load() {
+    function load2() {
       try {
         storedRaw = storage.getItem(SAVE_KEY);
         if (storedRaw === null && storage.getItem(backupKey) !== null) throw Error("Primary save is missing");
@@ -587,7 +601,7 @@
       }
     }
     return {
-      load,
+      load: load2,
       puzzles,
       save(state) {
         if (locked || storage.getItem(SAVE_KEY) !== storedRaw) throw Error("Save needs recovery or reload");
@@ -610,18 +624,18 @@
     };
   }
   function complete(state, session, now = Date.now()) {
-    const key = sessionKey(session);
-    if (state.sessions[key]?.id !== session.id) return { changed: false, opportunity: false };
-    delete state.sessions[key];
-    if (state.recent === key) state.recent = Object.keys(state.sessions).at(-1) ?? null;
+    const key2 = sessionKey(session);
+    if (state.sessions[key2]?.id !== session.id) return { changed: false, opportunity: false };
+    delete state.sessions[key2];
+    if (state.recent === key2) state.recent = Object.keys(state.sessions).at(-1) ?? null;
     if (session.mode === "tutorial") {
       state.tutorialState = "seen";
       return { changed: true, opportunity: false };
     }
     const table = session.mode === "daily" ? state.daily : state.cleared;
-    const prior = table[key];
+    const prior = table[key2];
     const perfect = session.misses === 0;
-    table[key] = { id: prior?.id ?? session.id, ms: Math.min(prior?.ms ?? Infinity, session.activeMs), perfect: perfect || Boolean(prior?.perfect) };
+    table[key2] = { id: prior?.id ?? session.id, ms: Math.min(prior?.ms ?? Infinity, session.activeMs), perfect: perfect || Boolean(prior?.perfect) };
     if (prior || session.mode !== "classic") return { changed: true, opportunity: false };
     const ad = state.adState;
     const count = Object.keys(state.cleared).length;
@@ -788,7 +802,7 @@
     locked: ["\u672A\u89E3\u653E", "Locked"],
     loadError: ["\u30D1\u30BA\u30EB\u3092\u8AAD\u307F\u8FBC\u3081\u307E\u305B\u3093\u3067\u3057\u305F\u3002\u30DA\u30FC\u30B8\u3092\u518D\u8AAD\u307F\u8FBC\u307F\u3057\u3066\u304F\u3060\u3055\u3044\u3002", "Could not load puzzles. Reload the page to try again."]
   };
-  var translations = Object.fromEntries(["ja", "en"].map((lang, i) => [lang, Object.fromEntries(Object.entries(pairs).map(([key, values]) => [key, values[i]]))]));
+  var translations = Object.fromEntries(["ja", "en"].map((lang, i) => [lang, Object.fromEntries(Object.entries(pairs).map(([key2, values]) => [key2, values[i]]))]));
   var levels = { ja: ["\u304B\u3093\u305F\u3093", "\u3075\u3064\u3046", "\u3080\u305A\u304B\u3057\u3044", "\u4E0A\u7D1A", "\u6FC0\u30E0\u30BA"], en: ["Easy", "Normal", "Hard", "Expert", "Extreme"] };
 
   // app019:C:\Users\User\source\repos\arrow-escape-puzzle-ios\src\app019\screens.mjs
@@ -803,7 +817,7 @@
       case "home": {
         const recent = state.sessions[state.recent];
         const detail = recent?.mode === "daily" ? recent.dayKey : recent?.mode === "tutorial" || state.tutorialState === "new" ? t.tutorial : label(recent ? puzzles.get(recent.puzzleId) : bestNext());
-        return '<header class="home-top"><span class="progress">' + t.total + " <strong>" + Object.keys(state.cleared).length + "</strong> / " + groups.flat().length + "</span>" + btn("settings", icons.settings, "icon", 'aria-label="' + t.settings + '"') + '</header><section class="hero"><img src="./arrow-mark.svg?_previewAsset=3" width="106" height="106" alt=""><h1 tabindex="-1">' + t.title + "</h1><p>" + t.subtitle + '</p></section><div class="home-actions">' + btn("play", "<strong>" + (recent ? t.resume : t.play) + "</strong><small>" + detail + "</small>", "primary play") + tile("stages", t.stages, t.stageHelp) + '<div class="home-grid">' + tile("daily", t.daily, t.today) + tile("calendar", t.calendar) + tile("records", t.records) + "</div></div>";
+        return '<header class="home-top"><span class="progress">' + t.total + " <strong>" + Object.keys(state.cleared).length + "</strong> / " + groups.flat().length + "</span>" + btn("settings", icons.settings, "icon", 'aria-label="' + t.settings + '"') + '</header><section class="hero"><img src="./arrow-mark.svg?_previewAsset=4" width="106" height="106" alt=""><h1 tabindex="-1">' + t.title + "</h1><p>" + t.subtitle + '</p></section><div class="home-actions">' + btn("play", "<strong>" + (recent ? t.resume : t.play) + "</strong><small>" + detail + "</small>", "primary play") + '<a class="v2-entry" href="?v2=1">' + (locale === "ja" ? "\u65B0\u3057\u3044\u30EA\u30DC\u30F3\u307B\u3069\u304D V2 \u3092\u8A66\u3059" : "Try Ribbon V2") + "</a>" + tile("stages", t.stages, t.stageHelp) + '<div class="home-grid">' + tile("daily", t.daily, t.today) + tile("calendar", t.calendar) + tile("records", t.records) + "</div></div>";
       }
       case "stages": {
         const group = groups[tier];
@@ -853,7 +867,7 @@
       }
       case "settings": {
         const check2 = (k) => '<label class="option-row">' + t[k] + '<input type="checkbox" data-setting="' + k + '" ' + (state.settings[k] ? "checked" : "") + "></label>";
-        const select = (k, options) => '<label class="option-row">' + t[k] + '<select data-setting="' + k + '">' + Object.entries(options).map(([key, value]) => '<option value="' + key + '" ' + (state.settings[k] === key ? "selected" : "") + ">" + value + "</option>").join("") + "</select></label>";
+        const select = (k, options) => '<label class="option-row">' + t[k] + '<select data-setting="' + k + '">' + Object.entries(options).map(([key2, value]) => '<option value="' + key2 + '" ' + (state.settings[k] === key2 ? "selected" : "") + ">" + value + "</option>").join("") + "</select></label>";
         return heading(t.settings) + '<div class="settings-card">' + select("language", { auto: t.system, ja: "\u65E5\u672C\u8A9E", en: "English" }) + select("theme", { system: t.system, light: t.light, dark: t.dark }) + check2("sound") + check2("vibration") + check2("motion") + '</div><div class="settings-card">' + btn("tutorial", t.tutorial, "setting-link") + btn("buy", t.ads, "setting-link", "disabled") + btn("restore", t.restore, "setting-link", "disabled") + '<p class="footnote">' + t.webPurchase + '</p></div><div class="settings-card"><a id="privacy-link" href="https://arakiyuuta0314-sketch.github.io/app-legal-pages/privacy/" target="_blank" rel="noopener noreferrer">' + t.privacy + '</a><a id="support-link" href="https://arakiyuuta0314-sketch.github.io/" target="_blank" rel="noopener noreferrer">' + t.support + '</a><p class="footnote">' + t.version + " 1.0</p></div>";
       }
       case "recovery":
@@ -869,7 +883,7 @@
     const audio = createGameAudio();
     let catalog;
     try {
-      const response = await fetch("./catalog.json?_previewAsset=3");
+      const response = await fetch("./catalog.json?_previewAsset=4");
       if (!response.ok) throw Error("Catalog unavailable");
       catalog = await response.json();
     } catch {
@@ -975,11 +989,11 @@
     }
     function begin(p, mode = "classic", day = null, from = "home") {
       if (!p) return;
-      const key = day ?? p.id, next = state.sessions[key] ?? newSession(p, mode, day);
+      const key2 = day ?? p.id, next = state.sessions[key2] ?? newSession(p, mode, day);
       if (!edit((s) => {
-        delete s.sessions[key];
-        s.sessions[key] = next;
-        s.recent = key;
+        delete s.sessions[key2];
+        s.sessions[key2] = next;
+        s.recent = key2;
       })) return;
       puzzle = p;
       session = next;
@@ -1143,15 +1157,15 @@
         root.querySelector("#range")?.focus();
         return;
       }
-      const key = e.target.dataset.setting;
-      if (!key) return;
+      const key2 = e.target.dataset.setting;
+      if (!key2) return;
       const value = e.target.type === "checkbox" ? e.target.checked : e.target.value;
       if (edit((s) => {
-        s.settings[key] = value;
+        s.settings[key2] = value;
       })) {
-        if (key === "sound" && !value) audio.stop();
+        if (key2 === "sound" && !value) audio.stop();
         draw();
-        root.querySelector('[data-setting="' + key + '"]')?.focus();
+        root.querySelector('[data-setting="' + key2 + '"]')?.focus();
       }
     });
     function background() {
@@ -1166,10 +1180,211 @@
     window.addEventListener("pageshow", clockStart);
     go(loaded.damaged ? "recovery" : "home");
     if (loaded.recovered) feedback.notify(t.recovered);
-    if (!native && "serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=3").catch(() => {
+    if (!native && "serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=4").catch(() => {
+    });
+  }
+
+  // app019:C:\Users\User\source\repos\arrow-escape-puzzle-ios\src\app019\v2-catalog.mjs
+  var v2Catalog = [{ "id": "v2-0-0", "version": 1, "difficulty": 0, "motif": "heart", "width": 12, "height": 14, "arrows": [{ "id": 0, "cells": [[6, 2], [5, 2], [4, 2], [3, 2], [2, 2], [1, 2], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3]] }, { "id": 1, "cells": [[6, 4], [6, 5], [6, 6], [6, 7], [6, 8], [7, 8], [7, 7], [7, 6], [7, 5], [7, 4], [7, 3], [7, 2]] }, { "id": 2, "cells": [[2, 4], [1, 4], [1, 5], [2, 5], [3, 5], [4, 5], [4, 4], [5, 4], [5, 5], [5, 6], [5, 7], [4, 7]] }, { "id": 3, "cells": [[9, 8], [8, 8], [8, 9], [7, 9], [7, 10], [6, 10], [6, 11], [5, 11], [5, 10], [4, 10]] }, { "id": 4, "cells": [[9, 4], [10, 4], [10, 3], [10, 2], [9, 2], [8, 2], [8, 3], [8, 4], [8, 5], [9, 5]] }, { "id": 5, "cells": [[3, 9], [4, 9], [5, 9], [5, 8], [4, 8], [3, 8], [2, 8], [2, 7], [3, 7], [3, 6], [2, 6], [1, 6]] }, { "id": 6, "cells": [[8, 0], [8, 1], [7, 1], [6, 1], [5, 1]] }, { "id": 7, "cells": [[9, 7], [8, 7], [8, 6], [9, 6]] }], "proofHash": "bba86fe7b30a704abb6c79d8e56fe4a816b0f051fdcbdb52b365c36ff0ecf3be" }, { "id": "v2-0-1", "version": 1, "difficulty": 0, "motif": "flower", "width": 12, "height": 14, "arrows": [{ "id": 0, "cells": [[7, 11], [6, 11], [6, 10], [6, 9], [6, 8], [6, 7], [6, 6], [6, 5], [5, 5], [5, 6], [5, 7]] }, { "id": 1, "cells": [[9, 6], [10, 6], [10, 7], [9, 7], [8, 7], [8, 6]] }, { "id": 2, "cells": [[2, 3], [2, 4], [3, 4], [4, 4], [4, 5]] }, { "id": 3, "cells": [[5, 8], [4, 8], [3, 8], [3, 9], [2, 9], [2, 10]] }, { "id": 4, "cells": [[7, 10], [7, 9], [7, 8], [7, 7], [7, 6], [7, 5], [7, 4], [6, 4], [6, 3], [6, 2], [7, 2]] }], "proofHash": "cd1a9d73b844d7b70fac41d6801296d0755f9ae0a6406a52c32008c1d24c93e3" }, { "id": "v2-0-2", "version": 1, "difficulty": 0, "motif": "butterfly", "width": 12, "height": 14, "arrows": [{ "id": 0, "cells": [[6, 4], [6, 3], [6, 2], [6, 1], [5, 1], [5, 2], [5, 3], [5, 4], [5, 5], [6, 5], [7, 5], [8, 5]] }, { "id": 1, "cells": [[9, 6], [8, 6], [7, 6], [6, 6], [5, 6], [4, 6], [4, 7], [5, 7], [6, 7], [7, 7], [8, 7], [9, 7]] }, { "id": 2, "cells": [[3, 11], [3, 10], [3, 9], [4, 9], [5, 9], [6, 9], [6, 10], [7, 10], [7, 9], [7, 8], [6, 8], [5, 8]] }, { "id": 3, "cells": [[2, 5], [1, 5], [1, 4], [2, 4], [2, 3], [2, 2], [3, 2], [3, 3], [3, 4], [3, 5], [4, 5], [4, 4]] }, { "id": 4, "cells": [[7, 4], [8, 4], [8, 3], [7, 3], [7, 2], [8, 2], [9, 2], [9, 3], [9, 4], [9, 5], [10, 5], [10, 4]] }, { "id": 5, "cells": [[4, 8], [3, 8], [3, 7], [3, 6], [2, 6], [2, 7]] }, { "id": 6, "cells": [[8, 8], [8, 9], [8, 10], [8, 11], [7, 11], [6, 11], [6, 12]] }], "proofHash": "6ac24a1852a671bdc95cda6fe0e576362b216f907fddd723cfaf47d139103b20" }, { "id": "v2-0-3", "version": 1, "difficulty": 0, "motif": "gift", "width": 12, "height": 14, "arrows": [{ "id": 0, "cells": [[4, 9], [4, 10], [4, 11], [3, 11], [2, 11], [2, 10], [3, 10], [3, 9], [2, 9], [2, 8], [2, 7], [3, 7]] }, { "id": 1, "cells": [[10, 4], [9, 4], [9, 5], [8, 5], [8, 4], [8, 3], [9, 3], [9, 2], [8, 2], [7, 2], [7, 3], [7, 4]] }, { "id": 2, "cells": [[8, 1], [7, 1], [6, 1], [6, 2], [6, 3], [6, 4], [6, 5], [7, 5], [7, 6], [7, 7], [7, 8], [7, 9]] }, { "id": 3, "cells": [[5, 11], [6, 11], [7, 11], [8, 11], [8, 10], [8, 9], [8, 8], [8, 7], [8, 6], [9, 6], [9, 7], [9, 8]] }, { "id": 4, "cells": [[1, 3], [2, 3], [3, 3], [4, 3], [4, 4], [5, 4], [5, 3], [5, 2], [4, 2], [3, 2], [2, 2]] }, { "id": 5, "cells": [[6, 9], [6, 8], [6, 7], [6, 6], [5, 6], [4, 6], [3, 6], [2, 6], [2, 5], [3, 5], [3, 4], [2, 4]] }], "proofHash": "9aa8f5a34a26f590ff60c12b63ce63240d9fad11f19ddd9a9bfbef5962e96623" }, { "id": "v2-0-4", "version": 1, "difficulty": 0, "motif": "leaf", "width": 12, "height": 14, "arrows": [{ "id": 0, "cells": [[4, 7], [4, 8], [4, 9], [4, 10], [3, 10], [2, 10], [2, 11], [3, 11], [4, 11], [5, 11], [5, 10], [5, 9]] }, { "id": 1, "cells": [[4, 5], [5, 5], [6, 5], [6, 4], [6, 3], [6, 2], [7, 2], [8, 2], [8, 1], [9, 1], [9, 2], [9, 3]] }, { "id": 2, "cells": [[7, 9], [7, 8], [7, 7], [7, 6], [7, 5], [7, 4], [7, 3], [8, 3], [8, 4]] }, { "id": 3, "cells": [[6, 10], [6, 9], [6, 8], [5, 8], [5, 7], [6, 7], [6, 6], [5, 6]] }, { "id": 4, "cells": [[9, 4], [9, 5], [8, 5], [8, 6], [8, 7], [8, 8]] }, { "id": 5, "cells": [[2, 8], [2, 9], [3, 9], [3, 8], [3, 7], [3, 6], [3, 5]] }], "proofHash": "ce0ae9cf252f79fc5d88dcb99ef03adcc1a5a06e2cee9e845ed40394bdb6b35c" }, { "id": "v2-0-5", "version": 1, "difficulty": 0, "motif": "star", "width": 12, "height": 14, "arrows": [{ "id": 0, "cells": [[7, 10], [6, 10], [5, 10], [5, 9], [5, 8], [5, 7], [5, 6], [4, 6], [3, 6], [2, 6], [2, 5], [2, 4]] }, { "id": 1, "cells": [[10, 5], [9, 5], [9, 6], [8, 6], [8, 7], [8, 8], [8, 9], [7, 9], [6, 9], [6, 8]] }, { "id": 2, "cells": [[8, 5], [8, 4], [7, 4], [7, 5], [7, 6], [7, 7], [6, 7], [6, 6], [6, 5]] }, { "id": 3, "cells": [[5, 3], [5, 2], [6, 2], [6, 3], [6, 4], [5, 4], [4, 4], [4, 5], [3, 5], [3, 4]] }, { "id": 4, "cells": [[3, 11], [3, 10], [3, 9], [4, 9], [4, 8], [3, 8]] }], "proofHash": "86bcaf4c4dc3fa338f8f0062ba4df2cea4a21ef2fb81e9bc35644f9d2b050773" }, { "id": "v2-1-0", "version": 1, "difficulty": 1, "motif": "heart", "width": 15, "height": 17, "arrows": [{ "id": 0, "cells": [[1, 5], [1, 4], [1, 3], [1, 2], [2, 2], [2, 1], [3, 1], [3, 2], [3, 3], [3, 4], [3, 5], [3, 6]] }, { "id": 1, "cells": [[12, 5], [12, 4], [12, 3], [12, 2], [12, 1], [11, 1], [11, 2], [11, 3], [11, 4], [11, 5], [11, 6], [11, 7]] }, { "id": 2, "cells": [[7, 6], [7, 7], [7, 8], [8, 8], [8, 7], [8, 6], [8, 5], [8, 4], [8, 3], [7, 3], [6, 3], [6, 4]] }, { "id": 3, "cells": [[10, 11], [9, 11], [8, 11], [8, 10], [9, 10], [10, 10], [10, 9], [9, 9], [8, 9], [7, 9], [7, 10]] }, { "id": 4, "cells": [[8, 13], [7, 13], [6, 13], [6, 12], [5, 12], [5, 11], [5, 10], [5, 9], [5, 8], [5, 7], [4, 7], [4, 8]] }, { "id": 5, "cells": [[2, 5], [2, 6], [1, 6], [1, 7], [2, 7], [3, 7], [3, 8], [2, 8], [2, 9], [3, 9], [4, 9], [4, 10]] }, { "id": 6, "cells": [[11, 9], [12, 9], [12, 8], [12, 7], [13, 7], [13, 6], [13, 5], [13, 4], [13, 3], [13, 2]] }, { "id": 7, "cells": [[6, 11], [6, 10], [6, 9], [6, 8], [6, 7], [6, 6], [5, 6], [4, 6], [4, 5], [4, 4], [4, 3], [4, 2]] }, { "id": 8, "cells": [[11, 8], [10, 8], [10, 7], [10, 6], [10, 5]] }, { "id": 9, "cells": [[9, 8], [9, 7], [9, 6], [9, 5], [9, 4], [10, 4], [10, 3], [10, 2], [10, 1]] }], "proofHash": "7b4535f150b9e4851a321c61f098df2edc46124de86ad7b0951482f2b9974408" }, { "id": "v2-1-1", "version": 1, "difficulty": 1, "motif": "flower", "width": 15, "height": 17, "arrows": [{ "id": 0, "cells": [[6, 10], [6, 9], [6, 8], [6, 7], [6, 6], [5, 6], [4, 6], [3, 6], [3, 5], [3, 4], [4, 4]] }, { "id": 1, "cells": [[8, 10], [8, 11], [7, 11], [7, 12], [8, 12], [8, 13], [8, 14], [9, 14], [9, 13], [9, 12]] }, { "id": 2, "cells": [[7, 4], [7, 5], [7, 6], [7, 7], [7, 8], [7, 9], [8, 9], [8, 8], [8, 7]] }, { "id": 3, "cells": [[4, 7], [5, 7], [5, 8], [5, 9], [5, 10], [4, 10]] }, { "id": 4, "cells": [[12, 8], [12, 9], [11, 9], [10, 9], [9, 9], [9, 8], [9, 7], [10, 7], [11, 7], [12, 7]] }, { "id": 5, "cells": [[8, 3], [8, 4], [8, 5], [9, 5], [9, 4], [9, 3], [9, 2], [8, 2]] }, { "id": 6, "cells": [[3, 10], [3, 11], [4, 11], [4, 12]] }], "proofHash": "8df573fdaca17b2ce957914405e34ea1d4b2281a284f2a914f707299b4aa9e52" }, { "id": "v2-1-2", "version": 1, "difficulty": 1, "motif": "butterfly", "width": 15, "height": 17, "arrows": [{ "id": 0, "cells": [[3, 3], [4, 3], [5, 3], [5, 4], [5, 5], [5, 6], [5, 7], [6, 7], [7, 7], [8, 7], [9, 7], [9, 6]] }, { "id": 1, "cells": [[12, 8], [12, 7], [12, 6], [12, 5], [12, 4], [12, 3], [11, 3], [11, 4], [11, 5], [11, 6], [11, 7], [11, 8]] }, { "id": 2, "cells": [[10, 7], [10, 8], [9, 8], [9, 9], [10, 9], [11, 9], [11, 10], [11, 11], [10, 11], [9, 11], [8, 11], [7, 11]] }, { "id": 3, "cells": [[4, 9], [5, 9], [5, 8], [4, 8], [3, 8], [2, 8], [2, 7], [3, 7], [3, 6], [3, 5], [3, 4], [2, 4]] }, { "id": 4, "cells": [[10, 10], [9, 10], [8, 10], [7, 10], [6, 10], [5, 10], [4, 10], [4, 11], [5, 11], [6, 11], [6, 12]] }, { "id": 5, "cells": [[3, 9], [3, 10], [3, 11], [3, 12], [4, 12], [4, 13], [4, 14], [5, 14]] }, { "id": 6, "cells": [[10, 13], [11, 13], [11, 12], [10, 12], [9, 12], [9, 13], [9, 14], [10, 14]] }, { "id": 7, "cells": [[7, 12], [8, 12], [8, 13], [7, 13], [7, 14]] }, { "id": 8, "cells": [[7, 4], [8, 4], [8, 5], [8, 6], [7, 6], [6, 6], [6, 5], [6, 4]] }], "proofHash": "fa5f043c8db3901f324280a661a8b9291a365b504e11a1710da2d604e1413615" }, { "id": "v2-1-3", "version": 1, "difficulty": 1, "motif": "gift", "width": 15, "height": 17, "arrows": [{ "id": 0, "cells": [[4, 4], [4, 5], [4, 6], [4, 7], [3, 7], [3, 8], [3, 9], [4, 9], [5, 9], [5, 8], [5, 7], [5, 6]] }, { "id": 1, "cells": [[7, 14], [6, 14], [6, 13], [6, 12], [6, 11], [6, 10], [6, 9], [6, 8], [6, 7], [7, 7], [8, 7], [9, 7]] }, { "id": 2, "cells": [[11, 11], [11, 12], [11, 13], [11, 14], [10, 14], [10, 13], [10, 12], [10, 11], [10, 10], [10, 9], [9, 9], [9, 10]] }, { "id": 3, "cells": [[5, 3], [5, 2], [5, 1], [6, 1], [6, 2], [6, 3], [6, 4], [6, 5], [6, 6], [7, 6], [7, 5], [7, 4]] }, { "id": 4, "cells": [[4, 13], [3, 13], [2, 13], [2, 14], [3, 14], [4, 14], [5, 14], [5, 13], [5, 12], [4, 12], [3, 12]] }, { "id": 5, "cells": [[8, 13], [7, 13], [7, 12], [7, 11], [7, 10], [7, 9], [7, 8], [8, 8], [9, 8], [10, 8], [10, 7]] }, { "id": 6, "cells": [[11, 7], [12, 7], [12, 6], [11, 6], [10, 6], [9, 6], [9, 5], [9, 4], [9, 3], [8, 3], [7, 3], [7, 2]] }, { "id": 7, "cells": [[9, 2], [8, 2], [8, 1], [9, 1], [10, 1], [10, 2], [10, 3], [10, 4], [11, 4]] }, { "id": 8, "cells": [[4, 1], [4, 2], [4, 3], [3, 3], [3, 4], [3, 5], [3, 6], [2, 6]] }, { "id": 9, "cells": [[2, 4], [2, 5], [1, 5], [1, 4]] }, { "id": 10, "cells": [[12, 9], [12, 8], [11, 8], [11, 9], [11, 10], [12, 10], [12, 11], [12, 12]] }, { "id": 11, "cells": [[2, 12], [2, 11], [3, 11], [4, 11], [5, 11], [5, 10], [4, 10], [3, 10]] }, { "id": 12, "cells": [[10, 5], [11, 5], [12, 5], [12, 4], [13, 4]] }], "proofHash": "43ca45b3da91535da0a4725a9b1629f07e259ebbbe8b00afc442f1ebe1a3a9d3" }, { "id": "v2-1-4", "version": 1, "difficulty": 1, "motif": "leaf", "width": 15, "height": 17, "arrows": [{ "id": 0, "cells": [[5, 6], [5, 7], [5, 8], [5, 9], [5, 10], [6, 10], [6, 9], [6, 8], [6, 7], [6, 6], [6, 5], [6, 4]] }, { "id": 1, "cells": [[5, 15], [4, 15], [4, 14], [3, 14], [2, 14], [2, 13], [2, 12], [2, 11], [3, 11], [4, 11], [5, 11], [6, 11]] }, { "id": 2, "cells": [[7, 6], [7, 5], [7, 4], [8, 4], [8, 5], [8, 6], [8, 7], [9, 7], [9, 6], [9, 5], [9, 4]] }, { "id": 3, "cells": [[12, 2], [12, 3], [11, 3], [11, 4], [11, 5], [11, 6], [11, 7], [10, 7], [10, 8], [10, 9], [10, 10]] }, { "id": 4, "cells": [[7, 13], [6, 13], [5, 13], [4, 13], [3, 13], [3, 12], [4, 12], [5, 12], [6, 12], [7, 12], [8, 12]] }, { "id": 5, "cells": [[10, 6], [10, 5], [10, 4], [10, 3], [10, 2], [11, 2], [11, 1], [10, 1]] }, { "id": 6, "cells": [[9, 1], [9, 2], [9, 3], [8, 3], [7, 3]] }, { "id": 7, "cells": [[4, 6], [4, 7], [4, 8], [4, 9], [4, 10], [3, 10], [3, 9]] }, { "id": 8, "cells": [[8, 11], [7, 11], [7, 10], [8, 10], [8, 9], [7, 9], [7, 8], [8, 8], [9, 8], [9, 9], [9, 10]] }], "proofHash": "fb91800b15f22d8dac52e0dde247406ac304c90c8646f0f1611ccaccca4eb388" }, { "id": "v2-1-5", "version": 1, "difficulty": 1, "motif": "star", "width": 15, "height": 17, "arrows": [{ "id": 0, "cells": [[5, 12], [5, 11], [5, 10], [5, 9], [5, 8], [5, 7], [6, 7], [7, 7], [8, 7], [9, 7], [9, 6], [8, 6]] }, { "id": 1, "cells": [[8, 2], [8, 3], [8, 4], [8, 5], [9, 5], [10, 5], [10, 6], [11, 6], [12, 6], [12, 7], [11, 7], [11, 8]] }, { "id": 2, "cells": [[7, 2], [7, 3], [7, 4], [7, 5], [7, 6], [6, 6], [5, 6], [4, 6], [4, 7], [3, 7]] }, { "id": 3, "cells": [[3, 12], [4, 12], [4, 11], [4, 10], [4, 9], [4, 8], [3, 8]] }, { "id": 4, "cells": [[10, 8], [10, 9], [10, 10], [9, 10], [8, 10], [7, 10], [7, 11], [8, 11], [9, 11], [10, 11]] }, { "id": 5, "cells": [[8, 9], [8, 8], [7, 8], [6, 8], [6, 9], [6, 10], [6, 11], [6, 12]] }, { "id": 6, "cells": [[2, 7], [2, 6], [3, 6], [3, 5], [4, 5], [5, 5], [6, 5], [6, 4], [6, 3]] }], "proofHash": "231a4db07181a71ada7e2645411f5e3f8f423e713bb954d54ecd868b580d73a7" }, { "id": "v2-2-0", "version": 1, "difficulty": 2, "motif": "heart", "width": 19, "height": 21, "arrows": [{ "id": 0, "cells": [[15, 3], [14, 3], [13, 3], [12, 3], [11, 3], [10, 3], [10, 4], [10, 5], [10, 6], [10, 7], [11, 7], [12, 7]] }, { "id": 1, "cells": [[6, 11], [7, 11], [8, 11], [9, 11], [10, 11], [10, 10], [9, 10], [8, 10], [7, 10], [6, 10], [5, 10], [5, 11]] }, { "id": 2, "cells": [[14, 11], [13, 11], [12, 11], [11, 11], [11, 10], [12, 10], [12, 9], [11, 9], [10, 9], [9, 9], [8, 9], [7, 9]] }, { "id": 3, "cells": [[6, 12], [6, 13], [6, 14], [7, 14], [7, 13], [7, 12], [8, 12], [9, 12], [10, 12], [11, 12], [11, 13], [11, 14]] }, { "id": 4, "cells": [[8, 6], [8, 5], [7, 5], [6, 5], [5, 5], [4, 5], [3, 5], [2, 5], [2, 6], [2, 7], [2, 8], [2, 9]] }, { "id": 5, "cells": [[8, 7], [7, 7], [7, 6], [6, 6], [6, 7], [6, 8], [7, 8], [8, 8], [9, 8], [10, 8], [11, 8], [12, 8]] }, { "id": 6, "cells": [[12, 4], [13, 4], [14, 4], [15, 4], [16, 4], [16, 3], [16, 2], [15, 2], [15, 1], [14, 1], [13, 1]] }, { "id": 7, "cells": [[5, 9], [5, 8], [5, 7], [5, 6], [4, 6], [4, 7], [4, 8], [4, 9], [4, 10], [4, 11], [3, 11]] }, { "id": 8, "cells": [[10, 14], [10, 15], [11, 15], [12, 15], [12, 14], [12, 13], [12, 12], [13, 12], [13, 13], [13, 14]] }, { "id": 9, "cells": [[1, 7], [1, 6], [1, 5], [1, 4], [2, 4], [3, 4], [4, 4], [5, 4], [6, 4], [7, 4], [7, 3], [6, 3]] }, { "id": 10, "cells": [[14, 10], [13, 10], [13, 9], [13, 8], [13, 7], [14, 7], [15, 7], [16, 7], [17, 7], [17, 6], [17, 5], [17, 4]] }, { "id": 11, "cells": [[14, 2], [13, 2], [12, 2], [12, 1], [11, 1]] }, { "id": 12, "cells": [[15, 11], [15, 10], [15, 9], [14, 9], [14, 8], [15, 8], [16, 8], [16, 9], [16, 10]] }, { "id": 13, "cells": [[8, 14], [8, 13], [9, 13], [9, 14], [9, 15], [8, 15], [8, 16], [9, 16]] }, { "id": 14, "cells": [[9, 3], [9, 4], [8, 4], [8, 3], [8, 2], [7, 2], [6, 2], [5, 2]] }, { "id": 15, "cells": [[3, 1], [3, 2], [2, 2], [2, 3], [3, 3], [4, 3], [4, 2]] }], "proofHash": "f4f8e557fff5896b8a3481644ef9ef967994bea3f7f698fb902928fafe80a891" }, { "id": "v2-2-1", "version": 1, "difficulty": 2, "motif": "flower", "width": 19, "height": 21, "arrows": [{ "id": 0, "cells": [[10, 8], [10, 9], [10, 10], [10, 11], [10, 12], [10, 13], [10, 14], [10, 15], [10, 16], [10, 17], [11, 17]] }, { "id": 1, "cells": [[12, 17], [12, 16], [11, 16], [11, 15], [11, 14], [11, 13], [11, 12], [11, 11], [11, 10], [11, 9], [12, 9]] }, { "id": 2, "cells": [[3, 7], [4, 7], [5, 7], [6, 7], [7, 7], [7, 8], [7, 9], [7, 10], [8, 10], [9, 10], [9, 11], [9, 12]] }, { "id": 3, "cells": [[5, 13], [5, 14], [6, 14], [6, 13], [6, 12], [5, 12], [4, 12], [4, 13], [4, 14], [4, 15]] }, { "id": 4, "cells": [[10, 6], [10, 5], [10, 4], [11, 4], [12, 4], [12, 3], [11, 3], [10, 3]] }, { "id": 5, "cells": [[9, 15], [9, 14], [9, 13], [8, 13], [8, 12], [8, 11], [7, 11], [7, 12], [7, 13]] }, { "id": 6, "cells": [[16, 9], [16, 10], [16, 11], [15, 11], [15, 10], [15, 9], [14, 9], [14, 10], [14, 11]] }, { "id": 7, "cells": [[9, 5], [9, 6], [9, 7], [9, 8], [9, 9], [8, 9], [8, 8], [8, 7]] }, { "id": 8, "cells": [[12, 11], [12, 10], [13, 10], [13, 11]] }, { "id": 9, "cells": [[5, 9], [6, 9], [6, 8], [5, 8], [4, 8]] }], "proofHash": "ee73eca1278aacfa468ac36dee831566030c22790a9e57bd20039038f587dcb8" }, { "id": "v2-2-2", "version": 1, "difficulty": 2, "motif": "butterfly", "width": 19, "height": 21, "arrows": [{ "id": 0, "cells": [[5, 16], [4, 16], [4, 15], [4, 14], [4, 13], [4, 12], [4, 11], [4, 10], [4, 9], [4, 8], [4, 7], [4, 6]] }, { "id": 1, "cells": [[15, 6], [15, 5], [15, 4], [14, 4], [14, 3], [13, 3], [13, 4], [13, 5], [13, 6], [13, 7], [14, 7], [15, 7]] }, { "id": 2, "cells": [[3, 10], [3, 9], [3, 8], [3, 7], [3, 6], [3, 5], [4, 5], [4, 4], [4, 3], [5, 3], [6, 3], [6, 4]] }, { "id": 3, "cells": [[7, 7], [7, 8], [7, 9], [8, 9], [8, 8], [8, 7], [8, 6], [8, 5], [8, 4], [8, 3], [8, 2], [9, 2]] }, { "id": 4, "cells": [[16, 7], [16, 8], [15, 8], [14, 8], [14, 9], [13, 9], [12, 9], [11, 9], [10, 9], [10, 10], [11, 10], [12, 10]] }, { "id": 5, "cells": [[10, 15], [9, 15], [8, 15], [7, 15], [7, 14], [7, 13], [7, 12], [7, 11], [7, 10], [6, 10], [6, 11], [6, 12]] }, { "id": 6, "cells": [[10, 8], [10, 7], [10, 6], [10, 5], [10, 4], [9, 4], [9, 3], [10, 3], [10, 2]] }, { "id": 7, "cells": [[14, 16], [14, 15], [14, 14], [14, 13], [13, 13], [13, 14], [13, 15], [13, 16], [13, 17], [12, 17], [11, 17], [10, 17]] }, { "id": 8, "cells": [[14, 11], [13, 11], [12, 11], [11, 11], [10, 11], [9, 11], [9, 10], [8, 10], [8, 11], [8, 12], [9, 12]] }, { "id": 9, "cells": [[12, 3], [12, 4], [12, 5], [12, 6], [11, 6], [11, 5], [11, 4]] }, { "id": 10, "cells": [[12, 12], [12, 13], [12, 14], [12, 15], [12, 16], [11, 16], [10, 16], [9, 16], [9, 17], [8, 17], [8, 18], [9, 18]] }, { "id": 11, "cells": [[6, 8], [5, 8], [5, 9], [5, 10], [5, 11], [5, 12], [5, 13], [6, 13], [6, 14], [6, 15], [6, 16], [6, 17]] }, { "id": 12, "cells": [[13, 10], [14, 10]] }], "proofHash": "a6eaf4aa10eed7ce0378c7d3412a45411c94ab16cc62bdb169b91dd41f336774" }, { "id": "v2-2-3", "version": 1, "difficulty": 2, "motif": "gift", "width": 19, "height": 21, "arrows": [{ "id": 0, "cells": [[11, 10], [11, 9], [11, 8], [10, 8], [9, 8], [9, 9], [9, 10], [9, 11], [9, 12], [9, 13], [9, 14], [9, 15]] }, { "id": 1, "cells": [[14, 12], [14, 11], [14, 10], [14, 9], [14, 8], [14, 7], [14, 6], [14, 5], [14, 4], [14, 3], [13, 3], [13, 4]] }, { "id": 2, "cells": [[11, 5], [12, 5], [13, 5], [13, 6], [13, 7], [13, 8], [13, 9], [13, 10], [13, 11], [13, 12], [13, 13], [14, 13]] }, { "id": 3, "cells": [[9, 17], [8, 17], [8, 16], [8, 15], [8, 14], [8, 13], [8, 12], [8, 11], [7, 11], [6, 11], [5, 11], [5, 12]] }, { "id": 4, "cells": [[14, 15], [14, 16], [14, 17], [13, 17], [12, 17], [11, 17], [10, 17], [10, 16], [10, 15], [10, 14], [11, 14]] }, { "id": 5, "cells": [[4, 9], [5, 9], [6, 9], [7, 9], [7, 8], [7, 7], [7, 6], [6, 6], [5, 6], [4, 6], [3, 6], [2, 6]] }, { "id": 6, "cells": [[4, 13], [3, 13], [3, 14], [4, 14], [5, 14], [6, 14], [6, 13], [6, 12], [7, 12], [7, 13], [7, 14], [7, 15]] }, { "id": 7, "cells": [[16, 6], [16, 5], [15, 5], [15, 6], [15, 7], [15, 8], [15, 9], [15, 10], [15, 11], [15, 12], [15, 13], [15, 14]] }, { "id": 8, "cells": [[5, 15], [4, 15], [3, 15], [3, 16], [4, 16], [5, 16], [6, 16], [7, 16], [7, 17], [6, 17], [5, 17]] }, { "id": 9, "cells": [[8, 6], [9, 6], [10, 6], [10, 5], [9, 5], [8, 5], [7, 5], [6, 5], [5, 5], [4, 5], [3, 5]] }, { "id": 10, "cells": [[6, 2], [7, 2], [8, 2], [8, 3], [8, 4], [7, 4], [7, 3], [6, 3], [6, 4], [5, 4], [4, 4]] }, { "id": 11, "cells": [[9, 4], [10, 4], [10, 3], [10, 2], [11, 2], [12, 2], [13, 2], [14, 2]] }, { "id": 12, "cells": [[12, 9], [12, 8], [12, 7], [11, 7], [10, 7], [9, 7], [8, 7], [8, 8], [8, 9], [8, 10], [7, 10], [6, 10]] }, { "id": 13, "cells": [[3, 9], [3, 8], [4, 8], [5, 8], [6, 8], [6, 7], [5, 7], [4, 7], [3, 7]] }], "proofHash": "773561f7ea1dfa4bbac62c4bfd59229672b8b18ddd38b96e113fbb7170731098" }, { "id": "v2-2-4", "version": 1, "difficulty": 2, "motif": "leaf", "width": 19, "height": 21, "arrows": [{ "id": 0, "cells": [[8, 5], [9, 5], [10, 5], [11, 5], [12, 5], [13, 5], [14, 5], [14, 6], [15, 6], [15, 5], [15, 4], [14, 4]] }, { "id": 1, "cells": [[6, 19], [5, 19], [4, 19], [4, 18], [4, 17], [4, 16], [4, 15], [4, 14], [4, 13], [4, 12], [4, 11], [4, 10]] }, { "id": 2, "cells": [[12, 7], [13, 7], [13, 6], [12, 6], [11, 6], [10, 6], [9, 6], [8, 6], [8, 7], [8, 8], [8, 9], [8, 10]] }, { "id": 3, "cells": [[12, 12], [13, 12], [13, 11], [12, 11], [11, 11], [10, 11], [9, 11], [8, 11], [8, 12], [8, 13], [9, 13], [10, 13]] }, { "id": 4, "cells": [[5, 11], [5, 12], [5, 13], [5, 14], [5, 15], [5, 16], [5, 17], [5, 18], [6, 18], [6, 17], [6, 16], [6, 15]] }, { "id": 5, "cells": [[10, 4], [9, 4], [9, 3], [10, 3], [11, 3], [12, 3], [13, 3], [14, 3], [14, 2], [14, 1], [13, 1], [12, 1]] }, { "id": 6, "cells": [[12, 13], [11, 13], [11, 14], [11, 15], [10, 15], [9, 15], [8, 15], [7, 15], [7, 16], [8, 16], [9, 16], [10, 16]] }, { "id": 7, "cells": [[3, 13], [3, 14], [3, 15], [3, 16], [3, 17]] }, { "id": 8, "cells": [[10, 14], [9, 14], [8, 14], [7, 14], [7, 13]] }, { "id": 9, "cells": [[6, 11], [6, 12], [7, 12], [7, 11], [7, 10], [6, 10], [5, 10], [5, 9], [6, 9], [6, 8]] }, { "id": 10, "cells": [[15, 7], [14, 7], [14, 8], [13, 8], [12, 8], [12, 9], [13, 9]] }, { "id": 11, "cells": [[10, 10], [10, 9], [9, 9], [9, 8], [9, 7], [10, 7], [11, 7], [11, 8], [11, 9], [11, 10], [12, 10], [13, 10]] }], "proofHash": "31a7ed502d8617800a202a75209113e1c5b59c016fbd7618e329f3ff2f144a0b" }, { "id": "v2-2-5", "version": 1, "difficulty": 2, "motif": "star", "width": 19, "height": 21, "arrows": [{ "id": 0, "cells": [[9, 7], [9, 8], [9, 9], [9, 10], [9, 11], [9, 12], [9, 13], [9, 14], [10, 14], [10, 15], [11, 15], [11, 14]] }, { "id": 1, "cells": [[12, 13], [11, 13], [10, 13], [10, 12], [10, 11], [10, 10], [11, 10], [12, 10], [13, 10], [14, 10], [14, 9], [14, 8]] }, { "id": 2, "cells": [[12, 12], [11, 12], [11, 11], [12, 11], [13, 11], [13, 12], [13, 13], [13, 14], [13, 15], [14, 15], [14, 16], [13, 16]] }, { "id": 3, "cells": [[5, 7], [5, 8], [5, 9], [5, 10], [6, 10], [7, 10], [7, 9], [7, 8], [7, 7], [7, 6], [7, 5], [8, 5]] }, { "id": 4, "cells": [[7, 15], [7, 14], [7, 13], [8, 13], [8, 12], [7, 12], [6, 12], [5, 12], [5, 13], [5, 14], [5, 15], [5, 16]] }, { "id": 5, "cells": [[15, 7], [14, 7], [13, 7], [13, 8], [13, 9], [12, 9], [11, 9], [11, 8], [11, 7], [10, 7], [10, 6], [10, 5]] }, { "id": 6, "cells": [[6, 13], [6, 14], [6, 15], [6, 16], [6, 17]] }, { "id": 7, "cells": [[2, 8], [2, 7], [3, 7], [3, 8], [3, 9], [3, 10], [4, 10], [4, 9]] }, { "id": 8, "cells": [[9, 3], [10, 3], [10, 2], [9, 2], [8, 2], [8, 3], [8, 4], [9, 4], [10, 4]] }, { "id": 9, "cells": [[9, 6], [8, 6], [8, 7], [8, 8], [8, 9], [8, 10], [8, 11], [7, 11], [6, 11], [5, 11]] }, { "id": 10, "cells": [[16, 7], [16, 8], [15, 8], [15, 9]] }, { "id": 11, "cells": [[12, 14], [12, 15], [12, 16], [12, 17], [13, 17]] }], "proofHash": "43c48a761d20552c6c105f91ba16aee35bfa0c1319ea4301f8e846cb51d15d45" }, { "id": "v2-3-0", "version": 1, "difficulty": 3, "motif": "heart", "width": 22, "height": 24, "arrows": [{ "id": 0, "cells": [[13, 8], [13, 9], [14, 9], [15, 9], [16, 9], [16, 8], [16, 7], [16, 6], [16, 5], [16, 4], [16, 3], [16, 2]] }, { "id": 1, "cells": [[15, 10], [14, 10], [13, 10], [12, 10], [11, 10], [10, 10], [9, 10], [8, 10], [7, 10], [7, 11], [7, 12], [8, 12]] }, { "id": 2, "cells": [[5, 9], [5, 8], [5, 7], [5, 6], [5, 5], [5, 4], [5, 3], [5, 2], [5, 1], [4, 1], [4, 2], [4, 3]] }, { "id": 3, "cells": [[11, 9], [10, 9], [9, 9], [8, 9], [7, 9], [7, 8], [7, 7], [7, 6], [7, 5], [7, 4], [7, 3]] }, { "id": 4, "cells": [[15, 7], [15, 8], [14, 8], [14, 7], [13, 7], [12, 7], [11, 7], [11, 8], [10, 8], [9, 8], [8, 8], [8, 7]] }, { "id": 5, "cells": [[12, 4], [11, 4], [10, 4], [9, 4], [8, 4], [8, 3], [8, 2], [7, 2], [7, 1], [6, 1], [6, 2], [6, 3]] }, { "id": 6, "cells": [[2, 3], [2, 4], [2, 5], [2, 6], [2, 7], [2, 8], [2, 9], [2, 10], [3, 10], [3, 9], [3, 8], [3, 7]] }, { "id": 7, "cells": [[18, 11], [18, 12], [17, 12], [16, 12], [15, 12], [14, 12], [13, 12], [12, 12], [11, 12], [10, 12], [10, 13], [11, 13]] }, { "id": 8, "cells": [[13, 13], [14, 13], [15, 13], [15, 14], [15, 15], [15, 16], [14, 16], [13, 16], [12, 16], [12, 17], [12, 18], [13, 18]] }, { "id": 9, "cells": [[12, 11], [13, 11], [14, 11], [15, 11], [16, 11], [17, 11], [17, 10], [17, 9], [17, 8], [18, 8], [19, 8], [19, 7]] }, { "id": 10, "cells": [[8, 6], [9, 6], [10, 6], [11, 6], [12, 6], [13, 6], [13, 5], [13, 4], [13, 3], [13, 2], [13, 1], [14, 1]] }, { "id": 11, "cells": [[13, 14], [12, 14], [11, 14], [11, 15], [11, 16], [11, 17], [10, 17], [9, 17], [8, 17], [7, 17]] }, { "id": 12, "cells": [[8, 13], [9, 13], [9, 14], [10, 14], [10, 15], [10, 16], [9, 16], [8, 16], [8, 15], [8, 14], [7, 14], [6, 14]] }, { "id": 13, "cells": [[5, 10], [4, 10], [4, 11], [4, 12], [4, 13], [4, 14], [5, 14], [5, 15], [6, 15], [7, 15], [7, 16], [6, 16]] }, { "id": 14, "cells": [[15, 4], [15, 5], [15, 6], [14, 6], [14, 5], [14, 4], [14, 3], [15, 3], [15, 2], [15, 1], [16, 1], [17, 1]] }, { "id": 15, "cells": [[10, 19], [11, 19], [11, 18], [10, 18], [9, 18], [8, 18]] }, { "id": 16, "cells": [[17, 14], [17, 13], [16, 13], [16, 14]] }, { "id": 17, "cells": [[18, 2], [17, 2], [17, 3], [18, 3], [19, 3], [19, 4], [18, 4], [18, 5], [19, 5]] }, { "id": 18, "cells": [[4, 9], [4, 8], [4, 7], [4, 6], [3, 6], [3, 5], [3, 4]] }, { "id": 19, "cells": [[18, 10], [18, 9], [19, 9], [19, 10]] }, { "id": 20, "cells": [[12, 2], [12, 3], [11, 3], [11, 2]] }], "proofHash": "ccf23eb8598386b4d82c4671b15d8318add5b69e22d490e5d130d788ed889da5" }, { "id": "v2-3-1", "version": 1, "difficulty": 3, "motif": "flower", "width": 22, "height": 24, "arrows": [{ "id": 0, "cells": [[13, 11], [14, 11], [15, 11], [16, 11], [17, 11], [17, 12], [17, 13], [18, 13], [18, 12], [18, 11], [18, 10], [17, 10]] }, { "id": 1, "cells": [[13, 15], [13, 14], [13, 13], [14, 13], [15, 13], [16, 13], [16, 12], [15, 12], [14, 12], [13, 12], [12, 12], [12, 13]] }, { "id": 2, "cells": [[12, 11], [12, 10], [12, 9], [12, 8], [11, 8], [10, 8], [9, 8], [9, 9], [9, 10], [9, 11], [9, 12], [9, 13]] }, { "id": 3, "cells": [[13, 18], [13, 19], [13, 20], [14, 20], [14, 19], [14, 18], [14, 17], [13, 17], [12, 17], [12, 18], [12, 19], [12, 20]] }, { "id": 4, "cells": [[9, 15], [8, 15], [7, 15], [6, 15], [5, 15], [4, 15], [4, 16], [5, 16], [6, 16], [7, 16], [8, 16]] }, { "id": 5, "cells": [[5, 9], [6, 9], [7, 9], [7, 8], [6, 8], [5, 8], [4, 8], [4, 7], [5, 7]] }, { "id": 6, "cells": [[11, 18], [11, 17], [11, 16], [11, 15], [11, 14], [11, 13], [11, 12], [11, 11], [11, 10], [11, 9], [10, 9], [10, 10]] }, { "id": 7, "cells": [[4, 6], [5, 6], [6, 6], [6, 7], [7, 7], [8, 7]] }, { "id": 8, "cells": [[13, 3], [13, 4], [13, 5], [12, 5], [11, 5], [11, 6], [12, 6], [13, 6], [14, 6], [14, 5], [14, 4]] }, { "id": 9, "cells": [[10, 16], [10, 15], [10, 14], [9, 14], [8, 14], [7, 14]] }, { "id": 10, "cells": [[8, 8], [8, 9], [8, 10], [8, 11], [8, 12], [8, 13], [7, 13], [6, 13]] }, { "id": 11, "cells": [[19, 12], [19, 11]] }], "proofHash": "f7e22dd479143bc6af7d310907e44e75c29763ee35c93fe17521823ad1911184" }, { "id": "v2-3-2", "version": 1, "difficulty": 3, "motif": "butterfly", "width": 22, "height": 24, "arrows": [{ "id": 0, "cells": [[8, 7], [8, 6], [7, 6], [6, 6], [6, 7], [6, 8], [5, 8], [4, 8], [4, 9], [5, 9], [6, 9], [7, 9]] }, { "id": 1, "cells": [[14, 8], [15, 8], [15, 7], [15, 6], [15, 5], [15, 4], [14, 4], [13, 4], [13, 5], [13, 6], [13, 7], [13, 8]] }, { "id": 2, "cells": [[13, 17], [14, 17], [15, 17], [15, 18], [15, 19], [16, 19], [16, 18], [16, 17], [16, 16], [15, 16], [14, 16], [13, 16]] }, { "id": 3, "cells": [[11, 15], [11, 14], [11, 13], [11, 12], [10, 12], [10, 11], [10, 10], [9, 10], [8, 10], [7, 10], [6, 10]] }, { "id": 4, "cells": [[16, 4], [16, 5], [16, 6], [16, 7], [16, 8], [16, 9], [17, 9], [17, 8], [17, 7]] }, { "id": 5, "cells": [[6, 18], [7, 18], [8, 18], [8, 17], [8, 16], [8, 15], [8, 14], [8, 13], [8, 12], [8, 11], [7, 11], [6, 11]] }, { "id": 6, "cells": [[11, 6], [12, 6], [12, 7], [12, 8], [11, 8], [11, 9], [12, 9], [13, 9], [13, 10], [13, 11], [13, 12], [14, 12]] }, { "id": 7, "cells": [[7, 17], [7, 16], [7, 15], [7, 14], [6, 14], [5, 14], [5, 15], [5, 16], [5, 17], [5, 18]] }, { "id": 8, "cells": [[6, 5], [7, 5], [8, 5], [8, 4], [7, 4], [6, 4], [5, 4], [5, 5], [5, 6], [5, 7], [4, 7]] }, { "id": 9, "cells": [[7, 12], [7, 13], [6, 13], [5, 13], [5, 12], [5, 11], [4, 11], [3, 11], [3, 10], [3, 9], [3, 8], [3, 7]] }, { "id": 10, "cells": [[10, 20], [10, 19], [10, 18], [10, 17], [10, 16], [10, 15], [9, 15], [9, 16], [9, 17], [9, 18]] }, { "id": 11, "cells": [[15, 9], [15, 10], [16, 10], [17, 10], [18, 10], [18, 9], [18, 8], [18, 7], [18, 6], [18, 5]] }, { "id": 12, "cells": [[4, 4], [4, 5], [4, 6], [3, 6], [3, 5]] }, { "id": 13, "cells": [[7, 7], [7, 8], [8, 8], [9, 8], [10, 8], [10, 7], [10, 6], [10, 5], [10, 4], [10, 3], [10, 2]] }, { "id": 14, "cells": [[11, 5], [11, 4]] }, { "id": 15, "cells": [[14, 13], [14, 14], [14, 15], [13, 15], [13, 14], [12, 14], [12, 15], [12, 16], [11, 16], [11, 17], [11, 18]] }, { "id": 16, "cells": [[7, 20], [8, 20], [8, 19], [7, 19], [6, 19], [6, 20]] }, { "id": 17, "cells": [[11, 19], [11, 20]] }, { "id": 18, "cells": [[14, 9], [14, 10], [14, 11], [15, 11], [15, 12], [15, 13], [16, 13]] }, { "id": 19, "cells": [[17, 12], [16, 12], [16, 11], [17, 11]] }, { "id": 20, "cells": [[16, 15], [15, 15], [15, 14], [16, 14]] }, { "id": 21, "cells": [[12, 17], [12, 18], [13, 18], [14, 18], [14, 19]] }], "proofHash": "0e8e91e75ff34b8810d773a4077df5778c7f46c047d0dbb48dc65d5173af5b28" }, { "id": "v2-3-3", "version": 1, "difficulty": 3, "motif": "gift", "width": 22, "height": 24, "arrows": [{ "id": 0, "cells": [[7, 2], [8, 2], [8, 3], [9, 3], [10, 3], [11, 3], [12, 3], [12, 4], [12, 5], [12, 6], [13, 6], [13, 5]] }, { "id": 1, "cells": [[5, 13], [5, 14], [5, 15], [5, 16], [6, 16], [7, 16], [8, 16], [9, 16], [10, 16], [11, 16], [12, 16], [13, 16]] }, { "id": 2, "cells": [[15, 11], [16, 11], [16, 12], [16, 13], [17, 13], [17, 12], [17, 11], [18, 11], [18, 10], [17, 10], [16, 10], [15, 10]] }, { "id": 3, "cells": [[9, 20], [10, 20], [10, 19], [10, 18], [10, 17], [9, 17], [8, 17], [7, 17], [6, 17], [5, 17], [4, 17], [3, 17]] }, { "id": 4, "cells": [[3, 6], [2, 6], [2, 7], [2, 8], [3, 8], [4, 8], [4, 9], [4, 10], [4, 11], [4, 12], [5, 12], [5, 11]] }, { "id": 5, "cells": [[12, 19], [12, 18], [11, 18], [11, 17], [12, 17], [13, 17], [13, 18], [14, 18], [14, 17], [14, 16], [14, 15], [14, 14]] }, { "id": 6, "cells": [[10, 7], [11, 7], [12, 7], [13, 7], [14, 7], [15, 7], [16, 7], [17, 7], [18, 7], [18, 8], [19, 8], [19, 7]] }, { "id": 7, "cells": [[11, 11], [10, 11], [9, 11], [8, 11], [7, 11], [6, 11], [6, 10], [5, 10], [5, 9], [5, 8], [5, 7], [5, 6]] }, { "id": 8, "cells": [[4, 18], [5, 18], [6, 18], [7, 18], [8, 18], [8, 19], [8, 20], [7, 20], [6, 20], [5, 20], [4, 20], [3, 20]] }, { "id": 9, "cells": [[8, 5], [9, 5], [10, 5], [10, 6], [11, 6], [11, 5], [11, 4], [10, 4], [9, 4]] }, { "id": 10, "cells": [[18, 15], [17, 15], [16, 15], [15, 15], [15, 16], [15, 17], [15, 18], [15, 19], [14, 19], [14, 20], [15, 20]] }, { "id": 11, "cells": [[12, 2], [13, 2], [14, 2], [14, 3], [14, 4], [14, 5], [14, 6], [15, 6], [15, 5]] }, { "id": 12, "cells": [[17, 18], [17, 19], [17, 20], [18, 20], [18, 19], [18, 18], [18, 17], [18, 16], [17, 16], [16, 16], [16, 17], [16, 18]] }, { "id": 13, "cells": [[9, 10], [9, 9], [8, 9], [7, 9], [6, 9], [6, 8], [6, 7], [6, 6], [6, 5], [6, 4]] }, { "id": 14, "cells": [[11, 8], [10, 8], [9, 8], [8, 8], [7, 8], [7, 7], [7, 6], [7, 5], [7, 4], [7, 3], [6, 3]] }, { "id": 15, "cells": [[15, 4], [15, 3], [15, 2], [16, 2], [16, 3], [16, 4], [16, 5], [16, 6], [17, 6], [18, 6], [19, 6]] }, { "id": 16, "cells": [[14, 11], [14, 12], [15, 12], [15, 13], [15, 14], [16, 14], [17, 14], [18, 14]] }, { "id": 17, "cells": [[12, 13], [12, 12], [12, 11], [12, 10], [11, 10], [10, 10], [10, 9], [11, 9]] }, { "id": 18, "cells": [[17, 8], [16, 8], [15, 8], [14, 8], [13, 8], [12, 8], [12, 9], [13, 9]] }, { "id": 19, "cells": [[13, 15], [13, 14], [13, 13], [13, 12], [13, 11], [13, 10], [14, 10], [14, 9], [15, 9], [16, 9], [17, 9], [18, 9]] }], "proofHash": "33525d7da212f3b59fc5e1abf01c5ed7658719ab8cd9b0dc4c74c3edf0de700c" }, { "id": "v2-3-4", "version": 1, "difficulty": 3, "motif": "leaf", "width": 22, "height": 24, "arrows": [{ "id": 0, "cells": [[6, 10], [6, 9], [7, 9], [8, 9], [9, 9], [10, 9], [11, 9], [11, 8], [11, 7], [11, 6], [11, 5], [11, 4]] }, { "id": 1, "cells": [[12, 17], [12, 16], [12, 15], [12, 14], [12, 13], [12, 12], [12, 11], [11, 11], [10, 11], [9, 11], [9, 12], [9, 13]] }, { "id": 2, "cells": [[18, 5], [18, 4], [17, 4], [16, 4], [15, 4], [14, 4], [14, 5], [14, 6], [14, 7], [14, 8], [14, 9], [14, 10]] }, { "id": 3, "cells": [[4, 18], [4, 17], [4, 16], [3, 16], [3, 17], [3, 18], [3, 19], [3, 20], [4, 20], [5, 20], [6, 20], [7, 20]] }, { "id": 4, "cells": [[5, 14], [6, 14], [7, 14], [7, 13], [7, 12], [7, 11], [7, 10], [8, 10], [8, 11], [8, 12], [8, 13], [8, 14]] }, { "id": 5, "cells": [[16, 3], [16, 2], [16, 1], [15, 1], [15, 2], [15, 3], [14, 3], [14, 2], [13, 2], [13, 3], [13, 4], [13, 5]] }, { "id": 6, "cells": [[11, 19], [11, 18], [11, 17], [11, 16], [11, 15], [11, 14], [11, 13], [11, 12], [10, 12], [10, 13]] }, { "id": 7, "cells": [[11, 3], [12, 3], [12, 4], [12, 5], [12, 6], [13, 6], [13, 7], [13, 8], [13, 9], [13, 10], [13, 11], [14, 11]] }, { "id": 8, "cells": [[17, 6], [17, 5], [16, 5], [15, 5], [15, 6], [15, 7], [15, 8], [15, 9]] }, { "id": 9, "cells": [[10, 20], [10, 19], [10, 18], [10, 17], [10, 16], [9, 16], [9, 17], [9, 18], [9, 19]] }, { "id": 10, "cells": [[18, 6], [18, 7], [17, 7], [16, 7], [16, 8], [16, 9], [16, 10], [17, 10]] }, { "id": 11, "cells": [[8, 16], [8, 15], [7, 15], [6, 15], [5, 15], [4, 15], [4, 14], [4, 13], [5, 13], [5, 12]] }, { "id": 12, "cells": [[15, 10], [15, 11], [16, 11], [16, 12], [15, 12], [14, 12], [13, 12], [13, 13], [13, 14]] }, { "id": 13, "cells": [[13, 17], [13, 16], [13, 15], [14, 15], [14, 14], [14, 13], [15, 13], [15, 14]] }, { "id": 14, "cells": [[5, 17], [6, 17], [7, 17], [8, 17], [8, 18], [8, 19], [8, 20], [8, 21], [7, 21], [6, 21], [6, 22], [5, 22]] }], "proofHash": "030dc9c068c3b96de9614557de4bd764203716bd53deb11ab851cd6b9e20c86c" }, { "id": "v2-3-5", "version": 1, "difficulty": 3, "motif": "star", "width": 22, "height": 24, "arrows": [{ "id": 0, "cells": [[16, 17], [15, 17], [14, 17], [13, 17], [12, 17], [11, 17], [10, 17], [10, 16], [10, 15], [10, 14], [10, 13], [10, 12]] }, { "id": 1, "cells": [[15, 9], [15, 10], [16, 10], [16, 9], [16, 8], [17, 8], [18, 8], [18, 9], [18, 10], [18, 11], [17, 11], [16, 11]] }, { "id": 2, "cells": [[12, 12], [12, 11], [11, 11], [10, 11], [9, 11], [9, 12], [9, 13], [9, 14], [9, 15], [8, 15], [8, 16], [8, 17]] }, { "id": 3, "cells": [[11, 12], [11, 13], [12, 13], [13, 13], [13, 12], [13, 11], [13, 10], [13, 9], [13, 8], [12, 8]] }, { "id": 4, "cells": [[7, 13], [7, 12], [6, 12], [6, 13], [6, 14], [7, 14], [8, 14], [8, 13], [8, 12], [8, 11], [7, 11], [6, 11]] }, { "id": 5, "cells": [[14, 12], [14, 11], [15, 11], [15, 12], [15, 13], [15, 14], [14, 14], [13, 14], [12, 14], [11, 14], [11, 15], [12, 15]] }, { "id": 6, "cells": [[8, 10], [9, 10], [10, 10], [11, 10], [12, 10], [12, 9], [11, 9], [10, 9], [9, 9], [8, 9], [7, 9]] }, { "id": 7, "cells": [[10, 4], [10, 3], [10, 2], [11, 2], [11, 3], [11, 4], [11, 5], [11, 6], [11, 7], [11, 8], [10, 8], [9, 8]] }, { "id": 8, "cells": [[6, 17], [6, 16], [6, 15], [7, 15], [7, 16], [7, 17], [7, 18], [7, 19], [6, 19], [5, 19]] }, { "id": 9, "cells": [[10, 7], [9, 7], [9, 6], [8, 6], [8, 7], [8, 8], [7, 8], [6, 8], [6, 9], [6, 10], [5, 10], [4, 10]] }, { "id": 10, "cells": [[13, 6], [13, 7], [12, 7], [12, 6], [12, 5], [12, 4]] }, { "id": 11, "cells": [[4, 9], [5, 9], [5, 8], [4, 8], [3, 8], [3, 9]] }], "proofHash": "d5d44daa5711bf818a5362ee96b989ada063e33a2a7ea9ac164aa26dbab2b631" }, { "id": "v2-4-0", "version": 1, "difficulty": 4, "motif": "heart", "width": 25, "height": 27, "arrows": [{ "id": 0, "cells": [[19, 3], [18, 3], [17, 3], [17, 4], [18, 4], [19, 4], [20, 4], [21, 4], [22, 4], [22, 5], [22, 6], [22, 7]] }, { "id": 1, "cells": [[16, 15], [16, 14], [17, 14], [17, 15], [17, 16], [17, 17], [18, 17], [18, 16], [18, 15], [18, 14], [18, 13], [17, 13]] }, { "id": 2, "cells": [[9, 18], [9, 17], [9, 16], [9, 15], [9, 14], [9, 13], [9, 12], [8, 12], [8, 13], [8, 14], [8, 15], [8, 16]] }, { "id": 3, "cells": [[11, 20], [12, 20], [13, 20], [14, 20], [15, 20], [15, 19], [15, 18], [15, 17], [15, 16], [15, 15], [15, 14], [15, 13]] }, { "id": 4, "cells": [[9, 7], [9, 8], [9, 9], [9, 10], [9, 11], [8, 11], [7, 11], [7, 12], [7, 13], [6, 13], [5, 13], [5, 14]] }, { "id": 5, "cells": [[2, 9], [2, 10], [3, 10], [4, 10], [5, 10], [6, 10], [7, 10], [7, 9], [7, 8], [7, 7], [6, 7], [5, 7]] }, { "id": 6, "cells": [[10, 11], [10, 10], [10, 9], [10, 8], [10, 7], [10, 6], [9, 6], [9, 5], [9, 4], [9, 3], [9, 2], [9, 1]] }, { "id": 7, "cells": [[12, 13], [12, 12], [11, 12], [10, 12], [10, 13], [10, 14], [10, 15], [11, 15], [12, 15], [13, 15], [13, 14], [13, 13]] }, { "id": 8, "cells": [[16, 3], [16, 4], [16, 5], [17, 5], [18, 5], [18, 6], [19, 6], [20, 6], [21, 6], [21, 7]] }, { "id": 9, "cells": [[4, 9], [4, 8], [3, 8], [2, 8], [2, 7], [2, 6], [2, 5], [3, 5], [4, 5], [4, 4], [3, 4]] }, { "id": 10, "cells": [[4, 15], [4, 14], [4, 13], [3, 13], [3, 12], [4, 12], [5, 12], [6, 12], [6, 11], [5, 11], [4, 11], [3, 11]] }, { "id": 11, "cells": [[15, 6], [14, 6], [13, 6], [13, 7], [13, 8], [13, 9], [13, 10], [13, 11], [13, 12], [14, 12], [15, 12], [16, 12]] }, { "id": 12, "cells": [[13, 3], [12, 3], [12, 4], [12, 5], [12, 6], [12, 7], [12, 8], [11, 8], [11, 7]] }, { "id": 13, "cells": [[8, 7], [8, 6], [8, 5], [8, 4], [8, 3], [8, 2], [8, 1], [7, 1], [6, 1]] }, { "id": 14, "cells": [[22, 11], [22, 10], [21, 10], [21, 11], [21, 12], [21, 13], [20, 13], [19, 13], [19, 14]] }, { "id": 15, "cells": [[10, 18], [11, 18], [12, 18], [13, 18], [14, 18], [14, 19], [13, 19], [12, 19]] }, { "id": 16, "cells": [[15, 4], [15, 5], [14, 5], [13, 5], [13, 4], [14, 4], [14, 3], [14, 2], [15, 2], [16, 2], [17, 2], [17, 1]] }, { "id": 17, "cells": [[7, 17], [8, 17], [8, 18], [8, 19], [9, 19], [10, 19], [10, 20], [10, 21], [11, 21], [12, 21], [13, 21]] }, { "id": 18, "cells": [[11, 6], [11, 5], [10, 5], [10, 4], [10, 3], [11, 3], [11, 2]] }, { "id": 19, "cells": [[6, 6], [7, 6], [7, 5], [6, 5], [5, 5], [5, 4], [5, 3], [4, 3], [3, 3]] }, { "id": 20, "cells": [[5, 16], [5, 15], [6, 15], [6, 14], [7, 14], [7, 15], [7, 16], [6, 16], [6, 17]] }, { "id": 21, "cells": [[21, 2], [21, 3], [20, 3], [20, 2], [19, 2], [18, 2], [18, 1]] }, { "id": 22, "cells": [[16, 8], [15, 8], [15, 7], [14, 7], [14, 8], [14, 9], [15, 9], [16, 9], [17, 9], [18, 9], [19, 9]] }, { "id": 23, "cells": [[6, 4], [7, 4], [7, 3], [7, 2], [6, 2], [5, 2], [4, 2], [3, 2]] }, { "id": 24, "cells": [[16, 11], [17, 11], [18, 11], [19, 11], [20, 11], [20, 10], [20, 9], [21, 9]] }, { "id": 25, "cells": [[20, 7], [19, 7], [19, 8], [20, 8], [21, 8]] }], "proofHash": "6a73443d88d30b2eea06ca5fabd151a5fe34a06c398c47cafa707414f1d9208a" }, { "id": "v2-4-1", "version": 1, "difficulty": 4, "motif": "flower", "width": 25, "height": 27, "arrows": [{ "id": 0, "cells": [[13, 15], [13, 14], [13, 13], [13, 12], [13, 11], [13, 10], [12, 10], [11, 10], [10, 10], [10, 11], [10, 12], [10, 13]] }, { "id": 1, "cells": [[12, 20], [12, 19], [12, 18], [12, 17], [12, 16], [12, 15], [12, 14], [12, 13], [12, 12], [12, 11], [11, 11], [11, 12]] }, { "id": 2, "cells": [[13, 16], [14, 16], [15, 16], [15, 15], [15, 14], [15, 13], [14, 13], [14, 12], [14, 11], [14, 10], [14, 9], [13, 9]] }, { "id": 3, "cells": [[11, 13], [11, 14], [11, 15], [11, 16], [11, 17], [10, 17], [10, 16], [10, 15], [9, 15], [9, 16]] }, { "id": 4, "cells": [[7, 8], [8, 8], [9, 8], [9, 9], [10, 9], [11, 9], [12, 9], [12, 8], [12, 7], [13, 7], [14, 7], [14, 6]] }, { "id": 5, "cells": [[8, 17], [9, 17], [9, 18], [8, 18], [8, 19], [7, 19], [7, 18], [7, 17], [7, 16], [7, 15], [6, 15], [6, 16]] }, { "id": 6, "cells": [[8, 9], [7, 9], [7, 10], [8, 10], [9, 10], [9, 11], [9, 12], [8, 12], [8, 11], [7, 11], [6, 11], [6, 10]] }, { "id": 7, "cells": [[12, 6], [13, 6], [13, 5], [14, 5], [15, 5]] }, { "id": 8, "cells": [[17, 12], [16, 12], [15, 12], [15, 11], [15, 10], [15, 9], [15, 8], [15, 7], [15, 6], [16, 6], [16, 5], [16, 4]] }, { "id": 9, "cells": [[13, 17], [13, 18], [13, 19], [14, 19], [15, 19], [16, 19], [16, 20], [16, 21]] }, { "id": 10, "cells": [[17, 14], [17, 13], [16, 13], [16, 14], [16, 15], [17, 15], [18, 15], [18, 14]] }, { "id": 11, "cells": [[14, 3], [14, 4], [15, 4], [15, 3]] }, { "id": 12, "cells": [[14, 21], [15, 21], [15, 20], [14, 20], [13, 20], [13, 21], [13, 22], [14, 22]] }, { "id": 13, "cells": [[16, 11], [17, 11], [18, 11], [19, 11], [20, 11], [20, 12], [20, 13], [20, 14], [21, 14], [21, 13], [21, 12]] }, { "id": 14, "cells": [[18, 13], [18, 12], [19, 12], [19, 13]] }, { "id": 15, "cells": [[8, 7], [7, 7], [6, 7], [5, 7], [4, 7], [4, 8]] }], "proofHash": "30b44514c398d6e5cb017a95b4d03e76a8a5f43014cc336fc352f1f7d66a93fb" }, { "id": "v2-4-2", "version": 1, "difficulty": 4, "motif": "butterfly", "width": 25, "height": 27, "arrows": [{ "id": 0, "cells": [[17, 20], [17, 19], [17, 18], [18, 18], [19, 18], [19, 17], [18, 17], [17, 17], [16, 17], [15, 17], [14, 17], [13, 17]] }, { "id": 1, "cells": [[21, 12], [21, 11], [21, 10], [21, 9], [21, 8], [20, 8], [20, 9], [20, 10], [20, 11], [20, 12], [20, 13]] }, { "id": 2, "cells": [[6, 20], [5, 20], [5, 19], [5, 18], [5, 17], [6, 17], [7, 17], [8, 17], [8, 18], [8, 19], [9, 19], [9, 18]] }, { "id": 3, "cells": [[19, 14], [19, 13], [19, 12], [18, 12], [18, 13], [18, 14], [18, 15], [18, 16], [17, 16], [16, 16], [15, 16], [14, 16]] }, { "id": 4, "cells": [[16, 20], [16, 19], [16, 18], [15, 18], [14, 18], [13, 18], [12, 18], [11, 18], [10, 18], [10, 17], [9, 17], [9, 16]] }, { "id": 5, "cells": [[17, 11], [17, 12], [16, 12], [15, 12], [14, 12], [14, 11], [13, 11], [12, 11], [11, 11], [10, 11], [9, 11], [8, 11]] }, { "id": 6, "cells": [[5, 7], [4, 7], [4, 8], [4, 9], [5, 9], [6, 9], [7, 9], [7, 8], [7, 7], [7, 6], [6, 6], [5, 6]] }, { "id": 7, "cells": [[5, 5], [6, 5], [7, 5], [8, 5], [9, 5], [9, 6], [9, 7], [10, 7], [11, 7], [11, 6], [11, 5]] }, { "id": 8, "cells": [[10, 8], [11, 8], [11, 9], [11, 10], [12, 10], [13, 10], [14, 10], [15, 10], [15, 11], [16, 11], [16, 10], [16, 9]] }, { "id": 9, "cells": [[16, 6], [15, 6], [14, 6], [13, 6], [13, 5], [13, 4], [12, 4], [12, 5], [12, 6], [12, 7], [13, 7]] }, { "id": 10, "cells": [[14, 8], [14, 7], [15, 7], [16, 7], [16, 8], [17, 8], [18, 8], [18, 9], [18, 10], [19, 10], [19, 9]] }, { "id": 11, "cells": [[4, 13], [5, 13], [6, 13], [7, 13], [7, 14], [8, 14], [9, 14], [9, 13], [9, 12], [8, 12], [7, 12], [6, 12]] }, { "id": 12, "cells": [[17, 21], [16, 21], [15, 21], [14, 21], [13, 21], [13, 20], [12, 20], [12, 21], [12, 22], [13, 22], [13, 23], [12, 23]] }, { "id": 13, "cells": [[15, 19], [15, 20], [14, 20], [14, 19], [13, 19], [12, 19], [11, 19], [11, 20], [11, 21], [11, 22], [11, 23]] }, { "id": 14, "cells": [[18, 5], [19, 5], [20, 5], [20, 6], [20, 7], [19, 7], [18, 7], [17, 7], [17, 6], [17, 5], [17, 4]] }, { "id": 15, "cells": [[5, 12], [4, 12], [3, 12], [3, 11], [3, 10], [3, 9], [3, 8], [3, 7]] }, { "id": 16, "cells": [[7, 20], [8, 20], [9, 20], [10, 20], [10, 21], [9, 21], [9, 22], [8, 22], [7, 22], [7, 21], [6, 21], [6, 22]] }, { "id": 17, "cells": [[18, 19], [19, 19], [19, 20], [18, 20], [18, 21], [18, 22], [17, 22], [16, 22], [16, 23]] }, { "id": 18, "cells": [[10, 16], [11, 16], [12, 16], [13, 16], [13, 15], [12, 15], [11, 15], [10, 15]] }, { "id": 19, "cells": [[9, 15], [8, 15], [8, 16], [7, 16], [6, 16], [6, 15], [6, 14], [5, 14]] }], "proofHash": "22621b6a83c3359b68850db85dda6358956f79dd70784709136fe764cf87caba" }, { "id": "v2-4-3", "version": 1, "difficulty": 4, "motif": "gift", "width": 25, "height": 27, "arrows": [{ "id": 0, "cells": [[19, 3], [18, 3], [17, 3], [17, 4], [17, 5], [17, 6], [17, 7], [17, 8], [17, 9], [17, 10], [17, 11], [17, 12]] }, { "id": 1, "cells": [[13, 18], [12, 18], [12, 19], [12, 20], [12, 21], [12, 22], [11, 22], [10, 22], [9, 22], [8, 22], [7, 22], [6, 22]] }, { "id": 2, "cells": [[16, 10], [16, 9], [16, 8], [16, 7], [16, 6], [16, 5], [15, 5], [15, 6], [15, 7], [15, 8], [15, 9], [15, 10]] }, { "id": 3, "cells": [[5, 4], [5, 5], [6, 5], [7, 5], [8, 5], [8, 6], [9, 6], [9, 5], [9, 4], [9, 3], [8, 3], [7, 3]] }, { "id": 4, "cells": [[18, 12], [18, 11], [18, 10], [18, 9], [18, 8], [18, 7], [19, 7], [19, 8], [19, 9], [20, 9], [21, 9], [21, 8]] }, { "id": 5, "cells": [[10, 15], [10, 16], [11, 16], [12, 16], [13, 16], [14, 16], [15, 16], [16, 16], [17, 16], [18, 16], [19, 16], [20, 16]] }, { "id": 6, "cells": [[9, 21], [10, 21], [10, 20], [10, 19], [10, 18], [10, 17], [11, 17], [12, 17], [13, 17], [14, 17], [14, 18], [14, 19]] }, { "id": 7, "cells": [[14, 22], [15, 22], [15, 21], [15, 20], [15, 19], [15, 18], [15, 17], [16, 17], [17, 17], [18, 17], [19, 17], [20, 17]] }, { "id": 8, "cells": [[8, 17], [8, 16], [8, 15], [8, 14], [8, 13], [8, 12], [8, 11], [8, 10], [8, 9], [8, 8], [7, 8], [6, 8]] }, { "id": 9, "cells": [[6, 15], [7, 15], [7, 14], [7, 13], [7, 12], [7, 11], [7, 10], [7, 9], [6, 9], [5, 9], [4, 9], [4, 10]] }, { "id": 10, "cells": [[12, 8], [11, 8], [11, 9], [12, 9], [13, 9], [13, 8], [13, 7], [12, 7], [11, 7], [10, 7], [9, 7]] }, { "id": 11, "cells": [[7, 7], [6, 7], [5, 7], [5, 8], [4, 8], [4, 7], [3, 7], [3, 8], [3, 9], [2, 9], [2, 8], [2, 7]] }, { "id": 12, "cells": [[7, 2], [8, 2], [9, 2], [10, 2], [10, 3], [10, 4], [10, 5], [10, 6], [11, 6], [11, 5], [11, 4]] }, { "id": 13, "cells": [[16, 13], [15, 13], [15, 14], [14, 14], [13, 14], [12, 14], [11, 14], [11, 15], [12, 15], [13, 15], [14, 15], [15, 15]] }, { "id": 14, "cells": [[12, 11], [12, 12], [13, 12], [13, 11], [13, 10], [14, 10], [14, 9], [14, 8], [14, 7], [14, 6], [14, 5], [14, 4]] }, { "id": 15, "cells": [[17, 21], [18, 21], [19, 21], [20, 21], [20, 22], [19, 22], [18, 22], [17, 22], [16, 22], [16, 21], [16, 20], [17, 20]] }, { "id": 16, "cells": [[4, 11], [5, 11], [5, 10], [6, 10], [6, 11], [6, 12], [5, 12]] }, { "id": 17, "cells": [[8, 20], [9, 20], [9, 19], [9, 18], [8, 18], [7, 18], [6, 18], [5, 18]] }, { "id": 18, "cells": [[19, 20], [20, 20], [20, 19], [19, 19], [18, 19], [17, 19], [16, 19], [16, 18], [17, 18], [18, 18], [19, 18]] }, { "id": 19, "cells": [[5, 17], [5, 16], [5, 15], [5, 14], [6, 14], [6, 13], [5, 13], [4, 13], [4, 14], [4, 15], [4, 16]] }, { "id": 20, "cells": [[20, 8], [20, 7], [21, 7], [22, 7]] }, { "id": 21, "cells": [[17, 2], [16, 2], [16, 3], [16, 4], [15, 4], [15, 3]] }, { "id": 22, "cells": [[17, 14], [17, 13], [18, 13], [19, 13], [20, 13], [20, 12], [20, 11], [19, 11], [19, 10], [20, 10]] }, { "id": 23, "cells": [[13, 19], [13, 20], [13, 21], [13, 22]] }, { "id": 24, "cells": [[5, 22], [4, 22], [4, 21], [5, 21], [6, 21], [7, 21], [7, 20], [6, 20], [5, 20]] }], "proofHash": "d035927a92ce55adbed12099814b3b53068dd97bd1173f9887a4cbc7082124e9" }, { "id": "v2-4-4", "version": 1, "difficulty": 4, "motif": "leaf", "width": 25, "height": 27, "arrows": [{ "id": 0, "cells": [[12, 19], [11, 19], [10, 19], [9, 19], [8, 19], [7, 19], [6, 19], [6, 20], [6, 21], [6, 22], [6, 23], [7, 23]] }, { "id": 1, "cells": [[13, 14], [14, 14], [15, 14], [16, 14], [17, 14], [18, 14], [18, 13], [18, 12], [18, 11], [17, 11], [16, 11], [15, 11]] }, { "id": 2, "cells": [[11, 18], [10, 18], [9, 18], [8, 18], [7, 18], [6, 18], [6, 17], [6, 16], [6, 15], [6, 14], [5, 14], [5, 15]] }, { "id": 3, "cells": [[12, 8], [12, 9], [12, 10], [12, 11], [12, 12], [12, 13], [12, 14], [11, 14], [11, 15], [11, 16], [11, 17], [12, 17]] }, { "id": 4, "cells": [[4, 16], [5, 16], [5, 17], [5, 18], [5, 19], [5, 20], [5, 21], [5, 22], [5, 23], [5, 24], [6, 24], [7, 24]] }, { "id": 5, "cells": [[16, 4], [15, 4], [14, 4], [13, 4], [13, 5], [13, 6], [13, 7], [13, 8], [13, 9], [13, 10], [14, 10], [15, 10]] }, { "id": 6, "cells": [[8, 9], [8, 10], [7, 10], [7, 11], [7, 12], [7, 13], [7, 14], [7, 15], [8, 15], [9, 15], [9, 14]] }, { "id": 7, "cells": [[20, 4], [20, 5], [19, 5], [18, 5], [17, 5], [16, 5], [15, 5], [14, 5], [14, 6], [15, 6], [16, 6]] }, { "id": 8, "cells": [[9, 10], [9, 9], [9, 8], [10, 8], [10, 7], [10, 6], [11, 6], [11, 7], [12, 7], [12, 6], [12, 5], [12, 4]] }, { "id": 9, "cells": [[16, 7], [15, 7], [14, 7], [14, 8], [14, 9], [15, 9], [16, 9], [17, 9], [17, 8], [17, 7], [17, 6], [18, 6]] }, { "id": 10, "cells": [[19, 10], [18, 10], [18, 9], [19, 9], [19, 8], [19, 7], [19, 6], [20, 6], [20, 7], [20, 8], [20, 9], [20, 10]] }, { "id": 11, "cells": [[9, 24], [8, 24], [8, 23], [8, 22], [7, 22], [7, 21], [7, 20], [8, 20], [9, 20]] }, { "id": 12, "cells": [[13, 20], [13, 19], [13, 18], [13, 17], [14, 17], [14, 16], [13, 16], [12, 16], [12, 15], [13, 15], [14, 15]] }, { "id": 13, "cells": [[16, 17], [16, 16], [17, 16], [17, 15], [16, 15], [15, 15], [15, 16]] }, { "id": 14, "cells": [[20, 3], [19, 3], [19, 4], [18, 4], [18, 3], [18, 2]] }, { "id": 15, "cells": [[12, 22], [11, 22], [10, 22], [10, 23], [9, 23], [9, 22], [9, 21], [10, 21], [11, 21], [12, 21]] }, { "id": 16, "cells": [[14, 3], [15, 3], [16, 3], [17, 3], [17, 2]] }, { "id": 17, "cells": [[4, 17], [4, 18], [4, 19], [4, 20]] }, { "id": 18, "cells": [[15, 17], [15, 18], [14, 18], [14, 19], [14, 20]] }], "proofHash": "3df33d44bc0db7cd8367e0e2daf293406e9a6cfd47d0d281fcd8e94b460f6687" }, { "id": "v2-4-5", "version": 1, "difficulty": 4, "motif": "star", "width": 25, "height": 27, "arrows": [{ "id": 0, "cells": [[12, 11], [13, 11], [14, 11], [14, 10], [14, 9], [13, 9], [12, 9], [11, 9], [10, 9], [10, 10], [10, 11], [10, 12]] }, { "id": 1, "cells": [[19, 12], [19, 13], [18, 13], [17, 13], [16, 13], [15, 13], [14, 13], [13, 13], [12, 13], [11, 13], [10, 13], [9, 13]] }, { "id": 2, "cells": [[15, 9], [15, 8], [14, 8], [13, 8], [12, 8], [11, 8], [10, 8], [10, 7], [10, 6], [10, 5], [10, 4], [11, 4]] }, { "id": 3, "cells": [[13, 14], [12, 14], [11, 14], [11, 15], [11, 16], [11, 17], [12, 17], [13, 17], [14, 17], [15, 17], [16, 17], [17, 17]] }, { "id": 4, "cells": [[11, 11], [11, 12], [12, 12], [13, 12], [14, 12], [15, 12], [16, 12], [16, 11], [16, 10], [16, 9], [17, 9]] }, { "id": 5, "cells": [[16, 20], [16, 21], [16, 22], [17, 22], [17, 21], [17, 20], [17, 19], [16, 19], [15, 19], [15, 20], [15, 21]] }, { "id": 6, "cells": [[3, 10], [4, 10], [5, 10], [6, 10], [7, 10], [8, 10], [9, 10], [9, 9], [8, 9], [7, 9], [6, 9], [5, 9]] }, { "id": 7, "cells": [[8, 16], [8, 15], [8, 14], [8, 13], [8, 12], [9, 12], [9, 11], [8, 11], [7, 11], [7, 12], [7, 13], [7, 14]] }, { "id": 8, "cells": [[18, 17], [18, 18], [17, 18], [16, 18], [15, 18], [14, 18], [14, 19], [13, 19], [12, 19], [11, 19], [10, 19], [9, 19]] }, { "id": 9, "cells": [[14, 15], [13, 15], [12, 15], [12, 16], [13, 16], [14, 16], [15, 16], [15, 15], [15, 14], [16, 14], [17, 14], [18, 14]] }, { "id": 10, "cells": [[17, 10], [17, 11], [17, 12], [18, 12], [18, 11], [18, 10], [18, 9], [19, 9]] }, { "id": 11, "cells": [[12, 6], [11, 6], [11, 7], [12, 7], [13, 7], [13, 6], [13, 5], [13, 4], [13, 3]] }, { "id": 12, "cells": [[10, 14], [10, 15], [10, 16], [10, 17], [10, 18], [9, 18], [9, 17], [8, 17], [8, 18], [8, 19]] }, { "id": 13, "cells": [[6, 14], [6, 13], [6, 12], [6, 11], [5, 11]] }, { "id": 14, "cells": [[20, 9], [21, 9], [21, 10], [20, 10], [19, 10], [19, 11], [20, 11], [21, 11]] }, { "id": 15, "cells": [[7, 15], [7, 16], [7, 17], [7, 18], [7, 19], [7, 20], [7, 21]] }, { "id": 16, "cells": [[6, 17], [6, 18], [6, 19], [6, 20]] }], "proofHash": "c833af5dcaa509a6fdceb3ce2914a90476a22b25fb111d2b965715d6aba181ee" }];
+
+  // app019:C:\Users\User\source\repos\arrow-escape-puzzle-ios\src\app019\v2-trial.mjs
+  var key = "app019.ribbon-v2-trial.1";
+  var names = { heart: "\u30CF\u30FC\u30C8", flower: "\u82B1", butterfly: "\u8776", gift: "\u30AE\u30D5\u30C8", leaf: "\u8449", star: "\u661F" };
+  var tiers = ["\u5165\u9580", "\u521D\u7D1A", "\u4E2D\u7D1A", "\u4E0A\u7D1A", "\u9AD8\u5BC6\u5EA6"];
+  var palette = ["#bb6184", "#5889ba", "#b78c53", "#8773b7", "#4f929e", "#ce7768"];
+  var art = { heart: "M100 167 C65 139 13 110 17 66 C22 21 77 17 100 52 C123 17 178 21 183 66 C187 110 135 139 100 167Z", flower: "M100 31 C124 1 158 22 151 58 C190 52 199 94 166 111 C190 146 158 178 124 155 C111 196 70 194 64 154 C24 173 3 135 33 108 C-1 87 18 48 55 59 C48 23 80 10 100 31Z", butterfly: "M96 95 C35 2 -13 17 14 85 C24 108 55 112 80 111 C21 113 20 178 66 167 C88 161 94 135 100 117 C106 135 112 161 134 167 C180 178 179 113 120 111 C145 112 176 108 186 85 C213 17 165 2 104 95 L100 62Z", gift: "M30 80H170V171H30Z M20 62H180V81H20Z M100 62C41 60 30 13 64 20C87 23 100 62 100 62C113 23 136 13 151 25C169 53 100 62 100 62Z M91 82H109V171H91Z", leaf: "M27 164C10 87 69 20 171 24C180 122 118 178 27 164Z M31 162L160 35", star: "M100 13L124 73L190 77L139 119L155 183L100 145L45 183L61 119L10 77L76 73Z" };
+  var pictureSerial = 0;
+  function picture(m, percent = 100) {
+    const serial = ++pictureSerial;
+    return '<svg viewBox="0 0 200 200" aria-label="' + names[m] + '" role="img"><defs><linearGradient id="art-gradient-' + serial + '" x2="1" y2="1"><stop stop-color="#f5c5bb"/><stop offset=".5" stop-color="#cc82a4"/><stop offset="1" stop-color="#8f7ab9"/></linearGradient><clipPath id="art-fill-' + serial + '"><rect x="0" y="' + (200 - 2 * percent) + '" width="200" height="' + 2 * percent + '"/></clipPath></defs><path d="' + art[m] + '" fill="#eee0e1" stroke="#b8a5b3" stroke-width="2"/><g clip-path="url(#art-fill-' + serial + ')"><path d="' + art[m] + '" fill="url(#art-gradient-' + serial + ')" stroke="#a56d87" stroke-width="2"/><path d="' + art[m] + '" fill="none" stroke="#fff" stroke-width="3" opacity=".5" transform="translate(4 4) scale(.96)"/><path d="M25 80 Q100 28 175 80 M25 114 Q100 63 175 114 M35 147 Q100 96 165 147" fill="none" stroke="#fff" stroke-width="2" opacity=".14" style="mix-blend-mode:soft-light"/></g></svg>';
+  }
+  function load() {
+    try {
+      const v = JSON.parse(localStorage.getItem(key));
+      if (v?.version === 1 && ["A", "B", "C"].includes(v.variant) && Array.isArray(v.done) && v.done.every((id) => v2Catalog.some((p) => p.id === id)) && (!v.session || v2Catalog.some((p) => p.id === v.session.id && Array.isArray(v.session.removed) && v.session.removed.length < p.arrows.length && replay(p, v.session.removed)))) return v;
+    } catch {
+    }
+    return { version: 1, variant: "C", done: [], session: null };
+  }
+  function startV2() {
+    const root = document.querySelector("main"), banner = document.querySelector("#banner"), audio = createGameAudio();
+    let state = load(), view, puzzle, screen = "home", locked = false, last = 0;
+    const settings = { sound: false, vibration: false, motion: true };
+    try {
+      const old = JSON.parse(localStorage.getItem("arrow-escape-puzzle.app019"));
+      for (const k of Object.keys(settings)) if (typeof old?.settings?.[k] === "boolean") settings[k] = old.settings[k];
+    } catch {
+    }
+    const motion = () => motionEnabled(settings);
+    document.documentElement.lang = "ja";
+    document.documentElement.dataset.motion = settings.motion ? "on" : "off";
+    document.documentElement.dataset.theme = "system";
+    document.title = "\u30EA\u30DC\u30F3\u307B\u3069\u304D \xB7 V2\u8A66\u904A";
+    banner.hidden = true;
+    const save = () => {
+      try {
+        localStorage.setItem(key, JSON.stringify(state));
+        return true;
+      } catch {
+        return false;
+      }
+    };
+    const button = (act, txt, cls = "") => '<button data-v2="' + act + '" class="' + cls + '">' + txt + "</button>";
+    const heading = (title, action = "home") => '<header class="top">' + button(action, "\u2039", "icon") + "<h1>" + title + "</h1><span></span></header>";
+    function showHome() {
+      screen = "home";
+      root.dataset.screen = "v2-home";
+      root.innerHTML = '<header class="v2-home-top"><a href="./">\u5F93\u6765\u7248\u3078</a><span>\u8A66\u904A V2</span></header><section class="v2-hero"><div class="v2-art">' + picture("butterfly") + '</div><h1>\u30EA\u30DC\u30F3\u307B\u3069\u304D</h1><p>\u3072\u3068\u3064\u305A\u3064\u3001\u304D\u308C\u3044\u306B\u307B\u3069\u3053\u3046\u3002</p></section><div class="v2-variants" aria-label="\u6F14\u51FA\u6BD4\u8F03">' + ["A", "B", "C"].map((v, i) => '<button data-v2="variant:' + v + '" aria-pressed="' + (state.variant === v) + '">' + ["\u9020\u5F62", "\u5DFB\u304D\u53D6\u308A", "\u4F5C\u54C1\u5B8C\u6210"][i] + "</button>").join("") + '</div><p class="v2-note">\u540C\u3058\u554F\u984C\u3067\u6F14\u51FA\u306E\u9055\u3044\u3092\u6BD4\u8F03\u3067\u304D\u307E\u3059\u3002</p>' + button(state.session ? "resume" : "stage:v2-0-0", state.session ? "\u7D9A\u304D\u304B\u3089" : "\u6700\u521D\u306E\u4F5C\u54C1\u3092\u307B\u3069\u304F", "primary v2-primary") + button("stages", "\u4F5C\u54C1\u3092\u9078\u3076", "v2-wide") + button("gallery", "\u30AE\u30E3\u30E9\u30EA\u30FC\u3000" + state.done.length + " / 30", "v2-wide") + '<p class="v2-note">30\u554F\u306E\u8A66\u4F5C\u30FB\u96E3\u6613\u5EA6\u306F\u8ABF\u6574\u4E2D\u3002\u5F93\u6765\u7248\u306E\u8A18\u9332\u3068\u306F\u5225\u3067\u3059\u3002</p>';
+    }
+    function showStages() {
+      screen = "stages";
+      root.dataset.screen = "v2-stages";
+      root.innerHTML = heading("\u4F5C\u54C1\u3092\u9078\u3076") + tiers.map((name, t) => '<section class="v2-stage-group"><h2>' + name + '</h2><div class="v2-stage-grid">' + v2Catalog.filter((p) => p.difficulty === t).map((p) => button("stage:" + p.id, names[p.motif] + (state.done.includes(p.id) ? " \u2713" : ""))).join("") + "</div></section>").join("");
+    }
+    function showGallery() {
+      screen = "gallery";
+      root.dataset.screen = "v2-gallery";
+      root.innerHTML = heading("\u30AE\u30E3\u30E9\u30EA\u30FC") + '<p class="v2-note">\u5B8C\u6210\u3057\u305F\u4F5C\u54C1\u3092\u96C6\u3081\u3088\u3046\u3002</p><div class="v2-gallery">' + v2Catalog.map((p) => '<div class="v2-gallery-item">' + picture(p.motif, state.done.includes(p.id) ? 100 : 0) + "<span>" + names[p.motif] + " \xB7 " + tiers[p.difficulty] + "</span></div>").join("") + "</div>";
+    }
+    function start2(p, restore = false) {
+      if (!p) return;
+      puzzle = p;
+      locked = false;
+      last = 0;
+      screen = "game";
+      if (!restore && state.session?.id !== p.id) {
+        if (state.session && !confirm("\u5225\u306E\u4F5C\u54C1\u3092\u59CB\u3081\u307E\u3059\u304B\uFF1F \u73FE\u5728\u306E\u8A66\u904A\u306E\u9014\u4E2D\u7D4C\u904E\u306F\u7D42\u4E86\u3057\u307E\u3059\u3002")) return;
+        state.session = { id: p.id, removed: [], misses: 0 };
+      }
+      if (!save()) {
+        showHome();
+        return;
+      }
+      root.dataset.screen = "v2-game";
+      root.innerHTML = heading(names[p.motif] + " \xB7 " + tiers[p.difficulty]) + '<div class="meters"><span>\u6B8B\u308A <strong id="v2-remaining"></strong></span><span>\u30DF\u30B9 <strong id="v2-miss"></strong></span></div><div class="clear-progress"><span id="v2-progress"></span></div><div class="board-shell v2-board-shell"><div id="board" tabindex="-1"></div></div><p id="v2-message" role="status"></p>' + (state.variant === "B" ? '<div class="v2-collect" aria-label="\u5DFB\u304D\u53D6\u308A">' + palette.map((c, i) => '<span class="v2-spool" data-spool="' + i + '" style="--spool:' + c + '"><b></b></span>').join("") + "</div>" : state.variant === "C" ? '<div class="v2-work"><div class="v2-art" id="v2-art"></div><div><strong>\u4F5C\u54C1\u3092\u5B8C\u6210\u3055\u305B\u3088\u3046</strong><small id="v2-percent"></small></div></div>' : "") + '<div class="game-controls">' + button("hint", "\u30D2\u30F3\u30C8") + button("zoom", "\u62E1\u5927") + button("fit", "\u5168\u4F53\u8868\u793A") + button("reset", "\u3084\u308A\u76F4\u3057") + "</div>";
+      view = createBoard(root.querySelector("#board"), p, { activate: attempt, label: (a) => a ? "\u30EA\u30DC\u30F3 " + (a.id + 1) + " " + direction(a.cells).join(",") : "\u30EA\u30DC\u30F3\u76E4\u9762", motion, trial: true });
+      for (const id of state.session.removed) view.remove(p.arrows.find((a) => a.id === id));
+      update();
+    }
+    function update() {
+      const s = state.session, percent = Math.round(s.removed.length / puzzle.arrows.length * 100);
+      root.querySelector("#v2-remaining").textContent = puzzle.arrows.length - s.removed.length;
+      root.querySelector("#v2-miss").textContent = s.misses;
+      root.querySelector("#v2-progress").style.width = percent + "%";
+      if (state.variant === "B") {
+        for (const el of root.querySelectorAll(".v2-spool")) {
+          const i = +el.dataset.spool, n = s.removed.filter((id) => id % 6 === i).length;
+          el.style.setProperty("--w", Math.min(1, n / 3));
+          el.querySelector("b").textContent = n || "";
+        }
+      }
+      if (state.variant === "C") {
+        root.querySelector("#v2-art").innerHTML = picture(puzzle.motif, percent);
+        root.querySelector("#v2-percent").textContent = percent + "%";
+      }
+    }
+    function attempt(id) {
+      if (screen !== "game" || locked) return;
+      const s = state.session, b = board(puzzle, s.removed), a = b.arrows.find((a2) => a2.id === id);
+      if (!a) return;
+      const blocked = b.blocker(a);
+      view.clearMarks();
+      if (blocked) {
+        s.misses++;
+        save();
+        update();
+        view.mark(a, blocked);
+        root.querySelector("#v2-message").textContent = "\u5148\u306B\u9032\u8DEF\u3092\u7A7A\u3051\u3088\u3046";
+        return;
+      }
+      const before = [...s.removed];
+      s.removed.push(id);
+      const finish = s.removed.length === puzzle.arrows.length;
+      if (!finish && !save()) {
+        s.removed = before;
+        root.querySelector("#v2-message").textContent = "\u4FDD\u5B58\u3067\u304D\u307E\u305B\u3093";
+        return;
+      }
+      view.remove(a, true);
+      update();
+      root.querySelector("#v2-message").textContent = "";
+      if (state.variant === "B" && motion()) {
+        const el = root.querySelector('[data-spool="' + id % 6 + '"]'), bounds = root.querySelector("#board").getBoundingClientRect(), dest = el.getBoundingClientRect(), [dx, dy] = direction(a.cells);
+        const x = dx > 0 ? bounds.right : dx < 0 ? bounds.left : bounds.left + bounds.width * (a.cells.at(-1)[0] + 0.5) / puzzle.width;
+        const y = dy > 0 ? bounds.bottom : dy < 0 ? bounds.top : bounds.top + bounds.height * (a.cells.at(-1)[1] + 0.5) / puzzle.height;
+        const swatch = document.createElement("span");
+        swatch.className = "v2-winding";
+        swatch.style.background = palette[id % 6];
+        swatch.style.left = x + "px";
+        swatch.style.top = y + "px";
+        document.body.append(swatch);
+        const anim = swatch.animate([{ transform: "translate(-50%,-50%) rotate(0deg) scale(1)" }, { transform: "translate(" + (dest.left + dest.width / 2 - x) + "px," + (dest.top + dest.height / 2 - y) + "px) rotate(540deg) scale(.15)" }], { duration: 290, easing: "ease-in-out", delay: 90 });
+        anim.finished.then(() => {
+          swatch.remove();
+          if (el.isConnected) {
+            el.classList.remove("spool-pop");
+            void el.offsetWidth;
+            el.classList.add("spool-pop");
+          }
+        }).catch(() => swatch.remove());
+      }
+      if (settings.sound) {
+        const now = performance.now(), pitch = now - last < 500 ? 659 : 523;
+        void audio.play(settings, finish ? [523, 659, 784] : [pitch, pitch * 1.25], { duration: 0.09, volume: 0.045 });
+        last = now;
+      }
+      vibrate(settings, finish ? [20, 30, 20] : 10);
+      if (finish) {
+        locked = true;
+        const prior = state.done;
+        state.done = [.../* @__PURE__ */ new Set([...prior, puzzle.id])];
+        state.session = null;
+        if (!save()) {
+          state.done = prior;
+          state.session = { id: puzzle.id, removed: before, misses: s.misses };
+          start2(puzzle, true);
+          return;
+        }
+        const p = puzzle;
+        setTimeout(() => showClear(p), motion() ? 450 : 80);
+      }
+    }
+    function showClear(p) {
+      screen = "clear";
+      locked = false;
+      root.dataset.screen = "v2-clear";
+      const i = v2Catalog.indexOf(p), next = v2Catalog[(i + 1) % v2Catalog.length];
+      root.innerHTML = heading("\u5B8C\u6210\uFF01") + '<section class="v2-result">' + (state.variant === "C" ? '<div class="v2-art">' + picture(p.motif) + "</div>" : '<div class="success">\u2713</div>') + "<h2>" + names[p.motif] + "\u3092\u307B\u3069\u304D\u307E\u3057\u305F</h2><p>\u4F5C\u54C1 " + state.done.length + " / 30</p>" + button("stage:" + next.id, "\u6B21\u306E\u4F5C\u54C1", "primary v2-primary") + button("stages", "\u4F5C\u54C1\u3092\u9078\u3076", "v2-wide") + button("home", "\u30DB\u30FC\u30E0", "v2-wide") + "</section>";
+    }
+    root.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-v2]");
+      if (!b || locked) return;
+      const [a, id] = b.dataset.v2.split(":");
+      if (a === "home") showHome();
+      else if (a === "stages") showStages();
+      else if (a === "gallery") showGallery();
+      else if (a === "variant") {
+        state.variant = id;
+        save();
+        showHome();
+      } else if (a === "resume") start2(v2Catalog.find((p) => p.id === state.session?.id), true);
+      else if (a === "stage") start2(v2Catalog.find((p) => p.id === id));
+      else if (a === "hint") {
+        const h = board(puzzle, state.session.removed).hint();
+        if (h) view.mark(h);
+      } else if (a === "zoom") view.zoomIn();
+      else if (a === "fit") view.reset();
+      else if (a === "reset" && confirm("\u3053\u306E\u4F5C\u54C1\u3092\u6700\u521D\u304B\u3089\u3084\u308A\u76F4\u3057\u307E\u3059\u304B\uFF1F")) {
+        state.session = null;
+        start2(puzzle);
+      }
+    });
+    showHome();
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js?_previewAsset=4").catch(() => {
     });
   }
 
   // app019:C:\Users\User\source\repos\arrow-escape-puzzle-ios\src\main.mjs
-  start();
+  if (new URLSearchParams(location.search).get("v2") === "1") startV2();
+  else start();
 })();
