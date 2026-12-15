@@ -166,9 +166,9 @@
         "emoji": "📖",
         "stage": "開発中",
         "kind": "game",
-        "description": "自由な寄り道と選択を通じて、V2の人物診断を試せます。",
+        "description": "順番に設問に答え、V2の人物診断結果を確認できます。",
         "url": "./app-031/",
-        "version": "V2 診断試遊版",
+        "version": "V2 診断設問版",
         "cta": "診断を試す"
     },
     {
