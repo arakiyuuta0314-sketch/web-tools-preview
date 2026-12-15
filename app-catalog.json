@@ -173,14 +173,14 @@
     },
     {
       "id": "arrow-escape",
-      "name": "矢印ほどきパズル",
-      "subtitle": "矢印をタップして盤面をほどこう",
+      "name": "絵の正体（矢印パズル）",
+      "subtitle": "矢印を消すと、絵が現れる。",
       "emoji": "↗️",
       "stage": "Webプレビュー",
       "kind": "game",
-      "description": "5段階・検証済み1,000問、デイリーパズルと無料ヒント。",
-      "url": "./arrow-escape/",
-      "version": "Web試遊版 v6.7 · f9ec13e",
+      "description": "4作品・3難易度・12問のAIアートパズル。",
+      "url": "./arrow-escape/?v7=1",
+      "version": "Web試遊版 v7.0 · 50f1039",
       "cta": "ゲームを開く"
     },
     {
