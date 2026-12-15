@@ -767,5 +767,83 @@ main[data-screen^="v2-"]{--v2-ink:var(--ink);max-width:39rem}
 :root[data-studio=true] .photo-stage:not(.resume):not(.discovered) .mystery-stage-status{color:#617487}
 :root[data-studio=true] .photo-stage-thumb img{width:100%;height:100%;object-fit:cover}
 
+/* V7.4 original atelier identity: printed paper, ceramic enamel and gilt frame. */
+:root[data-atelier=true]{--at-ink:#3c4b56;--at-brass:#b38551;--at-paper:#f8edda;--at-blue:#335b79;--at-edge:#c6a77e;--ink:#3c4b56;--accent:#335b79}
+:root[data-atelier=true] body{background-color:#f3e5ce;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M0 0h32v32H0zM32 32h32v32H32z' fill='%23a77e4d' opacity='.045'/%3E%3Cpath d='M32 3l29 29-29 29L3 32z' stroke='%23b69a73' opacity='.13' stroke-width='.6' fill='none'/%3E%3Ccircle cx='32' cy='32' r='2' fill='%23bd9d72' opacity='.13'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 34%,#fff9eb 0%,#f5ead7 55%,#ebd7b6 100%);color:var(--at-ink)}
+:root[data-atelier=true] main{padding-inline:max(14px,env(safe-area-inset-left));max-width:560px}
+:root[data-atelier=true] .photo-top{color:#856746;font-weight:700;letter-spacing:.06em}
+:root[data-atelier=true] .mystery-brand i{background:#c39861;border-color:#ad7945;box-shadow:inset 0 1px 0 #ffe4a8}
+:root[data-atelier=true] .gallery-icon-button,:root[data-atelier=true] .photo-back{background:linear-gradient(#fffaf0,#f1dfc3);border:1px solid #c3a57e;border-bottom:3px solid #a7855f;border-radius:14px;color:#735c46;box-shadow:inset 0 1px 0 #fff,0 2px 4px #65482b14}
+:root[data-atelier=true] .studio-heading{padding:8px 0 0;text-align:center}
+:root[data-atelier=true] .studio-heading h1{margin:0;line-height:0;letter-spacing:0}
+.atelier-logo{width:min(100%,370px);height:auto;display:block;margin:auto;overflow:visible;filter:drop-shadow(0 3px 2px #674a3230)}
+:root[data-atelier=true] .studio-heading p{font-size:1rem;color:#735c46;font-weight:750;letter-spacing:.025em;margin:0 0 3px}
+:root[data-atelier=true] .studio-hero{background:none;box-shadow:none;border-radius:0;overflow:visible;margin:0 0 8px;min-height:0}
+:root[data-atelier=true] .studio-hero:before{background:radial-gradient(ellipse at 50% 50%,#fffdf2b0,transparent 70%)}
+.atelier-art{width:100%;height:100%;max-height:320px;display:block;overflow:visible}
+:root[data-atelier=true] .studio-collection{position:relative;background:linear-gradient(#fff9ec,#f4e5ce);border:1px solid #c9ad85;border-radius:13px;box-shadow:inset 0 0 0 3px #fff6e6,0 3px 0 #c2a47c55;padding:10px 12px;margin:0 0 14px}
+:root[data-atelier=true] .studio-collection strong{color:#71543b;font-weight:750}:root[data-atelier=true] .studio-collection small{color:#82664b}
+:root[data-atelier=true] .studio-collection-icons span{border-color:#c8a87e;background:linear-gradient(#efe2cb,#dfc9a8);color:#9a805b;border-radius:6px;box-shadow:inset 0 0 0 2px #fff5df}
+:root[data-atelier=true] .studio-collection-icons svg{stroke:#92724a}
+:root[data-atelier=true] .photo-primary,:root[data-atelier=true] .photo-home-actions .mystery-resume,:root[data-atelier=true] .photo-controls .mystery-next{background:linear-gradient(180deg,#628fac 0%,#426f92 45%,#335a7b 100%);border:1px solid #345676;border-top-color:#a3c7d7;border-radius:21px;box-shadow:inset 0 2px 0 #c7dce559,inset 0 -3px 0 #244764,0 5px 0 #263e58,0 8px 10px #5e48382a;color:#fff8e7;text-shadow:0 1px 2px #20374e;font-weight:800}
+:root[data-atelier=true] .photo-home-actions .mystery-resume{padding:13px 20px;min-height:69px;justify-content:center;text-align:center;position:relative}
+:root[data-atelier=true] .mystery-resume strong{font-size:1.38rem;letter-spacing:.08em}
+:root[data-atelier=true] .mystery-resume small{color:#e4eef3;font-size:.78rem}
+:root[data-atelier=true] .studio-play-arrow{position:absolute;right:15px;width:34px;height:34px;background:#254c70a8;border:1px solid #9fc1d055;box-shadow:inset 0 2px 2px #1d3d5577;color:#fff8e4}.studio-play-arrow svg{width:22px;height:22px}
+:root[data-atelier=true] .photo-secondary,:root[data-atelier=true] .mystery-menu-grid button{background:linear-gradient(#fff8e9,#ecd5b3);border:1px solid #c5a374;border-bottom:3px solid #a98155;border-radius:16px;box-shadow:inset 0 1px 0 #fff9,0 3px 4px #65482b18;color:#6b4e36;font-weight:700}
+:root[data-atelier=true] .photo-header h1{color:#674b36;font-weight:800;letter-spacing:.05em;text-shadow:0 1px 0 #fff7e8}
+:root[data-atelier=true] .mystery-page-intro{color:#775e43}:root[data-atelier=true] .mystery-page-intro strong{color:#785233}:root[data-atelier=true] .mystery-page-intro small{color:#856b50}
+:root[data-atelier=true] .mystery-level{background:linear-gradient(#fff9ea,#f5e6cc);border:1px solid #c7aa80;border-bottom:3px solid #b5966b;border-radius:16px;box-shadow:inset 0 0 0 3px #fff7e5,0 3px 8px #65482b10;color:#674b36}
+:root[data-atelier=true] .mystery-level small{color:#785f45}:root[data-atelier=true] .mystery-level strong em{color:#366783}:root[data-atelier=true] .mystery-level>span{color:#9e7646}
+:root[data-atelier=true] .mystery-level-mark svg{stroke:#5a849d;filter:drop-shadow(0 2px 0 #b7a18650)}
+:root[data-atelier=true] .mystery-mini-progress{background:#e5d4b9}:root[data-atelier=true] .mystery-mini-progress i{background:#4b7f9c}
+:root[data-atelier=true] .mystery-level-tabs{background:#e3cfaf;border-color:#c6a77d;box-shadow:inset 0 1px 3px #72502d19}
+:root[data-atelier=true] .mystery-level-tabs button{color:#775a3d;font-weight:700}:root[data-atelier=true] .mystery-level-tabs button[aria-pressed=true]{background:linear-gradient(#628fac,#386485);color:#fff9e9;border-color:#416884;box-shadow:0 2px 0 #284a67}
+:root[data-atelier=true] .photo-stage-list{margin:5px 0 auto;gap:12px}
+:root[data-atelier=true] .photo-stage{background:linear-gradient(#fff9ec,#f2e3ca);border:1px solid #c6a77e;border-bottom:3px solid #ac8b65;border-radius:14px;box-shadow:inset 0 0 0 3px #fff7e6,0 4px 8px #7d57351a;padding:8px}
+:root[data-atelier=true] .photo-stage-thumb{aspect-ratio:4/3;border:2px solid #b3905e;background:#34576f;box-shadow:inset 0 0 0 2px #eacb8c;display:grid;place-items:center;border-radius:8px}
+:root[data-atelier=true] .photo-stage:not(.discovered) .photo-stage-thumb:before{display:none}
+.atelier-sealed{position:relative;width:100%;height:100%;min-height:0;display:grid;place-items:center;isolation:isolate;background:radial-gradient(ellipse,#62869a,#2c4b61);color:#dab57a}
+.atelier-sealed svg{position:absolute;width:100%;height:100%;inset:0;opacity:.75;pointer-events:none}
+:root[data-atelier=true] .atelier-sealed .mystery-unknown-number{font:600 1.7rem Georgia,serif;color:#f9e5b8;text-shadow:0 2px 1px #1a3449;padding:0;z-index:1}
+:root[data-atelier=true] .photo-stage .mystery-stage-copy strong{color:#674b36!important;font-size:.94rem!important}
+:root[data-atelier=true] .photo-stage .mystery-stage-copy small{color:#806448}
+:root[data-atelier=true] .photo-stage .mystery-stage-status{color:#315f7a}:root[data-atelier=true] .photo-stage:not(.resume):not(.discovered) .mystery-stage-status{color:#8a6c4c}
+:root[data-atelier=true] .photo-stage.resume{border-color:#477d9c}:root[data-atelier=true] .photo-stage.discovered .photo-stage-thumb{border-color:#c49b56}
+:root[data-atelier=true] .photo-album-card{background:linear-gradient(#fff9ec,#f2e3ca);border:1px solid #c6a77e;border-bottom:3px solid #ac8b65;box-shadow:inset 0 0 0 3px #fff7e6,0 4px 8px #7d57351a;padding:8px}
+:root[data-atelier=true] .photo-album-card.unknown>div{border:2px solid #b3905e;display:grid;background:#34576f;overflow:hidden}:root[data-atelier=true] .photo-album-card.unknown div:before,:root[data-atelier=true] .photo-album-card.unknown div:after{display:none}
+:root[data-atelier=true] .photo-album-card.unknown .atelier-sealed{aspect-ratio:auto;height:100%}
+:root[data-atelier=true] .photo-album-card span{color:#70533a;font-weight:650}
+:root[data-atelier=true] body:has(main[data-screen=photo-game]){background-color:#233b50;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cpath d='M40 0l40 40-40 40L0 40z' stroke='%23d7c397' opacity='.035' fill='none'/%3E%3C/svg%3E"),radial-gradient(ellipse at 50% 40%,#456376,#263e52 57%,#192f43);color:#f4ead7}
+:root[data-atelier=true] main[data-screen=photo-game] .photo-header h1{color:#f2dcb4;text-shadow:0 2px 1px #162c3d}
+:root[data-atelier=true] main[data-screen=photo-game] .photo-back{background:linear-gradient(#486c87,#304b64);border-color:#7898ab;border-bottom-color:#18334a;color:#f9e6c1}
+:root[data-atelier=true] main[data-screen=photo-game] .mystery-header-end{color:#e4cda6}
+:root[data-atelier=true] .mystery-hud{padding:5px 10px 3px;margin-top:3px;border:1px solid #a1b6bd38;border-radius:11px;background:#1b34487a;box-shadow:inset 0 1px 0 #ffffff0a}
+:root[data-atelier=true] main[data-screen=photo-game] .photo-progress{height:5px;margin:6px 0 7px}
+:root[data-atelier=true] .photo-controls{background:#1a3145;border-color:#7792a550;box-shadow:inset 0 1px 0 #acc2c82a,0 3px 0 #102638;border-radius:16px}
+:root[data-atelier=true] .photo-controls button,:root[data-atelier=true] .photo-controls button:focus:not(:focus-visible){background:linear-gradient(#4e7088,#304e68);border:1px solid #7696aa;border-bottom:3px solid #1c3449;box-shadow:inset 0 1px 0 #b9d0d12a;color:#fff6e3;border-radius:12px}
+:root[data-atelier=true] .photo-controls .mystery-next,:root[data-atelier=true] .photo-controls .mystery-next:focus:not(:focus-visible){background:linear-gradient(#f9dfa7,#cda165);border-color:#e9cd97;border-bottom:3px solid #8e623c;color:#3f4350;text-shadow:none;box-shadow:inset 0 1px 0 #fff8}
+:root[data-atelier=true] main[data-screen=photo-game][data-complete=true] #photo-message{color:#ffe4b5;text-shadow:0 1px 4px #172b3f;font-weight:800}
+:root[data-atelier=true] .mystery-help-step,:root[data-atelier=true] .gallery-setting[role=switch],:root[data-atelier=true] .gallery-setting[role=switch][aria-checked=true]{background:linear-gradient(#fff9eb,#f6e8d2)!important;border-color:#c8ab83;color:#674b36!important;box-shadow:inset 0 0 0 2px #fff7e8}
+:root[data-atelier=true] .mystery-help-step strong,:root[data-atelier=true] .gallery-setting[role=switch] strong{color:#674b36}:root[data-atelier=true] .mystery-help-step p,:root[data-atelier=true] .gallery-setting[role=switch] small,:root[data-atelier=true] .gallery-settings-note{color:#795f45}
+:root[data-atelier=true] .mystery-dialog{background:#fff6e5;border-color:#c6a77e;color:#674b36}
+:root[data-atelier=true] .mystery-dialog p{color:#795f45}
+:root[data-atelier=true] .photo-reveal{background:#f8ebd4;color:#674b36}
+:root[data-atelier=true] .photo-reveal-header small,:root[data-atelier=true] .photo-reveal-info h1{color:#674b36}
+:root[data-atelier=true] button:active{transform:translateY(2px);filter:brightness(.97)}
+@media(max-height:680px){:root[data-atelier=true] .studio-heading{padding:4px 0 0}:root[data-atelier=true] .atelier-logo{width:min(100%,280px)}:root[data-atelier=true] .studio-heading p{font-size:.87rem}:root[data-atelier=true] .studio-collection{padding:7px 10px;margin-bottom:9px}:root[data-atelier=true] .photo-home-actions .mystery-resume{min-height:57px;padding:7px 10px}:root[data-atelier=true] .mystery-resume strong{font-size:1.1rem}:root[data-atelier=true] .mystery-menu-grid button{min-height:49px}:root[data-atelier=true] .photo-stage-list{gap:8px}:root[data-atelier=true] .photo-stage-thumb{aspect-ratio:16/10}:root[data-atelier=true] .photo-stage{padding:6px}:root[data-atelier=true] .atelier-sealed .mystery-unknown-number{font-size:1.4rem}:root[data-atelier=true] .mystery-hud{padding:2px 8px 1px;margin-top:0}}
+
+/* V7.4 lock the play/complete toolbar to identical geometry. */
+:root[data-atelier=true] main[data-screen=photo-game] .photo-controls{box-sizing:border-box;height:72px;min-height:72px;max-height:72px;flex:0 0 72px;align-items:stretch}
+:root[data-atelier=true] main[data-screen=photo-game] .photo-controls button{box-sizing:border-box;height:60px;min-height:60px;max-height:60px;min-width:0;white-space:nowrap}
+@media(max-height:680px){:root[data-atelier=true] main[data-screen=photo-game] .photo-controls{height:66px;min-height:66px;max-height:66px;flex-basis:66px}:root[data-atelier=true] main[data-screen=photo-game] .photo-controls button{height:54px;min-height:54px;max-height:54px}}
+
+/* Keep sealed artwork in the same enamel color in both menus, and use the
+   custom pressed state instead of the browser's blue tap rectangle. */
+:root[data-atelier=true] .photo-album-card.unknown .atelier-sealed{background:radial-gradient(ellipse,#62869a,#2c4b61);color:#dab57a}
+:root[data-atelier=true] main button{-webkit-tap-highlight-color:transparent}
+:root[data-atelier=true] main button:focus-visible{outline:2px solid #a97a47;outline-offset:2px}
+:root[data-atelier=true] main[data-screen=photo-game] button:focus-visible{outline-color:#f6d7a4}
+
 [data-preview-version]{display:none;text-align:center;color:var(--muted);padding:0 8px 4px;font-size:.72rem}
 body:has(main[data-screen=home]) [data-preview-version]{display:block}
