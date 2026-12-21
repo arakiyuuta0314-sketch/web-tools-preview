@@ -60,4 +60,44 @@
 .celebration::before{content:"✦";left:-18px;top:3px;transform:rotate(-12deg)}
 .celebration::after{content:"✧";right:-17px;bottom:3px;transform:rotate(15deg)}
 
+/* Excavation field: jewel-blue stage, golden discoveries. */
+.screen.home,.screen.result{--mine-gold:#ffd75e;--mine-dark:#123677;color:#f4f8ff;background:radial-gradient(ellipse at 48% 27%,#2a70cb 0%,#143e8a 45%,#10265a 100%);border-radius:0;position:relative;isolation:isolate}
+.screen.home::before,.screen.home::after,.screen.result::before{content:"";display:block;position:absolute;inset:0;z-index:-1;transform:none;opacity:1;pointer-events:none;background-image:linear-gradient(#b6d9ff12 1px,transparent 1px),linear-gradient(90deg,#b6d9ff12 1px,transparent 1px);background-size:26px 26px;mask-image:linear-gradient(black,transparent 82%)}
+.screen.home::after{display:none}
+.screen.home .pill,.home-tools .icon,.home-tools .help-button{background:#1e4e9e;border:1px solid #9cc7ff72;color:#fff;box-shadow:0 3px 0 #122b69}
+.screen.home .home-content{gap:11px;padding-top:14px;padding-bottom:14px}
+.screen.home .brand{margin:0 0 5px;gap:8px}
+.excavation{position:relative;isolation:isolate;margin:3px 0 10px}
+.excavation::before{content:"";position:absolute;inset:-22px -37px;z-index:-1;border-radius:50%;background:radial-gradient(#8ecaff75,transparent 66%)}
+.excavation .brand-art{margin:0;padding:7px;gap:4px;grid-template-columns:repeat(4,1fr);border:2px solid #89bdf5;border-radius:17px;transform:rotate(-7deg);background:#1a448d;box-shadow:0 6px 0 #0e2c62,0 12px 25px #091e54b7}
+.excavation .brand-art span{width:clamp(31px,9vw,43px);height:clamp(31px,9vw,43px);border-radius:8px;background:linear-gradient(#f5fbff,#b6dbff);box-shadow:inset 0 -3px 0 #80ade5;color:#18396e;font-weight:850;font-size:clamp(19px,5vw,24px)}
+.excavation .brand-art span:nth-child(n+5):nth-child(-n+7){background:linear-gradient(#fff6ad,#ffc94a);box-shadow:inset 0 -3px 0 #d99b26;color:#573912}
+.dig-star{position:absolute;inset:auto -23px 6px auto;font-size:29px;color:var(--mine-gold);filter:drop-shadow(0 0 7px #ffd75ec8);font-style:normal}
+.dig-star.small{inset:4px auto auto -25px;font-size:20px;color:#caf1ff}
+.screen.home .brand h1{font-size:clamp(29px,9vw,47px);line-height:.96;color:#fff;text-shadow:0 3px 0 #103572}
+.screen.home .brand h1 span{font-size:.55em;margin-top:8px;color:#e0f0ff;letter-spacing:.3em}
+.screen.home .home-play{background:linear-gradient(#fff193,#ffc749);border:1px solid #fff3a0;color:#312615;box-shadow:0 5px 0 #b67513,0 8px 12px #092765b8;font-size:20px}
+.screen.home .home-play:active:not(:disabled){box-shadow:0 2px 0 #b67513;transform:translateY(3px)}
+.screen.home .home-grid .tile,.screen.home .home-grid .calendar-home{min-height:48px;background:linear-gradient(#3d7acb,#24549c);border:1px solid #87bbff7a;color:#fff;box-shadow:0 3px 0 #102b64,0 6px 12px #152f69a8}
+.screen.home .home-grid .tile{flex-direction:row;gap:7px}
+.screen.home .home-grid .tile span{background:#b4d9ff;color:#173975}
+.screen.home .home-grid .tile:nth-child(2) span{background:#ffe085;color:#4c3417}
+.screen.home .version{color:#d0e4ff}
+.screen.home .banner,.screen.result .banner{background:#173d83;color:#d5e8ff;border:1px solid #83b4f142}
+.play .board{border-color:#75a5d8;box-shadow:0 4px 0 #95bce2,0 8px 14px #315f9638}
+.game-stamps i.filled{background:#2a73c4}
+.fresh-find{animation:find-flash .36s ease-out}
+@keyframes find-flash{0%{filter:brightness(1.42) saturate(1.4);opacity:.5}48%{filter:brightness(1.1) saturate(1.3);opacity:1}100%{filter:none;opacity:1}}
+.screen.result .celebration{border-color:#dfeeff;outline:2px solid #89bdfa;box-shadow:0 6px 0 #0b2657,0 0 36px #ffc956aa;color:#65491f}
+.screen.result .celebration::before,.screen.result .celebration::after{color:#ffdf77;text-shadow:0 0 12px #ffd447}
+.screen.result h1{color:#fff;letter-spacing:.09em;font-size:clamp(35px,11vw,56px);text-shadow:0 4px 0 #0d2a62}
+.screen.result .result-tag{color:#e7f3ff;padding:6px 14px;border:1px solid #b6d9ff61;border-radius:30px;background:#193f84}
+.screen.result .primary{background:linear-gradient(#fff193,#ffc749);border-color:#fff0a4;color:#312615;box-shadow:0 4px 0 #b67513}
+.screen.result .result-content .pill{color:#203c69}
+@media(max-height:620px){.screen.home .home-content{gap:8px;padding-top:5px;padding-bottom:5px}.excavation{margin:0 0 6px}.excavation .brand-art{padding:5px;gap:3px}.excavation .brand-art span{width:30px;height:30px}.screen.home .brand{gap:4px}.screen.home .home-grid .tile,.screen.home .home-grid .calendar-home{min-height:44px}.screen.home .home-play{min-height:48px}}
+@media(prefers-reduced-motion:reduce){.fresh-find{animation:none}}
+.reduced .fresh-find{animation:none}
+
+.screen.home .home-grid .tile{white-space:nowrap;padding-inline:5px}@media(max-width:360px){.screen.home .home-grid .tile{font-size:14px;gap:5px}.screen.home .home-grid .tile span{width:22px;height:22px;flex:none;font-size:16px}}
+
 [data-preview-version]{display:none}body:has(.screen.home) [data-preview-version]{display:block;position:fixed;bottom:2px;right:8px;font-size:9px;color:var(--muted);pointer-events:none}
