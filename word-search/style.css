@@ -132,16 +132,12 @@
 
 /* Stage completion: discover the final word, replay the solved paths, then stamp. */
 .is-celebrating .cells{pointer-events:none}
-.is-celebrating .found-line{animation:clear-path .42s ease-out both;filter:none}
-.is-celebrating .found-line:nth-child(2){animation-delay:94ms}
-.is-celebrating .found-line:nth-child(3){animation-delay:188ms}
-.is-celebrating .found-line:nth-child(4){animation-delay:282ms}
-.is-celebrating .found-line:nth-child(5){animation-delay:376ms}
-.is-celebrating .found-line:nth-child(n+6){animation-delay:470ms}
-.is-celebrating .fresh-find{filter:none}
-@keyframes clear-path{0%,100%{filter:none}45%{filter:saturate(1.85) brightness(1.3) drop-shadow(0 0 3px #ffd75e)}}
+.is-celebrating .found-line{animation:none;transition:opacity 75ms;opacity:.42}
+.is-celebrating .found-line.clear-lit{opacity:1;stroke:#ffd458;filter:drop-shadow(0 0 3px #e58a13) drop-shadow(0 0 6px #ffc75d)}
+.is-celebrating .cell.clear-lit{color:#592c09;font-weight:950;text-shadow:0 1px #fff5bf,0 0 6px #fff8ad;box-shadow:inset 0 0 0 2px #bc7419a8,inset 0 0 10px #fff3ad65}
+.is-celebrating .board[data-clear-word=""] .found-line{opacity:1}
 .clear-reveal{position:absolute;z-index:5;pointer-events:none;inset:0;display:grid;place-items:center}
-.clear-stamp{display:flex;align-items:center;gap:.35em;white-space:nowrap;border:2px solid #fff3ac;border-radius:16px;padding:10px 13px;background:linear-gradient(#fff6b1,#ffca51);color:#4d3516;box-shadow:0 4px 0 #a66c26,0 9px 25px #1e355a80;font-size:clamp(17px,5.5vw,24px);font-weight:900;transform:rotate(-4deg);animation:clear-stamp-in .36s .55s both,clear-stamp-out .14s 2.34s forwards}
+.clear-stamp{display:flex;align-items:center;gap:.35em;white-space:nowrap;border:2px solid #fff3ac;border-radius:16px;padding:10px 13px;background:linear-gradient(#fff6b1,#ffca51);color:#4d3516;box-shadow:0 4px 0 #a66c26,0 9px 25px #1e355a80;font-size:clamp(17px,5.5vw,24px);font-weight:900;transform:rotate(-4deg);animation:clear-stamp-in .30s var(--clear-stamp-in,810ms) both,clear-stamp-out .14s var(--clear-stamp-out,2440ms) forwards}
 .clear-stamp span{color:#79521c}
 @keyframes clear-stamp-in{0%{opacity:0;transform:translateY(10px) rotate(-8deg) scale(.76)}70%{opacity:1;transform:rotate(-4deg) scale(1.09)}100%{opacity:1;transform:rotate(-4deg) scale(1)}}
 @media(prefers-reduced-motion:reduce){.is-celebrating .found-line,.clear-stamp{animation:none}}
