@@ -150,4 +150,38 @@
 @media(prefers-reduced-motion:reduce){.clear-arrival .result-content{animation:none}}
 .reduced .clear-arrival .result-content{animation:none}
 
+/* Expedition HUD: carry the title's sapphire and brass into play; reserve motion for discoveries. */
+.screen.play .theme{position:relative;isolation:isolate;background:radial-gradient(ellipse at 90% 0%,#406fa9,transparent 62%),linear-gradient(112deg,#11284c,#204879);color:#fff6d6;border-color:#627fa0;border-radius:14px;box-shadow:inset 3px 0 #ecc569,inset 0 1px #fff3,0 2px 5px #112b5626}
+.screen.play .theme::after{content:'';pointer-events:none;position:absolute;z-index:-1;inset:0;border-radius:inherit;background:repeating-linear-gradient(135deg,transparent 0 15px,#a5d5ff09 15px 16px)}
+.screen.play .theme h2{color:#fffaf0;text-shadow:0 1px 3px #071c42}.screen.play .theme .eyebrow{color:#ffe08b;background:transparent;letter-spacing:.16em}.screen.play .progress-row b{color:#ffedaf;font-variant-numeric:tabular-nums}
+.screen.play .game-stamps i{background:#122a4c;box-shadow:inset 0 0 0 1px #9fbfe977}.screen.play .game-stamps i.filled{background:linear-gradient(#fff1ab,#e8a440);box-shadow:0 0 5px #ffdc682e}
+.screen.play .board{border-color:#ab915a;box-shadow:0 2px 0 #a47a35,0 4px 0 #233f65,0 6px 12px #102c513a}
+.screen.play .word-label{color:var(--game-ink);letter-spacing:.08em}.screen.play .word.found{background:linear-gradient(130deg,#fff4bd,#ffe19a);border-color:#c29a4f;color:#4e3714}
+.screen.play .is-celebrating .clear-stamp,.screen.play.is-celebrating .clear-stamp{background:linear-gradient(165deg,#fff7c5,#ffd16a 56%,#ffc04b);box-shadow:inset 0 1px #fffbce,0 3px #a27439,0 8px 25px #182c5680}
+.clear-stamp::before,.clear-stamp::after{content:'';pointer-events:none;position:absolute;width:.52em;height:.52em;top:-.48em;left:.3em;background:#ffe59a;clip-path:polygon(50% 0,62% 37%,100% 50%,62% 62%,50% 100%,37% 62%,0 50%,37% 37%);animation:treasure-glint .64s var(--clear-stamp-in,810ms) ease-out both}
+.clear-stamp::after{left:auto;right:.15em;top:auto;bottom:-.4em;width:.4em;height:.4em}
+@keyframes treasure-glint{from{opacity:0;transform:scale(.3)}55%{opacity:1;transform:scale(1.38)}to{opacity:.9;transform:scale(1)}}
+.screen.result .celebration{background:radial-gradient(circle at 38% 28%,#ffffd1,#ffe494 48%,#edb04f 85%);box-shadow:inset 0 0 0 3px #fff0b4,0 5px 0 #493b41,0 0 28px #ffd87980}
+@media(prefers-reduced-motion:reduce){.clear-stamp::before,.clear-stamp::after{animation:none}}
+.reduced .clear-stamp::before,.reduced .clear-stamp::after{animation:none}
+/* Keep each collected word tied to its original path colour. */
+.screen.play .theme{padding-inline:10px}
+.screen.play .word.found{box-shadow:inset 4px 0 var(--mark)}
+.screen.play:not(.is-celebrating) .found-line.fresh-find{animation:expedition-find .36s ease-out}
+@keyframes expedition-find{0%{opacity:.4;filter:drop-shadow(0 0 1px #fff1a2)}48%{opacity:1;filter:drop-shadow(0 0 2px #efb442) brightness(1.15)}100%{opacity:1;filter:none}}
+@media(prefers-reduced-motion:reduce){.screen.play:not(.is-celebrating) .found-line.fresh-find{animation:none}}
+.reduced .screen.play:not(.is-celebrating) .found-line.fresh-find{animation:none}
+/* A continuous game table surrounds the light, deliberately quiet letter board. */
+.screen.play{background-color:#163961;background-image:radial-gradient(ellipse at 95% 100%,#3e709452,transparent 49%),radial-gradient(ellipse at 5% 40%,#548cc844,transparent 55%),repeating-linear-gradient(135deg,transparent 0 23px,#9bd4ff08 23px 24px),linear-gradient(153deg,#254c77,#163a65 58%,#102847);color:#f4f8ff}
+.screen.play header strong{color:#fff4cb;letter-spacing:.065em;text-shadow:0 1px 2px #0c2344}
+.screen.play header .icon{background:linear-gradient(#3b6c99,#294d73);color:#fff2c5;border-color:#82a4ba;box-shadow:inset 0 1px #b8d9e533,0 2px #0b2848}
+.screen.play .word-label,.screen.play .status{color:#e1edff}.screen.play .bonus-count{color:#ffe19c}
+.screen.play .word:not(.found){background:linear-gradient(155deg,#fffefa,#e3edf8);border-color:#a7c1dc;color:#25425f;box-shadow:inset 0 -2px #bdd0e2}
+.screen.play .word .hidden-word{color:#46617a}.screen.play .word.guided{border-color:#d69b32}
+.screen.play .controls .secondary{border-color:#9cb9d5;background:linear-gradient(160deg,#dfedff,#b7d4f0);color:#213e60;box-shadow:inset 0 1px #ffffffb3,0 2px #153454}
+.screen.play .controls [data-action="hint"]{color:#513712;background:linear-gradient(150deg,#fff2c0,#eac777);border-color:#e9cd90;box-shadow:inset 0 1px #fff7de,0 2px #70542d}
+.screen.play .coach{color:var(--text)}.screen.play .empty-words{color:#d7e5f7}
+.dark .screen.play{background-color:#0b2037;background-image:repeating-linear-gradient(135deg,transparent 0 23px,#9bd4ff05 23px 24px),linear-gradient(145deg,#193451,#0a1b30)}
+.dark .screen.play .word:not(.found){background:linear-gradient(#354e69,#293f58);border-color:#627e99;color:#edf5ff;box-shadow:inset 0 -1px #4a6581}.dark .screen.play .word .hidden-word{color:#d0e1ee}
+
 [data-preview-version]{display:none}body:has(.screen.home) [data-preview-version]{display:block;position:fixed;bottom:2px;right:8px;font-size:9px;color:var(--muted);pointer-events:none}

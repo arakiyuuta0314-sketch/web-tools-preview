@@ -1,8 +1,8 @@
-import catalog from './catalog.mjs?_previewAsset=15';
-import bonuses from './bonus.mjs?_previewAsset=15';
-import {clueText,hintStep,bonusAt} from './clues.mjs?_previewAsset=15';
-import {line,targetAt,sanitizedFound} from './engine.mjs?_previewAsset=15';
-import {localDay,dayIndex,shiftDay,consecutiveDays} from './calendar.mjs?_previewAsset=15';
+import catalog from './catalog.mjs?_previewAsset=16';
+import bonuses from './bonus.mjs?_previewAsset=16';
+import {clueText,hintStep,bonusAt} from './clues.mjs?_previewAsset=16';
+import {line,targetAt,sanitizedFound} from './engine.mjs?_previewAsset=16';
+import {localDay,dayIndex,shiftDay,consecutiveDays} from './calendar.mjs?_previewAsset=16';
 const $=s=>document.querySelector(s),root=$('#app'),levels={easy:'かんたん',normal:'ふつう',hard:'むずかしい'},colors=['#f6aea0','#a2d4f4','#c8b9fa','#ffd478','#91d7cf','#f3b4dc','#bfdc9d'];
 const KEY='app020.preview.store.v1',BACK=KEY+'.backup',startDay='2026-12-15';
 const defaults=()=>({version:1,sessions:{},cleared:{},last:null,tutorialDone:false,homeGuideDone:false,settings:{vibration:true,dark:false,motion:true}});
@@ -103,4 +103,4 @@ root.addEventListener('click',e=>{if(e.detail!==0&&performance.now()-lastTouchAc
 function act(el){if(!el||el.disabled)return;let [a,...rest]=el.dataset.action.split(':'),arg=rest.join(':');if(page==='celebrating'&&!['home','showClear'].includes(a))return;switch(a){case'showClear':if(page==='celebrating')go('result');break;case'home':case'stages':case'settings':case'help':case'calendar':go(a);break;case'resume':resume();break;case'level':stageLevel=arg;render();break;case'stage':{let q=byId(arg);if(q&&unlocked(q))start(q,null,{replay:cleared(q)});break}case'daily':{let d=localDay();start(dayPuzzle(d),d,{replay:cleared(dayPuzzle(d),d)});break}case'day':if(arg>=startDay&&arg<=localDay())start(dayPuzzle(arg),arg,{replay:cleared(dayPuzzle(arg),arg)});break;case'month':{let d=new Date(month+'-01T12:00:00');d.setMonth(d.getMonth()+Number(arg));month=localDay(d).slice(0,7);render();break}case'next':{let g=group(p.difficulty),q=g[g.indexOf(p)+1];if(q)start(q,null,{replay:cleared(q)});break}case'hint':{let t=p.targets.find(t=>!s.found.includes(t.id));if(!t)break;s.hints++;s.clueSteps[t.id]=(Number(s.clueSteps[t.id])||0)+1;const step=hintStep(p.difficulty,s.clueSteps[t.id]);hint={target:t,step};message=step==='length'?'ヒント：'+t.text.length+'文字':step==='initial'?'ヒント：「'+t.text[0]+'」から始まる'+t.text.length+'文字':step==='location'?'最初の文字の位置を表示しました。':'単語の位置を表示しました。';persist();render();break}case'reset':showDialog('やり直しますか？','見つけた単語をリセットします。ヒント回数は維持します。',()=>{s.found=[];s.bonusFound=[];s.clueSteps={};hint=null;persist();render()},'やり直す');break;case'pause':showDialog('一時停止','続きは保存されています。',()=>{persist();go(day?'calendar':'home')},'終了する');break;case'cancel':dialog=null;render();break;case'confirm':{let f=dialog.fn;dialog=null;f();break}case'skipTutorial':case'finishTutorial':finishTutorial();break;case'homeGuideDone':homeGuide=false;store.homeGuideDone=true;persist();render();break;case'practice':tutorialRevisit=true;start(catalog.tutorial,null,{replay:true});break;case'toggle':store.settings[arg]=!store.settings[arg];persist();render();break;case'recover':showDialog('保存を初期化しますか？','読み込めないデータを削除します。',()=>{localStorage.removeItem(KEY);localStorage.removeItem(BACK);store=defaults();blockedSave=false;saveWarning='';persist();go('home')},'初期化');break}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){drag=null;tapStart=null;$('#selection')?.replaceChildren();persist()}});
 render();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js?_previewAsset=15').catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js?_previewAsset=16').catch(()=>{});
