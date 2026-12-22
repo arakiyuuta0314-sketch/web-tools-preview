@@ -226,9 +226,9 @@
       "emoji": "🌟",
       "stage": "Webプレビュー",
       "kind": "game",
-      "description": "絵札を3枚そろえる、7枠トレーのタイル合わせ。Undo・難易度・デイリー対応。",
+      "description": "絵札を3枚そろえる、難易度別5〜7枠のトレーのタイル合わせ。Undo・難易度・デイリー対応。",
       "url": "./tile-match/",
-      "version": "Web試遊版 v0.1",
+      "version": "Web試遊版 v0.2",
       "cta": "ゲームを開く"
     }
   ]
