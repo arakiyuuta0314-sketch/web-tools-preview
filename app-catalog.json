@@ -218,6 +218,18 @@
       "url": "./app-021/",
       "version": "Web試遊版 C",
       "cta": "ゲームを開く"
+    },
+    {
+      "id": "tile-match",
+      "name": "星庭のタイル（タイル合わせパズル）",
+      "subtitle": "重なった絵札を3枚そろえる",
+      "emoji": "🌟",
+      "stage": "Webプレビュー",
+      "kind": "game",
+      "description": "絵札を3枚そろえる、7枠トレーのタイル合わせ。Undo・難易度・デイリー対応。",
+      "url": "./tile-match/",
+      "version": "Web試遊版 v0.1",
+      "cta": "ゲームを開く"
     }
   ]
 }
