@@ -228,7 +228,7 @@
       "kind": "game",
       "description": "絵札を3枚そろえる、難易度別5〜7枠のトレーのタイル合わせ。Undo・難易度・デイリー対応。",
       "url": "./tile-match/",
-      "version": "Web試遊版 v0.5",
+      "version": "Web試遊版 v0.6",
       "cta": "ゲームを開く"
     },
     {
