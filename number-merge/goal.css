@@ -1,0 +1,12 @@
+/* A fixed foreground frame remains legible above all preview/merge/spawn actors. */
+.cell.dest{outline:0;box-shadow:inset 0 0 0 2px #a07438}
+.cell.dest:after{content:none}
+.cell.dest:not(.full)::before{content:attr(data-goal-value);font-size:.76em;font-weight:800;color:#e6ca84;opacity:.53;line-height:1}
+.goalFrame{position:absolute;inset:0;z-index:8;pointer-events:none;border:3px solid #ffcd55;border-radius:clamp(5px,2vw,12px);box-shadow:inset 0 0 0 1px #795016,0 0 0 1px #513a1b,0 0 7px #ffd06d75}
+.goalPennant{position:absolute;left:-2px;top:-2px;border-radius:3px 0 6px 0;background:#ffda71;color:#47310e;width:clamp(13px,calc(var(--sz) / var(--n) * .29),23px);height:clamp(13px,calc(var(--sz) / var(--n) * .29),23px);display:grid;place-items:center;box-shadow:1px 1px 1px #523d1a70}
+.goalPennant svg{width:90%;height:90%}
+.goalToken{position:fixed;z-index:10;pointer-events:none;width:94px;height:94px;border:3px solid #ffdb77;border-radius:23px;background:linear-gradient(150deg,#624921,#253c41 77%);display:grid;grid-template-rows:25px 37px 17px;align-content:center;justify-items:center;gap:0;color:#ffde86;box-shadow:0 0 0 2px #423217,0 7px 26px #06171ec9,0 0 30px #ffd67b55;transform:translate(-50%,-50%);line-height:1;transform-origin:center}
+.goalToken i,.goalToken svg{width:24px;height:24px;display:block}.goalToken strong{font:850 35px/1 system-ui}.goalToken small{font-size:12px;font-weight:800;color:#ffe8a5;letter-spacing:.06em}
+.goalToken[data-phase=fly]{transform:translate(calc(-50% + var(--gx)),calc(-50% + var(--gy))) scale(var(--gs));transition:transform 340ms cubic-bezier(.36,.05,.27,1)}
+.goalToken[data-phase=land]{display:none}.goalLanding{outline:3px solid #fff3c6;outline-offset:1px;box-shadow:0 0 16px 4px #ffcf65}.goalValue.goalLanding{background:#ffd572;color:#263942;border-radius:4px}
+#board[data-goal-intro] .swDemo .swTile{animation-play-state:paused}
