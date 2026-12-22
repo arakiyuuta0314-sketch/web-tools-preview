@@ -212,4 +212,10 @@
 @keyframes screen-party{0%{opacity:0;transform:translateY(-14px) rotate(-25deg)}11%,76%{opacity:.97}100%{opacity:0;transform:translate(var(--dx),var(--fall)) rotate(var(--spin))}}
 .reduced .screen-confetti{display:none}@media(prefers-reduced-motion:reduce){.screen-confetti{display:none}}
 
+/* Menu groups sit between the fixed header and ad slot. Auto margins collapse
+   on short displays, so their first row remains reachable without shrinkage. */
+.stage-content > :first-child,.detail-content:not(.how-to) > :first-child{margin-block-start:auto}
+.stage-content > :last-child,.detail-content:not(.how-to) > :last-child{margin-block-end:auto}
+.stage-content > h2,.detail-content:has(.setting-list) > h2{text-align:center}
+
 [data-preview-version]{display:none}body:has(.screen.home) [data-preview-version]{display:block;position:fixed;bottom:2px;right:8px;font-size:9px;color:var(--muted);pointer-events:none}
