@@ -21,4 +21,3 @@ const getStage=(l,i)=>{const r=rows.find(r=>r[0]===l&&r[1]===i);if(!r)throw new 
 function getDaily(date){if(!/^\d{4}-\d{2}-\d{2}$/.test(date))throw new Error('YYYY-MM-DD required');const day=Math.floor(Date.parse(date+'T00:00:00Z')/86400000);if(!Number.isFinite(day))throw new Error('invalid date');const r=rows[24+((day%31+31)%31)];return {...expand(r),id:'daily-'+date,title:'今日の一面'};}
 root.MergePuzzle={slide,seededSpawn,canMove,maxTile,getStage,getDaily,isGoal,get stages(){return rows.slice(0,24).map(expand);}};
 })(globalThis);
-
