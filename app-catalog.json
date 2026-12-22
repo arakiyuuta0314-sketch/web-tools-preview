@@ -230,6 +230,18 @@
       "url": "./tile-match/",
       "version": "Web試遊版 v0.5",
       "cta": "ゲームを開く"
+    },
+    {
+      "id": "number-merge",
+      "name": "ナンバー航路（数字合体パズル）",
+      "subtitle": "数字を合体させ、目標マスへ",
+      "emoji": "🔢",
+      "stage": "Webプレビュー",
+      "kind": "game",
+      "description": "短手数チャレンジ24面・日替わり31面・クラシック。スワイプと矢印、Undo、再挑戦、途中保存に対応。",
+      "url": "./number-merge/",
+      "version": "Web試遊版 v0.1",
+      "cta": "ゲームを開く"
     }
   ]
 }
