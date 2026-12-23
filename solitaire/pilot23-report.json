@@ -1,0 +1,1119 @@
+{
+  "branchRule": "Productive alternatives with different next meaningful action sets; exclude equal canonical states and any A/B pair with legal AB and BA leading to the same canonical state. This measures decisions, not optimal distance or winning probability.",
+  "extraSeeds": [
+    800,
+    800
+  ],
+  "extraSolved": [
+    314,
+    118
+  ],
+  "scanned": 15960,
+  "ratioPass": 3351,
+  "branchPass": 413,
+  "unique": 41,
+  "picked": 20,
+  "complete": true,
+  "oldShort": [
+    {
+      "n": 50,
+      "min": 0.5789473684210527,
+      "max": 1,
+      "median": 0.9,
+      "values": [
+        0.8888888888888888,
+        0.88,
+        0.896551724137931,
+        0.7619047619047619,
+        0.8214285714285714,
+        0.7857142857142857,
+        1,
+        0.9666666666666667,
+        0.7916666666666666,
+        0.9,
+        0.7333333333333333,
+        0.9259259259259259,
+        0.9333333333333333,
+        0.88,
+        0.967741935483871,
+        0.9333333333333333,
+        0.9259259259259259,
+        0.9333333333333333,
+        0.8846153846153846,
+        0.9032258064516129,
+        0.8666666666666667,
+        0.9629629629629629,
+        0.9,
+        0.8709677419354839,
+        0.7419354838709677,
+        0.9411764705882353,
+        0.9642857142857143,
+        0.8709677419354839,
+        0.6666666666666666,
+        0.76,
+        0.9473684210526315,
+        0.9642857142857143,
+        0.8709677419354839,
+        0.5789473684210527,
+        0.967741935483871,
+        0.9047619047619048,
+        0.9642857142857143,
+        1,
+        0.8333333333333334,
+        0.7741935483870968,
+        0.8571428571428571,
+        0.8928571428571429,
+        0.9354838709677419,
+        0.7619047619047619,
+        0.9047619047619048,
+        0.9565217391304348,
+        0.896551724137931,
+        0.9354838709677419,
+        0.8461538461538461,
+        0.9032258064516129
+      ]
+    },
+    {
+      "n": 50,
+      "min": 0.7741935483870968,
+      "max": 1,
+      "median": 0.9310344827586207,
+      "values": [
+        0.9230769230769231,
+        0.9230769230769231,
+        0.9310344827586207,
+        0.9130434782608695,
+        0.8076923076923077,
+        0.9230769230769231,
+        0.9615384615384616,
+        0.9310344827586207,
+        0.9166666666666666,
+        0.9230769230769231,
+        0.9285714285714286,
+        0.9615384615384616,
+        0.9333333333333333,
+        1,
+        0.9285714285714286,
+        1,
+        0.8846153846153846,
+        0.9333333333333333,
+        0.9655172413793104,
+        0.9,
+        0.9411764705882353,
+        0.9230769230769231,
+        0.9333333333333333,
+        0.9354838709677419,
+        0.9032258064516129,
+        0.9473684210526315,
+        0.9629629629629629,
+        0.9032258064516129,
+        1,
+        0.967741935483871,
+        0.85,
+        1,
+        0.96875,
+        0.8823529411764706,
+        0.9032258064516129,
+        0.9047619047619048,
+        1,
+        0.9375,
+        0.9047619047619048,
+        0.9047619047619048,
+        1,
+        0.9642857142857143,
+        0.96875,
+        0.8181818181818182,
+        0.8076923076923077,
+        0.96,
+        0.9642857142857143,
+        0.8823529411764706,
+        0.9130434782608695,
+        0.7741935483870968
+      ]
+    }
+  ],
+  "full": [
+    {
+      "id": "f1-01",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-02",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-03",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-04",
+      "draw": 1,
+      "firstPlace": 2,
+      "firstReveal": 18
+    },
+    {
+      "id": "f1-05",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-06",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-07",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 2
+    },
+    {
+      "id": "f1-08",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 2
+    },
+    {
+      "id": "f1-09",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-10",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-11",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-12",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-13",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-14",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-15",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-16",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 2
+    },
+    {
+      "id": "f1-17",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-18",
+      "draw": 1,
+      "firstPlace": 2,
+      "firstReveal": 17
+    },
+    {
+      "id": "f1-19",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-20",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-21",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-22",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-23",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-24",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-25",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-26",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-27",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-28",
+      "draw": 1,
+      "firstPlace": 2,
+      "firstReveal": 3
+    },
+    {
+      "id": "f1-29",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-30",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-31",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-32",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-33",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-34",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-35",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-36",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-37",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-38",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 2
+    },
+    {
+      "id": "f1-39",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-40",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-41",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-42",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-43",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-44",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-45",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-46",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-47",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-48",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-49",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f1-50",
+      "draw": 1,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-01",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-02",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-03",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-04",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-05",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-06",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-07",
+      "draw": 3,
+      "firstPlace": 2,
+      "firstReveal": 7
+    },
+    {
+      "id": "f3-08",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-09",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-10",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-11",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-12",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-13",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-14",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-15",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-16",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-17",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-18",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-19",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-20",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-21",
+      "draw": 3,
+      "firstPlace": 2,
+      "firstReveal": 17
+    },
+    {
+      "id": "f3-22",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-23",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-24",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-25",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-26",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-27",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-28",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-29",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-30",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-31",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-32",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-33",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-34",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-35",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-36",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-37",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-38",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-39",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-40",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-41",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-42",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-43",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-44",
+      "draw": 3,
+      "firstPlace": 2,
+      "firstReveal": 7
+    },
+    {
+      "id": "f3-45",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-46",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 2
+    },
+    {
+      "id": "f3-47",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-48",
+      "draw": 3,
+      "firstPlace": 4,
+      "firstReveal": 37
+    },
+    {
+      "id": "f3-49",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    },
+    {
+      "id": "f3-50",
+      "draw": 3,
+      "firstPlace": 1,
+      "firstReveal": 1
+    }
+  ],
+  "selected": [
+    {
+      "id": "pilot-f1-40",
+      "drawCount": 1,
+      "autoAt": 3,
+      "turns": [
+        1,
+        2,
+        3
+      ],
+      "turnKinds": [
+        "different-source-different-result",
+        "different-source-different-result",
+        "different-source-different-result"
+      ],
+      "activeRatio": 1,
+      "foundationRatio": 0.8928571428571429,
+      "initialHidden": 3,
+      "autoCount": 25
+    },
+    {
+      "id": "pilot-f1-23",
+      "drawCount": 1,
+      "autoAt": 4,
+      "turns": [
+        1,
+        3,
+        4
+      ],
+      "turnKinds": [
+        "different-source-different-result",
+        "different-source-different-result",
+        "different-source-different-result"
+      ],
+      "activeRatio": 0.75,
+      "foundationRatio": 0.8709677419354839,
+      "initialHidden": 1,
+      "autoCount": 27
+    },
+    {
+      "id": "pilot-extra1-0571",
+      "drawCount": 1,
+      "autoAt": 5,
+      "turns": [
+        1,
+        4,
+        5
+      ],
+      "turnKinds": [
+        "different-source-different-result",
+        "different-source-different-result",
+        "different-source-different-result"
+      ],
+      "activeRatio": 0.8,
+      "foundationRatio": 0.9166666666666666,
+      "initialHidden": 4,
+      "autoCount": 31
+    },
+    {
+      "id": "pilot-extra1-0398",
+      "drawCount": 1,
+      "autoAt": 6,
+      "turns": [
+        1,
+        2,
+        5
+      ],
+      "turnKinds": [
+        "different-source-different-result",
+        "different-source-different-result",
+        "different-source-different-result"
+      ],
+      "activeRatio": 0.6666666666666666,
+      "foundationRatio": 0.8918918918918919,
+      "initialHidden": 3,
+      "autoCount": 31
+    },
+    {
+      "id": "pilot-extra1-0317",
+      "drawCount": 1,
+      "autoAt": 7,
+      "turns": [
+        1,
+        2,
+        5
+      ],
+      "turnKinds": [
+        "different-source-different-result",
+        "different-source-different-result",
+        "different-source-different-result"
+      ],
+      "activeRatio": 1,
+      "foundationRatio": 0.8571428571428571,
+      "initialHidden": 4,
+      "autoCount": 35
+    },
+    {
+      "id": "pilot-extra1-0762",
+      "drawCount": 1,
+      "autoAt": 9,
+      "turns": [
+        1,
+        2,
+        8
+      ],
+      "turnKinds": [
+        "different-source-different-result",
+        "different-source-different-result",
+        "different-source-different-result"
+      ],
+      "activeRatio": 0.7777777777777778,
+      "foundationRatio": 0.8367346938775511,
+      "initialHidden": 4,
+      "autoCount": 40
+    },
+    {
+      "id": "pilot-extra1-0547",
+      "drawCount": 1,
+      "autoAt": 14,
+      "turns": [
+        3,
+        13,
+        14
+      ],
+      "turnKinds": [
+        "different-source-different-result",
+        "different-source-different-result",
+        "different-source-different-result"
+      ],
+      "activeRatio": 0.5,
+      "foundationRatio": 0.78,
+      "initialHidden": 4,
+      "autoCount": 36
+    },
+    {
+      "id": "pilot-extra1-0635",
+      "drawCount": 1,
+      "autoAt": 14,
+      "turns": [
+        2,
+        3,
+        4
+      ],
+      "turnKinds": [
+        "different-source-different-result",
+        "different-source-different-result",
+        "different-source-different-result"
+      ],
+      "activeRatio": 0.5,
+      "foundationRatio": 0.8205128205128205,
+      "initialHidden": 6,
+      "autoCount": 25
+    },
+    {
+      "id": "pilot-f1-02",
+      "drawCount": 1,
+      "autoAt": 15,
+      "turns": [
+        1,
+        14,
+        15
+      ],
+      "turnKinds": [
+        "different-source-different-result",
+        "different-source-different-result",
+        "different-source-different-result"
+      ],
+      "activeRatio": 0.6666666666666666,
+      "foundationRatio": 0.6756756756756757,
+      "initialHidden": 7,
+      "autoCount": 22
+    },
+    {
+      "id": "pilot-extra1-0574",
+      "drawCount": 1,
+      "autoAt": 15,
+      "turns": [
+        1,
+        2,
+        3
+      ],
+      "turnKinds": [
+        "different-source-different-result",
+        "different-source-different-result",
+        "different-source-different-result"
+      ],
+      "activeRatio": 0.6,
+      "foundationRatio": 0.7857142857142857,
+      "initialHidden": 4,
+      "autoCount": 41
+    },
+    {
+      "id": "pilot-extra3-0240",
+      "drawCount": 3,
+      "autoAt": 6,
+      "turns": [
+        1,
+        4,
+        5
+      ],
+      "turnKinds": [
+        "different-source-different-result",
+        "different-source-different-result",
+        "different-source-different-result"
+      ],
+      "activeRatio": 0.6666666666666666,
+      "foundationRatio": 0.9148936170212766,
+      "initialHidden": 2,
+      "autoCount": 41
+    },
+    {
+      "id": "pilot-extra3-0580",
+      "drawCount": 3,
+      "autoAt": 6,
+      "turns": [
+        1,
+        4,
+        5
+      ],
+      "turnKinds": [
+        "different-source-different-result",
+        "different-source-different-result",
+        "different-source-different-result"
+      ],
+      "activeRatio": 0.5,
+      "foundationRatio": 0.8666666666666667,
+      "initialHidden": 1,
+      "autoCount": 24
+    },
+    {
+      "id": "pilot-f3-40",
+      "drawCount": 3,
+      "autoAt": 9,
+      "turns": [
+        1,
+        5,
+        8
+      ],
+      "turnKinds": [
+        "different-source-different-result",
+        "different-source-different-result",
+        "different-source-different-result"
+      ],
+      "activeRatio": 0.8888888888888888,
+      "foundationRatio": 0.8,
+      "initialHidden": 7,
+      "autoCount": 26
+    },
+    {
+      "id": "pilot-extra3-0390",
+      "drawCount": 3,
+      "autoAt": 10,
+      "turns": [
+        1,
+        5,
+        10
+      ],
+      "turnKinds": [
+        "different-source-different-result",
+        "different-source-different-result",
+        "different-source-different-result"
+      ],
+      "activeRatio": 0.7,
+      "foundationRatio": 0.8723404255319149,
+      "initialHidden": 4,
+      "autoCount": 37
+    },
+    {
+      "id": "pilot-extra3-0677",
+      "drawCount": 3,
+      "autoAt": 10,
+      "turns": [
+        3,
+        5,
+        7
+      ],
+      "turnKinds": [
+        "different-source-different-result",
+        "different-source-different-result",
+        "different-source-different-result"
+      ],
+      "activeRatio": 0.5,
+      "foundationRatio": 0.8292682926829268,
+      "initialHidden": 3,
+      "autoCount": 31
+    },
+    {
+      "id": "pilot-extra3-0339",
+      "drawCount": 3,
+      "autoAt": 13,
+      "turns": [
+        1,
+        9,
+        13
+      ],
+      "turnKinds": [
+        "different-source-different-result",
+        "different-source-different-result",
+        "different-source-different-result"
+      ],
+      "activeRatio": 0.7692307692307693,
+      "foundationRatio": 0.7333333333333333,
+      "initialHidden": 6,
+      "autoCount": 32
+    },
+    {
+      "id": "pilot-extra3-0114",
+      "drawCount": 3,
+      "autoAt": 14,
+      "turns": [
+        1,
+        8,
+        10
+      ],
+      "turnKinds": [
+        "different-source-different-result",
+        "different-source-different-result",
+        "different-source-different-result"
+      ],
+      "activeRatio": 0.6428571428571429,
+      "foundationRatio": 0.8727272727272727,
+      "initialHidden": 6,
+      "autoCount": 41
+    },
+    {
+      "id": "pilot-extra3-0185",
+      "drawCount": 3,
+      "autoAt": 14,
+      "turns": [
+        1,
+        11,
+        14
+      ],
+      "turnKinds": [
+        "different-source-different-result",
+        "different-source-different-result",
+        "different-source-different-result"
+      ],
+      "activeRatio": 0.5714285714285714,
+      "foundationRatio": 0.6956521739130435,
+      "initialHidden": 1,
+      "autoCount": 32
+    },
+    {
+      "id": "pilot-extra3-0565",
+      "drawCount": 3,
+      "autoAt": 17,
+      "turns": [
+        1,
+        15,
+        16
+      ],
+      "turnKinds": [
+        "different-source-different-result",
+        "different-source-different-result",
+        "different-source-different-result"
+      ],
+      "activeRatio": 0.9411764705882353,
+      "foundationRatio": 0.7222222222222222,
+      "initialHidden": 3,
+      "autoCount": 37
+    },
+    {
+      "id": "pilot-extra3-0452",
+      "drawCount": 3,
+      "autoAt": 18,
+      "turns": [
+        3,
+        6,
+        13
+      ],
+      "turnKinds": [
+        "different-source-different-result",
+        "different-source-different-result",
+        "different-source-different-result"
+      ],
+      "activeRatio": 0.5,
+      "foundationRatio": 0.7297297297297297,
+      "initialHidden": 7,
+      "autoCount": 19
+    }
+  ]
+}
