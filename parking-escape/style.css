@@ -5,3 +5,11 @@ html,body{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}#shel
 
 /* A vertical gate sign stays outside the cars and visible even when a car blocks the adjacent lane. */
 .gate{z-index:6;width:13px;right:-12px;pointer-events:none}.gate:before{right:0;top:50%;bottom:auto;transform:translateY(-50%);writing-mode:vertical-rl;padding:2px 1px;font-size:11px;letter-spacing:1px}
+
+/* Six boards per difficulty retain one-screen selection. Separate the exit sign from the glow. */
+.tier-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.tier-tabs button{font-size:12px;padding:6px 2px;border:1px solid #668795;min-height:44px}
+.tier-tabs button[aria-pressed="true"]{background:#ffd16b;color:#20313a;border-color:#ffe9ae;font-weight:800}
+.gate{overflow:visible;background-clip:padding-box}
+.gate:before,.gate.open:before{z-index:9;background:#172e38;color:#fff1bc;border:1px solid #f8de8a;text-shadow:none;box-shadow:0 1px 3px #07141a}
+.gate.open{box-shadow:inset 0 0 0 2px #d1fc9e,0 0 9px #a9f38366}
