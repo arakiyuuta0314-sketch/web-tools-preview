@@ -53,7 +53,7 @@ const Swipe=(()=>{
     }
     board.onpointerdown=e=>{if(busy||contact||overlay||r.end||!e.isPrimary||e.button!==0)return;const skippedGoal=GoalGuide.skip();stopCoach();clearTimeout(hintTimer);contact={skippedGoal,id:e.pointerId,x:e.clientX,y:e.clientY};board.setPointerCapture(e.pointerId);hint('')};
     board.onpointermove=track;
-    board.onpointerup=e=>{if(!contact||e.pointerId!==contact.id)return;const {d,len}=point(e),skippedGoal=contact.skippedGoal;contact=null;delete board.dataset.ready;if(skippedGoal&&len<18){drop();if(showCoach)coach(board,b,suggest());hint('');return}if(len<18){drop();prompt('タイルは選ばず、盤面を矢印の方向へスワイプ。');return}if(!E.slide(b,d).changed){drop();prompt(ja[d]+'には動けません。矢印の方向を試そう。');return}move(d)};
+    board.onpointerup=e=>{if(!contact||e.pointerId!==contact.id)return;const {d,len}=point(e),skippedGoal=contact.skippedGoal;contact=null;delete board.dataset.ready;if(skippedGoal&&len<18){drop();if(showCoach)coach(board,b,suggest());hint('');return}if(len<18){drop();prompt('盤面全体をひと払い。');return}if(!E.slide(b,d).changed){drop();prompt(ja[d]+'には動けません。別の方向へひと払い。');return}move(d)};
     board.onpointercancel=board.onlostpointercapture=e=>{if(!contact||contact.id!==e.pointerId)return;contact=null;drop();delete board.dataset.ready;prompt('操作を取り消しました。盤面をひと払い。')};
   }
   function lockControls(){document.querySelectorAll('section.play button').forEach(el=>{el.disabled=true})}
