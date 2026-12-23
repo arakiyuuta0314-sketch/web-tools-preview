@@ -1,8 +1,8 @@
-import {stages} from './allclear-stages.mjs?_previewAsset=13';
-import {move,replay,start,undo} from './allclear-game.mjs?_previewAsset=13';
-import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?_previewAsset=13';
+import {stages} from './allclear-stages.mjs?_previewAsset=14';
+import {move,replay,start,undo} from './allclear-game.mjs?_previewAsset=14';
+import {feedbackFor,mountCrystalEffects} from './crystal-effects.mjs?_previewAsset=14';
 import {placementAim,pieceGeometry,tapOrigin,dragOffset,pointerAim,releasePlacement,
-  bindPointerCancellation} from './placement.mjs?_previewAsset=13';
+  bindPointerCancellation} from './placement.mjs?_previewAsset=14';
 
 const get=selector=>document.querySelector(selector);
 const control=action=>get('[data-action='+action+']');

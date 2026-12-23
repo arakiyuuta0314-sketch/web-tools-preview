@@ -1,6 +1,6 @@
-﻿import {byId,campaignOrder} from './campaign.mjs?_previewAsset=3';
-import {defaultStageIds as curatedIds} from './stage-bank.mjs?_previewAsset=3';
-import {rankGroups} from './progression-ranks-v094.mjs?_previewAsset=3';
+﻿import {byId,campaignOrder} from './campaign.mjs?_previewAsset=4';
+import {defaultStageIds as curatedIds} from './stage-bank.mjs?_previewAsset=4';
+import {rankGroups} from './progression-ranks-v094.mjs?_previewAsset=4';
 
 export const stageOrderVersion=1;
 
