@@ -1,6 +1,11 @@
 {
   "rows": [
     {
+      "optimalOptions": 2,
+      "options": 6,
+      "decreaseOptions": 1,
+      "misleading": 0,
+      "maxDetour": 2,
       "maxSameCar": 1,
       "revCount": 0,
       "nonChoiceReverse": 0,
@@ -24,6 +29,11 @@
       "states": 21
     },
     {
+      "optimalOptions": 5,
+      "options": 23,
+      "decreaseOptions": 1,
+      "misleading": 0,
+      "maxDetour": 2,
       "maxSameCar": 1,
       "revCount": 0,
       "nonChoiceReverse": 0,
@@ -47,6 +57,11 @@
       "states": 3873
     },
     {
+      "optimalOptions": 7,
+      "options": 26,
+      "decreaseOptions": 2,
+      "misleading": 0,
+      "maxDetour": 2,
       "maxSameCar": 1,
       "revCount": 0,
       "nonChoiceReverse": 0,
@@ -70,6 +85,11 @@
       "states": 1474
     },
     {
+      "optimalOptions": 4,
+      "options": 24,
+      "decreaseOptions": 1,
+      "misleading": 0,
+      "maxDetour": 2,
       "maxSameCar": 1,
       "revCount": 0,
       "nonChoiceReverse": 0,
@@ -93,6 +113,11 @@
       "states": 624
     },
     {
+      "optimalOptions": 7,
+      "options": 39,
+      "decreaseOptions": 2,
+      "misleading": 0,
+      "maxDetour": 2,
       "maxSameCar": 1,
       "revCount": 0,
       "nonChoiceReverse": 0,
@@ -116,6 +141,11 @@
       "states": 1544
     },
     {
+      "optimalOptions": 8,
+      "options": 27,
+      "decreaseOptions": 1,
+      "misleading": 0,
+      "maxDetour": 2,
       "maxSameCar": 1,
       "revCount": 0,
       "nonChoiceReverse": 0,
@@ -139,6 +169,11 @@
       "states": 666
     },
     {
+      "optimalOptions": 6,
+      "options": 26,
+      "decreaseOptions": 1,
+      "misleading": 0,
+      "maxDetour": 2,
       "maxSameCar": 1,
       "revCount": 0,
       "nonChoiceReverse": 0,
@@ -162,6 +197,11 @@
       "states": 148
     },
     {
+      "optimalOptions": 21,
+      "options": 49,
+      "decreaseOptions": 13,
+      "misleading": 0,
+      "maxDetour": 2,
       "maxSameCar": 2,
       "revCount": 1,
       "nonChoiceReverse": 0,
@@ -185,6 +225,11 @@
       "states": 605
     },
     {
+      "optimalOptions": 20,
+      "options": 86,
+      "decreaseOptions": 7,
+      "misleading": 1,
+      "maxDetour": 2,
       "maxSameCar": 3,
       "revCount": 4,
       "nonChoiceReverse": 1,
@@ -208,6 +253,11 @@
       "states": 1423
     },
     {
+      "optimalOptions": 18,
+      "options": 75,
+      "decreaseOptions": 10,
+      "misleading": 2,
+      "maxDetour": 2,
       "maxSameCar": 2,
       "revCount": 2,
       "nonChoiceReverse": 0,
@@ -231,6 +281,11 @@
       "states": 3008
     },
     {
+      "optimalOptions": 12,
+      "options": 57,
+      "decreaseOptions": 6,
+      "misleading": 2,
+      "maxDetour": 2,
       "maxSameCar": 2,
       "revCount": 1,
       "nonChoiceReverse": 0,
@@ -254,6 +309,11 @@
       "states": 3820
     },
     {
+      "optimalOptions": 19,
+      "options": 73,
+      "decreaseOptions": 7,
+      "misleading": 0,
+      "maxDetour": 2,
       "maxSameCar": 2,
       "revCount": 2,
       "nonChoiceReverse": 0,
@@ -277,6 +337,11 @@
       "states": 2967
     },
     {
+      "optimalOptions": 14,
+      "options": 72,
+      "decreaseOptions": 2,
+      "misleading": 0,
+      "maxDetour": 2,
       "maxSameCar": 2,
       "revCount": 1,
       "nonChoiceReverse": 0,
@@ -300,6 +365,11 @@
       "states": 1178
     },
     {
+      "optimalOptions": 46,
+      "options": 98,
+      "decreaseOptions": 1,
+      "misleading": 0,
+      "maxDetour": 2,
       "maxSameCar": 3,
       "revCount": 4,
       "nonChoiceReverse": 0,
@@ -323,6 +393,11 @@
       "states": 1983
     },
     {
+      "optimalOptions": 23,
+      "options": 77,
+      "decreaseOptions": 10,
+      "misleading": 5,
+      "maxDetour": 2,
       "maxSameCar": 3,
       "revCount": 6,
       "nonChoiceReverse": 2,
@@ -346,6 +421,11 @@
       "states": 1647
     },
     {
+      "optimalOptions": 15,
+      "options": 109,
+      "decreaseOptions": 4,
+      "misleading": 0,
+      "maxDetour": 2,
       "maxSameCar": 2,
       "revCount": 2,
       "nonChoiceReverse": 0,
@@ -369,6 +449,11 @@
       "states": 2818
     },
     {
+      "optimalOptions": 19,
+      "options": 71,
+      "decreaseOptions": 4,
+      "misleading": 1,
+      "maxDetour": 2,
       "maxSameCar": 3,
       "revCount": 1,
       "nonChoiceReverse": 0,
@@ -392,50 +477,60 @@
       "states": 1236
     },
     {
-      "maxSameCar": 2,
-      "revCount": 2,
-      "nonChoiceReverse": 0,
-      "maxConstant": 3,
-      "progressCount": 9,
-      "constantNoProgress": 0,
-      "nearStates": 230,
-      "nearOver": 224,
-      "oneBlockNear": 226,
-      "oneBlockOver": 223,
-      "id": "hard-pilot-5",
-      "min": 13,
-      "meaningful": 8,
-      "choiceFree": 5,
-      "forced": 0,
-      "repeated": 4,
-      "empty": 7,
-      "uniqueOptimal": 6,
-      "reversalOnWitness": true,
-      "reversalRequiredAllShortest": true,
-      "states": 3659
-    },
-    {
+      "optimalOptions": 19,
+      "options": 67,
+      "decreaseOptions": 5,
+      "misleading": 0,
+      "maxDetour": 2,
       "maxSameCar": 3,
       "revCount": 3,
-      "nonChoiceReverse": 1,
-      "maxConstant": 6,
-      "progressCount": 11,
+      "nonChoiceReverse": 0,
+      "maxConstant": 3,
+      "progressCount": 7,
       "constantNoProgress": 1,
-      "nearStates": 346,
-      "nearOver": 332,
-      "oneBlockNear": 174,
-      "oneBlockOver": 166,
-      "id": "hard-pilot-6",
-      "min": 16,
-      "meaningful": 11,
-      "choiceFree": 5,
+      "nearStates": 86,
+      "nearOver": 83,
+      "oneBlockNear": 6,
+      "oneBlockOver": 4,
+      "id": "hard-pilot-5-r2",
+      "min": 13,
+      "meaningful": 9,
+      "choiceFree": 4,
       "forced": 0,
-      "repeated": 4,
-      "empty": 8,
-      "uniqueOptimal": 8,
+      "repeated": 3,
+      "empty": 14,
+      "uniqueOptimal": 9,
       "reversalOnWitness": true,
       "reversalRequiredAllShortest": true,
-      "states": 3904
+      "states": 538
+    },
+    {
+      "optimalOptions": 18,
+      "options": 74,
+      "decreaseOptions": 7,
+      "misleading": 0,
+      "maxDetour": 2,
+      "maxSameCar": 3,
+      "revCount": 3,
+      "nonChoiceReverse": 0,
+      "maxConstant": 4,
+      "progressCount": 7,
+      "constantNoProgress": 1,
+      "nearStates": 116,
+      "nearOver": 112,
+      "oneBlockNear": 14,
+      "oneBlockOver": 11,
+      "id": "hard-pilot-6-r2",
+      "min": 14,
+      "meaningful": 9,
+      "choiceFree": 5,
+      "forced": 0,
+      "repeated": 3,
+      "empty": 8,
+      "uniqueOptimal": 11,
+      "reversalOnWitness": true,
+      "reversalRequiredAllShortest": true,
+      "states": 1557
     }
   ],
   "method": "Independent swept grid legal moves, full connected graph, multi-source exact distances, monotonic shortest search, real engine solution replay. Forced steps count non-reverse distinct-car-direction groups <=1. Near-budget states are distinct unfinished states at shortest reach depth min-2 or min-1; over means exact residual exceeds original minimum minus that depth. State counts are not player probabilities. Reversals without meaningful branch are a conservative busywork proxy."
