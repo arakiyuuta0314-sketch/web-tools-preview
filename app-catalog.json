@@ -242,6 +242,18 @@
       "url": "./number-merge/",
       "version": "Web試遊版 v0.15",
       "cta": "ゲームを開く"
+    },
+    {
+      "id": "solitaire",
+      "name": "ソリティア日和（ソリティア）",
+      "subtitle": "札をひらく、静かなひととき。",
+      "emoji": "🃏",
+      "stage": "Webプレビュー",
+      "kind": "game",
+      "description": "1枚・3枚めくりクロンダイク。解法検証済みの通常100局＋短時間チャレンジ100局、デイリー、ランダム、理由付きヒント、Undo・途中保存対応。",
+      "url": "./solitaire/",
+      "version": "Web試遊版 v0.1",
+      "cta": "ゲームを開く"
     }
   ]
 }
