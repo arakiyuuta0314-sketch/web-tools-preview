@@ -41,7 +41,7 @@ def test():
       tour=p.locator('#board-tour');assert tour.is_visible();assert tour.locator('h2').inner_text()=='まず、ここをめくる';before=snapshot()
       tour.locator('.tour-skip').click();assert not tour.is_visible() and before==snapshot()
       hit(p,'help');hit(p,'tour')
-      for title in ('まず、ここをめくる','めくった札を使う','赤と黒を重ねる','Aを見つけたらここへ','困ったらヒント'):
+      for title in ('まず、ここをめくる','めくったカードを使う','赤と黒を重ねる','Aを見つけたらここへ','困ったらヒント'):
         assert tour.is_visible() and tour.locator('h2').inner_text()==title
         assert tour.locator('.rings rect').count()>=1;assert tour.locator('.tour-next').is_visible()
         note=tour.locator('.tour-note').bounding_box()
@@ -62,7 +62,7 @@ def test():
       p.locator('[data-src="tableau"][data-i="1"]').click()
       p.locator('.playing.back').wait_for(state='detached');assert '1手' in p.locator('.hud').inner_text()
       hit(p,'undo');assert p.locator('.playing.back').count()==1
-      hit(p,'hint');assert '裏札' in p.locator('#notice').inner_text()
+      hit(p,'hint');assert '青いカード' in p.locator('#notice').inner_text()
       p.locator('[data-src="tableau"][data-i="0"]').drag_to(p.locator('[data-src="tableau"][data-i="1"]'));p.wait_for_timeout(400)
       def move(src,des):
         before=p.locator('.hud').inner_text();p.locator(src).click();
@@ -77,8 +77,8 @@ def test():
       hit(p,'undo');assert str(s0).startswith('day:');hit(p,'home');hit(p,'random');hit(p,'roll:3');fits();hit(p,'stock')
       assert p.locator('.peek').count()==2 and p.locator('[data-src="waste"]').count()==1
       hit(p,'stock');hit(p,'undo');hit(p,'hint');assert p.locator('#notice').inner_text()
-      hit(p,'home');hit(p,'full');hit(p,'count:3');p.locator('[data-act^="game:"]').first.click();fits();hit(p,'hint');assert '解法：' in p.locator('#notice').inner_text()
-      hit(p,'home');hit(p,'short');hit(p,'count:1');p.locator('[data-act^="game:"]').first.click();fits();hit(p,'hint');assert '解法：' in p.locator('#notice').inner_text()
+      hit(p,'home');hit(p,'full');hit(p,'count:3');p.locator('[data-act^="game:"]').first.click();fits();hit(p,'hint');assert 'ヒント：' in p.locator('#notice').inner_text()
+      hit(p,'home');hit(p,'short');hit(p,'count:1');p.locator('[data-act^="game:"]').first.click();fits();hit(p,'hint');assert 'ヒント：' in p.locator('#notice').inner_text()
       # Stress a visible 19-card column with six covered + a 13-card alternating sequence.
       p.evaluate("""()=>{const k='app023-solitaire-hiyori-v1',db=JSON.parse(localStorage.getItem(k)),r=db.runs[db.last];let a=[];for(let i=0;i<6;i++)a.push({id:26+i,up:false});for(let j=12;j>=0;j--)a.push({id:(j%2?13:0)+j,up:true});r.state.tableau=[a,[],[],[],[],[],[]];r.state.stock=[];r.state.waste=[];r.state.foundation=[[],[],[],[]];localStorage.setItem(k,JSON.stringify(db))}""")
       p.reload();hit(p,'resume');fits();r=p.locator('.column').first.bounding_box();p.mouse.move(r['x']+10,r['y']+10);p.mouse.down();p.wait_for_timeout(550);p.mouse.up()
