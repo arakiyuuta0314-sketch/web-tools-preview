@@ -22,3 +22,9 @@
 #board[data-phase=slide]~*{pointer-events:none}
 .msg{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){.swTile,.swDemo .swTile{animation:none!important;transition:none!important}}
+
+/* Read-only hint: a static edge cue; never a tap target. */
+#board[data-hint-dir]::before{content:'';position:absolute;inset:0;z-index:7;border-radius:inherit;pointer-events:none;box-shadow:inset var(--hint-x,0px) var(--hint-y,0px) 0 -1px #79fae4}
+#board[data-hint-dir=left]{--hint-x:6px}#board[data-hint-dir=right]{--hint-x:-6px}#board[data-hint-dir=up]{--hint-y:6px}#board[data-hint-dir=down]{--hint-y:-6px}
+#board[data-hint-dir]::after{content:attr(data-hint-arrow);position:absolute;z-index:9;pointer-events:none;left:2px;top:50%;transform:translateY(-50%);background:#105851;color:#f4fff9;border:1px solid #87ead5;border-radius:8px;padding:3px 7px;font:bold 20px/1 system-ui}
+#board[data-hint-dir=right]::after{left:auto;right:2px}#board:is([data-hint-dir=up],[data-hint-dir=down])::after{left:50%;transform:translateX(-50%);top:2px}#board[data-hint-dir=down]::after{top:auto;bottom:2px}
