@@ -1,13 +1,13 @@
-import {mountShell} from './shell.mjs?_previewAsset=3';
-import {nextUncleared,stageTotal} from './campaign.mjs?_previewAsset=3';
-import {progressionOrder,stageOrderVersion} from './campaign-progression-v094.mjs?_previewAsset=3';
-import {row,column,touches} from './engine.mjs?_previewAsset=3';
-import {shiftDay,consecutiveDays} from './calendar.mjs?_previewAsset=3';
-import {byId,tiers,jstDay,dailyPuzzle,start,operate,autoCross,validSession,hintFor} from './session.mjs?_previewAsset=3';
-import {createGameAudio,motionEnabled,vibrate} from './game-feedback.mjs?_previewAsset=3';
-import {excavate,collectHaul,resultPile,cancelEffects,DIG_MS,MISS_MS} from './mine-haul-effects-v094.mjs?_previewAsset=3';
+import {mountShell} from './shell.mjs?_previewAsset=4';
+import {nextUncleared,stageTotal} from './campaign.mjs?_previewAsset=4';
+import {progressionOrder,stageOrderVersion} from './campaign-progression-v094.mjs?_previewAsset=4';
+import {row,column,touches} from './engine.mjs?_previewAsset=4';
+import {shiftDay,consecutiveDays} from './calendar.mjs?_previewAsset=4';
+import {byId,tiers,jstDay,dailyPuzzle,start,operate,autoCross,validSession,hintFor} from './session.mjs?_previewAsset=4';
+import {createGameAudio,motionEnabled,vibrate} from './game-feedback.mjs?_previewAsset=4';
+import {excavate,collectHaul,resultPile,cancelEffects,DIG_MS,MISS_MS} from './mine-haul-effects-v094.mjs?_previewAsset=4';
 
-import {practicePuzzle,practiceMark,practiceMiss,practiceSingle,createCoach,ruleDiagrams} from './tutorial.mjs?_previewAsset=3';
+import {practicePuzzle,practiceMark,practiceMiss,practiceSingle,createCoach,ruleDiagrams} from './tutorial.mjs?_previewAsset=4';
 
 const key='app017.mine.v1';
 const root=document.querySelector('#shell');

@@ -23,6 +23,11 @@
     return url;
   }
 
+  // Clear a completed attempt, but preserve a newer pending one.
+  try {
+    const recorded = Number(sessionStorage.getItem(storageKey));
+    if (recorded > 0 && recorded <= current) sessionStorage.removeItem(storageKey);
+  } catch {}
   if (attempt > 0 && current >= attempt) history.replaceState(history.state, '', cleanURL());
 
   function alreadyAttempted(build) {
@@ -32,10 +37,10 @@
   }
 
   let navigating = false;
-  function update(build) {
-    if (navigating || alreadyAttempted(build)) return;
+  function update(build, manual = false) {
+    if (navigating || !Number.isSafeInteger(build) || build <= current || (!manual && alreadyAttempted(build))) return;
     navigating = true;
-    try { sessionStorage.setItem(storageKey, String(build)); } catch {}
+    try { sessionStorage.setItem(storageKey, String(Math.max(Number(sessionStorage.getItem(storageKey)) || 0, build))); } catch {}
     const url = cleanURL();
     const separator = url.search ? '&' : '?';
     url.search += separator + '_previewBuild=' + build + '&_previewNonce=' + Date.now();
@@ -62,7 +67,7 @@
         element.addEventListener('click', action);
         return element;
       };
-      const apply = button('更新', () => update(next));
+      const apply = button('更新', () => update(next, true));
       const close = button('×', () => {
         dismissed = next;
         notice.remove();
@@ -72,7 +77,7 @@
     }
     const tried = alreadyAttempted(build);
     notice.firstChild.textContent = tried ? '更新版を読み込めませんでした' : '新しい試遊版があります';
-    notice.children[1].hidden = tried;
+    notice.children[1].textContent = tried ? '\u518d\u8a66\u884c' : '\u66f4\u65b0';
     if (!notice.isConnected) document.body.append(notice);
   }
 

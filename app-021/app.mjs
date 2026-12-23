@@ -1,5 +1,5 @@
-import bank from './bank.mjs?_previewAsset=2';
-import {blank,derive,deduction,isComplete,applyStroke,segment,localDate} from './engine.mjs?_previewAsset=2';
+import bank from './bank.mjs?_previewAsset=3';
+import {blank,derive,deduction,isComplete,applyStroke,segment,localDate} from './engine.mjs?_previewAsset=3';
 const root=document.querySelector('#app'),notice=document.querySelector('#notice');
 const key='app021.preview.v1';let state={version:1,progress:{},done:{},daily:{},last:null,coach:false};let pinching=null;let screen='home',current=null,mode=1,zoom=0,pan=false,stroke=null,hint=null,coachStep=-1,fromDaily=false,dailyDate=null,storageError=false;
 try{let raw=localStorage.getItem(key);if(raw){const s=JSON.parse(raw);if(s.version!==1||!s.progress||!s.done||!s.daily)throw Error('schema');state=s}}catch(e){storageError=true;try{localStorage.setItem(key+'.recovery.'+Date.now(),localStorage.getItem(key)||'')}catch{}}
