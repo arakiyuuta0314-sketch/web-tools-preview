@@ -10,12 +10,13 @@ const GoalGuide=(()=>{
     cell.dataset.goalValue=s.target;cell.setAttribute('aria-label','目標 '+s.target+'、現在 '+(r.board[s.targetIndex]||'空き'));
     const marker=document.createElement('span');marker.className='goalFrame';marker.dataset.goalIndex=s.targetIndex;marker.dataset.target=s.target;marker.setAttribute('aria-hidden','true');marker.style.gridColumn=(s.targetIndex%n+1)+' / span 1';marker.style.gridRow=(Math.floor(s.targetIndex/n)+1)+' / span 1';marker.innerHTML='<i class="goalPennant">'+flag+'</i>';board.append(marker);
   }
-  function intro(board,s){
+  function intro(board,s,remaining){
     skip();if(!s||!board)return;
     const tgt=s.targetIndex==null?document.querySelector('.goalValue'):board.querySelector('.goalFrame');if(!tgt)return;
-    const token=document.createElement('div');token.className='goalToken';token.setAttribute('aria-hidden','true');token.innerHTML='<i>'+flag+'</i><strong>'+s.target+'</strong><small>'+(s.targetIndex==null?'どこでも':'ゴール')+'</small>';
+    const token=document.createElement('div');token.className='goalToken';token.setAttribute('aria-hidden','true');const anywhere=s.targetIndex==null;
+    token.innerHTML='<span class="goalTokenLabel">'+(anywhere?'':'<i>'+flag+'</i>')+(anywhere?'\u3069\u3053\u3067\u3082\u4f5c\u308b':'\u91d1\u306e\u65d7\u3078')+'</span><strong>'+s.target+'</strong><small class="goalTokenMoves">\u3042\u3068 <b>'+remaining+'</b> \u624b</small>';
     const a=board.getBoundingClientRect(),z=tgt.getBoundingClientRect(),cx=a.left+a.width/2,cy=a.top+a.height/2;token.style.left=cx+'px';token.style.top=cy+'px';token.style.setProperty('--gx',(z.left+z.width/2-cx)+'px');token.style.setProperty('--gy',(z.top+z.height/2-cy)+'px');
-    token.style.setProperty('--gs',Math.min(.75,Math.max(.17,Math.min(z.width,z.height)/100))+'');document.body.append(token);
+    token.style.setProperty('--gs',Math.min(.75,Math.max(.17,Math.min(z.width,z.height)/160))+'');document.body.append(token);
     const still=!pref.fx||matchMedia('(prefers-reduced-motion: reduce)').matches,jobs=[];running={board,tgt,token,jobs};board.dataset.goalIntro='show';token.dataset.kind=s.targetIndex==null?'any':'cell';token.dataset.phase='show';
     const later=(ms,fn)=>jobs.push(setTimeout(()=>{if(running?.token!==token)return;if(!board.isConnected){skip();return}fn()},ms));
     const landing=()=>{board.dataset.goalIntro='land';token.dataset.phase='land';tgt.classList.add('goalLanding')};
