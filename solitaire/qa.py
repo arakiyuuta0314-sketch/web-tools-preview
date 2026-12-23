@@ -31,6 +31,28 @@ def test():
           for c in cols.locator('.playing').all():
             r=c.bounding_box();assert r['y']+r['height']<=controls['y']+1,(w,h,r,controls)
           assert controls['y']+controls['height']<=rect['y']+.5
+      # First regular deal: skippable guide overlays real elements without moving cards.
+      key='app023-solitaire-hiyori-v1'
+      snapshot=lambda: p.evaluate("k=>localStorage.getItem(k)",key)
+      fits();p.screenshot(path=str(Path(tempfile.gettempdir())/('app023-window-home-'+str(w)+'.png')))
+      hit(p,'full');hit(p,'count:3');p.locator('[data-act^="game:"]').first.click()
+      tour=p.locator('#board-tour');assert tour.is_visible();assert tour.locator('h2').inner_text()=='山札';before=snapshot()
+      tour.locator('.tour-skip').click();assert not tour.is_visible() and before==snapshot()
+      hit(p,'help');hit(p,'tour')
+      for title in ('山札','捨て札','場札','組札','ヒントと一手戻す'):
+        assert tour.is_visible() and tour.locator('h2').inner_text()==title
+        assert tour.locator('.rings rect').count()>=1;assert tour.locator('.tour-next').is_visible()
+        note=tour.locator('.tour-note').bounding_box()
+        assert note['x']>=0 and note['y']>=0 and note['x']+note['width']<=w+1 and note['y']+note['height']<=h+1
+        rects=[r.bounding_box() for r in tour.locator('.rings rect').all()]
+        assert all(note['y']+note['height']<=r['y']+1 or note['y']>=r['y']+r['height']-1 or note['x']+note['width']<=r['x']+1 or note['x']>=r['x']+r['width']-1 for r in rects), (w,h,title,note,rects)
+        if title=='場札':p.screenshot(path=str(Path(tempfile.gettempdir())/('app023-window-guide-'+str(w)+'.png')))
+        tour.locator('.tour-next').click()
+      assert before==snapshot() and not tour.is_visible();hit(p,'stock');oldhud=p.locator('.hud').inner_text()
+      p.screenshot(path=str(Path(tempfile.gettempdir())/('app023-window-play-'+str(w)+'.png')))
+      hit(p,'home');hit(p,'practice');p.locator('[data-src="tableau"][data-i="0"]').click();p.locator('[data-src="tableau"][data-i="1"]').click();assert p.locator('.window-bird').get_attribute('data-react')=='reveal'
+      hit(p,'home');fromhome=snapshot();hit(p,'help');hit(p,'tour');assert tour.is_visible();tour.locator('.tour-skip').click();assert fromhome==snapshot()
+      hit(p,'resume');assert oldhud==p.locator('.hud').inner_text() and not tour.is_visible();p.reload();hit(p,'resume');assert oldhud==p.locator('.hud').inner_text() and not tour.is_visible();hit(p,'home')
       fits();hit(p,'full');hit(p,'count:3');assert p.locator('#sheet').evaluate('e=>e.scrollHeight<=e.clientHeight+1')
       if p.locator('#jump option').count()>1:p.locator('#jump').select_option(index=1);hit(p,'prev')
       hit(p,'close');hit(p,'short');hit(p,'close');hit(p,'practice');fits()
