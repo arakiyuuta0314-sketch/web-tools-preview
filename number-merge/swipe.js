@@ -42,32 +42,36 @@ const Swipe=(()=>{
   function attach(board,showCoach){
     const b=r.board;
     const suggest=()=>r.mode==='tutorial'?'left':['left','up','right','down'].find(d=>E.slide(r.board,d).changed)||'left';
-    function prompt(t){hint(t);coach(board,r.board,suggest(),true);clearTimeout(hintTimer);hintTimer=setTimeout(()=>{if(stage?.board===board&&stage.mode==='coach'&&!showCoach)drop()},1750)}
+    function prompt(t){note=t;hint(t);coach(board,r.board,suggest(),true);clearTimeout(hintTimer);hintTimer=setTimeout(()=>{if(stage?.board===board&&stage.mode==='coach'&&!showCoach)drop()},1750)}
     if(showCoach){const d=suggest();hint(glyph[d]+' 盤面全体を'+ja[d]+'へひと払い。');coach(board,b,d)}
     function point(e){const dx=e.clientX-contact.x,dy=e.clientY-contact.y;return {d:Math.abs(dx)>=Math.abs(dy)?dx<0?'left':'right':dy<0?'up':'down',len:Math.max(Math.abs(dx),Math.abs(dy))}}
-    function track(e){if(!contact||e.pointerId!==contact.id)return;const {d,len}=point(e);if(len<5){if(stage?.mode==='drag')drop();hint('');return}
+    function track(e){if(!contact||e.pointerId!==contact.id)return;const {d,len}=point(e);if(len<5){if(stage?.mode==='drag')drop();hint(note);return}
       const s=stage?.dir===d&&stage.mode==='drag'?stage:make(board,b,d,'drag');
       board.dataset.ready=len>=18?'yes':'no';pose(s,Math.min(.50,.06+len/(board.clientWidth*.95)));
       const next=s.data.changed?(len>=18?'離すと確定':'もう少しスワイプ'):'この方向には動けません';
       const txt=glyph[d]+' '+next;if(document.querySelector('.msg').textContent!==txt)hint(txt);
     }
-    board.onpointerdown=e=>{if(busy||contact||overlay||r.end||!e.isPrimary||e.button!==0)return;const skippedGoal=GoalGuide.skip();clearHint();stopCoach();clearTimeout(hintTimer);contact={skippedGoal,id:e.pointerId,x:e.clientX,y:e.clientY};board.setPointerCapture(e.pointerId);hint('')};
+    board.onpointerdown=e=>{if(busy||contact||overlay||r.end||!e.isPrimary||e.button!==0)return;const skippedGoal=GoalGuide.skip();clearHint();stopCoach();clearTimeout(hintTimer);contact={skippedGoal,id:e.pointerId,x:e.clientX,y:e.clientY};board.setPointerCapture(e.pointerId);hint(note)};
     board.onpointermove=track;
-    board.onpointerup=e=>{if(!contact||e.pointerId!==contact.id)return;const {d,len}=point(e),skippedGoal=contact.skippedGoal;contact=null;delete board.dataset.ready;if(skippedGoal&&len<18){drop();if(showCoach)coach(board,b,suggest());hint('');return}if(len<18){drop();prompt('盤面全体をひと払い。');return}if(!E.slide(b,d).changed){drop();prompt(ja[d]+'には動けません。別の方向へひと払い。');return}move(d)};
+    board.onpointerup=e=>{if(!contact||e.pointerId!==contact.id)return;const {d,len}=point(e),skippedGoal=contact.skippedGoal;contact=null;delete board.dataset.ready;if(skippedGoal&&len<18){drop();if(showCoach)coach(board,b,suggest());hint(note);return}if(len<18){drop();prompt('盤面全体をひと払い。');return}if(!E.slide(b,d).changed){drop();prompt(ja[d]+'には動けません。別の方向へひと払い。');return}move(d)};
     board.onpointercancel=board.onlostpointercapture=e=>{if(!contact||contact.id!==e.pointerId)return;contact=null;drop();delete board.dataset.ready;prompt('操作を取り消しました。盤面をひと払い。')};
   }
   function lockControls(){document.querySelectorAll('section.play button').forEach(el=>{el.disabled=true})}
   async function run(old,dir,q,spawn,end){
-    const id=++stamp, wait=ms=>new Promise(res=>setTimeout(res,ms));busy=true;contact=null;stopCoach();clearTimeout(hintTimer);
+    const id=++stamp, wait=ms=>new Promise(res=>setTimeout(res,ms)),achievement=note;let commentary='';busy=true;contact=null;stopCoach();clearTimeout(hintTimer);
     const board=document.querySelector('#board'),s=stage?.mode==='drag'&&stage.dir===dir?stage:make(board,old,dir,'slide');
     lockControls();const fx=motion();s.mode='slide';board.dataset.phase='slide';delete board.dataset.ready;s.points.forEach(el=>el.remove());s.arrow.remove();
     s.actors.forEach(a=>{a.el.style.transition=fx?'transform '+duration.slide+'ms cubic-bezier(.22,.7,.24,1)':'none'});void s.layer.offsetWidth;pose(s,1);hint('');
     await wait(fx?duration.slide:0);if(id!==stamp)return;
+    // Commit the HUD at the same visual moment as the merge commentary.
+    const hud=document.querySelector('.goal');
+    if(hud){const values=hud.querySelectorAll('span b'),challenge=st();if(challenge){values[1].textContent=challenge.maxMoves-r.moves}else{values[0].textContent=[128,256,512,1024,2048].find(x=>x>Math.max(E.maxTile(r.board),r.peak))||'自己記録';values[1].textContent=r.score}}
+
     s.actors.forEach(a=>a.el.remove());
     for(const g of s.data.groups){const el=s.put(badge(g.v),g.to);if(g.from.length===2){el.classList.add('swMerged');el.dataset.merged=g.to;el.setAttribute('data-label','合体')}}
-    if(q.merges){board.dataset.phase='merge';const merges=s.data.groups.filter(g=>g.from.length===2);hint(merges.length===1?'合体！ '+merges[0].v/2+'＋'+merges[0].v/2+'＝'+merges[0].v:'合体！ '+merges.length+'組の数字が重なりました。');await wait(fx?duration.merge:80);if(id!==stamp)return}
-    if(spawn&&spawn.index>=0){board.dataset.phase='spawn';const el=s.put(badge(spawn.value),spawn.index);el.classList.add('swBorn');el.dataset.spawn=spawn.index;el.setAttribute('data-label','新');hint('');await wait(fx?duration.spawn:100);if(id!==stamp)return}
-    drop();play();if(end){busy=true;lockControls();const finalBoard=document.querySelector('#board');finalBoard.dataset.phase='hold';hint('');await wait(duration.hold);if(id!==stamp)return;busy=false;result()}else busy=false;
+    if(q.merges){board.dataset.phase='merge';const merges=s.data.groups.filter(g=>g.from.length===2);commentary=merges.length===1?'合体！ '+merges[0].v/2+'＋'+merges[0].v/2+'＝'+merges[0].v:'合体！ '+merges.length+'組の数字が重なりました。';hint(commentary);await wait(fx?duration.merge:80);if(id!==stamp)return}
+    if(spawn&&spawn.index>=0){board.dataset.phase='spawn';const el=s.put(badge(spawn.value),spawn.index);el.classList.add('swBorn');el.dataset.spawn=spawn.index;el.setAttribute('data-label','新');await wait(fx?duration.spawn:100);if(id!==stamp)return}
+    moveMarks=s.data.groups.filter(g=>g.from.length===2).map(g=>({index:g.to,kind:'merge'}));if(spawn&&spawn.index>=0)moveMarks.push({index:spawn.index,kind:'new'});note=end==='win'?'✦ 目標達成！':achievement||commentary;drop();play();if(end){busy=true;lockControls();const finalBoard=document.querySelector('#board');finalBoard.dataset.phase='hold';await wait(duration.hold);if(id!==stamp)return;busy=false;result()}else busy=false;
   }
   return {attach,run,reset,plan,duration,get busy(){return busy}};
 })();
