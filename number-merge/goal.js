@@ -1,7 +1,7 @@
 /* The goal is part of the board furniture, not a movable tile. */
 const GoalGuide=(()=>{
   const flag='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 21V3m1 1c4-3 8 3 13 0v10c-5 3-9-3-13 0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"/><path d="M7 5c3-2 7 2 11 .4V12c-4 2-8-2-11-.5z" fill="currentColor"/></svg>';
-  const time=Object.freeze({show:2200,fly:340,land:190});
+  const time=Object.freeze({show:1000,fly:340,land:190});
   let running=null;
   function skip(){if(!running)return false;const x=running;running=null;x.jobs.forEach(clearTimeout);x.token.remove();x.tgt.classList.remove('goalLanding');delete x.board.dataset.goalIntro;return true}
   function place(board,s){
