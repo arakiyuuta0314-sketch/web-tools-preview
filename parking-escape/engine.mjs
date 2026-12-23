@@ -1,0 +1,8 @@
+export const createState=L=>L.cars.map(c=>c.pos);
+export const isWon=(L,s)=>s[0]+L.cars[0].len===6;
+const cell=(c,x)=>c.axis==='h'?c.lane*6+x:x*6+c.lane;
+export function occupancy(L,s){const a=new Int8Array(36); a.fill(-1);for(let i=0;i<s.length;i++){let c=L.cars[i];for(let k=0;k<c.len;k++)a[cell(c,s[i]+k)]=i}return a}
+export function legalMoves(L,s){let a=occupancy(L,s),res=[];for(let i=0;i<s.length;i++){const c=L.cars[i],p=s[i];for(let x=p-1;x>=0&&a[cell(c,x)]===-1;x--)res.push({i,to:x});for(let x=p+1;x<=6-c.len&&a[cell(c,x+c.len-1)]===-1;x++)res.push({i,to:x})}return res}
+export function applyMove(L,s,m){if(!m||!Number.isInteger(m.i)||!Number.isInteger(m.to)||!legalMoves(L,s).some(x=>x.i===m.i&&x.to===m.to))return null;const n=s.slice();n[m.i]=m.to;return n}
+export const stateKey=s=>s.reduce((v,x)=>v*5+x,0);
+export function solve(L,s,maxNodes=100000){let states=[s.slice()],prev=[-1],moves=[null],seen=new Set([stateKey(s)]);for(let k=0;k<states.length;k++){if(isWon(L,states[k])){let ans=[];for(let j=k;j>0;j=prev[j])ans.push(moves[j]);ans.reverse();return {solution:ans,distance:ans.length,visited:states.length,complete:true}}for(const m of legalMoves(L,states[k])){let n=states[k].slice();n[m.i]=m.to;let key=stateKey(n);if(seen.has(key))continue;if(states.length>=maxNodes)return {solution:null,distance:null,visited:states.length,complete:false};seen.add(key);states.push(n);prev.push(k);moves.push(m)}}return {solution:null,distance:null,visited:states.length,complete:true}}
