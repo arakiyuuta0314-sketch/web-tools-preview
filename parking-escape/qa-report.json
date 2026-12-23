@@ -1,0 +1,96 @@
+{
+  "rows": [
+    {
+      "id": "tutorial",
+      "min": 2,
+      "meaningful": 1,
+      "choiceFree": 1,
+      "forced": 0,
+      "repeated": 0,
+      "empty": 32,
+      "uniqueOptimal": 1,
+      "reversalOnWitness": false,
+      "reversalRequiredAllShortest": false,
+      "states": 21
+    },
+    {
+      "id": "easy-pilot-1",
+      "min": 4,
+      "meaningful": 2,
+      "choiceFree": 2,
+      "forced": 0,
+      "repeated": 0,
+      "empty": 13,
+      "uniqueOptimal": 3,
+      "reversalOnWitness": false,
+      "reversalRequiredAllShortest": false,
+      "states": 3873
+    },
+    {
+      "id": "easy-pilot-2",
+      "min": 5,
+      "meaningful": 3,
+      "choiceFree": 2,
+      "forced": 0,
+      "repeated": 0,
+      "empty": 15,
+      "uniqueOptimal": 3,
+      "reversalOnWitness": false,
+      "reversalRequiredAllShortest": false,
+      "states": 1474
+    },
+    {
+      "id": "normal-pilot-1",
+      "min": 8,
+      "meaningful": 4,
+      "choiceFree": 4,
+      "forced": 0,
+      "repeated": 1,
+      "empty": 7,
+      "uniqueOptimal": 2,
+      "reversalOnWitness": true,
+      "reversalRequiredAllShortest": true,
+      "states": 605
+    },
+    {
+      "id": "normal-pilot-2",
+      "min": 11,
+      "meaningful": 5,
+      "choiceFree": 6,
+      "forced": 0,
+      "repeated": 4,
+      "empty": 13,
+      "uniqueOptimal": 5,
+      "reversalOnWitness": true,
+      "reversalRequiredAllShortest": true,
+      "states": 1423
+    },
+    {
+      "id": "hard-pilot-1",
+      "min": 14,
+      "meaningful": 10,
+      "choiceFree": 4,
+      "forced": 0,
+      "repeated": 5,
+      "empty": 14,
+      "uniqueOptimal": 2,
+      "reversalOnWitness": true,
+      "reversalRequiredAllShortest": true,
+      "states": 1983
+    },
+    {
+      "id": "hard-pilot-2",
+      "min": 15,
+      "meaningful": 11,
+      "choiceFree": 4,
+      "forced": 0,
+      "repeated": 6,
+      "empty": 14,
+      "uniqueOptimal": 7,
+      "reversalOnWitness": true,
+      "reversalRequiredAllShortest": true,
+      "states": 1647
+    }
+  ],
+  "method": "Independent swept grid legal moves, full connected graph, multi-source exact distances, monotonic shortest search, real engine solution replay. Forced steps count non-reverse distinct-car-direction groups <=1."
+}

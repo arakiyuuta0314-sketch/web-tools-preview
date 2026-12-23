@@ -254,6 +254,18 @@
       "url": "./solitaire/",
       "version": "Web試遊版 v0.9",
       "cta": "ゲームを開く"
+    },
+    {
+      "id": "parking-escape",
+      "name": "出口ガレージ（駐車場脱出パズル）",
+      "subtitle": "車をずらして、黄色い車を出口へ",
+      "emoji": "🚗",
+      "stage": "Webプレビュー",
+      "kind": "game",
+      "description": "練習1面＋やさしい・ふつう・むずかしい各2面の試作。前後スライドで1台脱出、最短手数・一手戻す・途中保存。",
+      "url": "./parking-escape/",
+      "version": "Web試遊版 v0.1",
+      "cta": "ゲームを開く"
     }
   ]
 }
