@@ -27,13 +27,16 @@ def layout(p,w,h):
   assert p.locator('.gate').evaluate("e=>getComputedStyle(e,'::before').writingMode==='vertical-rl' && getComputedStyle(e).pointerEvents==='none'")
 def drag(p,l,s,m,check_preview=False):
  i=m['i'];el=p.locator('.car[data-i="'+str(i)+'"]');r=el.bounding_box();a=p.locator('.arena').bounding_box();cell=a['width']/6;delta=(m['to']-s[i])*cell;h=l['cars'][i]['axis']=='h';x=r['x']+r['width']/2;y=r['y']+r['height']/2
+ if l['id']=='hard-pilot-2':
+  if h:x=r['x']+r['width']*.86
+  else:y=r['y']+r['height']*.86
  p.mouse.move(x,y);p.mouse.down();assert p.locator('.range').is_visible()
  p.mouse.move(x+(delta*.55 if h else 0),y+(0 if h else delta*.55),steps=4)
  if check_preview:assert p.locator('.snap-preview').is_visible() and abs((el.bounding_box()['x']-r['x']) if h else (el.bounding_box()['y']-r['y']))>cell*.2
  p.mouse.move(x+(delta if h else 0),y+(0 if h else delta),steps=4);p.mouse.up();s[i]=m['to']
 def start(p,l):
  if l['id']=='tutorial':hit(p,'tutorial')
- else:hit(p,'list');hit(p,'level:'+l['id'])
+ else:hit(p,'list');hit(p,'tier:'+l['difficulty']);hit(p,'level:'+l['id'])
 def solve_ui(p,l,w,h):
  start(p,l);layout(p,w,h);pos=[c['pos'] for c in l['cars']]
  assert len(state(p,l))==0
@@ -51,7 +54,10 @@ with sync_playwright() as w:
  b=w.chromium.launch(headless=True,executable_path=os.environ.get('CHROME_BIN',r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'))
  for width,height in [(320,568),(375,667),(390,844),(430,932),(1536,743)]:
   p=b.new_page(viewport={'width':width,'height':height});p.set_default_timeout(6000);errors=[];p.on('pageerror',lambda e:errors.append(str(e)));p.goto(url);p.locator('.home h1').wait_for();layout(p,width,height);p.screenshot(path=str(out/f'app025-home-{width}.png'))
-  hit(p,'list');layout(p,width,height);assert p.locator('.stages button').count()==6;hit(p,'home')
+  hit(p,'list');layout(p,width,height);
+  for d in ('easy','normal','hard'):
+   hit(p,'tier:'+d);layout(p,width,height);assert p.locator('.stages button').count()==6
+  hit(p,'home')
   hit(p,'tutorial');layout(p,width,height);p.screenshot(path=str(out/f'app025-tutorial-{width}.png'))
   m=cat['tutorial']['solution'][0];l=cat['tutorial'];pos=[c['pos'] for c in l['cars']];r=p.locator('.car[data-i="1"]').bounding_box();p.mouse.click(r['x']+r['width']/2,r['y']+r['height']/2);assert len(state(p,l))==0
   # wrong-axis, short drag, and cancel must not change the position
