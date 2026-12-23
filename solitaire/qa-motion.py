@@ -28,7 +28,7 @@ with sync_playwright() as w:
   assert motion and any('translate' in f.get('transform','') for a in motion for f in a['frames']),motion
   p.wait_for_timeout(250);assert db()['runs'][old]['state']['moves']==1
   p.screenshot(path=str(Path(__import__('tempfile').gettempdir())/f'app023-native-play-{width}.png'))
-  p.locator('[data-act=home]').click();p.locator('[data-act=quickshort]').click();assert db()['last']==old
+  p.locator('[data-act=home]').click();p.locator('[data-act=quickpilot]').click();assert db()['last']==old
   p.locator('[data-act=home]').click();p.locator('[data-act=daily]').click();assert db()['last']==old
   p.locator('[data-act=stock]').click();assert db()['last'].startswith('day:')
   p.locator('[data-act=home]').click();p.locator('[data-act=more]').click();p.locator('#sheet [data-act=full]').click();p.locator('[data-act="count:3"]').click();p.locator('[data-act^="game:"]').first.click()
@@ -78,7 +78,9 @@ with sync_playwright() as w:
  p.locator('[data-act=undo]').click();assert p.locator('[data-src=waste]').count()==0;assert p.locator('body > .playing[aria-hidden=true]').count()==1
  p.wait_for_timeout(230);assert p.locator('body > .playing[aria-hidden=true]').count()==0
  p.locator('[data-act=home]').click();p.locator('[data-act=practice]').click()
- def move(src,des):p.locator(src).click();p.locator(des).click()
+ def move(src,des):
+  before=p.locator('.hud').inner_text();p.locator(src).click();
+  if p.locator('.hud').inner_text()==before:p.locator(des).click()
  move('[data-src="tableau"][data-i="0"]','[data-src="tableau"][data-i="1"]')
  p.wait_for_timeout(330)
  # mouse drag cancel returns both cards, no save change
@@ -90,10 +92,10 @@ with sync_playwright() as w:
   p.locator('[data-act=stock]').click();move('[data-src="waste"]','[data-zone="foundation"][data-index="3"]')
  for f,i in [(0,1),(0,0),(1,1)]:
   move('[data-src="tableau"][data-i="'+str(i)+'"]:last-child','[data-zone="foundation"][data-index="'+str(f)+'"]')
- assert p.locator('.tableau > div[aria-hidden=true] i').count()==18
+ assert p.locator('.tableau > div[aria-hidden=true] i').count()==36
  assert not p.locator('#sheet').is_visible()
  p.locator('#sheet[open]').wait_for()
- print('card undo/cancel + all 18 celebration particles + delayed result pass')
+ print('card undo/cancel + all 36 celebration particles + delayed result pass')
  assert not errors,errors
  b.close()
 s.shutdown()

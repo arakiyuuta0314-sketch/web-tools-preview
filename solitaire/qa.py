@@ -53,7 +53,7 @@ def test():
       assert before==snapshot() and not tour.is_visible();hit(p,'stock');oldhud=p.locator('.hud').inner_text()
       p.screenshot(path=str(Path(tempfile.gettempdir())/('app023-window-play-'+str(w)+'.png')))
       hit(p,'home');hit(p,'practice');p.locator('[data-src="tableau"][data-i="0"]').click();p.locator('[data-src="tableau"][data-i="1"]').click();assert p.locator('.window-bird').get_attribute('data-react')=='reveal'
-      hit(p,'home');just_before=snapshot();last_id=p.evaluate("k=>JSON.parse(localStorage.getItem(k)).last",key);hit(p,'quickshort');assert p.evaluate("k=>JSON.parse(localStorage.getItem(k)).last",key)==last_id;hit(p,'home');fromhome=snapshot();hit(p,'help');hit(p,'tour');assert tour.is_visible();tour.locator('.tour-skip').click();assert fromhome==snapshot()
+      hit(p,'home');just_before=snapshot();last_id=p.evaluate("k=>JSON.parse(localStorage.getItem(k)).last",key);hit(p,'quickpilot');assert p.evaluate("k=>JSON.parse(localStorage.getItem(k)).last",key)==last_id;hit(p,'home');fromhome=snapshot();hit(p,'help');hit(p,'tour');assert tour.is_visible();tour.locator('.tour-skip').click();assert fromhome==snapshot()
       hit(p,'resume');assert oldhud==p.locator('.hud').inner_text() and not tour.is_visible();p.reload();hit(p,'resume');assert oldhud==p.locator('.hud').inner_text() and not tour.is_visible();hit(p,'home')
       fits();hit(p,'full');hit(p,'count:3');assert p.locator('#sheet').evaluate('e=>e.scrollHeight<=e.clientHeight+1')
       if p.locator('#jump option').count()>1:p.locator('#jump').select_option(index=1);hit(p,'prev')
@@ -65,7 +65,8 @@ def test():
       hit(p,'hint');assert '裏札' in p.locator('#notice').inner_text()
       p.locator('[data-src="tableau"][data-i="0"]').drag_to(p.locator('[data-src="tableau"][data-i="1"]'));p.wait_for_timeout(400)
       def move(src,des):
-        p.locator(src).click();p.locator(des).click()
+        before=p.locator('.hud').inner_text();p.locator(src).click();
+        if p.locator('.hud').inner_text()==before:p.locator(des).click()
       for _ in range(2):
         hit(p,'stock');move('[data-src="waste"]','[data-zone="foundation"][data-index="3"]')
       for f,i in [(0,1),(0,0),(1,1)]:
