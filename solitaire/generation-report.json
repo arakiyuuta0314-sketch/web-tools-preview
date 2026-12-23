@@ -1,0 +1,82 @@
+[
+  {
+    "drawCount": 1,
+    "attempted": 237,
+    "solved": 91,
+    "first10": 3,
+    "chosen": 50,
+    "nodes": 61924,
+    "milliseconds": 1010,
+    "similarCandidateWindowsRejected": 4,
+    "shortRanges": {
+      "length": [
+        9,
+        31
+      ],
+      "meaningful": [
+        3,
+        8
+      ],
+      "choices": [
+        2,
+        10
+      ],
+      "exposes": [
+        0,
+        4
+      ],
+      "columns": [
+        0,
+        5
+      ],
+      "access": [
+        0,
+        8
+      ],
+      "draws": [
+        0,
+        5
+      ]
+    }
+  },
+  {
+    "drawCount": 3,
+    "attempted": 599,
+    "solved": 81,
+    "first10": 1,
+    "chosen": 50,
+    "nodes": 175705,
+    "milliseconds": 3038,
+    "similarCandidateWindowsRejected": 3,
+    "shortRanges": {
+      "length": [
+        13,
+        32
+      ],
+      "meaningful": [
+        3,
+        8
+      ],
+      "choices": [
+        3,
+        9
+      ],
+      "exposes": [
+        0,
+        4
+      ],
+      "columns": [
+        0,
+        4
+      ],
+      "access": [
+        0,
+        6
+      ],
+      "draws": [
+        0,
+        2
+      ]
+    }
+  }
+]
