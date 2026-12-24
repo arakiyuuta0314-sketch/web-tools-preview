@@ -64,10 +64,25 @@ with sync_playwright() as w:
  p.wait_for_timeout(160);assert c.evaluate("e=>getComputedStyle(e).transform")== 'none'
  assert p.locator('.gate.open').is_visible()
  pos=[l['cars'][0]['pos'],m['to']]
- drag(p,l,pos,l['solution'][1]);p.wait_for_timeout(90)
- assert p.locator('.exitcar').count()==1 and p.locator('.exit-path.departing').is_visible()
- assert p.locator('.exitcar').evaluate('e=>{const a=e.parentElement.getBoundingClientRect();const r=e.getBoundingClientRect();return r.x>a.x+a.width*4/6 && r.x<a.right}')
- p.locator('#sheet[open]').wait_for()
- print('fractional snap 125ms, live move count, green exit lane and intermediate exit position PASS')
+ m=l['solution'][1];car=p.locator('.car[data-i="0"]');r=car.bounding_box();x=r['x']+r['width']*.86;y=r['y']+r['height']/2;delta=(m['to']-pos[0])*cell
+ def reach(q):p.mouse.move(x+delta*q,y,steps=5)
+ # No auto launch, count, or completion before release even at exit.
+ p.mouse.move(x,y);p.mouse.down();reach(.9)
+ assert car.evaluate('e=>{const a=e.parentElement.getBoundingClientRect();const r=e.getBoundingClientRect();return r.x>a.x+a.width*4/6 && r.x<a.right}')
+ assert p.locator('#moves').inner_text()=='1' and not p.locator('#sheet[open]').count()
+ p.screenshot(path=str(out/'app025-b5-crossing-390.png'))
+ p.mouse.up();assert p.locator('#moves').inner_text()=='1';p.wait_for_timeout(180)
+ assert abs(car.bounding_box()['x']-r['x'])<1
+ # Full exit, then pull back: no hidden clear or extra move.
+ p.mouse.move(x,y);p.mouse.down();reach(1)
+ assert car.evaluate('e=>e.getBoundingClientRect().x>=e.parentElement.getBoundingClientRect().right-.5')
+ assert p.locator('#moves').inner_text()=='1' and not p.locator('#sheet[open]').count()
+ reach(0);p.mouse.up();assert p.locator('#moves').inner_text()=='1'
+ # Full exit and release: one committed move, no second drag.
+ p.wait_for_timeout(180);p.mouse.move(x,y);p.mouse.down();reach(1)
+ assert p.locator('#moves').inner_text()=='1'
+ p.mouse.up();assert p.locator('#moves').inner_text()=='2'
+ p.locator('#sheet[open]').wait_for();assert getdb(p)['wins'][l['id']]==2
+ print('snap 125ms; crossing during held drag; partial release and full-exit retreat cancel; one release one move PASS')
  b.close()
 s.shutdown()
