@@ -9,7 +9,7 @@
     470px
   );
   aspect-ratio: 1;
-  background: #444744 url("./asphalt.svg?_previewAsset=8") repeat;
+  background: #444744 url("./asphalt.svg?_previewAsset=9") repeat;
   border-radius: 1px;
   box-shadow:
     0 0 0 3px #c9c6b8,
@@ -492,7 +492,7 @@ h1 span {
 .hero {
   position: absolute;
   inset: 12% 0 34%;
-  background: url(garage.webp) center 52% / cover no-repeat;
+  background: url("./garage.webp?_previewAsset=9") center 52% / cover no-repeat;
   mask-image: linear-gradient(transparent, #000 25%, #000 74%, transparent);
 }
 .hero:after {
@@ -683,7 +683,7 @@ h2 {
   border-radius: 5px;
   background:
     linear-gradient(120deg, #b7eeff24, transparent 56%, #08112042),
-    url(asphalt.svg), var(--floor);
+    url("./asphalt.svg?_previewAsset=9"), var(--floor);
   box-shadow:
     0 0 0 2px #bbcdd9,
     0 0 0 6px #4e6681,
