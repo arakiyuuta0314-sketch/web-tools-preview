@@ -65,7 +65,7 @@ with sync_playwright() as w:
   ts(xx,yy);tm(xx,yy+(m['to']-l['cars'][1]['pos'])*cell);end();assert p.locator('#moves').inner_text()=='1'
   assert p.locator('.gate.open').is_visible()
   delta=(l['solution'][1]['to']-l['cars'][0]['pos'])*cell
-  ts(x,y);tm(x+delta*2/3,y);end();assert p.locator('#moves').inner_text()=='1';p.wait_for_timeout(160)
+  ts(x,y);tm(x+delta*2/3,y);p.wait_for_timeout(180);end();assert p.locator('#moves').inner_text()=='1';p.wait_for_timeout(160)
   ts(x,y);tm(x+delta,y);end('touchCancel');assert p.locator('#moves').inner_text()=='1'
   p.wait_for_timeout(160)
   ts(x,y);tm(x+delta*.9,y);p.wait_for_timeout(60)
