@@ -34,3 +34,9 @@ When the yellow car has a clear route, any rightward drag that does not fully ex
 - Flick carries the car from the live release position through the open gate with a 180-360 ms acceleration, then a gate light and 460 ms exit stamp (tap to skip) transition to the ticket. Full held drag remains direct and the same one move. Reduced-motion respected.
 - qa-flick.py: 30 px emulated touch at 320/390/430, actual browser mouse, blocked/tap/short/diagonal/slow/held/return/cancel, motion frame, stamp, skip, and shortest two moves. Updated existing partial-release tests to hold deliberately before release.
 - B1 design: concrete grain/light cones, directional hero lighting, vehicle highlight, enamel signage, asphalt frame, tactile controls, receipt and matching icon. Actual home/list/play/gate/exit/result images at 320/390/1536; 180/192/512 icon renders. qa.py covers 19 existing shortest paths at 320 and 390 plus representative other viewports. Real iPhone feel remains unverified.
+
+## Build 8 (v0.8) — 出口ガレージ
+- 既存の練習1面と通常18面、engine.mjs、保存キー exitgarage-preview-v1、出庫判定を維持。星は通常面の wins と最短手数から算出。最短なら3、最短+2まで2、その他のクリアは1。練習は対象外。
+- 効果音と振動の設定は同じ保存データの任意項目 sound / haptic。Webの振動は対応端末のみ。iOSの触覚はネイティブ実機で別途確認する。
+- 右上の操作ボタンを廃止。右端の出口、下部50pxバナー、戻す・リセット、短い画面での上部ボタンの位置を確認。3テーマの駐車場、開通、出庫、星、再挑戦、軽減モーションを確認対象とする。
+- qa.py は全体回帰用、qa-flick.py はフリック・取消用。CHROME_BIN に Chromium の実行ファイルを指定。旧版から再開するときは同一オリジンのまま更新する。

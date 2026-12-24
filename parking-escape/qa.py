@@ -22,7 +22,8 @@ def layout(p,w,h):
    r=loc.bounding_box();assert r['y']>=0 and r['x']>=0 and r['x']+r['width']<=w+.5 and r['y']+r['height']<=ad['y']+.5,(w,h,a,r,ad)
  if p.locator('.arena').count():
   a=p.locator('.arena').bounding_box();c=p.locator('.controls').bounding_box();assert a['y']+a['height']<=c['y'],(a,c)
-  assert p.locator('.goal').inner_text().find('出口')>=0
+  assert p.locator('#blockers').count()==1 and '最短' in p.locator('.goal').inner_text()
+  assert p.locator('.toolbar').bounding_box()['y']>=0
   g=p.locator('.gate').bounding_box();assert g['x']>=a['x']+a['width']-2 and g['x']+g['width']<=w+.5,(w,g,a)
   assert p.locator('.gate').evaluate("e=>getComputedStyle(e,'::before').writingMode==='vertical-rl' && getComputedStyle(e).pointerEvents==='none'")
 def drag(p,l,s,m,check_preview=False):

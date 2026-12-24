@@ -22,7 +22,7 @@ def layout(p,w,h):
    r=loc.bounding_box();assert r['y']>=0 and r['x']>=0 and r['x']+r['width']<=w+.5 and r['y']+r['height']<=ad['y']+.5,(w,h,a,r,ad)
  if p.locator('.arena').count():
   a=p.locator('.arena').bounding_box();c=p.locator('.controls').bounding_box();assert a['y']+a['height']<=c['y'],(a,c)
-  assert p.locator('.goal').inner_text().find('出口')>=0
+  assert p.locator('#blockers').count()==1 and p.locator('.goal').inner_text().find('最短')>=0
   g=p.locator('.gate').bounding_box();assert g['x']>=a['x']+a['width']-2 and g['x']+g['width']<=w+.5,(w,g,a)
   assert p.locator('.gate').evaluate("e=>getComputedStyle(e,'::before').writingMode==='vertical-rl' && getComputedStyle(e).pointerEvents==='none'")
 def drag(p,l,s,m,check_preview=False):
@@ -83,8 +83,8 @@ with sync_playwright() as w:
   assert p.locator('.exitcar').count()==1 and p.locator('.arena.departure').count()==1
   p.wait_for_timeout(70)
   assert p.locator('.exitcar').evaluate('e=>{const r=e.getBoundingClientRect(),a=e.parentElement.getBoundingClientRect();return r.x>a.x && r.x<a.right}')
-  p.screenshot(path=str(out/f'app025-b7-flick-{width}.png'))
-  p.locator('.exit-celebrate').wait_for();p.screenshot(path=str(out/f'app025-b7-stamp-{width}.png'))
+  p.screenshot(path=str(out/f'app025-b8-flick-{width}.png'))
+  p.locator('.exit-celebrate').wait_for();p.screenshot(path=str(out/f'app025-b8-stamp-{width}.png'))
   if width==390:hit(p,'skip-exit')
   p.locator('#sheet[open]').wait_for();p.wait_for_timeout(260);assert getdb(p)['wins'][l['id']]==2;layout(p,width,height)
   print(width,'blocked/tap/short/diagonal/hold/return/cancel; light 30px flick; acceleration and stamp; exact 2 moves PASS')
