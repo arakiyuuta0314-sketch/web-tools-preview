@@ -71,12 +71,12 @@ with sync_playwright() as w:
  assert car.evaluate('e=>{const a=e.parentElement.getBoundingClientRect();const r=e.getBoundingClientRect();return r.x>a.x+a.width*4/6 && r.x<a.right}')
  assert p.locator('#moves').inner_text()=='1' and not p.locator('#sheet[open]').count()
  p.screenshot(path=str(out/'app025-b5-crossing-390.png'))
- p.mouse.up();assert p.locator('#moves').inner_text()=='1';p.wait_for_timeout(180)
+ p.wait_for_timeout(180);p.mouse.up();assert p.locator('#moves').inner_text()=='1';p.wait_for_timeout(180)
  assert abs(car.bounding_box()['x']-r['x'])<1
  # At the exact two-cell in-board stop (before the gate), no partial commit.
  p.mouse.move(x,y);p.mouse.down();reach(2/3)
  assert '送り出そう' in p.locator('#status').inner_text()
- p.mouse.up();assert p.locator('#moves').inner_text()=='1';p.wait_for_timeout(180)
+ p.wait_for_timeout(180);p.mouse.up();assert p.locator('#moves').inner_text()=='1';p.wait_for_timeout(180)
  assert abs(car.bounding_box()['x']-r['x'])<1
  # Full exit, then pull back: no hidden clear or extra move.
  p.mouse.move(x,y);p.mouse.down();reach(1)

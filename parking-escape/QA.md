@@ -28,3 +28,9 @@ APP-025-20261224-01。練習1面と易・普・難各6面。初版7面は独立�
 
 ## Build 6: cancel ALL partial open-route right drags
 When the yellow car has a clear route, any rightward drag that does not fully exit is uncommitted, including a release entirely inside the board. Leftward movement and all other car movement retain their normal rules. The shortest solution is unchanged: a clear route can always be ended in one exit move, so a shortest path never requires a partial rightward move after opening. Mouse and emulated touch tests explicitly include the two-cell in-board release.
+
+## Build 7: light exit flick and B1 polish
+- Open-route goal rightward release may commit the existing single exit move either after full crossing or as a deliberate flick: net right displacement >= max(18 CSS px, 0.34 cell), dominant horizontal direction 1.5:1, recent right movement >= max(9 px, 0.16 cell), recent speed >= 0.22 px/ms and last movement within 95 ms. Slow/held/short/diagonal/canceled gestures remain uncommitted. No change to engine, catalog, normal drag or storage.
+- Flick carries the car from the live release position through the open gate with a 180-360 ms acceleration, then a gate light and 460 ms exit stamp (tap to skip) transition to the ticket. Full held drag remains direct and the same one move. Reduced-motion respected.
+- qa-flick.py: 30 px emulated touch at 320/390/430, actual browser mouse, blocked/tap/short/diagonal/slow/held/return/cancel, motion frame, stamp, skip, and shortest two moves. Updated existing partial-release tests to hold deliberately before release.
+- B1 design: concrete grain/light cones, directional hero lighting, vehicle highlight, enamel signage, asphalt frame, tactile controls, receipt and matching icon. Actual home/list/play/gate/exit/result images at 320/390/1536; 180/192/512 icon renders. qa.py covers 19 existing shortest paths at 320 and 390 plus representative other viewports. Real iPhone feel remains unverified.

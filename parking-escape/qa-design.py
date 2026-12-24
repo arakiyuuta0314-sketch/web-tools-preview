@@ -54,9 +54,9 @@ def solve_ui(p,l,w,h):
 with sync_playwright() as w:
  b=w.chromium.launch(headless=True,executable_path=os.environ.get('CHROME_BIN',r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'))
  for width,height in [(320,568),(390,844),(1536,743)]:
-  p=b.new_page(viewport={'width':width,'height':height});p.goto(url);p.locator('.home h1').wait_for();layout(p,width,height);p.screenshot(path=str(out/f'app025-b4-home-{width}.png'));hit(p,'list');hit(p,'tier:hard');layout(p,width,height);p.screenshot(path=str(out/f'app025-b4-list-{width}.png'));hit(p,'level:hard-pilot-5-r2');layout(p,width,height);p.screenshot(path=str(out/f'app025-b4-play-{width}.png'));hit(p,'home')
+  p=b.new_page(viewport={'width':width,'height':height});p.goto(url);p.locator('.home h1').wait_for();layout(p,width,height);p.screenshot(path=str(out/f'app025-b7-home-{width}.png'));hit(p,'list');hit(p,'tier:hard');layout(p,width,height);p.screenshot(path=str(out/f'app025-b7-list-{width}.png'));hit(p,'level:hard-pilot-5-r2');layout(p,width,height);p.screenshot(path=str(out/f'app025-b7-play-{width}.png'));hit(p,'home')
   hit(p,'tutorial');l=cat['tutorial'];pos=[c['pos'] for c in l['cars']]
-  drag(p,l,pos,l['solution'][0]);p.screenshot(path=str(out/f'app025-b4-gate-{width}.png'));drag(p,l,pos,l['solution'][1]);p.wait_for_timeout(120);p.screenshot(path=str(out/f'app025-b4-exit-{width}.png'));p.locator('#sheet[open]').wait_for();p.screenshot(path=str(out/f'app025-b4-result-{width}.png'));p.close();print(width,'screens and exit stages PASS')
+  drag(p,l,pos,l['solution'][0]);p.screenshot(path=str(out/f'app025-b7-gate-{width}.png'));drag(p,l,pos,l['solution'][1]);p.wait_for_timeout(120);p.screenshot(path=str(out/f'app025-b7-exit-{width}.png'));p.locator('#sheet[open]').wait_for();p.wait_for_timeout(290);p.screenshot(path=str(out/f'app025-b7-result-{width}.png'));p.close();print(width,'screens and exit stages PASS')
  for size in [180,192,512]:
   p=b.new_page(viewport={'width':size,'height':size});icon=(root/'parking-escape/icon.svg').read_text(encoding='utf-8');p.set_content('<style>html,body{margin:0;width:100%;height:100%;background:transparent}svg{display:block;width:100%;height:100%}</style>'+icon);p.screenshot(path=str(root/f'parking-escape/icon-{size}.png'),omit_background=True);p.close()
  b.close()
