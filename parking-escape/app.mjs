@@ -5,7 +5,7 @@ import {
   isWon,
   occupancy,
   solve,
-} from "./engine.mjs?_previewAsset=8";
+} from "./engine.mjs?_previewAsset=9";
 const $ = (s) => document.querySelector(s),
   screen = $("#screen"),
   sheet = $("#sheet"),
@@ -23,7 +23,7 @@ const btn = (a, t, cls = "") =>
   '<button class="' + cls + '" data-act="' + a + '">' + t + "</button>";
 let cat;
 try {
-  const r = await fetch("./catalog.json?_previewAsset=8");
+  const r = await fetch("./catalog.json?_previewAsset=9");
   if (!r.ok) throw Error();
   cat = await r.json();
   if (!cat.tutorial || !Array.isArray(cat.levels)) throw Error();
@@ -118,7 +118,7 @@ function unlock() {
     if (!audio) {
       audio = new AudioContext();
       for (const id of ["snap", "win"])
-        fetch("./" + id + ".mp3")
+        fetch(id === "snap" ? "./snap.mp3?_previewAsset=9" : "./win.mp3?_previewAsset=9")
           .then((r) => r.arrayBuffer())
           .then((b) => audio.decodeAudioData(b))
           .then((c) => (clips[id] = c))
