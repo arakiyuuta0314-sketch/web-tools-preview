@@ -228,7 +228,7 @@
       "kind": "game",
       "description": "絵札3枚をそろえるタイル合わせ。通常600面（各難易度200面）＋デイリー31面、難易度別5〜7枠、Undo対応。",
       "url": "./tile-match/",
-      "version": "Web試遊版 v0.8",
+      "version": "Web試遊版 v0.9",
       "cta": "ゲームを開く"
     },
     {
@@ -240,7 +240,7 @@
       "kind": "game",
       "description": "短手数チャレンジ24面・日替わり31面・クラシック。スワイプと矢印、Undo、再挑戦、途中保存に対応。",
       "url": "./number-merge/",
-      "version": "Web試遊版 v0.15",
+      "version": "Web試遊版 v0.16",
       "cta": "ゲームを開く"
     },
     {
