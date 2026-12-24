@@ -1,6 +1,6 @@
 /* View-only motion controller. All rules and scoring remain in MergePuzzle. */
 const Swipe=(()=>{
-  const duration=Object.freeze({slide:235,merge:185,spawn:200,hold:340});
+  const duration=Object.freeze({slide:165,merge:185,spawn:115,hold:340});
   const colors=['','#d5eee1','#a8e4dc','#ffd693','#ffb58f','#eab0c2','#b4c8f6','#c6b5ed','#9cdce9','#e7df93','#ffc974','#ffd77c'];
   const glyph={left:'←',right:'→',up:'↑',down:'↓'}, ja={left:'左',right:'右',up:'上',down:'下'};
   let busy=false,stamp=0,contact=null,stage=null,hintTimer=0,demoTimer=0;
@@ -72,7 +72,9 @@ const Swipe=(()=>{
     if(q.merges){board.dataset.phase='merge';const merges=s.data.groups.filter(g=>g.from.length===2);commentary=merges.length===1?'合体！ '+merges[0].v/2+'＋'+merges[0].v/2+'＝'+merges[0].v:'合体！ '+merges.length+'組の数字が重なりました。';hint(commentary);await wait(fx?duration.merge:80);if(id!==stamp)return}
     if(spawn&&spawn.index>=0){board.dataset.phase='spawn';const el=s.put(badge(spawn.value),spawn.index);el.classList.add('swBorn');el.dataset.spawn=spawn.index;el.setAttribute('data-label','新');await wait(fx?duration.spawn:100);if(id!==stamp)return}
     moveMarks=s.data.groups.filter(g=>g.from.length===2).map(g=>({index:g.to,kind:'merge'}));if(spawn&&spawn.index>=0)moveMarks.push({index:spawn.index,kind:'new'});note=end==='win'?'✦ 目標達成！':achievement||commentary;drop();play();if(end){busy=true;lockControls();const finalBoard=document.querySelector('#board');finalBoard.dataset.phase='hold';
- if(end==='win'&&fx){const target=st(),idx=target.targetIndex??r.board.findIndex(v=>v===target.target);finalBoard.querySelectorAll('.cell')[idx]?.classList.add('routeArrivalCell');const mark=document.createElement('b');mark.className='routeArrival';mark.setAttribute('aria-hidden','true');mark.innerHTML=(target.targetIndex==null?'完成！':'到着！')+' '+target.target+'<small>タップで結果へ</small>';finalBoard.append(mark);await Promise.race([wait(560),new Promise(resolve=>finalBoard.addEventListener('click',resolve,{once:true}))]);}
+ if(end==='win'&&fx){const target=st(),idx=target.targetIndex??r.board.findIndex(v=>v===target.target);finalBoard.querySelectorAll('.cell')[idx]?.classList.add('routeArrivalCell');const mark=document.createElement('b');mark.className='routeArrival';
+ const row=Math.floor(idx/target.size);
+ mark.style.setProperty('--stampY',row<target.size/2?'76%':'24%');mark.setAttribute('aria-hidden','true');mark.innerHTML=(target.targetIndex==null?'完成！':'到着！')+' '+target.target+'<small>タップで結果へ</small>';finalBoard.append(mark);await Promise.race([wait(680),new Promise(resolve=>finalBoard.addEventListener('click',resolve,{once:true}))]);}
  else await wait(fx?duration.hold:60);
  if(id!==stamp)return;busy=false;result()
  }else busy=false;
