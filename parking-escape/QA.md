@@ -19,3 +19,9 @@ APP-025-20261224-01。練習1面と易・普・難各6面。初版7面は独立�
 - 自作SVG・CSSのみ、外部素材／有料素材なし。PWAアイコンPNGを全サイズ更新。差し替え前の全19面、エンジン、保存仕様、進捗判定、ドラッグ手数・Undoを保持。
 - ドラッグ中の座標追従・着地予告を維持し、スナップの残距離を短い動きで着地、開通時の光、車の出口への加速移動・光るレーン、減速モード配慮を追加。
 - 画面合格条件：素材・配色・文字・構図・アイコン・選択操作・達成演出が題材固有。共通基盤は機能のみ。320px含む1画面、PiP、下部広告のみ、視認性維持。qa-design.pyでホーム、プレイ、選択、開通、走行途中、結果の実描画とアイコン生成。最終試遊前にミューズのデザイン方向確認を受ける。
+
+## Build 5: one continuous exit drag
+- A clear route allows the goal car to cross the threshold while the pointer remains down. The last cell maps continuously to the outside, allowing a full exit from a phone-sized screen (even a grab near the front). No automatic exit animation begins after release.
+- The engine's existing terminal move (goal position 4) represents the full exit. A completed release commits exactly that single move; a partial crossing or pointer cancellation restores the prior position, and returning to the origin never commits. Other cars and blocked goal moves use the original swept collision rules. Catalog, solver, legal moves and storage schema unchanged.
+- qa-motion.py checks live exit geometry before release, partial release, return after crossing, and the two-move tutorial. qa-exit-touch.py checks blocked drag, cancellation and full exit at 320/390/430 widths with emulated touch from the nose of the car. qa.py replays all 19 existing solutions at 320/390 and representative solutions at 375/430/1536. Native iPhone feel remains for user trial.
+- Solid toolbar eliminates light/title overlap, CSS SVG masks replace font-dependent control marks, exit plaque enlarged within viewport.
