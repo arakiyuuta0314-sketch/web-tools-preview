@@ -1,7 +1,7 @@
 /* A fixed foreground frame remains legible above all preview/merge/spawn actors. */
 .cell.dest{outline:0;box-shadow:inset 0 0 0 2px #a07438}
 .cell.dest:after{content:none}
-.cell.dest:not(.full)::before{content:attr(data-goal-value);font-size:.76em;font-weight:800;color:#e6ca84;opacity:.53;line-height:1}
+.cell.dest:not(.full)::before{content:"目標 " attr(data-goal-value);font-size:.46em;font-weight:800;color:#f4dfa3;opacity:.80;line-height:1}
 .goalFrame{position:absolute;inset:0;z-index:8;pointer-events:none;border:3px solid #ffcd55;border-radius:clamp(5px,2vw,12px);box-shadow:inset 0 0 0 1px #795016,0 0 0 1px #513a1b,0 0 7px #ffd06d75}
 .goalPennant{position:absolute;left:-2px;top:-2px;border-radius:3px 0 6px 0;background:#ffda71;color:#47310e;width:clamp(13px,calc(var(--sz) / var(--n) * .29),23px);height:clamp(13px,calc(var(--sz) / var(--n) * .29),23px);display:grid;place-items:center;box-shadow:1px 1px 1px #523d1a70}
 .goalPennant svg{width:90%;height:90%}
