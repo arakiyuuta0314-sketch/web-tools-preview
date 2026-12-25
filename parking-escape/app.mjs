@@ -5,7 +5,7 @@ import {
   isWon,
   occupancy,
   solve,
-} from "./engine.mjs?_previewAsset=9";
+} from "./engine.mjs?_previewAsset=10";
 const $ = (s) => document.querySelector(s),
   screen = $("#screen"),
   sheet = $("#sheet"),
@@ -23,7 +23,7 @@ const btn = (a, t, cls = "") =>
   '<button class="' + cls + '" data-act="' + a + '">' + t + "</button>";
 let cat;
 try {
-  const r = await fetch("./catalog.json?_previewAsset=9");
+  const r = await fetch("./catalog.json?_previewAsset=10");
   if (!r.ok) throw Error();
   cat = await r.json();
   if (!cat.tutorial || !Array.isArray(cat.levels)) throw Error();
@@ -109,8 +109,22 @@ const stars = (n) =>
     .join("") +
   "</span>";
 const total = (ls) => ls.reduce((a, l) => a + rating(l), 0);
+const pageSize = 6,
+  selectedPage = { easy: 0, normal: 0, hard: 0 };
 let selectedTier = "easy",
   audio;
+function progressBars() {
+  return Object.keys(tier).map(d => {
+    const ls = levels.filter(l => l.difficulty === d);
+    return Array.from({length: 6}, (_, i) => {
+      const part = ls.slice(Math.floor(i*ls.length/6), Math.floor((i+1)*ls.length/6));
+      if (!part.length) return '<i></i>';
+      const perfect = part.filter(l => rating(l) === 3).length / part.length * 100;
+      const cleared = part.filter(l => rating(l) > 0).length / part.length * 100;
+      return '<i style="background:linear-gradient(to right,#ffca35 0% '+perfect+'%,#5adfff '+perfect+'% '+cleared+'%,#33506e '+cleared+'% 100%)"></i>';
+    }).join("");
+  }).join("");
+}
 const clips = {};
 function unlock() {
   if (db.sound === false || !window.AudioContext) return;
@@ -118,7 +132,7 @@ function unlock() {
     if (!audio) {
       audio = new AudioContext();
       for (const id of ["snap", "win"])
-        fetch(id === "snap" ? "./snap.mp3?_previewAsset=9" : "./win.mp3?_previewAsset=9")
+        fetch(id === "snap" ? "./snap.mp3?_previewAsset=10" : "./win.mp3?_previewAsset=10")
           .then((r) => r.arrayBuffer())
           .then((b) => audio.decodeAudioData(b))
           .then((c) => (clips[id] = c))
@@ -163,8 +177,8 @@ function home() {
   screen.innerHTML = `<section class="home">
  <header class="brand"><span>EXIT GARAGE</span><h1>出口<span>ガレージ</span></h1></header>
  <div class="hero"></div>
- <div class="dash"><div class="report"><span>クリア <b>${done}</b> / 18</span><span>★ <b>${total(levels)}</b> / 54</span></div>
- <div class="progress">${levels.map((l) => '<i class="r' + rating(l) + '"></i>').join("")}</div>
+ <div class="dash"><div class="report"><span>クリア <b>${done}</b> / ${levels.length}</span><span>★ <b>${total(levels)}</b> / ${levels.length*3}</span></div>
+ <div class="progress" role="img" aria-label="全体の進み具合">${progressBars()}</div>
  ${btn("start", last ? "つづきから<small>" + esc(last.title) + "・" + stopped(last).h.length + "手</small>" : done === levels.length ? "もう一度遊ぶ" : "遊ぶ", "primary")}
  ${btn("list", "駐車場を選ぶ", "secondary")}
  <div class="row">${btn("tutorial", "練習") + btn("help", "遊び方") + btn("settings", "設定")}</div></div></section>`;
@@ -173,8 +187,13 @@ function list() {
   mode = "list";
   version.hidden = false;
   screen.className = selectedTier;
-  const ls = levels.filter((l) => l.difficulty === selectedTier);
-  screen.innerHTML = `<section class="menu">
+  const ls = levels.filter((l) => l.difficulty === selectedTier),
+    pageCount = Math.max(1, Math.ceil(ls.length/pageSize)),
+    page = selectedPage[selectedTier] = Math.max(0, Math.min(pageCount-1, selectedPage[selectedTier])),
+    first = page*pageSize,
+    shown = ls.slice(first, first+pageSize);
+  const range = n => String(n*pageSize+1).padStart(2,"0") + "–" + String(Math.min((n+1)*pageSize,ls.length)).padStart(2,"0");
+  screen.innerHTML = `<section class="menu ${pageCount > 1 ? "has-pages" : ""}">
  ${btn("home", "‹ ホーム", "back")}<h2>駐車場を選ぶ</h2>
  <div class="tier-tabs">${Object.keys(tier)
    .map(
@@ -188,13 +207,18 @@ function list() {
        "</button>",
    )
    .join("")}</div>
- <div class="report"><span>${themes[selectedTier].join("　")}</span><span>★ ${total(ls)} / 18</span></div>
- <div class="stages">${ls.map((l) => btn("level:" + l.id, "<b>" + esc(l.title.replace(tier[selectedTier], "").trim()) + "</b>" + stars(rating(l)) + "<small>最短 " + l.minMoves + "手" + (rating(l) ? "　ベスト " + db.wins[l.id] + "手" : "") + "</small>")).join("")}</div>
- <div class="summary">最短クリア　${levels.filter((l) => rating(l) === 3).length} / 18面　・　達成率 ${Math.floor((levels.filter((l) => rating(l)).length / 18) * 100)}%</div></section>`;
+ <div class="report"><span>${themes[selectedTier].join("　")}</span><span>★ ${total(ls)} / ${ls.length*3}</span></div>
+ <div class="stages">${shown.map((l) => btn("level:" + l.id, "<b>" + esc(l.title.replace(tier[selectedTier], "").trim()) + "</b>" + stars(rating(l)) + "<small>最短 " + l.minMoves + "手" + (rating(l) ? "　ベスト " + db.wins[l.id] + "手" : "") + "</small>")).join("")}</div>
+ <div class="pagebar" ${pageCount <= 1 ? 'hidden' : ''}><button data-act="page:prev" ${page === 0 ? "disabled" : ""} aria-label="前の6面">‹ 前へ</button><select id="stage-page" aria-label="駐車場の範囲を選ぶ">${Array.from({length:pageCount},(_,i)=>'<option value="'+i+'" '+(i===page?"selected":"")+'>'+range(i)+' / '+ls.length+'</option>').join("")}</select><button data-act="page:next" ${page === pageCount-1 ? "disabled" : ""} aria-label="次の6面">次へ ›</button></div>
+ <div class="summary">最短クリア　${levels.filter((l) => rating(l) === 3).length} / ${levels.length}面　・　達成率 ${Math.floor((levels.filter((l) => rating(l)).length / Math.max(1,levels.length)) * 100)}%</div></section>`;
 }
 function start(l, fresh = false) {
   if (!l) return;
   L = l;
+  if (l !== cat.tutorial) {
+    selectedTier=l.difficulty;
+    selectedPage[selectedTier]=Math.floor(levels.filter(x=>x.difficulty===selectedTier).indexOf(l)/pageSize);
+  }
   mode = "play";
   version.hidden = true;
   lock = false;
@@ -531,6 +555,9 @@ function action(a) {
   else if (a.startsWith("tier:")) {
     selectedTier = a.slice(5);
     list();
+  } else if (a.startsWith("page:") && mode === "list") {
+    selectedPage[selectedTier] += a === "page:next" ? 1 : -1;
+    list();
   } else if (a.startsWith("level:")) start(get(a.slice(6)));
   else if (a === "nextlevel") start(levels[levels.indexOf(L) + 1]);
   else if (a === "help")
@@ -563,6 +590,12 @@ for (const root of [screen, sheet])
     const b = e.target.closest("[data-act]");
     if (b) action(b.dataset.act);
   });
+screen.addEventListener("change", (e) => {
+  if (mode !== "list" || e.target?.id !== "stage-page") return;
+  selectedPage[selectedTier] = Number(e.target.value);
+  list();
+  document.querySelector("#stage-page")?.focus();
+});
 screen.addEventListener("pointerdown", (e) => {
   const el = e.target.closest(".car");
   if (!el || lock || drag || e.button !== 0) return;
